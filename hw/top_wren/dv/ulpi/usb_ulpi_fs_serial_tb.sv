@@ -1,0 +1,380 @@
+// Copyright Mark Hayter.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Test of usb_ulpi_fs_serial against ulpi_phy_model: PHY reset and watchdog retry, setup
+// writes, VBUS by RX CMD and by polling, serial mode data paths in both TX encodings, pull-up
+// changes (and their wait for the end of a transmit), a register write interrupted by an RX
+// CMD, VBUS loss by INT, and a spurious or stuck INT. Throughout, the link must never drive the
+// bus with the PHY, and usbdev must see either the PHY's receivers or SE0.
+
+`timescale 1ns / 1ps
+
+module usb_ulpi_fs_serial_tb;
+  import usb_ulpi_pkg::*;
+
+  localparam realtime RefPeriod = 100ns; // 10 MHz reference clock
+  localparam int unsigned PollCycles = 300;
+
+  logic clk_ref = 1'b0, rst_ref_n = 1'b0, en = 1'b0;
+  always #(RefPeriod / 2) clk_ref = !clk_ref;
+
+  logic       ulpi_clk, ulpi_rst_n, ulpi_dir, ulpi_nxt, ulpi_stp;
+  logic [7:0] link_data, link_oe, phy_data, phy_oe, bus;
+
+  // usbdev side
+  logic pullup_req = 1'b0, use_d_se0 = 1'b0, tx_d = 1'b0, tx_se0 = 1'b0;
+  logic usb_dp = 1'b0, usb_dn = 1'b0, tx_oe = 1'b0;
+  logic rx_dp, rx_dn, rx_d, sense;
+  logic [7:0] debug;
+
+  // PHY controls
+  logic sess_valid = 1'b0, host_en = 1'b0, host_dp = 1'b0, host_dm = 1'b0;
+  logic suppress_rxcmd = 1'b0, no_clock = 1'b0, clock_stop = 1'b0, force_int = 1'b0;
+  logic line_dp, line_dm, phy_serial;
+  int   abort_req = 0;
+  int   phy_errors, phy_entries, phy_aborts, phy_rx_aborts, phy_rxcmds;
+
+  int errors = 0;
+
+  // The host sending: packet-length bursts (32 bit times, the line changing every bit, SE0 every
+  // fifth) with idle J between them. With no gaps, LineState RX CMDs would never let the link
+  // in; a real PHY would be busy with the receive data during a packet anyway.
+  logic host_busy = 1'b0;
+  always begin
+    if (host_busy) begin
+      for (int i = 0; i < 32; i++) begin
+        {host_dp, host_dm} = (i % 5 == 4) ? 2'b00 : ((i % 2 == 1) ? 2'b10 : 2'b01);
+        #83ns;
+      end
+      {host_dp, host_dm} = 2'b10;
+      #1us;
+    end else begin
+      @(host_busy);
+    end
+  end
+
+  // The bus: each bit driven by the link or the PHY, pulled down otherwise (as the TUSB1210's
+  // pulldowns do before IORST is released).
+  for (genvar i = 0; i < 8; i++) begin : gen_bus
+    assign bus[i] = link_oe[i] ? link_data[i] : (phy_oe[i] ? phy_data[i] : 1'b0);
+  end
+
+  usb_ulpi_fs_serial #(
+    .ResetRefCycles   (4),
+    .TimeoutRefCycles (200),
+    .DirTimeoutCycles (64),
+    .PollCycles       (PollCycles),
+    .AliveBit         (4)
+  ) u_dut (
+    .clk_ref_i          (clk_ref),
+    .rst_ref_ni         (rst_ref_n),
+    .en_i               (en),
+    .ulpi_clk_i         (ulpi_clk),
+    .ulpi_rst_no        (ulpi_rst_n),
+    .ulpi_data_i        (bus),
+    .ulpi_data_o        (link_data),
+    .ulpi_data_oe_o     (link_oe),
+    .ulpi_dir_i         (ulpi_dir),
+    .ulpi_nxt_i         (ulpi_nxt),
+    .ulpi_stp_o         (ulpi_stp),
+    .usb_dp_pullup_en_i (pullup_req),
+    .usb_tx_use_d_se0_i (use_d_se0),
+    .usb_tx_d_i         (tx_d),
+    .usb_tx_se0_i       (tx_se0),
+    .usb_dp_i           (usb_dp),
+    .usb_dn_i           (usb_dn),
+    .usb_tx_oe_i        (tx_oe),
+    .usb_rx_dp_o        (rx_dp),
+    .usb_rx_dn_o        (rx_dn),
+    .usb_rx_d_o         (rx_d),
+    .usb_sense_o        (sense),
+    .debug_o            (debug)
+  );
+
+  ulpi_phy_model #(
+    .LockCycles (100)
+  ) u_phy (
+    .resetb_i         (ulpi_rst_n),
+    .clk_o            (ulpi_clk),
+    .data_i           (bus),
+    .data_o           (phy_data),
+    .data_oe_o        (phy_oe),
+    .dir_o            (ulpi_dir),
+    .nxt_o            (ulpi_nxt),
+    .stp_i            (ulpi_stp),
+    .sess_valid_i     (sess_valid),
+    .host_en_i        (host_en),
+    .host_dp_i        (host_dp),
+    .host_dm_i        (host_dm),
+    .suppress_rxcmd_i (suppress_rxcmd),
+    .no_clock_i       (no_clock),
+    .clock_stop_i     (clock_stop),
+    .force_int_i      (force_int),
+    .abort_req_i      (abort_req),
+    .line_dp_o        (line_dp),
+    .line_dm_o        (line_dm),
+    .serial_o         (phy_serial),
+    .aborts_o         (phy_aborts),
+    .rx_aborts_o      (phy_rx_aborts),
+    .rxcmds_o         (phy_rxcmds),
+    .errors_o         (phy_errors),
+    .entries_o        (phy_entries)
+  );
+
+  // Link states, as debug_o[2:0] shows them
+  localparam logic [2:0] CodeSync   = 3'd3;
+  localparam logic [2:0] CodeSerial = 3'd5;
+
+  // Checks that hold throughout, sampled mid-cycle. Contention is also checked on the reference
+  // clock, which runs while the PHY's clock doesn't (before its PLL locks).
+  task automatic check_contention();
+    if ((link_oe & phy_oe) != 8'h00) begin
+      $display("%t ERROR: link and PHY drive the bus together: link 0x%0h phy 0x%0h", $time,
+               link_oe, phy_oe);
+      errors++;
+    end
+  endtask
+  always @(negedge clk_ref) check_contention();
+  always @(negedge ulpi_clk) begin
+    check_contention();
+    if ({rx_dp, rx_dn, rx_d} != 3'b000 &&
+        !(phy_serial && {rx_dp, rx_dn, rx_d} == {line_dp, line_dm, line_dp})) begin
+      $display("%t ERROR: usbdev sees %b%b%b, neither SE0 nor the line (%b%b, serial %b)", $time,
+               rx_dp, rx_dn, rx_d, line_dp, line_dm, phy_serial);
+      errors++;
+    end
+  end
+
+  task automatic check(input bit cond, input string what);
+    if (!cond) begin
+      $display("%t ERROR: ", $time, "check failed: %s", what);
+      errors++;
+    end
+  endtask
+
+  task automatic cycles(input int n);
+    repeat (n) @(posedge ulpi_clk);
+  endtask
+
+  task automatic wait_code(input logic [2:0] code, input int max_cycles, input string what);
+    int n = 0;
+    while (debug[2:0] != code && n < max_cycles) begin
+      @(posedge ulpi_clk);
+      n++;
+    end
+    check(debug[2:0] == code, what);
+  endtask
+
+  task automatic wait_reg(input logic [5:0] addr, input logic [7:0] val, input int max_cycles,
+                          input string what);
+    int n = 0;
+    while (u_phy.regs_q[addr] != val && n < max_cycles) begin
+      @(posedge ulpi_clk);
+      n++;
+    end
+    check(u_phy.regs_q[addr] == val, what);
+  endtask
+
+  // Wait for the bridge to leave serial mode and come back to it.
+  task automatic wait_reentry(input int max_cycles, input string what);
+    int entries = phy_entries;
+    int n = 0;
+    while (!(phy_entries > entries && debug[2:0] == CodeSerial) && n < max_cycles) begin
+      @(posedge ulpi_clk);
+      n++;
+    end
+    check(phy_entries > entries && debug[2:0] == CodeSerial, what);
+  endtask
+
+  int resets = 0;
+  always @(posedge ulpi_rst_n) resets++;
+
+  initial begin
+    // RESETB stays low while the PHY isn't selected.
+    #(RefPeriod * 5);
+    rst_ref_n = 1'b1;
+    #(RefPeriod * 20);
+    check(!ulpi_rst_n, "RESETB low while en is low");
+
+    // The first time, the PHY's clock never starts: the watchdog resets it again.
+    no_clock = 1'b1;
+    en       = 1'b1;
+    wait (resets == 1);
+    wait (!ulpi_rst_n);
+    no_clock = 1'b0;
+    wait (ulpi_rst_n);
+    #1ns;
+    check(resets == 2, "PHY reset again by the watchdog");
+
+    // Setup
+    wait_code(CodeSync, 2000, "link set up");
+    check(debug[6], "debug: set up");
+    check(u_phy.regs_q[OTG_CTRL] == 8'h00, "OTG_CTRL pulldowns off");
+    check(u_phy.regs_q[USB_INT_EN_RISE] == 8'h04, "USB_INT_EN_RISE SessValid");
+    check(u_phy.regs_q[USB_INT_EN_FALL] == 8'h04, "USB_INT_EN_FALL SessValid");
+    check(u_phy.regs_q[IFC_CTRL] == 8'h08, "IFC_CTRL ClockSuspendM");
+    check(u_phy.regs_q[FUNC_CTRL] == 8'h41, "FUNC_CTRL pull-up off");
+    check(!sense, "no VBUS yet");
+    cycles(100);
+    check(debug[2:0] == CodeSync && !phy_serial, "stays in synchronous mode without VBUS");
+
+    // VBUS by RX CMD: serial mode.
+    sess_valid = 1'b1;
+    wait_code(CodeSerial, 200, "serial mode on VBUS (RX CMD)");
+    check(phy_serial && sense, "PHY in serial mode, sense high");
+    check(u_phy.regs_q[IFC_CTRL] == 8'h09, "IFC_CTRL 6-pin serial");
+
+    // Pull-up on: out of serial mode, FUNC_CTRL, back in.
+    pullup_req = 1'b1;
+    wait_reg(FUNC_CTRL, 8'h45, 200, "FUNC_CTRL pull-up on");
+    wait_code(CodeSerial, 200, "serial again after the pull-up");
+    cycles(5);
+    check(line_dp && !line_dm, "line J with the pull-up");
+    check(rx_dp && !rx_dn && rx_d, "usbdev sees J");
+
+    // Host drives the line: usbdev follows it (the monitor checks every cycle).
+    host_en = 1'b1;
+    for (int i = 0; i < 32; i++) begin
+      {host_dp, host_dm} = (i % 5 == 4) ? 2'b00 : ((i % 2 == 1) ? 2'b10 : 2'b01);
+      #83ns;
+      check({rx_dp, rx_dn} == {host_dp, host_dm}, "usbdev follows the host");
+    end
+    host_en = 1'b0;
+
+    // Device transmit, D/SE0 encoding.
+    use_d_se0 = 1'b1;
+    tx_oe     = 1'b1;
+    {tx_d, tx_se0} = 2'b10; #20ns check({line_dp, line_dm} == 2'b10, "tx_d 1: J");
+    {tx_d, tx_se0} = 2'b00; #20ns check({line_dp, line_dm} == 2'b01, "tx_d 0: K");
+    {tx_d, tx_se0} = 2'b01; #20ns check({line_dp, line_dm} == 2'b00, "tx_se0: SE0");
+    // D+/D- encoding.
+    use_d_se0 = 1'b0;
+    {usb_dp, usb_dn} = 2'b10; #20ns check({line_dp, line_dm} == 2'b10, "dp/dn: J");
+    {usb_dp, usb_dn} = 2'b01; #20ns check({line_dp, line_dm} == 2'b01, "dp/dn: K");
+    {usb_dp, usb_dn} = 2'b00; #20ns check({line_dp, line_dm} == 2'b00, "dp/dn: SE0");
+
+    // A pull-up change waits for the end of the transmit.
+    pullup_req = 1'b0;
+    cycles(100);
+    check(debug[2:0] == CodeSerial && !ulpi_stp, "no exit while transmitting");
+    tx_oe = 1'b0;
+    wait_reg(FUNC_CTRL, 8'h41, 200, "FUNC_CTRL pull-up off after the transmit");
+    wait_code(CodeSerial, 200, "serial again");
+
+    // A register write interrupted by an RX CMD is retried.
+    abort_req  = 1;
+    pullup_req = 1'b1;
+    wait_reg(FUNC_CTRL, 8'h45, 400, "FUNC_CTRL written after an RX CMD abort");
+    check(phy_aborts == 1, "one abort injected");
+    wait_code(CodeSerial, 200, "serial again after the abort");
+
+    // VBUS lost in serial mode, straight after the re-entry above (while INT is still settling):
+    // INT, out, and stay in synchronous mode.
+    sess_valid = 1'b0;
+    wait_code(CodeSync, 200, "synchronous mode on VBUS loss (INT)");
+    cycles(20);
+    check(!sense && !phy_serial, "sense low, PHY out of serial mode");
+    cycles(2 * PollCycles);
+    check(debug[2:0] != CodeSerial && !phy_serial && !sense,
+          "stays out of serial mode without VBUS");
+
+    // VBUS back with no RX CMD: found by polling.
+    suppress_rxcmd = 1'b1;
+    sess_valid     = 1'b1;
+    cycles(20);
+    check(debug[2:0] == CodeSync, "no RX CMD: still synchronous");
+    wait_code(CodeSerial, PollCycles + 200, "serial mode on VBUS (poll)");
+    suppress_rxcmd = 1'b0;
+
+    // A spurious INT (VBUS still present): out and straight back in.
+    force_int = 1'b1;
+    cycles(3);
+    force_int = 1'b0;
+    wait_reentry(200, "back in serial mode after a spurious INT");
+    check(sense, "sense still high");
+
+    // A stuck INT: at most one more exit, no loop.
+    begin
+      int entries;
+      force_int = 1'b1;
+      cycles(10);
+      entries = phy_entries;
+      cycles(1000);
+      check(phy_entries - entries <= 1, "a stuck INT doesn't loop");
+      check(debug[2:0] == CodeSerial, "serial mode with INT stuck high");
+      force_int = 1'b0;
+    end
+
+    // A pull-up change while the host is sending: RX CMDs for LineState arrive every few cycles
+    // in synchronous mode, back to back and across the register writes.
+    begin
+      int rxcmds;
+      rxcmds    = phy_rxcmds;
+      host_en   = 1'b1;
+      host_busy = 1'b1;
+      for (int i = 0; i < 8; i++) begin
+        cycles(37 + 23 * i);  // spread across the bursts
+        pullup_req = !pullup_req;
+        wait_reg(FUNC_CTRL, pullup_req ? 8'h45 : 8'h41, 2000,
+                 "FUNC_CTRL pull-up change with the host sending");
+        wait_code(CodeSerial, 2000, "serial again with the host sending");
+      end
+      check(phy_rxcmds - rxcmds >= 8, "LineState RX CMDs while out of serial mode");
+      host_busy = 1'b0;
+      wait (host_dp && !host_dm);
+      host_en   = 1'b0;
+    end
+
+    // VBUS lost just as the link leaves serial mode for a pull-up change: the PHY is still in
+    // serial mode, so it raises INT, not an RX CMD. The link must still see VBUS gone.
+    // The host holds the line in J, so the pull-up write doesn't change LineState and no RX CMD
+    // for it tells the link about VBUS.
+    {host_dp, host_dm} = 2'b10;
+    host_en    = 1'b1;
+    cycles(20);
+    pullup_req = !pullup_req;
+    wait (ulpi_stp);
+    sess_valid = 1'b0;
+    wait_reg(FUNC_CTRL, pullup_req ? 8'h45 : 8'h41, 400,
+             "FUNC_CTRL written, VBUS lost at the exit");
+    cycles(100);
+    check(!sense && !phy_serial, "VBUS loss at the exit seen");
+    cycles(2 * PollCycles);
+    check(debug[2:0] != CodeSerial && !phy_serial, "stays out of serial mode");
+    host_en    = 1'b0;
+    sess_valid = 1'b1;
+    wait_code(CodeSerial, 400, "serial mode on VBUS again");
+
+    // The PHY's clock stops once set up: the watchdog resets the PHY, and the link sets it up and
+    // goes back to serial mode.
+    begin
+      int r;
+      r          = resets;
+      clock_stop = 1'b1;
+      wait (!ulpi_rst_n);
+      clock_stop = 1'b0;
+      wait (ulpi_rst_n);
+      wait_code(CodeSerial, 2000, "serial mode again after the clock stopped");
+      check(resets == r + 1, "one PHY reset for the stopped clock");
+    end
+
+    cycles(10);
+    errors += phy_errors;
+    if (errors == 0) begin
+      $display("PASS: usb_ulpi_fs_serial_tb (%0d resets, %0d entries, %0d RX CMDs, %0d+%0d aborts)",
+               resets, phy_entries, phy_rxcmds, phy_aborts, phy_rx_aborts);
+    end else begin
+      $display("FAIL: usb_ulpi_fs_serial_tb, %0d errors", errors);
+    end
+    $finish;
+  end
+
+  // Overall timeout
+  initial begin
+    #5ms;
+    $display("FAIL: usb_ulpi_fs_serial_tb timed out");
+    $finish;
+  end
+
+endmodule : usb_ulpi_fs_serial_tb
