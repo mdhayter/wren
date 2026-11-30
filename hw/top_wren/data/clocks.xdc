@@ -113,8 +113,22 @@ set_output_delay -add_delay -clock_fall -clock jtag_tck -min -5.0 [get_ports IOR
 set_input_delay  -add_delay -clock_fall -clock jtag_tck -min  0.0 [get_ports {IOR0 IOR2}]
 set_input_delay  -add_delay -clock_fall -clock jtag_tck -max 15.0 [get_ports {IOR0 IOR2}]
 
+## TUSB1210 ULPI: the PHY's 60 MHz output clock (output clock mode). Interface
+## timing at the PHY (TUSB1210 datasheet 6.14, output clock): its outputs change
+## 1.2-5 ns after CLK; its inputs need 6 ns setup and 0 ns hold. Board traces
+## are short and ignored. In 6-pin serial mode DATA carries usbdev's signals,
+## which are asynchronous to ulpi_clk; those paths are between asynchronous
+## groups and so not timed.
+create_clock -add -name ulpi_clk -period 16.667 -waveform {0 8.333} [get_ports ULPI_CLK]
+set ulpi_in  [get_ports {ULPI_DATA[*] ULPI_DIR ULPI_NXT}]
+set ulpi_out [get_ports {ULPI_DATA[*] ULPI_STP}]
+set_input_delay  -clock ulpi_clk -max 5.0 ${ulpi_in}
+set_input_delay  -clock ulpi_clk -min 1.2 ${ulpi_in}
+set_output_delay -clock ulpi_clk -max 6.0 ${ulpi_out}
+set_output_delay -clock ulpi_clk -min 0.0 ${ulpi_out}
+
 ## Set asynchronous clock groups
-set_clock_groups -group clk_main -group clk_usb_48 -group clk_aon -group clk_io -group clk_io_div2 -group clk_io_div4 -group [get_clocks -include_generated_clocks jtag_tck] -group {clk_spi clk_spi_in clk_spi_out} -group sys_clk_pin -asynchronous
+set_clock_groups -group clk_main -group clk_usb_48 -group clk_aon -group clk_io -group clk_io_div2 -group clk_io_div4 -group [get_clocks -include_generated_clocks jtag_tck] -group {clk_spi clk_spi_in clk_spi_out} -group sys_clk_pin -group ulpi_clk -asynchronous
 
 ## The usb calibration handling inside ast is assumed to be async to the outside world
 ## even though its interface is also a usb clock.
