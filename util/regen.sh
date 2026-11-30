@@ -18,7 +18,9 @@ seed=$D/data/autogen/$TOP.secrets.$SEED_MODE.gen.hjson
 
 cd "$PRJ"
 util/topgen.py -t "$D/data/$TOP.hjson" -s "$D/data/${TOP}_seed.$SEED_MODE.hjson" -o "$D/"
-for ipgen in $(util/top_cm_and_blocks.py -t "$cfg" --filter ipgen get_blocks); do
+# In a variable first, so that a failure of the lister stops the script (set -e).
+ipgens=$(util/top_cm_and_blocks.py -t "$cfg" --filter ipgen get_blocks)
+for ipgen in $ipgens; do
   util/gen_top_ipconfigs.py --seedcfg "$seed" --ips "$ipgen" --outdir "$D/ip_autogen/$ipgen/data" -t "$cfg"
   util/ipgen.py generate -C "hw/ip_templates/$ipgen" --force --outdir "$D/ip_autogen/$ipgen" \
     --config-file "$D/ip_autogen/$ipgen/data/${TOP}_$ipgen.ipconfig.hjson"
