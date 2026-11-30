@@ -4,7 +4,8 @@
 
 // Wren on a Digilent Genesys 2, through the FT2232H on the USB PROG port.
 // Channel A: ADBUS0-3 carry SPI to spi_device, ADBUS4-5 are GPIO 29-30
-// (for sampling with bit-banging), ACBUS0, ACBUS3 and ACBUS5 are the three
+// (for sampling with bit-banging), ADBUS6 is USB_PHY_SEL (the chip level's
+// choice of USB PHY, latched at reset), ACBUS0, ACBUS3 and ACBUS5 are the three
 // software straps and ACBUS6 is the reset (data/*.xdc). Channel B is the
 // board's JTAG cable, for loading the bitstream.
 //
@@ -66,6 +67,17 @@
     {
       "name": "PWM_SAMPLE_START",
       "alias_of": "adbus5"
+    },
+    // Which USB PHY usbdev uses, read by the chip level at reset: low the Dual
+    // USB PMOD, high the board's TUSB1210. No level here, so that a second
+    // configuration file can give one (opentitanlib merges pin settings but
+    // refuses two different levels): it drives low by default, and
+    // ftdi_genesys2_tusb1210.json5 makes it high.
+    {
+      "name": "USB_PHY_SEL",
+      "mode": "PushPull",
+      "pull_mode": "None",
+      "alias_of": "adbus6"
     }
   ],
   "strappings": [

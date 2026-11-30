@@ -180,7 +180,12 @@ fpga_genesys2(
     ],
     base = ":fpga_genesys2",
     base_bitstream = "//hw/top_wren/bitstream:genesys2_bitstream",
-    data = ["//hw/top_wren/sw:ftdi_genesys2.json5"],
+    # The second file selects the TUSB1210 USB PHY when a test adds it:
+    # --test_arg=--conf=hw/top_wren/sw/ftdi_genesys2_tusb1210.json5.
+    data = [
+        "//hw/top_wren/sw:ftdi_genesys2.json5",
+        "//hw/top_wren/sw:ftdi_genesys2_tusb1210.json5",
+    ],
     exec_env = "fpga_genesys2_test_rom",
     mmi = "//hw/top_wren/bitstream:genesys2_mmi",
     param = {

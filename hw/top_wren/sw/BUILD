@@ -14,7 +14,10 @@ filegroup(
 
 # The opentitantool configuration of Wren on the Genesys 2 (the pins of its reset
 # and straps), on top of the board's built-in ftdi_genesys2 configuration.
-exports_files(["ftdi_genesys2.json5"])
+exports_files([
+    "ftdi_genesys2.json5",
+    "ftdi_genesys2_tusb1210.json5",
+])
 
 # Which pads test software uses: see sw/device/lib/testing/test_pinout.h.
 cc_library(

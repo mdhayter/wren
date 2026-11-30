@@ -51,6 +51,10 @@ for pad in target["pinout"]["add_pads"]:
 # software and the test ROM see them as active high.
 inverted_pads = ["IOC0", "IOC1", "IOC2"]
 
+# IOC7 is usbdev's VBUS sense: the Dual USB PMOD's pin, or the TUSB1210's VBUS
+# state when USB_PHY_SEL selects that PHY.
+usb_sense_pad = "IOC7"
+
 # The TAP strap pads are removed; tie the strap to select the rv_dm TAP.
 tap1_pad = [s["pad"] for s in target["pinmux"]["special_signals"] if s["name"] == "tap1"][0]
 %>\
@@ -64,6 +68,18 @@ module chip_${top["name"]}_${target["name"]} #(
   // through the padring.
   input IO_CLK_P,
   input IO_CLK_N,
+
+  // TI TUSB1210 ULPI PHY on the USB OTG connector (J6), used through its 6-pin
+  // serial mode by usb_ulpi_fs_serial. Not pads: the chip level owns them.
+  input        ULPI_CLK,
+  inout  [7:0] ULPI_DATA,
+  input        ULPI_DIR,
+  input        ULPI_NXT,
+  output       ULPI_STP,
+  output       ULPI_RESET_N,
+  // FT2232H channel A ADBUS6: which USB PHY usbdev uses, latched at reset
+  // (low, or not driven: the Dual USB PMOD; high: the TUSB1210).
+  input        USB_PHY_SEL,
 
 <%
   removed_port_names = []
@@ -176,6 +192,12 @@ module chip_${top["name"]}_${target["name"]} #(
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_oe;
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_in;
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_in_raw;
+  // mio_out and mio_oe as the padring gets them (the LED debug view)
+  logic [pinmux_reg_pkg::NMioPads-1:0] mio_out_board;
+  logic [pinmux_reg_pkg::NMioPads-1:0] mio_oe_board;
+  // The USB PHY usbdev uses (1: the TUSB1210), and the TUSB1210's VBUS state
+  logic usb_phy_sel;
+  logic usb_phy_sense;
   logic [${len(dedicated_pads)}-1:0]                       dio_in_raw;
   logic [pinmux_reg_pkg::NDioPads-1:0] dio_out;
   logic [pinmux_reg_pkg::NDioPads-1:0] dio_oe;
@@ -218,6 +240,10 @@ module chip_${top["name"]}_${target["name"]} #(
   // ${pad["name"]} is a boot strap, active low at the board.
   assign mio_in[${pad["idx"]}] = ~mio_in_pad[${loop.index}];
   assign mio_in_raw[${pad["idx"]}] = ~mio_in_raw_pad[${loop.index}];
+  % elif pad["name"] == usb_sense_pad:
+  // ${pad["name"]} is usbdev's VBUS sense, from the selected USB PHY.
+  assign mio_in[${pad["idx"]}] = usb_phy_sel ? usb_phy_sense : mio_in_pad[${loop.index}];
+  assign mio_in_raw[${pad["idx"]}] = usb_phy_sel ? usb_phy_sense : mio_in_raw_pad[${loop.index}];
   % else:
   assign mio_in[${pad["idx"]}] = mio_in_pad[${loop.index}];
   assign mio_in_raw[${pad["idx"]}] = mio_in_raw_pad[${loop.index}];
@@ -241,7 +267,7 @@ module chip_${top["name"]}_${target["name"]} #(
   assign mio_in[${pad["idx"]}] = 1'b0;
       % endif
   assign mio_in_raw[${pad["idx"]}] = 1'b0;
-  assign unused_sig[${loop.index}] = mio_out[${pad["idx"]}] ^ mio_oe[${pad["idx"]}] ^
+  assign unused_sig[${loop.index}] = mio_out_board[${pad["idx"]}] ^ mio_oe_board[${pad["idx"]}] ^
                                     (^mio_attr[${pad["idx"]}]);
     % endif
   % else:
@@ -322,16 +348,16 @@ module chip_${top["name"]}_${target["name"]} #(
     .mio_in_raw_o (mio_in_raw_pad),
 % for port in ["out_i", "oe_i", "attr_i"]:
 <%
-    sig_name = 'mio_' + port[:-2]
+    sig_name = 'mio_' + port[:-2] + ('_board' if port in ["out_i", "oe_i"] else '')
     indices = list(reversed(list(pad['idx'] for pad in muxed_pads)))
 %>\
     .mio_${port} (${lib.make_bit_concatenation(sig_name, indices, 6)})${"" if loop.last else ","}
 % endfor
   );
 
-  ////////////////////////////////////////
-  // USB on the Dual USB PMOD (JB 7-10) //
-  ////////////////////////////////////////
+  /////////////////////////////////////////////////
+  // USB: Dual USB PMOD (JB 7-10) or the TUSB1210 //
+  /////////////////////////////////////////////////
 
   logic usb_dp_pullup_en;
   logic usb_dn_pullup_en;
@@ -341,35 +367,130 @@ module chip_${top["name"]}_${target["name"]} #(
   logic usb_tx_use_d_se0;
   logic usb_rx_enable;
 
-  // Connect the DP pad
-  assign dio_in[DioUsbdevUsbDp] = manual_in_usb_p;
+  // USB_PHY_SEL and SW6 (IOC12, the LED debug view) are sampled while the chip is
+  // in reset and held until the next reset, so they can't change under a test.
+  // clk_main runs during reset (rst_n includes the PLL's lock).
+  logic rst_main_n;
+  prim_rst_sync #(
+    .ActiveHigh (1'b0),
+    .SkipScan   (1'b1)
+  ) u_rst_main_sync (
+    .clk_i       (clk_main),
+    .d_i         (rst_n),
+    .q_o         (rst_main_n),
+    .scan_rst_ni (1'b1),
+    .scanmode_i  (prim_mubi_pkg::MuBi4False)
+  );
+
+  logic usb_phy_sel_sync, led_dbg_sync, led_dbg;
+  prim_flop_2sync #(
+    .Width (2)
+  ) u_strap_sync (
+    .clk_i  (clk_main),
+    .rst_ni (1'b1),
+    .d_i    ({USB_PHY_SEL, mio_in[MioPadIoc12]}),
+    .q_o    ({usb_phy_sel_sync, led_dbg_sync})
+  );
+  // No reset: FPGA flops start at 0 (the Pmod, no LED debug) at configuration.
+  always_ff @(posedge clk_main) begin
+    if (!rst_main_n) begin
+      usb_phy_sel <= usb_phy_sel_sync;
+      led_dbg     <= led_dbg_sync;
+    end
+  end
+
+  // The TUSB1210 bridge: RESETB and the watchdog on clk_main (10 MHz); the PHY
+  // stays in reset while the Pmod is selected. TimeoutRefCycles: 2 ms.
+  // The PHY's 60 MHz clock on a global buffer (Vivado doesn't add one for a
+  // clock pin driving a few flops, and warns: CKLD-2).
+  logic clk_ulpi;
+  BUFG u_ulpi_clk_bufg (
+    .I (ULPI_CLK),
+    .O (clk_ulpi)
+  );
+
+  logic [7:0] ulpi_data_out, ulpi_data_oe, usb_phy_debug;
+  logic       usb_phy_rx_dp, usb_phy_rx_dn, usb_phy_rx_d;
+  usb_ulpi_fs_serial #(
+    .ResetRefCycles   (16),
+    .TimeoutRefCycles (20000)
+  ) u_usb_ulpi_fs_serial (
+    .clk_ref_i          (clk_main),
+    .rst_ref_ni         (rst_main_n),
+    .en_i               (usb_phy_sel),
+    .ulpi_clk_i         (clk_ulpi),
+    .ulpi_rst_no        (ULPI_RESET_N),
+    .ulpi_data_i        (ULPI_DATA),
+    .ulpi_data_o        (ulpi_data_out),
+    .ulpi_data_oe_o     (ulpi_data_oe),
+    .ulpi_dir_i         (ULPI_DIR),
+    .ulpi_nxt_i         (ULPI_NXT),
+    .ulpi_stp_o         (ULPI_STP),
+    .usb_dp_pullup_en_i (usb_dp_pullup_en),
+    .usb_vbus_power_i   (1'b0),
+    .usb_tx_use_d_se0_i (usb_tx_use_d_se0),
+    .usb_tx_d_i         (usb_tx_d),
+    .usb_tx_se0_i       (usb_tx_se0),
+    .usb_dp_i           (dio_out[DioUsbdevUsbDp]),
+    .usb_dn_i           (dio_out[DioUsbdevUsbDn]),
+    .usb_tx_oe_i        (dio_oe[DioUsbdevUsbDp]),
+    .usb_rx_dp_o        (usb_phy_rx_dp),
+    .usb_rx_dn_o        (usb_phy_rx_dn),
+    .usb_rx_d_o         (usb_phy_rx_d),
+    .usb_sense_o        (usb_phy_sense),
+    .usb_vbus_fault_o   (),
+    .debug_o            (usb_phy_debug)
+  );
+
+  // ULPI DATA: each bit driven by the bridge or the PHY, as the bridge says.
+  for (genvar i = 0; i < 8; i++) begin : gen_ulpi_data
+    assign ULPI_DATA[i] = ulpi_data_oe[i] ? ulpi_data_out[i] : 1'bz;
+  end
+
+  // D+ and D-: the Pmod's pads, or the bridge. On the TUSB1210 path the Pmod's
+  // pads are inputs and its pull-up pin drives 0.
+  assign dio_in[DioUsbdevUsbDp] = usb_phy_sel ? usb_phy_rx_dp : manual_in_usb_p;
   assign manual_out_usb_p = dio_out[DioUsbdevUsbDp];
-  assign manual_oe_usb_p = dio_oe[DioUsbdevUsbDp];
+  assign manual_oe_usb_p = dio_oe[DioUsbdevUsbDp] && !usb_phy_sel;
   assign manual_attr_usb_p = dio_attr[DioUsbdevUsbDp];
 
-  // Connect the DN pad
-  assign dio_in[DioUsbdevUsbDn] = manual_in_usb_n;
+  assign dio_in[DioUsbdevUsbDn] = usb_phy_sel ? usb_phy_rx_dn : manual_in_usb_n;
   assign manual_out_usb_n = dio_out[DioUsbdevUsbDn];
-  assign manual_oe_usb_n = dio_oe[DioUsbdevUsbDn];
+  assign manual_oe_usb_n = dio_oe[DioUsbdevUsbDn] && !usb_phy_sel;
   assign manual_attr_usb_n = dio_attr[DioUsbdevUsbDn];
 
-  // Connect the DP pull-up. The Pmod has no DN pull-up.
-  assign manual_out_io_usb_dppullup0 = usb_dp_pullup_en;
+  // The DP pull-up: a pin on the Pmod (which has no DN pull-up), a register in
+  // the TUSB1210 that the bridge writes.
+  assign manual_out_io_usb_dppullup0 = usb_dp_pullup_en && !usb_phy_sel;
   assign manual_oe_io_usb_dppullup0 = 1'b1;
   assign manual_attr_io_usb_dppullup0 = '0;
 
-  // There is no differential receiver: usbdev uses the single-ended inputs.
-  assign usb_rx_d = 1'b0;
+  // The differential receiver: the TUSB1210's RX_RCV; the Pmod has none.
+  assign usb_rx_d = usb_phy_sel ? usb_phy_rx_d : 1'b0;
 
   logic unused_usb_sigs;
   assign unused_usb_sigs = ^{
     usb_dn_pullup_en,
-    usb_tx_d,
-    usb_tx_se0,
-    usb_tx_use_d_se0,
     usb_rx_enable,
     manual_in_io_usb_dppullup0
   };
+
+  // LED debug view (SW6 on at reset): LED0-7 show the bridge's debug_o instead
+  // of GPIO 0-7. Off for automated tests, since they drive the LEDs.
+  localparam int unsigned LedPads[8] = '{
+    MioPadIob0, MioPadIob1, MioPadIob2, MioPadIob3,
+    MioPadIob6, MioPadIob7, MioPadIob8, MioPadIoc9
+  };
+  always_comb begin
+    mio_out_board = mio_out;
+    mio_oe_board  = mio_oe;
+    if (led_dbg) begin
+      for (int i = 0; i < 8; i++) begin
+        mio_out_board[LedPads[i]] = usb_phy_debug[i];
+        mio_oe_board[LedPads[i]]  = 1'b1;
+      end
+    end
+  end
 
   ////////////////////////////
   // Other board connections //
