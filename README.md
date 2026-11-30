@@ -66,6 +66,27 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=tt
 The rule is needed even without the PmodUSBUART (the console is always opened by name). The user
 running the tests needs access to the FTDI devices (on Ubuntu, the `plugdev` group).
 
+### USB: two PHYs, one bitstream
+
+usbdev runs on either of two USB PHYs, chosen at reset by `USB_PHY_SEL` (the FT2232H's ADBUS6):
+- **low** (the default; the FPGA pulls it down): the Dual USB PMOD on Pmod JB 7-10;
+- **high**: the board's TI TUSB1210 on the USB OTG connector J6, through
+  `rtl/usb_ulpi_fs_serial.sv` (the PHY's 6-pin serial mode). Jumpers JP1 and JP2 open (device
+  role, no VBUS drive). A micro-USB cable from J6 to the host (J7A, the USB-A beside it, is for
+  host role and stays empty).
+
+Tests use the Pmod unless they add the second transport configuration, which sets the pin high
+before bootstrap (whose reset latches it):
+```sh
+../pavona/.bin/bazelisk test <test> --test_arg=--conf=hw/top_wren/sw/ftdi_genesys2_tusb1210.json5
+```
+By hand: `opentitantool ... gpio write USB_PHY_SEL true`, then reset the chip.
+
+Switch SW6 on at reset shows the TUSB1210 bridge on LED0-7 instead of GPIO 0-7: LED7 blinks while
+the PHY's 60 MHz clock runs, LED6 set up, LED5 VBUS, LED4 D+ pull-up, LED3 serial mode, LED2-0
+the link state (0 PHY reset, 1 setup, 2 status read, 3 synchronous, 4 entering serial mode,
+5 serial mode, 6 leaving it, 7 error). Leave it off for tests: some drive the LEDs.
+
 ## Sources and generated files
 
 Committed (the sources):

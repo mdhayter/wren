@@ -13,6 +13,7 @@ filesets:
       - lowrisc:systems:top_wren:0.1
       - lowrisc:systems:top_wren_pkg
       - lowrisc:systems:top_wren_ast
+      - lowrisc:systems:usb_ulpi_fs_serial
       - lowrisc:systems:top_egret_padring
       - lowrisc:ip:flash_macro_wrapper_reg_top
       - lowrisc:egret_systems:scan_role_pkg

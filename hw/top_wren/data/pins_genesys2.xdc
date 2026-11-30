@@ -108,6 +108,25 @@ set_property -dict { PACKAGE_PIN U25   IOSTANDARD LVCMOS33 } [get_ports { USB_N 
 set_property -dict { PACKAGE_PIN U22   IOSTANDARD LVCMOS33 } [get_ports { IO_USB_DPPULLUP0 }]; # JB9, D+ pull-up
 set_property -dict { PACKAGE_PIN U23   IOSTANDARD LVCMOS33 } [get_ports { IOC7 }];             # JB10, VBUS sense
 
+## usbdev on the TUSB1210 ULPI PHY (USB OTG, J6), through its 6-pin serial
+## mode. Bank 32, 1.8 V. ULPI_CLK is the PHY's 60 MHz output (MRCC pin).
+set_property -dict { PACKAGE_PIN AD18  IOSTANDARD LVCMOS18 } [get_ports { ULPI_CLK }];
+set_property -dict { PACKAGE_PIN AE14  IOSTANDARD LVCMOS18 } [get_ports { ULPI_DATA[0] }];
+set_property -dict { PACKAGE_PIN AE15  IOSTANDARD LVCMOS18 } [get_ports { ULPI_DATA[1] }];
+set_property -dict { PACKAGE_PIN AC15  IOSTANDARD LVCMOS18 } [get_ports { ULPI_DATA[2] }];
+set_property -dict { PACKAGE_PIN AC16  IOSTANDARD LVCMOS18 } [get_ports { ULPI_DATA[3] }];
+set_property -dict { PACKAGE_PIN AB15  IOSTANDARD LVCMOS18 } [get_ports { ULPI_DATA[4] }];
+set_property -dict { PACKAGE_PIN AA15  IOSTANDARD LVCMOS18 } [get_ports { ULPI_DATA[5] }];
+set_property -dict { PACKAGE_PIN AD14  IOSTANDARD LVCMOS18 } [get_ports { ULPI_DATA[6] }];
+set_property -dict { PACKAGE_PIN AC14  IOSTANDARD LVCMOS18 } [get_ports { ULPI_DATA[7] }];
+set_property -dict { PACKAGE_PIN Y16   IOSTANDARD LVCMOS18 } [get_ports { ULPI_DIR }];
+set_property -dict { PACKAGE_PIN AA16  IOSTANDARD LVCMOS18 } [get_ports { ULPI_NXT }];
+set_property -dict { PACKAGE_PIN AA17  IOSTANDARD LVCMOS18 } [get_ports { ULPI_STP }];
+set_property -dict { PACKAGE_PIN AB14  IOSTANDARD LVCMOS18 } [get_ports { ULPI_RESET_N }];
+## FT2232H channel A ADBUS6 (PROG_D6): USB_PHY_SEL, latched at reset. Pulled
+## down: the Dual USB PMOD unless the host drives it high.
+set_property -dict { PACKAGE_PIN AA28  IOSTANDARD LVCMOS33 PULLTYPE PULLDOWN } [get_ports { USB_PHY_SEL }];
+
 ## rv_dm JTAG on Pmod JD, as Mocha
 set_property -dict { PACKAGE_PIN V27   IOSTANDARD LVCMOS33 PULLTYPE PULLUP } [get_ports { IOR3 }]; # JD1, TCK
 set_property -dict { PACKAGE_PIN Y30   IOSTANDARD LVCMOS33 PULLTYPE PULLUP } [get_ports { IOR0 }]; # JD2, TMS
