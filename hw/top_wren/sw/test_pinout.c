@@ -25,8 +25,10 @@ const test_pinout_init_t kTestPinoutInit = {
 // VBUS sense on Pmod JB10 (the Dual USB PMOD's J1).
 const dt_pad_t kTestPinoutUsbdevSense = kDtPadIoc7;
 
-// The Dual USB PMOD has no differential receiver (`usb_rx_d` tied to 0).
-const bool kTestPinoutUsbdevHasDiffRcvr = false;
+// The TUSB1210's RX_RCV reaches `usb_rx_d`; the Dual USB PMOD has no
+// differential receiver (`usb_rx_d` is 0 when it is selected). Set by the
+// //hw/top_wren/sw:usbdev_diff_rcvr flag, for runs on the TUSB1210.
+const bool kTestPinoutUsbdevHasDiffRcvr = WREN_USBDEV_DIFF_RCVR;
 
 // I2C0 on Pmod JA3 (SCL, IOB11) and JA4 (SDA, IOB12): the PmodHYGRO.
 const dt_i2c_t kTestPinoutPmodI2c = kDtI2c0;

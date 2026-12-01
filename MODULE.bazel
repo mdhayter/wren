@@ -18,6 +18,9 @@ bazel_dep(name = "platforms", version = "1.0.0")
 bazel_dep(name = "rules_python", version = "2.2.0")
 bazel_dep(name = "rules_pkg", version = "1.0.1")
 
+# Wren's own build flags (hw/top_wren/sw); Pavona's version.
+bazel_dep(name = "bazel_skylib", version = "1.8.2")
+
 # rules_python takes the default Python only from the root module; Pavona's wheels are cp312.
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
 python.toolchain(
