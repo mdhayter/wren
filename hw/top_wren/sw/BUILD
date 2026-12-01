@@ -3,6 +3,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
 load("@pavona_pavona//rules/pavona:defs.bzl", "PAVONA_CPU")
 
 package(default_visibility = ["//visibility:public"])
@@ -19,10 +20,28 @@ exports_files([
     "ftdi_genesys2_tusb1210.json5",
 ])
 
+# usbdev's PHY has a differential receiver: the TUSB1210 (RX_RCV) does, the
+# Dual USB PMOD doesn't. Set it for test runs on the TUSB1210 only
+# (--//hw/top_wren/sw:usbdev_diff_rcvr): the usbdev tests then also run with the
+# receiver on, which fails on the Pmod.
+bool_flag(
+    name = "usbdev_diff_rcvr",
+    build_setting_default = False,
+)
+
+config_setting(
+    name = "usbdev_diff_rcvr_on",
+    flag_values = {":usbdev_diff_rcvr": "True"},
+)
+
 # Which pads test software uses: see sw/device/lib/testing/test_pinout.h.
 cc_library(
     name = "test_pinout",
     srcs = ["test_pinout.c"],
+    local_defines = select({
+        ":usbdev_diff_rcvr_on": ["WREN_USBDEV_DIFF_RCVR=1"],
+        "//conditions:default": ["WREN_USBDEV_DIFF_RCVR=0"],
+    }),
     target_compatible_with = [PAVONA_CPU],
     deps = [
         "@pavona_pavona//hw/top/dt",

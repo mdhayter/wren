@@ -78,8 +78,11 @@ usbdev runs on either of two USB PHYs, chosen at reset by `USB_PHY_SEL` (the FT2
 Tests use the Pmod unless they add the second transport configuration, which sets the pin high
 before bootstrap (whose reset latches it):
 ```sh
-../pavona/.bin/bazelisk test <test> --test_arg=--conf=hw/top_wren/sw/ftdi_genesys2_tusb1210.json5
+../pavona/.bin/bazelisk test <test> --test_arg=--conf=hw/top_wren/sw/ftdi_genesys2_tusb1210.json5 \
+    --//hw/top_wren/sw:usbdev_diff_rcvr
 ```
+The flag tells the test software that the PHY has a differential receiver (the TUSB1210's RX_RCV;
+the Pmod has none, so leave it off there). It rebuilds the test software, not the bitstream.
 By hand: `opentitantool ... gpio write USB_PHY_SEL true`, then reset the chip.
 
 Switch SW6 on at reset shows the TUSB1210 bridge on LED0-7 instead of GPIO 0-7: LED7 blinks while
