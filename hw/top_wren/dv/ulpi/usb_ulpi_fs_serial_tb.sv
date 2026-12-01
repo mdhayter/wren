@@ -7,14 +7,24 @@
 // changes (and their wait for the end of a transmit), a register write interrupted by an RX
 // CMD, VBUS loss by INT, and a spurious or stuck INT. Throughout, the link must never drive the
 // bus with the PHY, and usbdev must see either the PHY's receivers or SE0.
+//
+// With Host set, the host role instead: setup with the pulldowns and straight into serial mode,
+// a device's connect, the host's transmit, port power on and off (CPEN, waiting for the end of a
+// transmit), a VBUS fault (INT with the port powered) reported without leaving serial mode and
+// cleared by switching the power off, INT after the power is off not taken as a fault, and the
+// PHY reset by the watchdog with the port power restored after it.
 
 `timescale 1ns / 1ps
 
-module usb_ulpi_fs_serial_tb;
+module usb_ulpi_fs_serial_tb #(
+  parameter bit Host = 1'b0
+);
   import usb_ulpi_pkg::*;
 
   localparam realtime RefPeriod = 100ns; // 10 MHz reference clock
   localparam int unsigned PollCycles = 300;
+  localparam string       TbName     = Host ? "usb_ulpi_fs_serial_tb (host)" :
+                                              "usb_ulpi_fs_serial_tb";
 
   logic clk_ref = 1'b0, rst_ref_n = 1'b0, en = 1'b0;
   always #(RefPeriod / 2) clk_ref = !clk_ref;
@@ -26,12 +36,17 @@ module usb_ulpi_fs_serial_tb;
   logic pullup_req = 1'b0, use_d_se0 = 1'b0, tx_d = 1'b0, tx_se0 = 1'b0;
   logic usb_dp = 1'b0, usb_dn = 1'b0, tx_oe = 1'b0;
   logic rx_dp, rx_dn, rx_d, sense;
+  logic vbus_power = 1'b0, vbus_fault;
   logic [7:0] debug;
 
   // PHY controls
   logic sess_valid = 1'b0, host_en = 1'b0, host_dp = 1'b0, host_dm = 1'b0;
   logic suppress_rxcmd = 1'b0, no_clock = 1'b0, clock_stop = 1'b0, force_int = 1'b0;
-  logic line_dp, line_dm, phy_serial;
+  logic line_dp, line_dm, phy_serial, cpen;
+  // Host role: VBUS follows CPEN, unless shorted (an overload) or held up (decaying after the
+  // supply is switched off).
+  logic vbus_short = 1'b0, vbus_hold = 1'b0, phy_sess_valid;
+  assign phy_sess_valid = Host ? ((cpen && !vbus_short) || vbus_hold) : sess_valid;
   int   abort_req = 0;
   int   phy_errors, phy_entries, phy_aborts, phy_rx_aborts, phy_rxcmds;
 
@@ -61,6 +76,7 @@ module usb_ulpi_fs_serial_tb;
   end
 
   usb_ulpi_fs_serial #(
+    .Host             (Host),
     .ResetRefCycles   (4),
     .TimeoutRefCycles (200),
     .DirTimeoutCycles (64),
@@ -79,6 +95,7 @@ module usb_ulpi_fs_serial_tb;
     .ulpi_nxt_i         (ulpi_nxt),
     .ulpi_stp_o         (ulpi_stp),
     .usb_dp_pullup_en_i (pullup_req),
+    .usb_vbus_power_i   (vbus_power),
     .usb_tx_use_d_se0_i (use_d_se0),
     .usb_tx_d_i         (tx_d),
     .usb_tx_se0_i       (tx_se0),
@@ -89,6 +106,7 @@ module usb_ulpi_fs_serial_tb;
     .usb_rx_dn_o        (rx_dn),
     .usb_rx_d_o         (rx_d),
     .usb_sense_o        (sense),
+    .usb_vbus_fault_o   (vbus_fault),
     .debug_o            (debug)
   );
 
@@ -103,7 +121,7 @@ module usb_ulpi_fs_serial_tb;
     .dir_o            (ulpi_dir),
     .nxt_o            (ulpi_nxt),
     .stp_i            (ulpi_stp),
-    .sess_valid_i     (sess_valid),
+    .sess_valid_i     (phy_sess_valid),
     .host_en_i        (host_en),
     .host_dp_i        (host_dp),
     .host_dm_i        (host_dm),
@@ -115,6 +133,7 @@ module usb_ulpi_fs_serial_tb;
     .line_dp_o        (line_dp),
     .line_dm_o        (line_dm),
     .serial_o         (phy_serial),
+    .cpen_o           (cpen),
     .aborts_o         (phy_aborts),
     .rx_aborts_o      (phy_rx_aborts),
     .rxcmds_o         (phy_rxcmds),
@@ -207,6 +226,24 @@ module usb_ulpi_fs_serial_tb;
     #1ns;
     check(resets == 2, "PHY reset again by the watchdog");
 
+    if (Host) begin
+      host_test();
+    end else begin
+      device_test();
+    end
+
+    cycles(10);
+    errors += phy_errors;
+    if (errors == 0) begin
+      $display("PASS: %s (%0d resets, %0d entries, %0d RX CMDs, %0d+%0d aborts)", TbName, resets,
+               phy_entries, phy_rxcmds, phy_aborts, phy_rx_aborts);
+    end else begin
+      $display("FAIL: %s, %0d errors", TbName, errors);
+    end
+    $finish;
+  end
+
+  task automatic device_test();
     // Setup
     wait_code(CodeSync, 2000, "link set up");
     check(debug[6], "debug: set up");
@@ -358,22 +395,130 @@ module usb_ulpi_fs_serial_tb;
       wait_code(CodeSerial, 2000, "serial mode again after the clock stopped");
       check(resets == r + 1, "one PHY reset for the stopped clock");
     end
+  endtask
 
-    cycles(10);
-    errors += phy_errors;
-    if (errors == 0) begin
-      $display("PASS: usb_ulpi_fs_serial_tb (%0d resets, %0d entries, %0d RX CMDs, %0d+%0d aborts)",
-               resets, phy_entries, phy_rxcmds, phy_aborts, phy_rx_aborts);
-    end else begin
-      $display("FAIL: usb_ulpi_fs_serial_tb, %0d errors", errors);
+  task automatic host_test();
+    int entries, r;
+
+    // Setup: the host's pulldowns, VBUS off, INT on SessValid falling only, and serial mode
+    // without waiting for VBUS.
+    wait_code(CodeSerial, 2000, "host: serial mode once set up");
+    check(debug[6], "host: debug: set up");
+    check(u_phy.regs_q[OTG_CTRL] == 8'h06, "host: OTG_CTRL pulldowns, VBUS off");
+    check(u_phy.regs_q[USB_INT_EN_RISE] == 8'h00, "host: USB_INT_EN_RISE none");
+    check(u_phy.regs_q[USB_INT_EN_FALL] == 8'h04, "host: USB_INT_EN_FALL SessValid");
+    check(u_phy.regs_q[IFC_CTRL] == 8'h09, "host: IFC_CTRL 6-pin serial");
+    check(u_phy.regs_q[FUNC_CTRL] == 8'h41, "host: FUNC_CTRL no pull-up");
+    check(!cpen && !vbus_fault, "host: CPEN low, no fault");
+    cycles(5);
+    check({rx_dp, rx_dn} == 2'b00, "host: nothing attached: SE0");
+
+    // The D+ pull-up input does nothing for a host.
+    entries    = phy_entries;
+    pullup_req = 1'b1;
+    cycles(100);
+    check(phy_entries == entries && u_phy.regs_q[FUNC_CTRL] == 8'h41,
+          "host: the pull-up request is ignored");
+    pullup_req = 1'b0;
+
+    // Port power on: out of serial mode, OTG_CTRL with DrvVbus and DrvVbusExternal, back in.
+    vbus_power = 1'b1;
+    wait_reg(OTG_CTRL, 8'h66, 200, "host: OTG_CTRL VBUS on");
+    wait_code(CodeSerial, 200, "host: serial again after power on");
+    check(cpen, "host: CPEN high");
+    cycles(20);
+    check(!vbus_fault, "host: no fault with VBUS up");
+
+    // A full-speed device attaches: J from its pull-up, which the host controller sees.
+    {host_dp, host_dm} = 2'b10;
+    host_en = 1'b1;
+    cycles(5);
+    check(rx_dp && !rx_dn && rx_d, "host: device attached: J");
+    for (int i = 0; i < 32; i++) begin
+      {host_dp, host_dm} = (i % 5 == 4) ? 2'b00 : ((i % 2 == 1) ? 2'b10 : 2'b01);
+      #83ns;
+      check({rx_dp, rx_dn} == {host_dp, host_dm}, "host: the controller follows the device");
     end
-    $finish;
-  end
+    {host_dp, host_dm} = 2'b10;
+    host_en = 1'b0;
+
+    // Host transmit, D+/D- encoding.
+    use_d_se0 = 1'b0;
+    tx_oe     = 1'b1;
+    {usb_dp, usb_dn} = 2'b10; #20ns check({line_dp, line_dm} == 2'b10, "host: dp/dn: J");
+    {usb_dp, usb_dn} = 2'b01; #20ns check({line_dp, line_dm} == 2'b01, "host: dp/dn: K");
+    {usb_dp, usb_dn} = 2'b00; #20ns check({line_dp, line_dm} == 2'b00, "host: dp/dn: SE0");
+
+    // A power change waits for the end of the transmit.
+    vbus_power = 1'b0;
+    cycles(100);
+    check(debug[2:0] == CodeSerial && !ulpi_stp, "host: no exit while transmitting");
+    tx_oe = 1'b0;
+    wait_reg(OTG_CTRL, 8'h06, 200, "host: OTG_CTRL VBUS off after the transmit");
+    wait_code(CodeSerial, 200, "host: serial again after power off");
+    check(!cpen, "host: CPEN low");
+
+    // VBUS lost with the port powered (an overload): INT, a fault, and serial mode kept.
+    vbus_power = 1'b1;
+    wait_reg(OTG_CTRL, 8'h66, 200, "host: OTG_CTRL VBUS on again");
+    wait_code(CodeSerial, 200, "host: serial again");
+    cycles(20);
+    entries    = phy_entries;
+    vbus_short = 1'b1;
+    cycles(20);
+    check(vbus_fault, "host: VBUS fault reported");
+    cycles(200);
+    check(vbus_fault && phy_entries == entries && debug[2:0] == CodeSerial,
+          "host: fault held, still in serial mode");
+
+    // Software switches the port power off: the fault clears.
+    vbus_power = 1'b0;
+    wait_reg(OTG_CTRL, 8'h06, 200, "host: OTG_CTRL VBUS off after the fault");
+    wait_code(CodeSerial, 200, "host: serial again after the fault");
+    cycles(20);
+    check(!vbus_fault, "host: fault cleared with the power off");
+    vbus_short = 1'b0;
+
+    // VBUS decays only after the link is back in serial mode with the power off: that INT is
+    // not a fault, and switching the power on again clears it.
+    vbus_power = 1'b1;
+    wait_reg(OTG_CTRL, 8'h66, 200, "host: OTG_CTRL VBUS on (decay test)");
+    wait_code(CodeSerial, 200, "host: serial (decay test)");
+    cycles(20);
+    vbus_hold  = 1'b1;
+    vbus_power = 1'b0;
+    wait_reg(OTG_CTRL, 8'h06, 200, "host: OTG_CTRL VBUS off (decay test)");
+    wait_code(CodeSerial, 200, "host: serial with VBUS still up");
+    cycles(20);
+    entries   = phy_entries;
+    vbus_hold = 1'b0;
+    cycles(50);
+    check(!vbus_fault && phy_entries == entries && debug[2:0] == CodeSerial,
+          "host: VBUS falling with the power off is not a fault");
+    vbus_power = 1'b1;
+    wait_reg(OTG_CTRL, 8'h66, 200, "host: OTG_CTRL VBUS on after the decay");
+    wait_code(CodeSerial, 200, "host: serial after the decay");
+    cycles(50);
+    check(!vbus_fault, "host: no fault after powering on again");
+
+    // The PHY's clock stops: the watchdog resets the PHY, and the link sets it up with the port
+    // power on again.
+    r          = resets;
+    clock_stop = 1'b1;
+    wait (!ulpi_rst_n);
+    clock_stop = 1'b0;
+    wait (ulpi_rst_n);
+    wait_reg(OTG_CTRL, 8'h66, 4000, "host: port power restored after the PHY reset");
+    wait_code(CodeSerial, 400, "host: serial mode again after the clock stopped");
+    check(resets == r + 1, "host: one PHY reset for the stopped clock");
+    cycles(50);
+    check(!vbus_fault && cpen, "host: no fault, CPEN high after the PHY reset");
+  endtask
 
   // Overall timeout
   initial begin
     #5ms;
-    $display("FAIL: usb_ulpi_fs_serial_tb timed out");
+    $display("FAIL: %s timed out", TbName);
     $finish;
   end
 

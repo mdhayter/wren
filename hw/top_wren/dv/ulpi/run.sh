@@ -5,6 +5,7 @@
 #
 # Build and run the usb_ulpi_fs_serial test with Verilator (--binary --timing).
 #   hw/top_wren/dv/ulpi/run.sh [build-dir]
+# It runs the test twice: in the device role and in the host role (Host=1).
 # Needs the Pavona checkout at ../pavona (as for the rest of Wren), its Python venv, and the
 # Verilator that Pavona's Bazel build makes (bazel build @pavona_pavona//hw:verilator_real
 # or any Verilator simulation, once).
@@ -13,7 +14,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 wren=$(cd "$here/../../../.." && pwd)
 pavona=$(cd "$wren/../pavona" && pwd)
 build=${1:-$wren/build/ulpi-tb}
-ob=$(cd "$pavona" && ./bazelisk.sh info output_base 2>/dev/null)
+# PAVONA_OUTPUT_BASE skips asking Bazel (which waits while another Bazel command runs).
+ob=${PAVONA_OUTPUT_BASE:-$(cd "$pavona" && ./bazelisk.sh info output_base 2>/dev/null)}
 vdir=third_party/verilator/copy_build_verilator/build_verilator
 V=$(ls -d "$ob"/execroot/_main/bazel-out/k8-opt-exec-*/bin/$vdir | head -1)
 # That Verilator names Bazel's compiler wrapper by a path relative to Bazel's execroot; use the
@@ -28,9 +30,12 @@ mkdir -p "$build"
   --setup --target=sim lowrisc:dv:usb_ulpi_fs_serial_tb) > "$build/setup.log" 2>&1
 vc=$(ls "$build"/fusesoc/*/sim-verilator/*.vc)
 cd "$(dirname "$vc")"
-verilator --binary --timing -j 0 -f "$vc" \
-  -MAKEFLAGS "CXX=$cxx LINK=$cxx AR=$llvm/llvm-ar" -Wno-fatal --top-module usb_ulpi_fs_serial_tb \
-  -Mdir "$build/obj" > "$build/build.log" 2>&1 || {
-  tail -40 "$build/build.log"; exit 1; }
-"$build/obj/Vusb_ulpi_fs_serial_tb" | tee "$build/run.log"
-grep -q '^PASS' "$build/run.log"
+for role in device host; do
+  host=$([[ $role == host ]] && echo 1 || echo 0)
+  verilator --binary --timing -j 0 -f "$vc" -GHost=$host \
+    -MAKEFLAGS "CXX=$cxx LINK=$cxx AR=$llvm/llvm-ar" -Wno-fatal --top-module usb_ulpi_fs_serial_tb \
+    -Mdir "$build/obj-$role" > "$build/build-$role.log" 2>&1 || {
+    tail -40 "$build/build-$role.log"; exit 1; }
+  "$build/obj-$role/Vusb_ulpi_fs_serial_tb" | tee "$build/run-$role.log"
+  grep -q '^PASS' "$build/run-$role.log"
+done

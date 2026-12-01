@@ -53,9 +53,16 @@ package usb_ulpi_pkg;
   parameter int unsigned IFC_CTRL_AUTORESUME          = 4;
 
   // OTG_CTRL
-  parameter int unsigned OTG_CTRL_IDPULLUP   = 0;
-  parameter int unsigned OTG_CTRL_DPPULLDOWN = 1;
-  parameter int unsigned OTG_CTRL_DMPULLDOWN = 2;
+  parameter int unsigned OTG_CTRL_IDPULLUP                 = 0;
+  parameter int unsigned OTG_CTRL_DPPULLDOWN               = 1;
+  parameter int unsigned OTG_CTRL_DMPULLDOWN               = 2;
+  parameter int unsigned OTG_CTRL_DISCHRGVBUS              = 3;
+  parameter int unsigned OTG_CTRL_CHRGVBUS                 = 4;
+  // CPEN (the external 5 V VBUS supply's enable) is high only with both DrvVbus and
+  // DrvVbusExternal set (TUSB1210 SLLSE09J section 7.5.11).
+  parameter int unsigned OTG_CTRL_DRVVBUS                  = 5;
+  parameter int unsigned OTG_CTRL_DRVVBUSEXTERNAL          = 6;
+  parameter int unsigned OTG_CTRL_USEEXTERNALVBUSINDICATOR = 7;
 
   // USB_INT_EN_RISE, USB_INT_EN_FALL, USB_INT_STS and USB_INT_LATCH
   parameter int unsigned USB_INT_HOSTDISCONNECT = 0;

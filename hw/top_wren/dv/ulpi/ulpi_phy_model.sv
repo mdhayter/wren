@@ -18,8 +18,10 @@
 //   cycle the latch is read goes in the read data instead).
 // - 6-pin FS/LS serial mode (TUSB1210 Table 7-3), entered by writing IFC_CTRL bit 0 and left on
 //   STP with the clock running (ULPI Figures 52 and 54); INT on an enabled event in serial mode.
-// - A simple USB line: the device's transmitter, a host driving the line, and the D+ pull-up
-//   set by TermSelect.
+// - A simple USB line: the link's transmitter, the other end driving the line (a host, or for
+//   a link in the host role a device, idle J from its pull-up), and the D+ pull-up set by
+//   TermSelect. The line is SE0 when nothing drives it or pulls it up (the host's pulldowns).
+// - CPEN, high with OTG_CTRL DrvVbus and DrvVbusExternal both set (TUSB1210 7.5.11).
 // Not modelled: USB packets in synchronous mode (the PHY's receiver passing host packets to the
 // link), the FUNC_CTRL Reset bit, low power mode, extended registers, ID and carkit. VBUS has a
 // single threshold: SessValid and VbusValid change together, SessEnd is their inverse.
@@ -59,6 +61,7 @@ module ulpi_phy_model
   output logic       line_dp_o,
   output logic       line_dm_o,
   output logic       serial_o,
+  output logic       cpen_o,           // the external VBUS supply's enable
   output int         aborts_o,         // TX CMDs aborted as the test asked
   output int         rx_aborts_o,      // TX CMDs aborted by a real RX CMD
   output int         rxcmds_o,         // RX CMDs sent
@@ -130,6 +133,8 @@ module ulpi_phy_model
   assign dir_o     = dir_q;
   assign nxt_o     = nxt_q;
   assign serial_o  = serial_q;
+  assign cpen_o    = regs_q[OTG_CTRL][OTG_CTRL_DRVVBUS] &&
+                     regs_q[OTG_CTRL][OTG_CTRL_DRVVBUSEXTERNAL];
   assign aborts_o    = aborts_q;
   assign rx_aborts_o = rx_aborts_q;
   assign rxcmds_o    = rxcmds_q;

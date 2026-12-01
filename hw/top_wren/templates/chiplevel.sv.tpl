@@ -427,6 +427,7 @@ module chip_${top["name"]}_${target["name"]} #(
     .ulpi_nxt_i         (ULPI_NXT),
     .ulpi_stp_o         (ULPI_STP),
     .usb_dp_pullup_en_i (usb_dp_pullup_en),
+    .usb_vbus_power_i   (1'b0),
     .usb_tx_use_d_se0_i (usb_tx_use_d_se0),
     .usb_tx_d_i         (usb_tx_d),
     .usb_tx_se0_i       (usb_tx_se0),
@@ -437,6 +438,7 @@ module chip_${top["name"]}_${target["name"]} #(
     .usb_rx_dn_o        (usb_phy_rx_dn),
     .usb_rx_d_o         (usb_phy_rx_d),
     .usb_sense_o        (usb_phy_sense),
+    .usb_vbus_fault_o   (),
     .debug_o            (usb_phy_debug)
   );
 

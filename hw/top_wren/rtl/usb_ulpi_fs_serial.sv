@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Connect usbdev's full-speed signals to a ULPI PHY (TI TUSB1210) through the PHY's 6-pin FS/LS
-// serial mode (ULPI 1.1 section 3.10).
+// serial mode (ULPI 1.1 section 3.10). With Host set, the same for a USB host controller's root
+// port (an OHCI's D+/D- in place of usbdev's).
 //
 // A small ULPI link in the PHY's 60 MHz clock domain sets the PHY up for a full-speed device
 // (no D+/D- pulldowns, VBUS interrupts on SessValid only), follows VBUS, and enters serial mode
@@ -15,6 +16,14 @@
 // pull-up (a FUNC_CTRL write) and when INT reports a VBUS change. Outside serial mode usbdev
 // sees SE0 on its receive inputs. While VBUS is absent the link stays in synchronous mode and
 // follows VBUS from the PHY's RX CMD bytes, with a status read every PollCycles as a backstop.
+//
+// In the host role (Host = 1) the PHY is set up with the host's D+/D- pulldowns and no D+
+// pull-up, and the link enters serial mode as soon as it is set up: a device's connect and
+// disconnect show on RX_DP/RX_DM, which the host controller reads. usb_vbus_power_i (the host's
+// port power) takes the place of the pull-up: a change leaves serial mode to write OTG_CTRL
+// DrvVbus and DrvVbusExternal, which switch the board's VBUS supply through CPEN. INT is enabled
+// only for SessValid falling, and is not a reason to leave serial mode: with VBUS on, it means
+// VBUS was lost (an overload), shown on usb_vbus_fault_o until the port power is switched off.
 //
 // RESETB and a watchdog run on a free-running reference clock, since the PHY's clock only starts
 // after reset: if the link isn't set up within TimeoutRefCycles, or the PHY's clock stops for
@@ -28,6 +37,8 @@
 module usb_ulpi_fs_serial
   import usb_ulpi_pkg::*;
 #(
+  // Role: 0 device (usbdev), 1 host (a host controller's root port); static
+  parameter bit          Host             = 1'b0,
   // RESETB low time, in clk_ref_i cycles (the TUSB1210 needs at least 200 ns)
   parameter int unsigned ResetRefCycles   = 16,
   // Time from RESETB high (or from an error) to a PHY reset, in clk_ref_i cycles, unless the
@@ -58,8 +69,9 @@ module usb_ulpi_fs_serial
   input  logic       ulpi_nxt_i,
   output logic       ulpi_stp_o,
 
-  // usbdev, asynchronous to both clocks
-  input  logic       usb_dp_pullup_en_i, // D+ pull-up request
+  // usbdev (or, with Host, the host controller), asynchronous to both clocks
+  input  logic       usb_dp_pullup_en_i, // D+ pull-up request (device only)
+  input  logic       usb_vbus_power_i,   // port power, VBUS on (host only)
   input  logic       usb_tx_use_d_se0_i, // usbdev's phy_config.tx_use_d_se0
   input  logic       usb_tx_d_i,         // usbdev usb_tx_d_o
   input  logic       usb_tx_se0_i,       // usbdev usb_tx_se0_o
@@ -70,9 +82,10 @@ module usb_ulpi_fs_serial
   output logic       usb_rx_dn_o,        // to usbdev cio_usb_dn_i
   output logic       usb_rx_d_o,         // to usbdev usb_rx_d_i
   output logic       usb_sense_o,        // VBUS present (SessValid)
+  output logic       usb_vbus_fault_o,   // VBUS lost with the port powered (host only)
 
   // Status for LEDs, in the ulpi_clk_i domain: [7] clock alive, [6] set up, [5] VBUS,
-  // [4] pull-up on, [3] serial mode, [2:0] link state
+  // [4] pull-up on (host: port power on), [3] serial mode, [2:0] link state
   output logic [7:0] debug_o
 );
 
@@ -84,8 +97,16 @@ module usb_ulpi_fs_serial
       FUNC_CTRL_PULLUP_OFF | 8'(1 << FUNC_CTRL_TERMSELECT);
   // OTG_CTRL: D+/D- pulldowns off, no VBUS drive, charge or discharge, no ID sampling
   localparam logic [7:0] OTG_CTRL_DEVICE      = 8'h00;
-  // USB_INT_EN_RISE/FALL: SessValid only
+  // OTG_CTRL, host: D+/D- pulldowns; with port power, the external VBUS supply on (CPEN)
+  localparam logic [7:0] OTG_CTRL_HOST_OFF    =
+      8'(1 << OTG_CTRL_DPPULLDOWN) | 8'(1 << OTG_CTRL_DMPULLDOWN);
+  localparam logic [7:0] OTG_CTRL_HOST_ON     =
+      OTG_CTRL_HOST_OFF | 8'(1 << OTG_CTRL_DRVVBUS) | 8'(1 << OTG_CTRL_DRVVBUSEXTERNAL);
+  // USB_INT_EN_RISE/FALL: SessValid only; a host only for SessValid falling
   localparam logic [7:0] INT_EN_SESS_VALID    = 8'(1 << USB_INT_SESSVALID);
+  localparam logic [7:0] INT_EN_RISE          = Host ? 8'h00 : INT_EN_SESS_VALID;
+  // The register a pull-up (device) or port power (host) change is written to, and its values
+  localparam logic [5:0] CTL_REG              = Host ? OTG_CTRL : FUNC_CTRL;
   // IFC_CTRL: ClockSuspendM (keep the clock in serial mode), then also FsLsSerialMode_6pin.
   // AutoResume is cleared: only a host uses it.
   localparam logic [7:0] IFC_CTRL_CLOCK       = 8'(1 << IFC_CTRL_CLOCKSUSPENDM);
@@ -168,13 +189,15 @@ module usb_ulpi_fs_serial
     .scanmode_i  (prim_mubi_pkg::MuBi4False)
   );
 
+  // pullup_req: the D+ pull-up for a device, the port power for a host
   logic pullup_req, tx_active, int_level;
   prim_flop_2sync #(
     .Width (3)
   ) u_async_sync (
     .clk_i  (ulpi_clk_i),
     .rst_ni (rst_ulpi_n),
-    .d_i    ({usb_dp_pullup_en_i, usb_tx_oe_i, ulpi_data_i[SERIAL_INT]}),
+    .d_i    ({Host ? usb_vbus_power_i : usb_dp_pullup_en_i, usb_tx_oe_i,
+              ulpi_data_i[SERIAL_INT]}),
     .q_o    ({pullup_req, tx_active, int_level})
   );
 
@@ -292,14 +315,14 @@ module usb_ulpi_fs_serial
   typedef enum logic [3:0] {
     StWaitPhy,   // wait for the PHY to give up the bus after reset
     StRelease,   // release STP
-    StWrOtg,     // device role: pulldowns off
+    StWrOtg,     // device role: pulldowns off; host: pulldowns on, VBUS off
     StWrIntRise, // interrupts: SessValid only
     StWrIntFall,
     StWrIfcClk,  // keep the clock running in serial mode
     StRdSts,     // read SessValid
     StRdLatch,   // read (and so clear) the interrupt latch
     StSync,      // synchronous mode: pull-up changes, VBUS from RX CMDs, polling
-    StWrFunc,    // set the D+ pull-up
+    StWrFunc,    // set the D+ pull-up (host: the port power)
     StWrIfcSer,  // enter serial mode
     StEnter,     // wait for DIR to rise
     StSerial,    // serial mode
@@ -318,6 +341,7 @@ module usb_ulpi_fs_serial
   logic                  exit_int_d, exit_int_q;     // last exit was for INT
   logic                  int_armed_d, int_armed_q;
   logic                  ready_d, ready_q;
+  logic                  fault_d, fault_q;           // host: VBUS lost with power on
   logic [DIR_CNT_W-1:0]  dir_cnt_d, dir_cnt_q;
   logic [POLL_CNT_W-1:0] poll_cnt_d, poll_cnt_q;
   logic                  rxcmd_valid;
@@ -339,6 +363,7 @@ module usb_ulpi_fs_serial
     exit_int_d     = exit_int_q;
     int_armed_d    = int_armed_q;
     ready_d        = ready_q;
+    fault_d        = fault_q;
     dir_cnt_d      = '0;
     poll_cnt_d     = poll_cnt_q;
     acc_req        = 1'b0;
@@ -365,13 +390,13 @@ module usb_ulpi_fs_serial
       StWrOtg: begin
         acc_req   = 1'b1;
         acc_addr  = OTG_CTRL;
-        acc_wdata = OTG_CTRL_DEVICE;
+        acc_wdata = Host ? OTG_CTRL_HOST_OFF : OTG_CTRL_DEVICE;
         if (acc_done) state_d = StWrIntRise;
       end
       StWrIntRise: begin
         acc_req   = 1'b1;
         acc_addr  = USB_INT_EN_RISE;
-        acc_wdata = INT_EN_SESS_VALID;
+        acc_wdata = INT_EN_RISE;
         if (acc_done) state_d = StWrIntFall;
       end
       StWrIntFall: begin
@@ -413,7 +438,8 @@ module usb_ulpi_fs_serial
         if (pullup_req != pullup_q) begin
           func_val_d = pullup_req;
           state_d    = StWrFunc;
-        end else if (sess_q) begin
+        end else if (Host || sess_q) begin
+          // A device waits for VBUS; a host goes to serial mode, where connects show.
           state_d = StWrIfcSer;
         end else if (poll_cnt_q == POLL_CNT_W'(PollCycles - 1)) begin
           state_d = StRdSts;
@@ -423,15 +449,19 @@ module usb_ulpi_fs_serial
       end
       StWrFunc: begin
         acc_req   = 1'b1;
-        acc_addr  = FUNC_CTRL;
-        acc_wdata = func_val_q ? FUNC_CTRL_PULLUP_ON : FUNC_CTRL_PULLUP_OFF;
+        acc_addr  = CTL_REG;
+        if (Host) begin
+          acc_wdata = func_val_q ? OTG_CTRL_HOST_ON : OTG_CTRL_HOST_OFF;
+        end else begin
+          acc_wdata = func_val_q ? FUNC_CTRL_PULLUP_ON : FUNC_CTRL_PULLUP_OFF;
+        end
         if (acc_done) begin
           pullup_d = func_val_q;
           state_d  = StSync;
         end
       end
       StWrIfcSer: begin
-        if (!sess_q && acc_state_q == AccIdle) begin
+        if (!Host && !sess_q && acc_state_q == AccIdle) begin
           // VBUS went away (by RX CMD) before the write started.
           state_d = StSync;
         end else begin
@@ -465,15 +495,20 @@ module usb_ulpi_fs_serial
           if (!int_level) begin
             int_armed_d = 1'b1;
           end
+          // A host stays in serial mode on INT: with the port powered it is a VBUS fault, held
+          // until the power is switched off (the INT latch is cleared on the way).
+          if (Host) begin
+            fault_d = int_level && pullup_q;
+          end
         end
         // Leave only between transmissions.
         if (dir_cnt_q == DIR_CNT_W'(SETTLE_CYCLES) && !tx_active &&
-            ((int_level && int_armed_q) || (pullup_req != pullup_q))) begin
+            ((!Host && int_level && int_armed_q) || (pullup_req != pullup_q))) begin
           // Only an exit for INT disarms it (StRdLatch re-arms it unless the INT was spurious);
           // after a pull-up change INT stays armed, so a VBUS loss straight after re-entry
           // isn't missed.
-          exit_int_d    = int_level && int_armed_q;
-          int_armed_d   = int_armed_q && !(int_level && int_armed_q);
+          exit_int_d    = !Host && int_level && int_armed_q;
+          int_armed_d   = int_armed_q && !exit_int_d;
           serial_live_d = 1'b0;
           stp_d         = 1'b1;
           state_d       = StExit;
@@ -502,6 +537,7 @@ module usb_ulpi_fs_serial
         serial_live_d  = 1'b0;
         sess_d         = 1'b0;
         ready_d        = 1'b0;
+        fault_d        = 1'b0;
       end
       default: state_d = StError;
     endcase
@@ -527,6 +563,7 @@ module usb_ulpi_fs_serial
       exit_int_q     <= 1'b0;
       int_armed_q    <= 1'b0;
       ready_q        <= 1'b0;
+      fault_q        <= 1'b0;
       dir_cnt_q      <= '0;
       poll_cnt_q     <= '0;
     end else begin
@@ -544,6 +581,7 @@ module usb_ulpi_fs_serial
       exit_int_q     <= exit_int_d;
       int_armed_q    <= int_armed_d;
       ready_q        <= ready_d;
+      fault_q        <= fault_d;
       dir_cnt_q      <= dir_cnt_d;
       poll_cnt_q     <= poll_cnt_d;
     end
@@ -589,11 +627,12 @@ module usb_ulpi_fs_serial
   assign ulpi_data_oe_o = serial_drive_q ? 8'b0000_0111 : {8{sync_oe}};
   assign ulpi_stp_o     = stp_q;
 
-  // usbdev sees the PHY's receivers in serial mode, SE0 otherwise.
-  assign usb_rx_dp_o = serial_live_q && ulpi_data_i[SERIAL_RX_DP];
-  assign usb_rx_dn_o = serial_live_q && ulpi_data_i[SERIAL_RX_DM];
-  assign usb_rx_d_o  = serial_live_q && ulpi_data_i[SERIAL_RX_RCV];
-  assign usb_sense_o = sess_q;
+  // usbdev (or the host controller) sees the PHY's receivers in serial mode, SE0 otherwise.
+  assign usb_rx_dp_o      = serial_live_q && ulpi_data_i[SERIAL_RX_DP];
+  assign usb_rx_dn_o      = serial_live_q && ulpi_data_i[SERIAL_RX_DM];
+  assign usb_rx_d_o       = serial_live_q && ulpi_data_i[SERIAL_RX_RCV];
+  assign usb_sense_o      = sess_q;
+  assign usb_vbus_fault_o = fault_q;
 
   // Status
   logic [AliveBit:0] alive_cnt_q;
@@ -627,5 +666,9 @@ module usb_ulpi_fs_serial
   `ASSERT_KNOWN(StpKnown_A, ulpi_stp_o, ulpi_clk_i, !rst_ulpi_n)
   `ASSERT_KNOWN(DataOeKnown_A, ulpi_data_oe_o, ulpi_clk_i, !rst_ulpi_n)
   `ASSERT_KNOWN(SenseKnown_A, usb_sense_o, ulpi_clk_i, !rst_ulpi_n)
+  `ASSERT_KNOWN(VbusFaultKnown_A, usb_vbus_fault_o, ulpi_clk_i, !rst_ulpi_n)
+  // A host leaves serial mode only to change the port power (or by a PHY reset).
+  `ASSERT(HostExitOnlyForPower_A, Host && state_q == StSerial && state_d == StExit |->
+          pullup_req != pullup_q, ulpi_clk_i, !rst_ulpi_n)
 
 endmodule : usb_ulpi_fs_serial
