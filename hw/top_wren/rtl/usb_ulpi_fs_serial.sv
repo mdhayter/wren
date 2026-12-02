@@ -322,7 +322,7 @@ module usb_ulpi_fs_serial
     StRdSts,     // read SessValid
     StRdLatch,   // read (and so clear) the interrupt latch
     StSync,      // synchronous mode: pull-up changes, VBUS from RX CMDs, polling
-    StWrFunc,    // set the D+ pull-up (host: the port power)
+    StWrCtl,     // CTL_REG: the D+ pull-up (device) or the port power (host)
     StWrIfcSer,  // enter serial mode
     StEnter,     // wait for DIR to rise
     StSerial,    // serial mode
@@ -337,7 +337,7 @@ module usb_ulpi_fs_serial
   logic                  serial_live_d, serial_live_q;   // DATA0-2 and DATA4-6 are usbdev's
   logic                  sess_d, sess_q;
   logic                  pullup_d, pullup_q;         // pull-up as written to the PHY
-  logic                  func_val_d, func_val_q;     // pull-up being written
+  logic                  ctl_val_d, ctl_val_q;       // pull-up (host: port power) being written
   logic                  exit_int_d, exit_int_q;     // last exit was for INT
   logic                  int_armed_d, int_armed_q;
   logic                  ready_d, ready_q;
@@ -359,7 +359,7 @@ module usb_ulpi_fs_serial
     serial_live_d  = serial_live_q;
     sess_d         = sess_q;
     pullup_d       = pullup_q;
-    func_val_d     = func_val_q;
+    ctl_val_d      = ctl_val_q;
     exit_int_d     = exit_int_q;
     int_armed_d    = int_armed_q;
     ready_d        = ready_q;
@@ -436,8 +436,8 @@ module usb_ulpi_fs_serial
       end
       StSync: begin
         if (pullup_req != pullup_q) begin
-          func_val_d = pullup_req;
-          state_d    = StWrFunc;
+          ctl_val_d = pullup_req;
+          state_d   = StWrCtl;
         end else if (Host || sess_q) begin
           // A device waits for VBUS; a host goes to serial mode, where connects show.
           state_d = StWrIfcSer;
@@ -447,16 +447,20 @@ module usb_ulpi_fs_serial
           poll_cnt_d = poll_cnt_q + 1'b1;
         end
       end
-      StWrFunc: begin
+      StWrCtl: begin
         acc_req   = 1'b1;
         acc_addr  = CTL_REG;
         if (Host) begin
-          acc_wdata = func_val_q ? OTG_CTRL_HOST_ON : OTG_CTRL_HOST_OFF;
+          acc_wdata = ctl_val_q ? OTG_CTRL_HOST_ON : OTG_CTRL_HOST_OFF;
         end else begin
-          acc_wdata = func_val_q ? FUNC_CTRL_PULLUP_ON : FUNC_CTRL_PULLUP_OFF;
+          acc_wdata = ctl_val_q ? FUNC_CTRL_PULLUP_ON : FUNC_CTRL_PULLUP_OFF;
         end
         if (acc_done) begin
-          pullup_d = func_val_q;
+          pullup_d = ctl_val_q;
+          // Host: the port power is off, so the fault is over.
+          if (!ctl_val_q) begin
+            fault_d = 1'b0;
+          end
           state_d  = StSync;
         end
       end
@@ -496,9 +500,10 @@ module usb_ulpi_fs_serial
             int_armed_d = 1'b1;
           end
           // A host stays in serial mode on INT: with the port powered it is a VBUS fault, held
-          // until the power is switched off (the INT latch is cleared on the way).
+          // here until the power is switched off. Neither the TUSB1210 datasheet nor ULPI 1.1
+          // (3.6, 3.10) says INT stays high until the latch is cleared, so don't rely on it.
           if (Host) begin
-            fault_d = int_level && pullup_q;
+            fault_d = pullup_q && (fault_q || int_level);
           end
         end
         // Leave only between transmissions.
@@ -559,7 +564,7 @@ module usb_ulpi_fs_serial
       serial_live_q  <= 1'b0;
       sess_q         <= 1'b0;
       pullup_q       <= 1'b0;
-      func_val_q     <= 1'b0;
+      ctl_val_q     <= 1'b0;
       exit_int_q     <= 1'b0;
       int_armed_q    <= 1'b0;
       ready_q        <= 1'b0;
@@ -577,7 +582,7 @@ module usb_ulpi_fs_serial
       serial_live_q  <= serial_live_d;
       sess_q         <= sess_d;
       pullup_q       <= pullup_d;
-      func_val_q     <= func_val_d;
+      ctl_val_q     <= ctl_val_d;
       exit_int_q     <= exit_int_d;
       int_armed_q    <= int_armed_d;
       ready_q        <= ready_d;
@@ -650,7 +655,7 @@ module usb_ulpi_fs_serial
       StWaitPhy, StRelease:                          state_code = 3'd0;
       StWrOtg, StWrIntRise, StWrIntFall, StWrIfcClk: state_code = 3'd1;
       StRdSts, StRdLatch:                            state_code = 3'd2;
-      StSync, StWrFunc:                              state_code = 3'd3;
+      StSync, StWrCtl:                              state_code = 3'd3;
       StWrIfcSer, StEnter:                           state_code = 3'd4;
       StSerial:                                      state_code = 3'd5;
       StExit:                                        state_code = 3'd6;

@@ -10,9 +10,9 @@
 //
 // With Host set, the host role instead: setup with the pulldowns and straight into serial mode,
 // a device's connect, the host's transmit, port power on and off (CPEN, waiting for the end of a
-// transmit), a VBUS fault (INT with the port powered) reported without leaving serial mode and
-// cleared by switching the power off, INT after the power is off not taken as a fault, and the
-// PHY reset by the watchdog with the port power restored after it.
+// transmit), a VBUS fault (INT with the port powered, also as a short pulse) reported without
+// leaving serial mode and cleared by switching the power off, INT after the power is off not
+// taken as a fault, and the PHY reset by the watchdog with the port power restored after it.
 
 `timescale 1ns / 1ps
 
@@ -478,6 +478,24 @@ module usb_ulpi_fs_serial_tb #(
     cycles(20);
     check(!vbus_fault, "host: fault cleared with the power off");
     vbus_short = 1'b0;
+
+    // A PHY whose INT is only a pulse: the fault is still held until the power is switched off.
+    vbus_power = 1'b1;
+    wait_reg(OTG_CTRL, 8'h66, 200, "host: OTG_CTRL VBUS on (INT pulse)");
+    wait_code(CodeSerial, 200, "host: serial (INT pulse)");
+    cycles(20);
+    entries   = phy_entries;
+    force_int = 1'b1;
+    cycles(10);
+    force_int = 1'b0;
+    cycles(200);
+    check(vbus_fault && phy_entries == entries && debug[2:0] == CodeSerial,
+          "host: fault held after INT drops");
+    vbus_power = 1'b0;
+    wait_reg(OTG_CTRL, 8'h06, 200, "host: OTG_CTRL VBUS off (INT pulse)");
+    wait_code(CodeSerial, 200, "host: serial after the INT pulse");
+    cycles(20);
+    check(!vbus_fault, "host: INT-pulse fault cleared with the power off");
 
     // VBUS decays only after the link is back in serial mode with the power off: that INT is
     // not a fault, and switching the power on again clears it.
