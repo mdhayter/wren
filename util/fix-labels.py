@@ -10,7 +10,8 @@ repository (pavona_wren), so:
 - in .bzl files, a load() outside hw/top_wren becomes "@pavona_pavona//...", and a string label
   becomes "@pavona_pavona//..." or, for one inside hw/top_wren, str(Label("//hw/top_wren/...")),
   since Pavona's rules resolve these strings in their own repository.
-Labels inside hw/top_wren, "//visibility:..." and select()'s "//conditions:default" stay as they
+Labels inside hw/top_wren or in the package hw/vendor (Wren's vendored code, hw/vendor/BUILD;
+not its subdirectories), "//visibility:..." and select()'s "//conditions:default" stay as they
 are. Idempotent; symlinks (files shared with the Pavona checkout) are left alone.
 """
 import re
@@ -18,6 +19,8 @@ import sys
 from pathlib import Path
 
 OWN = "hw/top_wren"
+# Wren's hw/vendor/BUILD (labels "//hw/vendor:..."); Pavona has no package there.
+OWN_PACKAGES = ("hw/vendor",)
 PAVONA = "@pavona_pavona//"
 
 # A label string "//pkg..." not already qualified with a repository.
@@ -27,6 +30,8 @@ STR_LABEL = re.compile(r'(?<!Label\()"//([^"]*)"')
 
 
 def own(path: str) -> bool:
+    if any(path == p or path.startswith(p + ":") for p in OWN_PACKAGES):
+        return True
     return path == OWN or path.startswith(OWN + "/") or path.startswith(OWN + ":")
 
 

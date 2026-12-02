@@ -10,3 +10,6 @@ bazel-*
 # Hand-written, inside a generated directory.
 !/hw/top_wren/sw/autogen/chip/
 !/hw/top_wren/sw/autogen/chip/BUILD
+
+# Local build output of scripts such as hw/vendor/usb_ulpi_fs_serial/dv/run.sh
+/build/

@@ -1,0 +1,30 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+name: "lowrisc:dv:usb_ulpi_fs_serial_tb"
+description: "Test of usb_ulpi_fs_serial against a ULPI PHY model (run.sh)"
+filesets:
+  files_dv:
+    depend:
+      - lowrisc:ip:usb_ulpi_fs_serial
+      - lowrisc:prim_generic:all
+    files:
+      - ulpi_tusb1210_model_pkg.sv
+      - ulpi_phy_model.sv
+      - usb_ulpi_fs_serial_tb.sv
+    file_type: systemVerilogSource
+
+targets:
+  default: &default_target
+    filesets:
+      - files_dv
+    toplevel: usb_ulpi_fs_serial_tb
+  # run.sh uses this target's file list (verilator --binary --timing).
+  sim:
+    <<: *default_target
+    default_tool: verilator
+    tools:
+      verilator:
+        mode: lint-only

@@ -1,0 +1,17 @@
+// Copyright Mark Hayter.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+{
+  name: "usb_ulpi_fs_serial",
+  target_dir: "usb_ulpi_fs_serial",
+
+  upstream: {
+    url: "https://github.com/mdhayter/usb-ulpi-fs-serial.git",
+    rev: "main",
+  },
+
+  mapping: [
+    {from: "hw/ip/usb_ulpi_fs_serial", to: "."},
+    {from: "LICENSE",                  to: "LICENSE"},
+  ],
+}
