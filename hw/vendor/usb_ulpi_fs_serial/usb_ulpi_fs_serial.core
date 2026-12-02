@@ -1,0 +1,23 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+name: "lowrisc:ip:usb_ulpi_fs_serial"
+description: "usbdev to a ULPI PHY (TUSB1210) through the PHY's 6-pin FS/LS serial mode"
+filesets:
+  files_rtl:
+    depend:
+      - lowrisc:prim:assert
+      - lowrisc:prim:flop_2sync
+      - lowrisc:prim:rst_sync
+      - lowrisc:prim:mubi
+    files:
+      - rtl/usb_ulpi_pkg.sv
+      - rtl/usb_ulpi_fs_serial.sv
+    file_type: systemVerilogSource
+
+targets:
+  default:
+    filesets:
+      - files_rtl

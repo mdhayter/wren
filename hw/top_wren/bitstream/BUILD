@@ -20,10 +20,12 @@ fusesoc_build(
     srcs = [
         "@pavona_pavona//hw:rtl_files",
         "//hw/top_wren:rtl_files",
+        "//hw/vendor:rtl_files",
     ],
     cores = [
         "@pavona_pavona//hw:cores",
         "//hw/top_wren:cores",
+        "//hw/vendor:cores",
     ],
     output_groups = {
         "bitstream": [_FPGA_PATH_TMPL.format("chip_wren_genesys2", "lowrisc_systems_chip_wren_genesys2_0.1.bit")],
