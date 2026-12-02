@@ -13,6 +13,8 @@
 // transmit), a VBUS fault (INT with the port powered, also as a short pulse) reported without
 // leaving serial mode and cleared by switching the power off, INT after the power is off not
 // taken as a fault, and the PHY reset by the watchdog with the port power restored after it.
+// The host role runs with the PHY's receivers RxDelay cycles late, and checks that the
+// controller doesn't see the echo of its own transmit but does see a reply straight after it.
 
 `timescale 1ns / 1ps
 
@@ -25,6 +27,8 @@ module usb_ulpi_fs_serial_tb #(
   localparam int unsigned PollCycles = 300;
   localparam string       TbName     = Host ? "usb_ulpi_fs_serial_tb (host)" :
                                               "usb_ulpi_fs_serial_tb";
+  // The receivers' lag (pads and PHY) in the host role; the device role keeps none.
+  localparam int unsigned RxDelay    = Host ? 3 : 0;
 
   logic clk_ref = 1'b0, rst_ref_n = 1'b0, en = 1'b0;
   always #(RefPeriod / 2) clk_ref = !clk_ref;
@@ -40,7 +44,8 @@ module usb_ulpi_fs_serial_tb #(
   logic [7:0] debug;
 
   // PHY controls
-  logic sess_valid = 1'b0, host_en = 1'b0, host_dp = 1'b0, host_dm = 1'b0;
+  logic sess_valid = 1'b0, host_en = 1'b0, host_dp = 1'b0, host_dm = 1'b0, dev_attach = 1'b0;
+  logic echo_watch = 1'b0;
   logic suppress_rxcmd = 1'b0, no_clock = 1'b0, clock_stop = 1'b0, force_int = 1'b0;
   logic line_dp, line_dm, phy_serial, cpen;
   // Host role: VBUS follows CPEN, unless shorted (an overload) or held up (decaying after the
@@ -111,7 +116,8 @@ module usb_ulpi_fs_serial_tb #(
   );
 
   ulpi_phy_model #(
-    .LockCycles (100)
+    .LockCycles (100),
+    .RxDelay    (RxDelay)
   ) u_phy (
     .resetb_i         (ulpi_rst_n),
     .clk_o            (ulpi_clk),
@@ -125,6 +131,7 @@ module usb_ulpi_fs_serial_tb #(
     .host_en_i        (host_en),
     .host_dp_i        (host_dp),
     .host_dm_i        (host_dm),
+    .dev_attach_i     (dev_attach),
     .suppress_rxcmd_i (suppress_rxcmd),
     .no_clock_i       (no_clock),
     .clock_stop_i     (clock_stop),
@@ -157,10 +164,21 @@ module usb_ulpi_fs_serial_tb #(
   always @(negedge clk_ref) check_contention();
   always @(negedge ulpi_clk) begin
     check_contention();
+    // In serial mode: the PHY's receivers, or (host) the line before a transmit while its echo
+    // is blanked.
     if ({rx_dp, rx_dn, rx_d} != 3'b000 &&
-        !(phy_serial && {rx_dp, rx_dn, rx_d} == {line_dp, line_dm, line_dp})) begin
-      $display("%t ERROR: usbdev sees %b%b%b, neither SE0 nor the line (%b%b, serial %b)", $time,
-               rx_dp, rx_dn, rx_d, line_dp, line_dm, phy_serial);
+        !(phy_serial && {rx_dp, rx_dn, rx_d} ==
+          {phy_data[SERIAL_RX_DP], phy_data[SERIAL_RX_DM], phy_data[SERIAL_RX_RCV]}) &&
+        !(Host && u_dut.echo_blank &&
+          {rx_dp, rx_dn, rx_d} == {u_dut.rx_idle[1], u_dut.rx_idle[0], u_dut.rx_idle[1]})) begin
+      $display("%t ERROR: usbdev sees %b%b%b, neither SE0 nor the receivers (%b%b, serial %b)",
+               $time, rx_dp, rx_dn, rx_d, phy_data[SERIAL_RX_DP], phy_data[SERIAL_RX_DM],
+               phy_serial);
+      errors++;
+    end
+    if (echo_watch && !(rx_dp && !rx_dn)) begin
+      $display("%t ERROR: host: the controller sees %b%b during its echo, not idle J", $time,
+               rx_dp, rx_dn);
       errors++;
     end
   end
@@ -441,6 +459,39 @@ module usb_ulpi_fs_serial_tb #(
     end
     {host_dp, host_dm} = 2'b10;
     host_en = 1'b0;
+
+    // A transmit's echo, RxDelay cycles late: the controller sees idle J from the start of the
+    // transmit until the echoed end of packet has passed, then the line again. The transmit
+    // releases the line one cycle into the J after its SE0, so the echoed SE0 arrives after it.
+    dev_attach = 1'b1;
+    cycles(5);
+    check(rx_dp && !rx_dn, "host: idle J with a device attached");
+    use_d_se0  = 1'b0;
+    tx_oe      = 1'b1;
+    for (int i = 0; i < 12; i++) begin
+      if (i < 9) begin
+        {usb_dp, usb_dn} = (i % 2 == 0) ? 2'b01 : 2'b10;
+      end else begin
+        {usb_dp, usb_dn} = (i == 11) ? 2'b10 : 2'b00;
+      end
+      if (i == 11) cycles(1);
+      else #83ns;
+    end
+    tx_oe      = 1'b0;
+    echo_watch = 1'b1;
+    cycles(RxDelay + 2); // the echo's tail
+    for (int n = 0; n < 8 && u_dut.echo_blank; n++) cycles(1);
+    check(!u_dut.echo_blank, "host: echo blanking released after the echoed end of packet");
+    echo_watch = 1'b0;
+    // The device's reply, straight after: seen.
+    {host_dp, host_dm} = 2'b01;
+    host_en = 1'b1;
+    cycles(RxDelay + 2);
+    check(!rx_dp && rx_dn, "host: the device's reply after the echo is seen");
+    {host_dp, host_dm} = 2'b10;
+    cycles(5);
+    host_en    = 1'b0;
+    dev_attach = 1'b0;
 
     // Host transmit, D+/D- encoding.
     use_d_se0 = 1'b0;

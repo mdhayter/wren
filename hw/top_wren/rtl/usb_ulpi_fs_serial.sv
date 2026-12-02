@@ -51,7 +51,10 @@ module usb_ulpi_fs_serial
   // Status read interval while VBUS is absent, in ulpi_clk_i cycles (60000: 1 ms)
   parameter int unsigned PollCycles       = 60000,
   // Bit of a free-running ulpi_clk_i counter shown on debug_o[7] (24: about 1.8 Hz at 60 MHz)
-  parameter int unsigned AliveBit         = 24
+  parameter int unsigned AliveBit         = 24,
+  // Host: the longest the receive outputs stay idle after a transmit while its echo shows
+  // activity but no end of packet, in ulpi_clk_i cycles (40: 8 full-speed bit times)
+  parameter int unsigned EchoMaxCycles    = 40
 ) (
   // Free-running reference clock, for RESETB and the watchdog
   input  logic       clk_ref_i,
@@ -122,6 +125,7 @@ module usb_ulpi_fs_serial
   localparam int unsigned WD_CNT_W   = $clog2(TimeoutRefCycles + 1);
   localparam int unsigned DIR_CNT_W  = $clog2(DirTimeoutCycles + SETTLE_CYCLES + 1);
   localparam int unsigned POLL_CNT_W = $clog2(PollCycles + 1);
+  localparam int unsigned ECHO_CNT_W = $clog2(EchoMaxCycles + 1);
 
   ///////////////////////////////////////////
   // Reference clock: RESETB and watchdog //
@@ -632,10 +636,96 @@ module usb_ulpi_fs_serial
   assign ulpi_data_oe_o = serial_drive_q ? 8'b0000_0111 : {8{sync_oe}};
   assign ulpi_stp_o     = stp_q;
 
-  // usbdev (or the host controller) sees the PHY's receivers in serial mode, SE0 otherwise.
-  assign usb_rx_dp_o      = serial_live_q && ulpi_data_i[SERIAL_RX_DP];
-  assign usb_rx_dn_o      = serial_live_q && ulpi_data_i[SERIAL_RX_DM];
-  assign usb_rx_d_o       = serial_live_q && ulpi_data_i[SERIAL_RX_RCV];
+  // Host: the echo of a transmit. In serial mode the PHY's receivers see the line while the link
+  // drives it, and the round trip through the pads and the PHY delays that echo. A device
+  // controller such as usbdev copes, but a host controller listens for the device's reply as
+  // soon as it stops driving, and SpinalHDL's UsbOhci then decodes the tail of its own packet.
+  // So the receive outputs show the line as it was before the transmit, from the start of the
+  // transmit until its echoed end of packet (SE0, then idle) has passed. If the transmit showed
+  // no echo at all they are released at once. EchoMaxCycles limits the wait for an echo
+  // with no end of packet.
+  logic       echo_blank;
+  logic [1:0] rx_idle;   // {D+, D-} before the transmit
+  if (Host) begin : gen_echo
+    logic       rx_dp_sync, rx_dm_sync, rx_se0, rx_is_idle;
+    logic       echo_d, echo_q, act_d, act_q, se0_d, se0_q;
+    logic [1:0] idle_d, idle_q;
+    logic [ECHO_CNT_W-1:0] echo_cnt_d, echo_cnt_q;
+
+    prim_flop_2sync #(
+      .Width (2)
+    ) u_rx_sync (
+      .clk_i  (ulpi_clk_i),
+      .rst_ni (rst_ulpi_n),
+      .d_i    ({ulpi_data_i[SERIAL_RX_DP], ulpi_data_i[SERIAL_RX_DM]}),
+      .q_o    ({rx_dp_sync, rx_dm_sync})
+    );
+
+    assign rx_se0     = !rx_dp_sync && !rx_dm_sync;
+    assign rx_is_idle = {rx_dp_sync, rx_dm_sync} == idle_q;
+
+    always_comb begin
+      echo_d     = echo_q;
+      act_d      = act_q;
+      se0_d      = se0_q;
+      idle_d     = idle_q;
+      echo_cnt_d = echo_cnt_q;
+      if (tx_active || echo_q) begin
+        act_d = act_q || !rx_is_idle;
+        se0_d = se0_q || rx_se0;
+      end
+      if (tx_active) begin
+        echo_d     = 1'b1;
+        echo_cnt_d = '0;
+      end else if (echo_q) begin
+        if (!act_q || (se0_q && rx_is_idle) ||
+            echo_cnt_q == ECHO_CNT_W'(EchoMaxCycles)) begin
+          echo_d = 1'b0;
+          act_d  = 1'b0;
+          se0_d  = 1'b0;
+        end else begin
+          echo_cnt_d = echo_cnt_q + 1'b1;
+        end
+      end else begin
+        idle_d = {rx_dp_sync, rx_dm_sync};
+      end
+      if (!serial_live_q) begin
+        echo_d = 1'b0;
+        act_d  = 1'b0;
+        se0_d  = 1'b0;
+      end
+    end
+
+    always_ff @(posedge ulpi_clk_i or negedge rst_ulpi_n) begin
+      if (!rst_ulpi_n) begin
+        echo_q     <= 1'b0;
+        act_q      <= 1'b0;
+        se0_q      <= 1'b0;
+        idle_q     <= 2'b00;
+        echo_cnt_q <= '0;
+      end else begin
+        echo_q     <= echo_d;
+        act_q      <= act_d;
+        se0_q      <= se0_d;
+        idle_q     <= idle_d;
+        echo_cnt_q <= echo_cnt_d;
+      end
+    end
+
+    // usb_tx_oe_i directly as well, as tx_active lags it by the synchroniser.
+    assign echo_blank = usb_tx_oe_i || echo_q;
+    assign rx_idle    = idle_q;
+  end else begin : gen_no_echo
+    assign echo_blank = 1'b0;
+    assign rx_idle    = 2'b00;
+  end
+
+  // usbdev (or the host controller) sees the PHY's receivers in serial mode, SE0 otherwise. For
+  // a host, the line before the transmit while its echo is blanked (RX_RCV follows D+ then).
+  assign usb_rx_dp_o      = serial_live_q && (echo_blank ? rx_idle[1] : ulpi_data_i[SERIAL_RX_DP]);
+  assign usb_rx_dn_o      = serial_live_q && (echo_blank ? rx_idle[0] : ulpi_data_i[SERIAL_RX_DM]);
+  assign usb_rx_d_o       = serial_live_q &&
+                            (echo_blank ? rx_idle[1] : ulpi_data_i[SERIAL_RX_RCV]);
   assign usb_sense_o      = sess_q;
   assign usb_vbus_fault_o = fault_q;
 

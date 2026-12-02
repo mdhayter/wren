@@ -36,7 +36,8 @@ module ulpi_phy_model
 #(
   parameter int unsigned LockCycles  = 100, // RESETB high to PLL locked, in clock periods
   parameter int unsigned StartCycles = 4,   // clock cycles from the clock starting to DIR low
-  parameter realtime     ClkPeriod   = 16.667ns
+  parameter realtime     ClkPeriod   = 16.667ns,
+  parameter int unsigned RxDelay     = 0    // serial-mode RX_DP/RX_DM/RX_RCV lag, in clock periods
 ) (
   input  logic       resetb_i,
   output logic       clk_o,
@@ -52,6 +53,7 @@ module ulpi_phy_model
   input  logic       host_en_i,        // the host drives the line
   input  logic       host_dp_i,
   input  logic       host_dm_i,
+  input  logic       dev_attach_i,     // a full-speed device's pull-up: the idle line is J
   input  logic       suppress_rxcmd_i, // drop all RX CMDs (to test polling)
   input  logic       no_clock_i,       // the PLL never locks: no clock after RESETB
   input  logic       clock_stop_i,     // the clock stops (while high)
@@ -120,13 +122,28 @@ module ulpi_phy_model
   assign tx_en     = serial_q && data_i[0];
   assign tx_dat    = data_i[1];
   assign tx_se0    = data_i[2];
-  assign line_dp_o = tx_en ? (!tx_se0 && tx_dat)  : (host_en_i ? host_dp_i : pullup_on);
+  assign line_dp_o = tx_en ? (!tx_se0 && tx_dat)  :
+                     (host_en_i ? host_dp_i : (pullup_on || dev_attach_i));
   assign line_dm_o = tx_en ? (!tx_se0 && !tx_dat) : (host_en_i ? host_dm_i : 1'b0);
   assign linestate = {line_dm_o, line_dp_o};
 
+  // The receivers see the line, the link's transmit included, RxDelay clock periods late (the
+  // pads and the PHY on the board).
+  logic [1:0] rx_line;
+  if (RxDelay == 0) begin : gen_rx_now
+    assign rx_line = {line_dp_o, line_dm_o};
+  end else begin : gen_rx_delay
+    logic [1:0] rx_pipe [RxDelay];
+    always_ff @(posedge clk_o) begin
+      rx_pipe[0] <= {line_dp_o, line_dm_o};
+      for (int i = 1; i < RxDelay; i++) rx_pipe[i] <= rx_pipe[i-1];
+    end
+    assign rx_line = rx_pipe[RxDelay-1];
+  end
+
   // Serial mode: DATA3 INT, DATA4 RX_DP, DATA5 RX_DM, DATA6 RX_RCV, DATA7 low. While RESETB is
   // low the PHY doesn't drive the bus.
-  assign data_o    = serial_q ? {1'b0, line_dp_o, line_dm_o, line_dp_o, int_q || force_int_i,
+  assign data_o    = serial_q ? {1'b0, rx_line[1], rx_line[0], rx_line[1], int_q || force_int_i,
                                  3'b000}
                               : data_q;
   assign data_oe_o = !resetb_i ? 8'h00 : (serial_q ? 8'hF8 : oe_q);
