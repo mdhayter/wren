@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright Mark Hayter.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -192,6 +193,20 @@ module chip_sim_tb (
     .usbdev_usb_tx_se0_o          (usb_tx_se0),
     .usbdev_usb_tx_use_d_se0_o      (usb_tx_use_d_se0),
     .usbdev_usb_rx_enable_o       (usb_rx_enable),
+
+    // USB host: no PHY here, so its PHY side stays in reset with no clock and
+    // the port sees nothing attached.
+    .usb_ohci_usb_tx_dp_o         ( ),
+    .usb_ohci_usb_tx_dn_o         ( ),
+    .usb_ohci_usb_tx_oe_o         ( ),
+    .usb_ohci_usb_rx_dp_i         ('0),
+    .usb_ohci_usb_rx_dn_i         ('0),
+    .usb_ohci_usb_power_o         ( ),
+    .usb_ohci_usb_overcurrent_i   ('0),
+    .clk_ohci_phy_i               (1'b0),
+    .cg_en_ohci_phy_i             (prim_mubi_pkg::MuBi4False),
+    .rst_ohci_phy_i               (1'b0),
+    .rst_en_ohci_phy_i            (prim_mubi_pkg::MuBi4True),
 
     // Multiplexed I/O
     .mio_in_i                     (mio_in),

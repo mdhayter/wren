@@ -11,6 +11,7 @@ filegroup(
     srcs = glob(["**"]) + [
         "//hw/top_wren/ip/ast:rtl_files",
         "//hw/top_wren/ip/sensor_ctrl:rtl_files",
+        "//hw/top_wren/ip/usb_ohci:rtl_files",
         "//hw/top_wren/ip/xbar_main:rtl_files",
         "//hw/top_wren/ip/xbar_peri:rtl_files",
         "//hw/top_wren/ip_autogen/clkmgr:rtl_files",
@@ -31,5 +32,6 @@ filegroup(
     srcs = [
         "//hw/top_wren/ip/ast/data:ast.hjson",
         "//hw/top_wren/ip/sensor_ctrl/data:sensor_ctrl.hjson",
+        "//hw/top_wren/ip/usb_ohci/data:usb_ohci.hjson",
     ],
 )

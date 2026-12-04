@@ -32,6 +32,7 @@ filesets:
       - lowrisc:ip:keymgr
       - lowrisc:ip:lc_ctrl
       - lowrisc:ip:usbdev
+      - lowrisc:ip:usb_ohci
       - lowrisc:top_wren:xbar_main
       - lowrisc:top_wren:xbar_peri
       - lowrisc:wren_ip:clkmgr

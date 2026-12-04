@@ -108,8 +108,9 @@ set_property -dict { PACKAGE_PIN U25   IOSTANDARD LVCMOS33 } [get_ports { USB_N 
 set_property -dict { PACKAGE_PIN U22   IOSTANDARD LVCMOS33 } [get_ports { IO_USB_DPPULLUP0 }]; # JB9, D+ pull-up
 set_property -dict { PACKAGE_PIN U23   IOSTANDARD LVCMOS33 } [get_ports { IOC7 }];             # JB10, VBUS sense
 
-## usbdev on the TUSB1210 ULPI PHY (USB OTG, J6), through its 6-pin serial
-## mode. Bank 32, 1.8 V. ULPI_CLK is the PHY's 60 MHz output (MRCC pin).
+## The TUSB1210 ULPI PHY, through its 6-pin serial mode: the USB host's
+## (usb_ohci) port, in USB-A J7, when the top has one; otherwise usbdev's, in
+## USB OTG J6. Bank 32, 1.8 V. ULPI_CLK is the PHY's 60 MHz output (MRCC pin).
 set_property -dict { PACKAGE_PIN AD18  IOSTANDARD LVCMOS18 } [get_ports { ULPI_CLK }];
 set_property -dict { PACKAGE_PIN AE14  IOSTANDARD LVCMOS18 } [get_ports { ULPI_DATA[0] }];
 set_property -dict { PACKAGE_PIN AE15  IOSTANDARD LVCMOS18 } [get_ports { ULPI_DATA[1] }];
@@ -126,6 +127,9 @@ set_property -dict { PACKAGE_PIN AB14  IOSTANDARD LVCMOS18 } [get_ports { ULPI_R
 ## FT2232H channel A ADBUS6 (PROG_D6): USB_PHY_SEL, latched at reset. Pulled
 ## down: the Dual USB PMOD unless the host drives it high.
 set_property -dict { PACKAGE_PIN AA28  IOSTANDARD LVCMOS33 PULLTYPE PULLDOWN } [get_ports { USB_PHY_SEL }];
+## The USB-A VBUS switch's overcurrent flag (VBUSOC, active low, open drain:
+## pulled up here).
+set_property -dict { PACKAGE_PIN AF16  IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { USB_VBUSOC_N }];
 
 ## rv_dm JTAG on Pmod JD, as Mocha
 set_property -dict { PACKAGE_PIN V27   IOSTANDARD LVCMOS33 PULLTYPE PULLUP } [get_ports { IOR3 }]; # JD1, TCK
