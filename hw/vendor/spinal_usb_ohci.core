@@ -1,0 +1,24 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "spinalhdl:ip:usb_ohci"
+description: "SpinalHDL UsbOhci USB 1.1 OHCI host controller, generated for Wren (one netlist per configuration)"
+
+filesets:
+  files_rtl:
+    files:
+      - spinal_usb_ohci/UsbOhciWrenP1F60.v
+      - spinal_usb_ohci/UsbOhciWrenP2F60.v
+    file_type: verilogSource
+
+  files_verilator_waiver:
+    files:
+      - lint/spinal_usb_ohci.vlt
+    file_type: vlt
+
+targets:
+  default:
+    filesets:
+      - tool_verilator ? (files_verilator_waiver)
+      - files_rtl
