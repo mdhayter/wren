@@ -1,0 +1,64 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "lowrisc:ip:usb_ohci:0.1"
+description: "USB 1.1 OHCI host controller (SpinalHDL UsbOhci) on TL-UL"
+filesets:
+  files_rtl:
+    depend:
+      - lowrisc:prim:all
+      - lowrisc:tlul:headers
+      - lowrisc:tlul:adapter_host
+      - lowrisc:tlul:adapter_sram
+      - lowrisc:ip:tlul
+      - lowrisc:ip:spinal_usb_ohci
+    files:
+      - rtl/usb_ohci_reg_pkg.sv
+      - rtl/usb_ohci_reg_top.sv
+      - rtl/usb_ohci.sv
+    file_type: systemVerilogSource
+
+  files_verilator_waiver:
+    depend:
+      # common waivers
+      - lowrisc:lint:common
+      - lowrisc:lint:comportable
+    files:
+      - lint/usb_ohci.vlt
+    file_type: vlt
+
+  files_veriblelint_waiver:
+    depend:
+      # common waivers
+      - lowrisc:lint:common
+      - lowrisc:lint:comportable
+
+parameters:
+  SYNTHESIS:
+    datatype: bool
+    paramtype: vlogdefine
+  NumPorts:
+    datatype: int
+    paramtype: vlogparam
+    description: "Root-hub ports (1 or 2), to lint each netlist"
+
+targets:
+  default: &default_target
+    filesets:
+      - tool_verilator   ? (files_verilator_waiver)
+      - tool_veriblelint ? (files_veriblelint_waiver)
+      - files_rtl
+    toplevel: usb_ohci
+
+  lint:
+    <<: *default_target
+    default_tool: verilator
+    parameters:
+      - SYNTHESIS=true
+      - NumPorts
+    tools:
+      verilator:
+        mode: lint-only
+        verilator_options:
+          - "-Wall"
