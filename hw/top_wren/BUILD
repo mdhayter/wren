@@ -64,6 +64,8 @@ filegroup(
         "//hw/top_wren/data:all_files",
         "//hw/top_wren/dv/verilator:all_files",
         "//hw/top_wren/ip:rtl_files",
+        # Vendored code the top uses (usb_ohci's netlists, the TUSB1210 bridge).
+        "//hw/vendor:rtl_files",
     ],
     visibility = ["//visibility:public"],
 )
@@ -71,7 +73,11 @@ filegroup(
 # A core file in this directory, so that FuseSoC searches it for Wren's cores.
 filegroup(
     name = "cores",
-    srcs = ["top_wren.core"],
+    # hw/vendor's cores: usb_ohci (in the top) needs its netlists' core.
+    srcs = [
+        "top_wren.core",
+        "//hw/vendor:cores",
+    ],
 )
 
 filegroup(
@@ -180,8 +186,9 @@ fpga_genesys2(
     ],
     base = ":fpga_genesys2",
     base_bitstream = "//hw/top_wren/bitstream:genesys2_bitstream",
-    # The second file selects the TUSB1210 USB PHY when a test adds it:
-    # --test_arg=--conf=hw/top_wren/sw/ftdi_genesys2_tusb1210.json5.
+    # The second file selects the TUSB1210 USB PHY for usbdev when a test adds it
+    # (--test_arg=--conf=hw/top_wren/sw/ftdi_genesys2_tusb1210.json5), in a build
+    # without usb_ohci: with it, the TUSB1210 is the host's and the strap is unused.
     data = [
         "//hw/top_wren/sw:ftdi_genesys2.json5",
         "//hw/top_wren/sw:ftdi_genesys2_tusb1210.json5",

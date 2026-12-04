@@ -34,6 +34,13 @@
       req_fifo_pass: false,
       rsp_fifo_pass: false,
     },
+    { name:      "usb_ohci.dma",
+      type:      "host",
+      addr_space: "hart",
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
+      pipeline:  false
+    },
     { name:      "rom_ctrl.rom",
       type:      "device",
       clock:     "clk_main_i",
@@ -113,6 +120,12 @@
       reset:     "rst_main_ni",
       pipeline: false
     },
+    { name:      "usb_ohci",
+      type:      "device",
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
+      pipeline:  false
+    },
   ],
   connections: {
     rv_core_ibex.corei:  ["rom_ctrl.rom", "rv_dm.mem", "sram_ctrl_main.ram", "flash_ctrl.mem"],
@@ -120,13 +133,16 @@
       "rom_ctrl.rom", "rom_ctrl.regs", "rv_dm.mem", "rv_dm.regs",
       "sram_ctrl_main.ram", "flash_ctrl.mem", "peri", "flash_ctrl.core", "flash_macro_wrapper",
       "rv_plic", "sram_ctrl_main.regs",
-      "rv_core_ibex.cfg"
+      "rv_core_ibex.cfg", "usb_ohci"
     ],
     rv_dm.sba: [
       "rom_ctrl.rom", "rom_ctrl.regs", "rv_dm.mem", "rv_dm.regs",
       "sram_ctrl_main.ram", "flash_ctrl.mem", "peri", "flash_ctrl.core", "flash_macro_wrapper",
       "rv_plic", "sram_ctrl_main.regs",
-      "rv_core_ibex.cfg"
+      "rv_core_ibex.cfg", "usb_ohci"
     ],
+    // The USB host's DMA: the main SRAM only (not flash, ROM or registers), where software puts
+    // the controller's descriptors and buffers.
+    usb_ohci.dma: ["sram_ctrl_main.ram"],
   },
 }
