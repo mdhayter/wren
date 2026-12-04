@@ -1,0 +1,15 @@
+// Copyright Mark Hayter.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+{
+  name: "spinal_usb_ohci",
+  target_dir: "spinal_usb_ohci",
+
+  // SpinalHDL's UsbOhci generated for Wren (gen-wren/: one netlist per port count and PHY
+  // clock, MIT), from the generator in github.com/mdhayter/spinal-usb-ohci.
+  upstream: {
+    url: "https://github.com/mdhayter/spinal-usb-ohci.git",
+    rev: "main",
+    only_subdir: "gen-wren",
+  },
+}
