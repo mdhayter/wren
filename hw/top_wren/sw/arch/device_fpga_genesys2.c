@@ -16,22 +16,22 @@
  * @brief Device-specific symbol definitions for the Digilent Genesys 2 device.
  *
  * The clock frequencies are those of top_wren's Genesys 2 build
- * (`hw/top_wren/rtl/clkgen_xil7series.sv`): a 1200 MHz VCO divided by 120
+ * (`hw/top_wren/rtl/clkgen_xil7series.sv`): a 1200 MHz VCO divided by 24
  * for main and IO, 25 for USB and 40 * 120 for AON. The peripheral clock is
  * IO / 4.
  */
 
 const device_type_t kDeviceType = kDeviceFpgaGenesys2;
 
-const uint64_t kClockFreqCpuMhz = 10;
+const uint64_t kClockFreqCpuMhz = 50;
 
 const uint64_t kClockFreqCpuHz = kClockFreqCpuMhz * 1000 * 1000;
 
 uint64_t to_cpu_cycles(uint64_t usec) { return usec * kClockFreqCpuMhz; }
 
-const uint64_t kClockFreqPeripheralHz = 25 * 100 * 1000;  // 2.5MHz
+const uint64_t kClockFreqPeripheralHz = 125 * 100 * 1000;  // 12.5MHz
 
-const uint64_t kClockFreqHiSpeedPeripheralHz = 10 * 1000 * 1000;  // 10MHz (IO)
+const uint64_t kClockFreqHiSpeedPeripheralHz = 50 * 1000 * 1000;  // 50MHz (IO)
 
 const uint64_t kClockFreqUsbHz = 48 * 1000 * 1000;  // 48MHz
 
