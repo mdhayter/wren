@@ -6,6 +6,7 @@ bazel-*
 /hw/top_wren/ip_autogen/
 /hw/top_wren/ip/xbar_*/
 /hw/top_wren/doc/memory_map.md
+/hw/top_wren/ip/usb_ohci/rtl/usb_ohci_reg_*.sv
 /hw/top_wren/**/autogen/**
 # Hand-written, inside a generated directory.
 !/hw/top_wren/sw/autogen/chip/

@@ -1,0 +1,359 @@
+// Copyright Mark Hayter.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+//
+// OHCI: the operational registers of an Open Host Controller Interface USB 1.1 host controller,
+// written from the OHCI 1.0a specification, section 7. Description only: the controller implements
+// them, with its own bus timing, so reggen generates no RTL from this file; it gives software the
+// offsets (from the controller's base), fields and the specification's reset values (ohci_regs.h)
+// and the documentation. It describes any OHCI controller: where the specification leaves a value to
+// the implementation (the root-hub descriptors), it has no reset value here, and a block that
+// contains a controller documents its own configuration (usb_ohci: its README and BUILD_CONFIG register).
+//
+// Write-only actions (writing 1 to a bit that reads as something else) are described in each
+// field. reggen has no access type for them: such fields are described by what software reads,
+// and registers with them are excluded from automatic write checks.
+{
+  name:               "ohci",
+  human_name:         "USB 1.1 OHCI Host Controller Operational Registers",
+  one_line_desc:      "Operational registers of an OHCI 1.0a host controller (description only)",
+  one_paragraph_desc: '''
+  The operational registers of an Open Host Controller Interface (OHCI 1.0a) USB 1.1 host
+  controller. A controller implements them; this description gives software their layout and the
+  specification's reset values.
+  '''
+  // A register set, not a comportable block: it has no identifier of its own. reggen requires one,
+  // so 0, which claims none.
+  cip_id:             "0",
+  design_spec:        "../doc",
+  // This description's own revision; the standard is OHCI 1.0a (HcRevision 0x10).
+  version:            "1.0.0",
+
+  clocking: [{clock: "clk_i", reset: "rst_ni"}],
+  bus_interfaces: [{ protocol: "tlul", direction: "device" }],
+  param_list: [
+    { name:    "MaxPorts",
+      desc:    "Most root-hub ports (HcRhDescriptorA.NDP up to 15; a HcRhPortStatus each)",
+      type:    "int",
+      default: "15",
+      local:   "true"
+    },
+  ],
+  regwidth: "32",
+  registers: [
+    { name: "REVISION",
+      desc: "HcRevision: the OHCI version the controller implements.",
+      swaccess: "ro",
+      hwaccess: "none",
+      fields: [
+        { bits: "7:0", name: "REV", resval: "0x10", desc: "OHCI version, BCD: 0x10 for 1.0." }
+        { bits: "8", name: "L", resval: "0",
+          desc: "Legacy support (emulation of a PS/2 controller): not present." }
+      ]
+    }
+    { name: "CONTROL",
+      desc: "HcControl: operating modes.",
+      swaccess: "rw",
+      hwaccess: "hro",
+      fields: [
+        { bits: "1:0", name: "CBSR", resval: "0",
+          desc: "Control/bulk service ratio: control EDs served per bulk ED, minus 1." }
+        { bits: "2", name: "PLE", resval: "0", desc: "Periodic list enable." }
+        { bits: "3", name: "IE", resval: "0", desc: "Isochronous enable." }
+        { bits: "4", name: "CLE", resval: "0", desc: "Control list enable." }
+        { bits: "5", name: "BLE", resval: "0", desc: "Bulk list enable." }
+        { bits: "7:6", name: "HCFS", resval: "0", hwaccess: "hrw",
+          desc: '''
+          Host controller functional state: 0 UsbReset, 1 UsbResume, 2 UsbOperational,
+          3 UsbSuspend. The controller changes it too (to UsbSuspend after a software reset).
+          '''
+        }
+        { bits: "8", name: "IR", resval: "0",
+          desc: "Interrupt routing: interrupts go to the SMI output, not the normal one." }
+        { bits: "9", name: "RWC", resval: "0", desc: "Remote wakeup connected." }
+        { bits: "10", name: "RWE", resval: "0", desc: "Remote wakeup enable." }
+      ]
+    }
+    { name: "COMMAND_STATUS",
+      desc: "HcCommandStatus: commands to the controller, and its scheduling overrun count.",
+      swaccess: "rw1s",
+      hwaccess: "hrw",
+      tags: ["excl:CsrNonInitTests:CsrExclWrite"],
+      fields: [
+        { bits: "0", name: "HCR", resval: "0",
+          desc: "Host controller reset: write 1 to reset the controller; reads 1 until done." }
+        { bits: "1", name: "CLF", resval: "0", desc: "Control list filled." }
+        { bits: "2", name: "BLF", resval: "0", desc: "Bulk list filled." }
+        { bits: "3", name: "OCR", resval: "0", desc: "Ownership change request." }
+        { bits: "17:16", name: "SOC", resval: "0", swaccess: "ro",
+          desc: "Scheduling overrun count." }
+      ]
+    }
+    { name: "INTERRUPT_STATUS",
+      desc: "HcInterruptStatus: interrupt events. Write 1 to clear.",
+      swaccess: "rw1c",
+      hwaccess: "hrw",
+      fields: [
+        { bits: "0", name: "SO", resval: "0", desc: "Scheduling overrun." }
+        { bits: "1", name: "WDH", resval: "0", desc: "Writeback done head." }
+        { bits: "2", name: "SF", resval: "0", desc: "Start of frame." }
+        { bits: "3", name: "RD", resval: "0", desc: "Resume detected." }
+        { bits: "4", name: "UE", resval: "0", desc: "Unrecoverable error." }
+        { bits: "5", name: "FNO", resval: "0", desc: "Frame number overflow." }
+        { bits: "6", name: "RHSC", resval: "0", desc: "Root hub status change." }
+        { bits: "30", name: "OC", resval: "0", desc: "Ownership change." }
+      ]
+    }
+    { name: "INTERRUPT_ENABLE",
+      desc: "HcInterruptEnable: write 1 to enable an interrupt; reads the enables.",
+      swaccess: "rw1s",
+      hwaccess: "hro",
+      fields: [
+        { bits: "0", name: "SO", resval: "0", desc: "Scheduling overrun." }
+        { bits: "1", name: "WDH", resval: "0", desc: "Writeback done head." }
+        { bits: "2", name: "SF", resval: "0", desc: "Start of frame." }
+        { bits: "3", name: "RD", resval: "0", desc: "Resume detected." }
+        { bits: "4", name: "UE", resval: "0", desc: "Unrecoverable error." }
+        { bits: "5", name: "FNO", resval: "0", desc: "Frame number overflow." }
+        { bits: "6", name: "RHSC", resval: "0", desc: "Root hub status change." }
+        { bits: "30", name: "OC", resval: "0", desc: "Ownership change." }
+        { bits: "31", name: "MIE", resval: "0", desc: "Master interrupt enable." }
+      ]
+    }
+    { name: "INTERRUPT_DISABLE",
+      desc: '''
+      HcInterruptDisable: write 1 to disable an interrupt; reads the enables (as
+      INTERRUPT_ENABLE).
+      '''
+      swaccess: "rw1c",
+      hwaccess: "hro",
+      tags: ["excl:CsrNonInitTests:CsrExclWrite"],
+      fields: [
+        { bits: "0", name: "SO", resval: "0", desc: "Scheduling overrun." }
+        { bits: "1", name: "WDH", resval: "0", desc: "Writeback done head." }
+        { bits: "2", name: "SF", resval: "0", desc: "Start of frame." }
+        { bits: "3", name: "RD", resval: "0", desc: "Resume detected." }
+        { bits: "4", name: "UE", resval: "0", desc: "Unrecoverable error." }
+        { bits: "5", name: "FNO", resval: "0", desc: "Frame number overflow." }
+        { bits: "6", name: "RHSC", resval: "0", desc: "Root hub status change." }
+        { bits: "30", name: "OC", resval: "0", desc: "Ownership change." }
+        { bits: "31", name: "MIE", resval: "0", desc: "Master interrupt enable." }
+      ]
+    }
+    { name: "HCCA",
+      desc: '''
+      HcHCCA: physical address of the Host Controller Communications Area. Its low bits read as 0
+      for the alignment the controller needs (256 bytes).
+      '''
+      swaccess: "rw",
+      hwaccess: "hro",
+      fields: [
+        { bits: "31:8", name: "HCCA", resval: "0", desc: "Address bits 31:8." }
+      ]
+    }
+    { name: "PERIOD_CURRENT_ED",
+      desc: "HcPeriodCurrentED: the periodic ED being processed.",
+      swaccess: "ro",
+      hwaccess: "hwo",
+      fields: [
+        { bits: "31:4", name: "PCED", resval: "0", desc: "ED address bits 31:4." }
+      ]
+    }
+    { name: "CONTROL_HEAD_ED",
+      desc: "HcControlHeadED: the first ED of the control list.",
+      swaccess: "rw",
+      hwaccess: "hro",
+      fields: [
+        { bits: "31:4", name: "CHED", resval: "0", desc: "ED address bits 31:4." }
+      ]
+    }
+    { name: "CONTROL_CURRENT_ED",
+      desc: "HcControlCurrentED: the control ED being processed.",
+      swaccess: "rw",
+      hwaccess: "hrw",
+      fields: [
+        { bits: "31:4", name: "CCED", resval: "0", desc: "ED address bits 31:4." }
+      ]
+    }
+    { name: "BULK_HEAD_ED",
+      desc: "HcBulkHeadED: the first ED of the bulk list.",
+      swaccess: "rw",
+      hwaccess: "hro",
+      fields: [
+        { bits: "31:4", name: "BHED", resval: "0", desc: "ED address bits 31:4." }
+      ]
+    }
+    { name: "BULK_CURRENT_ED",
+      desc: "HcBulkCurrentED: the bulk ED being processed.",
+      swaccess: "rw",
+      hwaccess: "hrw",
+      fields: [
+        { bits: "31:4", name: "BCED", resval: "0", desc: "ED address bits 31:4." }
+      ]
+    }
+    { name: "DONE_HEAD",
+      desc: '''
+      HcDoneHead: the last completed TD, before the controller writes it back to the HCCA.
+      '''
+      swaccess: "ro",
+      hwaccess: "hwo",
+      fields: [
+        { bits: "31:4", name: "DH", resval: "0", desc: "TD address bits 31:4." }
+      ]
+    }
+    { name: "FM_INTERVAL",
+      desc: "HcFmInterval: frame length and the largest full-speed packet that fits in a frame.",
+      swaccess: "rw",
+      hwaccess: "hro",
+      fields: [
+        { bits: "13:0", name: "FI", resval: "0x2edf",
+          desc: "Frame interval, in 12 MHz bit times, minus 1 (11999: 1 ms)." }
+        { bits: "30:16", name: "FSMPS", resval: "x",
+          desc: '''
+          Largest full-speed data packet, in bits, the controller may start in a frame. No reset
+          value in the specification: software sets it.
+          '''
+        }
+        { bits: "31", name: "FIT", resval: "0", desc: "Toggled by software with each change to FI." }
+      ]
+    }
+    { name: "FM_REMAINING",
+      desc: "HcFmRemaining: bit times left in the current frame.",
+      swaccess: "ro",
+      hwaccess: "hwo",
+      fields: [
+        { bits: "13:0", name: "FR", resval: "0", desc: "Bit times remaining." }
+        { bits: "31", name: "FRT", resval: "0", desc: "FI toggle, loaded with FIT at each frame." }
+      ]
+    }
+    { name: "FM_NUMBER",
+      desc: "HcFmNumber: the frame number.",
+      swaccess: "ro",
+      hwaccess: "hwo",
+      fields: [
+        { bits: "15:0", name: "FN", resval: "0", desc: "Frame number." }
+      ]
+    }
+    { name: "PERIODIC_START",
+      desc: "HcPeriodicStart: the point in a frame where periodic lists take over.",
+      swaccess: "rw",
+      hwaccess: "hro",
+      fields: [
+        { bits: "13:0", name: "PS", resval: "0", desc: "Bit times remaining at the switch." }
+      ]
+    }
+    { name: "LS_THRESHOLD",
+      desc: "HcLSThreshold: the last point in a frame to start a low-speed transaction.",
+      swaccess: "rw",
+      hwaccess: "hro",
+      fields: [
+        { bits: "11:0", name: "LST", resval: "0x628", desc: "Bit times remaining." }
+      ]
+    }
+    { name: "RH_DESCRIPTOR_A",
+      desc: '''
+      HcRhDescriptorA: the root hub's characteristics. The reset values are the implementation's,
+      except DT.
+      '''
+      swaccess: "rw",
+      hwaccess: "hro",
+      tags: ["excl:CsrNonInitTests:CsrExclWrite"],
+      fields: [
+        { bits: "7:0", name: "NDP", resval: "x", swaccess: "ro", hwaccess: "none",
+          desc: "Number of downstream ports." }
+        { bits: "8", name: "PSM", resval: "x",
+          desc: "Power switching mode: 0 all ports together, 1 per port (PPCM)." }
+        { bits: "9", name: "NPS", resval: "x", desc: "No power switching: ports always powered." }
+        { bits: "10", name: "DT", resval: "0", swaccess: "ro", hwaccess: "none",
+          desc: "Device type: always 0, the root hub is not a compound device." }
+        { bits: "11", name: "OCPM", resval: "x",
+          desc: "Overcurrent protection mode: 0 global, 1 per port." }
+        { bits: "12", name: "NOCP", resval: "x", desc: "No overcurrent protection." }
+        { bits: "31:24", name: "POTPGT", resval: "x",
+          desc: "Power-on to power-good time, in units of 2 ms." }
+      ]
+    }
+    { name: "RH_DESCRIPTOR_B",
+      desc: '''
+      HcRhDescriptorB: per-port characteristics, bit n for port n (bit 0 and bit 16 reserved).
+      The reset values are the implementation's.
+      '''
+      swaccess: "rw",
+      hwaccess: "hro",
+      tags: ["excl:CsrNonInitTests:CsrExclWrite"],
+      fields: [
+        { bits: "15:1", name: "DR", resval: "x", desc: "Device removable, per port (1: not removable)." }
+        { bits: "31:17", name: "PPCM", resval: "x",
+          desc: "Port power control mask, per port: with PSM, the port follows SetPortPower." }
+      ]
+    }
+    { name: "RH_STATUS",
+      desc: "HcRhStatus: the root hub's status, and commands to all ports.",
+      swaccess: "ro",
+      hwaccess: "hrw",
+      tags: ["excl:CsrNonInitTests:CsrExclWrite"],
+      fields: [
+        { bits: "0", name: "LPS", resval: "0", swaccess: "r0w1c",
+          desc: '''
+          Local power status: reads 0 (not supported). Write 1: ClearGlobalPower, ports with ganged
+          power off.
+          '''
+        }
+        { bits: "1", name: "OCI", resval: "0", desc: "Overcurrent indicator (global)." }
+        { bits: "15", name: "DRWE", resval: "0", swaccess: "rw1s",
+          desc: '''
+          Device remote wakeup enable. Write 1: SetRemoteWakeupEnable (cleared by writing CRWE).
+          '''
+        }
+        { bits: "16", name: "LPSC", resval: "0", swaccess: "r0w1c",
+          desc: '''
+          Local power status change: reads 0. Write 1: SetGlobalPower, ports with ganged power on.
+          '''
+        }
+        { bits: "17", name: "OCIC", resval: "0", swaccess: "rw1c",
+          desc: "Overcurrent indicator change. Write 1 to clear." }
+        { bits: "31", name: "CRWE", resval: "0", swaccess: "r0w1c",
+          desc: "Write 1: ClearRemoteWakeupEnable (clears DRWE). Reads 0." }
+      ]
+    }
+    { multireg: {
+        name: "RH_PORT_STATUS",
+        desc: '''
+        HcRhPortStatus: one root-hub port's status and commands. Writing 1 to a bit that reads as a
+        status runs a command instead: CCS ClearPortEnable, PES SetPortEnable, PSS SetPortSuspend,
+        POCI ClearSuspendStatus, PRS SetPortReset, PPS SetPortPower, LSDA ClearPortPower.
+        '''
+        count: "MaxPorts",
+        cname: "PORT",
+        compact: "false",
+        swaccess: "ro",
+        hwaccess: "hrw",
+        tags: ["excl:CsrNonInitTests:CsrExclWrite"],
+        fields: [
+          { bits: "0", name: "CCS", resval: "0",
+            desc: "Current connect status (0 while unpowered). Write 1: ClearPortEnable." }
+          { bits: "1", name: "PES", resval: "0", desc: "Port enable status. Write 1: SetPortEnable." }
+          { bits: "2", name: "PSS", resval: "0",
+            desc: "Port suspend status. Write 1: SetPortSuspend." }
+          { bits: "3", name: "POCI", resval: "0",
+            desc: "Port overcurrent indicator. Write 1: ClearSuspendStatus." }
+          { bits: "4", name: "PRS", resval: "0",
+            desc: "Port reset status: reset in progress. Write 1: SetPortReset." }
+          { bits: "8", name: "PPS", resval: "0", desc: "Port power status. Write 1: SetPortPower." }
+          { bits: "9", name: "LSDA", resval: "0",
+            desc: "Low-speed device attached. Write 1: ClearPortPower." }
+          { bits: "16", name: "CSC", resval: "0", swaccess: "rw1c",
+            desc: "Connect status change. Write 1 to clear." }
+          { bits: "17", name: "PESC", resval: "0", swaccess: "rw1c",
+            desc: "Port enable status change. Write 1 to clear." }
+          { bits: "18", name: "PSSC", resval: "0", swaccess: "rw1c",
+            desc: "Port suspend status change. Write 1 to clear." }
+          { bits: "19", name: "OCIC", resval: "0", swaccess: "rw1c",
+            desc: "Port overcurrent indicator change. Write 1 to clear." }
+          { bits: "20", name: "PRSC", resval: "0", swaccess: "rw1c",
+            desc: "Port reset status change. Write 1 to clear." }
+        ]
+      }
+    }
+  ]
+}

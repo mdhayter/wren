@@ -17,6 +17,11 @@ cfg=$D/data/autogen/$TOP.gen.hjson
 seed=$D/data/autogen/$TOP.secrets.$SEED_MODE.gen.hjson
 
 cd "$PRJ"
+# Top-only IPs with their own RTL here: their register files, from their descriptions (as
+# hw/Makefile's regs target does for Pavona's hw/ip).
+for ip in usb_ohci; do
+  util/regtool.py -r -t "$D/ip/$ip/rtl" "$D/ip/$ip/data/$ip.hjson"
+done
 util/topgen.py -t "$D/data/$TOP.hjson" -s "$D/data/${TOP}_seed.$SEED_MODE.hjson" -o "$D/"
 # In a variable first, so that a failure of the lister stops the script (set -e).
 ipgens=$(util/top_cm_and_blocks.py -t "$cfg" --filter ipgen get_blocks)

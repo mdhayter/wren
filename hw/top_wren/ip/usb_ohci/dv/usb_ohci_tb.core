@@ -1,0 +1,31 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+name: "lowrisc:dv:usb_ohci_tb"
+description: "Unit test of usb_ohci: registers, window, DMA, interrupt and alert (run.sh)"
+filesets:
+  files_dv:
+    depend:
+      - lowrisc:ip:usb_ohci
+      - lowrisc:tlul:adapter_host
+      - lowrisc:tlul:adapter_sram
+      - lowrisc:prim:alert
+      - lowrisc:prim_generic:all
+    files:
+      - usb_ohci_tb.sv
+    file_type: systemVerilogSource
+
+targets:
+  default: &default_target
+    filesets:
+      - files_dv
+    toplevel: usb_ohci_tb
+  # run.sh uses this target's file list (verilator --binary --timing).
+  sim:
+    <<: *default_target
+    default_tool: verilator
+    tools:
+      verilator:
+        mode: lint-only
