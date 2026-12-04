@@ -13,5 +13,7 @@ filegroup(
             "doc/**",
             "README.md",
         ],
-    ),
+    ) + [
+        "//hw/top_wren/ip/usb_ohci/data:all_files",
+    ],
 )

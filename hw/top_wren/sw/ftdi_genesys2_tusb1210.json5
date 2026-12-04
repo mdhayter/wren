@@ -4,7 +4,8 @@
 
 // Added to ftdi_genesys2.json5 to run on the Genesys 2's TUSB1210 USB PHY (USB
 // OTG connector J6) instead of the Dual USB PMOD: USB_PHY_SEL high. Transport
-// init sets it, and the bootstrap's reset latches it. From Bazel, with the same
+// init sets it, and the bootstrap's reset latches it. Only in a build without
+// usb_ohci, which otherwise has the TUSB1210. From Bazel, with the same
 // bitstream and test environment:
 //   --test_arg=--conf=hw/top_wren/sw/ftdi_genesys2_tusb1210.json5
 {
