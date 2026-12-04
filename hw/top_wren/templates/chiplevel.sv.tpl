@@ -399,8 +399,9 @@ module chip_${top["name"]}_${target["name"]} #(
     end
   end
 
-  // The TUSB1210 bridge: RESETB and the watchdog on clk_main (10 MHz); the PHY
-  // stays in reset while the Pmod is selected. TimeoutRefCycles: 2 ms.
+  // The TUSB1210 bridge: RESETB and the watchdog on clk_main (50 MHz); the PHY
+  // stays in reset while the Pmod is selected. ResetRefCycles: 1.6 us,
+  // TimeoutRefCycles: 2 ms.
   // The PHY's 60 MHz clock on a global buffer (Vivado doesn't add one for a
   // clock pin driving a few flops, and warns: CKLD-2).
   logic clk_ulpi;
@@ -412,8 +413,8 @@ module chip_${top["name"]}_${target["name"]} #(
   logic [7:0] ulpi_data_out, ulpi_data_oe, usb_phy_debug;
   logic       usb_phy_rx_dp, usb_phy_rx_dn, usb_phy_rx_d;
   usb_ulpi_fs_serial #(
-    .ResetRefCycles   (16),
-    .TimeoutRefCycles (20000)
+    .ResetRefCycles   (80),
+    .TimeoutRefCycles (100000)
   ) u_usb_ulpi_fs_serial (
     .clk_ref_i          (clk_main),
     .rst_ref_ni         (rst_main_n),

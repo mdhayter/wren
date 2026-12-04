@@ -35,7 +35,7 @@ module clkgen_xil7series # (
     .DIVCLK_DIVIDE        (1),      // f_PFD = 200 MHz
     .CLKFBOUT_MULT_F      (6.000),  // f_VCO = 1200 MHz
     .CLKFBOUT_PHASE       (0.000),
-    .CLKOUT0_DIVIDE_F     (120.0),  // f_main = 10 MHz
+    .CLKOUT0_DIVIDE_F     (24.0),   // f_main = 50 MHz
     .CLKOUT0_PHASE        (0.000),
     .CLKOUT0_DUTY_CYCLE   (0.500),
     .CLKOUT1_DIVIDE       (25),
