@@ -35,6 +35,29 @@ fusesoc_build(
     target = "synth",
 )
 
+# The Nexys Video trial build (timing and utilization): a bare bitstream, with
+# no test ROM splice, manifest or execution environment yet.
+fusesoc_build(
+    name = "fpga_nexysvideo",
+    testonly = True,
+    srcs = [
+        "@pavona_pavona//hw:rtl_files",
+        "//hw/top_wren:rtl_files",
+    ],
+    cores = [
+        "@pavona_pavona//hw:cores",
+        "//hw/top_wren:cores",
+    ],
+    output_groups = {
+        "bitstream": [_FPGA_PATH_TMPL.format("chip_wren_nexysvideo", "lowrisc_systems_chip_wren_nexysvideo_0.1.bit")],
+        "mmi": [_FPGA_PATH_TMPL.format("chip_wren_nexysvideo", "memories.mmi")],
+        "logs": [_FPGA_PATH_TMPL.format("chip_wren_nexysvideo", "lowrisc_systems_chip_wren_nexysvideo_0.1.runs/")],
+    },
+    systems = ["lowrisc:systems:chip_wren_nexysvideo:0.1"],
+    tags = ["manual"],
+    target = "synth",
+)
+
 filegroup(
     name = "genesys2_bitstream",
     testonly = True,

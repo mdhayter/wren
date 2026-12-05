@@ -19,7 +19,10 @@ module clkgen_xil7series # (
   output clk_main_o,
   output clk_48MHz_o,
   output clk_aon_o,
-  output rst_no
+  output rst_no,
+  // The MMCM's lock, without the reset inputs: low from configuration until
+  // the clocks are stable (the MMCM's own reset is tied off).
+  output locked_o
 );
   logic locked_pll;
   logic io_clk_buf;
@@ -130,4 +133,5 @@ module clkgen_xil7series # (
 
   // reset
   assign rst_no = locked_pll & rst_ni & srst_ni;
+  assign locked_o = locked_pll;
 endmodule
