@@ -3,9 +3,9 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 #
-# Build and run the usb_ohci unit test with Verilator (--binary --timing), once per netlist:
-# NumPorts 1 and 2.
-#   hw/top_wren/ip/usb_ohci/dv/run.sh [build-dir]
+# Build and run the usb_ohci unit test with Verilator (--binary --timing), once per netlist
+# usb_ohci picks from (NumPorts:PhyClkMhz): 1:60, 2:60 and 1:48, or the CONFIGS given.
+#   [CONFIGS="1:60 1:48"] hw/top_wren/ip/usb_ohci/dv/run.sh [build-dir]
 # Needs the Pavona checkout next to this repository (../pavona), its Python venv, and the
 # Verilator that Pavona's Bazel build makes (any Verilator simulation, once).
 # Copied (and modified) from hw/vendor/usb_ulpi_fs_serial/dv/run.sh.
@@ -31,11 +31,12 @@ mkdir -p "$build"
   > "$build/setup.log" 2>&1
 vc=$(ls "$build"/fusesoc/*/sim-verilator/*.vc)
 cd "$(dirname "$vc")"
-for ports in 1 2; do
-  verilator --binary --timing --assert -j 0 -f "$vc" -GNumPorts=$ports \
+for cfg in ${CONFIGS:-1:60 2:60 1:48}; do
+  ports=${cfg%:*}; mhz=${cfg#*:}; n=p${ports}f$mhz
+  verilator --binary --timing --assert -j 0 -f "$vc" -GNumPorts=$ports -GPhyClkMhz=$mhz \
     -MAKEFLAGS "CXX=$cxx LINK=$cxx AR=$llvm/llvm-ar" -Wno-fatal --top-module usb_ohci_tb \
-    -Mdir "$build/obj-p$ports" > "$build/build-p$ports.log" 2>&1 || {
-    tail -40 "$build/build-p$ports.log"; exit 1; }
-  "$build/obj-p$ports/Vusb_ohci_tb" | tee "$build/run-p$ports.log"
-  grep -q '^PASS' "$build/run-p$ports.log"
+    -Mdir "$build/obj-$n" > "$build/build-$n.log" 2>&1 || {
+    tail -40 "$build/build-$n.log"; exit 1; }
+  "$build/obj-$n/Vusb_ohci_tb" | tee "$build/run-$n.log"
+  grep -q '^PASS' "$build/run-$n.log"
 done
