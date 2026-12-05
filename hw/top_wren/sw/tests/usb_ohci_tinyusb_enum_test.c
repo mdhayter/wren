@@ -10,7 +10,7 @@
 // mass storage device (a flash drive) with a well-formed device descriptor. Its
 // IDs and strings are logged, not checked, so any flash drive will do. Board
 // setup as for usb_ohci_smoketest, with the drive directly on the root port (J7
-// on the Genesys 2).
+// on the Genesys 2, the PMOD-USBHOST's upper port on the Nexys Video).
 
 #include <stdbool.h>
 #include <stddef.h>

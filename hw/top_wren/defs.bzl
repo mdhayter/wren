@@ -13,13 +13,18 @@ WREN = pavona_top(
     top_lib = str(Label("//hw/top_wren/sw/autogen:top_wren")),
     test_pinout = str(Label("//hw/top_wren/sw:test_pinout")),
     # Execution environments by role, for pavona_test_envs().
+    # fpga_test_rom names both boards: a test asking for the role runs on each.
     test_envs = {
-        "fpga_test_rom": str(Label("//hw/top_wren:fpga_genesys2_test_rom")),
+        "fpga_test_rom": [
+            str(Label("//hw/top_wren:fpga_genesys2_test_rom")),
+            str(Label("//hw/top_wren:fpga_nexysvideo_test_rom")),
+        ],
         "sim_verilator": str(Label("//hw/top_wren:sim_verilator")),
     },
     # Environments the test ROM is built for.
     test_rom_envs = [
         str(Label("//hw/top_wren:fpga_genesys2")),
+        str(Label("//hw/top_wren:fpga_nexysvideo")),
         str(Label("//hw/top_wren:sim_verilator_base")),
     ],
     # Host description, embedded in the host tools (//sw/host/ot_hal).

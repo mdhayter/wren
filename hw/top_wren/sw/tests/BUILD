@@ -15,6 +15,7 @@ pavona_test(
     srcs = ["usb_ohci_smoketest.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     deps = [
         "//hw/top_wren/ip/usb_ohci/data:ohci_c_regs",
@@ -36,6 +37,7 @@ pavona_test(
     srcs = ["usb_ohci_csr_test.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
         "//hw/top_wren:sim_verilator": None,
     },
     deps = [
@@ -58,6 +60,7 @@ pavona_test(
     srcs = ["usb_ohci_tinyusb_enum_test.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     deps = [
         "//sw/device/lib/tinyusb",
@@ -75,6 +78,7 @@ pavona_test(
     srcs = ["usb_ohci_tinyusb_hub_test.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     deps = [
         "//sw/device/lib/tinyusb:tinyusb_hub",
@@ -93,6 +97,7 @@ pavona_test(
     srcs = ["usb_ohci_tinyusb_msc_test.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     deps = [
         "//sw/device/lib/tinyusb:tinyusb_hub_msc",
@@ -110,6 +115,7 @@ pavona_test(
     srcs = ["usb_ohci_tinyusb_hid_test.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     deps = [
         "//sw/device/lib/tinyusb:tinyusb_hub_hid",
@@ -128,6 +134,7 @@ pavona_test(
     srcs = ["usb_ohci_tinyusb_keyboard_echo_test.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     fpga = fpga_params(
         tags = ["manual"],

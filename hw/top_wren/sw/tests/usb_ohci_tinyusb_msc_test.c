@@ -12,8 +12,9 @@
 // to start with the media byte. Its capacity and partitions (or FAT volume)
 // are logged; any flash drive with an MBR (or a GPT's protective MBR) or a FAT
 // file system on the whole drive will do. With hub support, so the drive may
-// be directly on the root port (J7 on the Genesys 2) or behind a hub there;
-// board setup as for usb_ohci_smoketest.
+// be directly on the root port (J7 on the Genesys 2, the PMOD-USBHOST's upper
+// port on the Nexys Video) or behind a hub there; board setup as for
+// usb_ohci_smoketest.
 
 #include <stdbool.h>
 #include <stddef.h>

@@ -35,7 +35,8 @@ util/regen.sh                      # once after a clone, and after any change to
 ```
 Wren maps Pavona's test roles to its environments (`test_envs` in `hw/top_wren/defs.bzl`), so
 Pavona's tests that ask for a role, and whose IPs Wren has, get Wren targets: `fpga_test_rom` gives
-`..._fpga_genesys2_test_rom`, `sim_verilator` gives `..._sim_verilator`. The first `bazel test` on
+`..._fpga_genesys2_test_rom` and `..._fpga_nexysvideo_test_rom` (one per board; see "Nexys Video
+setup"), `sim_verilator` gives `..._sim_verilator`. The first `bazel test` on
 the board synthesizes once more, for the test's configuration (the universal splice, as Egret's
 tests use).
 
@@ -91,6 +92,37 @@ Switch SW6 on at reset shows the TUSB1210 bridge on LED0-7 instead of GPIO 0-7: 
 the PHY's 60 MHz clock runs, LED6 set up, LED5 VBUS, LED4 D+ pull-up, LED3 serial mode, LED2-0
 the link state (0 PHY reset, 1 setup, 2 status read, 3 synchronous, 4 entering serial mode,
 5 serial mode, 6 leaving it, 7 error). Leave it off for tests: some drive the LEDs.
+
+## Nexys Video setup
+
+Wren also builds for the Digilent Nexys Video (Artix-7 XC7A200T; `nexysvideo` target,
+`data/pins_nexysvideo.xdc`), with the same pads and GPIOs as on the Genesys 2, but its main
+and IO clocks at 25 MHz (the Artix-7 doesn't meet timing at 50 MHz):
+```sh
+../pavona/.bin/bazelisk build //hw/top_wren/bitstream:fpga_nexysvideo    # needs Vivado
+../pavona/.bin/bazelisk test @pavona_pavona//sw/device/examples/hello_world:hello_world_fpga_nexysvideo_test_rom
+```
+Its FT2232H is wired as the Genesys 2's (interface `ftdi_nexysvideo`, Wren's pins in
+`hw/top_wren/sw/ftdi_nexysvideo.json5`); the board's USB UART is the console. The board has no
+USB PHY for the FPGA, so usbdev is on the Dual USB PMOD only (no `USB_PHY_SEL`, no LED debug view)
+and the USB host (usb_ohci) drives its port from the FPGA's own pins, on a USB-A Pmod. The Pmods:
+- JA: JTAG adapter wires on 1-4 (TCK, TMS, TDI, TRST_N) and 7 (TDO), and the
+  [PmodHYGRO](https://digilent.com/reference/pmod/pmodhygro/start) in the bottom row (i2c0 on 9-10);
+- JB: the Dual USB PMOD on 7-10 (usbdev);
+- JC: a [PMOD-USBHOST](https://github.com/wuxx/icesugar/blob/master/schematic/pmod-usbhost-v1.0.pdf)
+  (two USB-A ports, VBUS from a boost on the module), the USB host's port on its upper USB-A
+  (D+ on JC2, D- on JC8); the lower one is unused. Its boost gives about 300 mA for both ports:
+  no hub that draws its power from VBUS, no 500 mA device;
+- JXADC: the PmodUSBUART in the top row, its JP1 on LCL (uart1, the `dut` UART); GPIO 21 on 7.
+
+JXADC, the switches and the buttons are on the board's VADJ supply, which Wren's chip level sets
+to 3.3 V: it turns VADJ off, changes it and turns it on again, holding the chip in reset until it
+has settled (about 30 ms after configuration). Under any other bitstream, and before
+configuration, VADJ is 1.2 V. On a new setup, check that JXADC pin 6 reads 3.3 V under Wren's
+bitstream before plugging in the PmodUSBUART; with JP1 on SYS, the module would drive its own
+3.3 V onto that pin, the VADJ rail. As on the Genesys 2, give the two FT232Rs names with a udev rule (`/dev/nexysvideo-console` and
+`/dev/nexysvideo-dut`, a file such as `/etc/udev/rules.d/99-nexysvideo.rules`). Only one Digilent
+FT2232H board may be attached at a time.
 
 ## Sources and generated files
 

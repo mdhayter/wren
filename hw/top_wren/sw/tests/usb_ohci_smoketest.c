@@ -11,7 +11,8 @@
 // TUSB1210's host board setup): JP1 and JP2 closed, nothing in J6, the device
 // (if any) in J7. With JP1 open the port still reads as powered but has no
 // VBUS, so a device never connects: the test passes with "no device
-// connected".
+// connected". On the Nexys Video: the PMOD-USBHOST in Pmod JC, the device (if
+// any) in its upper USB-A port.
 
 #include <stdbool.h>
 #include <stddef.h>

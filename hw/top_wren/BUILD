@@ -8,6 +8,7 @@ load(
     "DEFAULT_TEST_FAILURE_MSG",
     "DEFAULT_TEST_SUCCESS_MSG",
     "fpga_genesys2",
+    "fpga_nexysvideo",
     "sim_verilator",
 )
 
@@ -197,6 +198,61 @@ fpga_genesys2(
     mmi = "//hw/top_wren/bitstream:genesys2_mmi",
     param = {
         "interface": "ftdi_genesys2",
+        "exit_success": DEFAULT_TEST_SUCCESS_MSG,
+        "exit_failure": DEFAULT_TEST_FAILURE_MSG,
+    },
+    rom = "@pavona_pavona//sw/device/lib/testing/test_rom:test_rom",
+    test_cmd = """
+        --exec="transport init"
+        --exec="fpga load-bitstream {bitstream}"
+        --exec="bootstrap --clear-uart=true {firmware}"
+        --exec="console --non-interactive --exit-success='{exit_success}' --exit-failure='{exit_failure}'"
+        no-op
+    """,
+)
+
+###########################################################################
+# FPGA Nexys Video Environments
+#
+# The fpga_nexysvideo target is only meant to be used for building ROMs and
+# other items without `testonly=True`.
+#
+# Tests run through the board's FT2232H (interface `ftdi_nexysvideo`, with
+# Wren's pins in sw/ftdi_nexysvideo.json5): load the bitstream over JTAG (skipped when the
+# ROM reports the same bitstream already loaded), bootstrap over spi_device, then
+# the console.
+###########################################################################
+fpga_nexysvideo(
+    name = "fpga_nexysvideo",
+    design = "wren",
+    exec_env = "fpga_nexysvideo",
+    libs = [
+        "@pavona_pavona//sw/device/lib/arch:boot_stage_rom_ext",
+        "//hw/top_wren/sw/arch:fpga_nexysvideo",
+        "//hw/top_wren/sw/dt:fpga_nexysvideo",
+    ],
+    linker_script = "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_ld_silicon_creator_slot_a",
+    test_cmd = "testing-not-supported",
+)
+
+fpga_nexysvideo(
+    name = "fpga_nexysvideo_test_rom",
+    testonly = True,
+    args = [
+        "--rcfile=",
+        "--logging=info",
+        "--top=wren",
+        "--interface={interface}",
+        # The label names this repository: Pavona's tests expand it in their own packages.
+        "--conf=$(rootpath @@//hw/top_wren/sw:ftdi_nexysvideo.json5)",
+    ],
+    base = ":fpga_nexysvideo",
+    base_bitstream = "//hw/top_wren/bitstream:nexysvideo_bitstream",
+    data = ["//hw/top_wren/sw:ftdi_nexysvideo.json5"],
+    exec_env = "fpga_nexysvideo_test_rom",
+    mmi = "//hw/top_wren/bitstream:nexysvideo_mmi",
+    param = {
+        "interface": "ftdi_nexysvideo",
         "exit_success": DEFAULT_TEST_SUCCESS_MSG,
         "exit_failure": DEFAULT_TEST_FAILURE_MSG,
     },

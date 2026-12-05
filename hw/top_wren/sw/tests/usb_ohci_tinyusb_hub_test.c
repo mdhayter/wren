@@ -8,8 +8,8 @@
 // (a keyboard or mouse): the low-speed device's packets go through the hub with
 // PRE. Each device's IDs, speed, hub port and interfaces are logged; any hub,
 // flash drive and low-speed HID device will do. Board setup as for
-// usb_ohci_smoketest, with the hub on the root port (J7 on the Genesys 2) and
-// the two devices in it.
+// usb_ohci_smoketest, with the hub on the root port (J7 on the Genesys 2, the
+// PMOD-USBHOST's upper port on the Nexys Video) and the two devices in it.
 
 #include <stdbool.h>
 #include <stddef.h>

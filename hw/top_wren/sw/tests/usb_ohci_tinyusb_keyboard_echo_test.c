@@ -11,7 +11,8 @@
 // keyboard's LEDs blink (SET_REPORT requests between its reports), to show the
 // test is listening. Someone has to type: the target is tagged manual. With hub
 // support, so the keyboard may be directly on the root port (J7 on the Genesys
-// 2) or behind a hub there; board setup as for usb_ohci_smoketest.
+// 2, the PMOD-USBHOST's upper port on the Nexys Video) or behind a hub there;
+// board setup as for usb_ohci_smoketest.
 
 #include <stdbool.h>
 #include <stddef.h>
