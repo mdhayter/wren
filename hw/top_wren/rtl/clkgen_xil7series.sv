@@ -5,7 +5,13 @@
 
 module clkgen_xil7series # (
   // Add BUFG if not done by downstream logic
-  parameter bit AddClkBuf = 1
+  parameter bit  AddClkBuf     = 1,
+  // The board clock's period, and the MMCM multiplier that takes it to the
+  // 1200 MHz VCO every output divider below assumes (f_CLKIN * ClkFbMult).
+  parameter real ClkInPeriodNs = 5.0,
+  parameter real ClkFbMult     = 6.0,
+  // The main clock's divider from the VCO: 24.0 for 50 MHz, 48.0 for 25 MHz.
+  parameter real MainDivide    = 24.0
 ) (
   input  clk_i,
   input  rst_ni,
@@ -31,11 +37,11 @@ module clkgen_xil7series # (
     .BANDWIDTH            ("OPTIMIZED"),
     .COMPENSATION         ("ZHOLD"),
     .STARTUP_WAIT         ("FALSE"),
-    .CLKIN1_PERIOD        (5.000),  // f_CLKIN = 200 MHz (Genesys 2 board clock)
-    .DIVCLK_DIVIDE        (1),      // f_PFD = 200 MHz
-    .CLKFBOUT_MULT_F      (6.000),  // f_VCO = 1200 MHz
+    .CLKIN1_PERIOD        (ClkInPeriodNs),  // the board clock
+    .DIVCLK_DIVIDE        (1),              // f_PFD = f_CLKIN
+    .CLKFBOUT_MULT_F      (ClkFbMult),      // f_VCO = 1200 MHz
     .CLKFBOUT_PHASE       (0.000),
-    .CLKOUT0_DIVIDE_F     (24.0),   // f_main = 50 MHz
+    .CLKOUT0_DIVIDE_F     (MainDivide),  // f_main = 1200 MHz / MainDivide
     .CLKOUT0_PHASE        (0.000),
     .CLKOUT0_DUTY_CYCLE   (0.500),
     .CLKOUT1_DIVIDE       (25),

@@ -5,14 +5,27 @@
 ${gencmd}
 ## Copied (and modified) from hw/top_egret/templates/chiplevel.sv.tpl, which
 ## top_scafi_deprecated shares. Wren has its own, since the chip level is
-## specific to the board: this template only supports the Digilent Genesys 2
-## (target genesys2).
+## specific to the board: each target names a board in `boards` below.
 <%
 import re
 import topgen.lib as lib
 from copy import deepcopy
 
-assert target["name"] == "genesys2", "Wren's chip template only supports the genesys2 target"
+# What the chip level needs to know about each board, by target name:
+#   clk_in_diff  the board clock is a differential pair (IO_CLK_P/IO_CLK_N)
+#   clk_in_mhz   its frequency
+#   clk_fb_mult  clkgen's MMCM multiplier, for the 1200 MHz VCO its dividers assume
+#   main_divide  clkgen's main clock divider from that VCO (24: 50 MHz)
+boards = {
+  "genesys2": {"clk_in_diff": True, "clk_in_mhz": 200, "clk_fb_mult": 6, "main_divide": 24},
+}
+assert target["name"] in boards, f"Wren's chip template has no board for target {target['name']}"
+board = boards[target["name"]]
+assert board["clk_in_mhz"] * board["clk_fb_mult"] == 1200
+# The main clock, and the TUSB1210 bridge's counts on it (RESETB 1.6 us, watchdog 2 ms).
+main_mhz = 1200 / board["main_divide"]
+bridge_reset_cycles = round(1.6 * main_mhz)
+bridge_timeout_cycles = round(2000 * main_mhz)
 
 # Provide shortcuts for some commonly used variables
 pinmux = top['pinmux']
@@ -425,8 +438,9 @@ module chip_${top["name"]}_${target["name"]} #(
   end
 
   // The TUSB1210 bridge in its host role, for usb_ohci's port 0: RESETB and the
-  // watchdog on clk_main (50 MHz; ResetRefCycles: 1.6 us, TimeoutRefCycles:
-  // 2 ms). DropTxEcho: the OHCI would decode its own transmission's echo.
+  // watchdog on clk_main (${"%g" % main_mhz} MHz; ResetRefCycles: 1.6 us,
+  // TimeoutRefCycles: 2 ms). DropTxEcho: the OHCI would decode its own
+  // transmission's echo.
 % else:
   logic usb_phy_sel_sync, led_dbg_sync, led_dbg;
   prim_flop_2sync #(
@@ -445,9 +459,9 @@ module chip_${top["name"]}_${target["name"]} #(
     end
   end
 
-  // The TUSB1210 bridge: RESETB and the watchdog on clk_main (50 MHz); the PHY
-  // stays in reset while the Pmod is selected. ResetRefCycles: 1.6 us,
-  // TimeoutRefCycles: 2 ms.
+  // The TUSB1210 bridge: RESETB and the watchdog on clk_main
+  // (${"%g" % main_mhz} MHz); the PHY stays in reset while the Pmod is
+  // selected. ResetRefCycles: 1.6 us, TimeoutRefCycles: 2 ms.
 % endif
   // The PHY's 60 MHz clock on a global buffer (Vivado doesn't add one for a
   // clock pin driving a few flops, and warns: CKLD-2).
@@ -464,8 +478,8 @@ module chip_${top["name"]}_${target["name"]} #(
   usb_ulpi_fs_serial #(
     .Host             (1'b1),
     .DropTxEcho       (1'b1),
-    .ResetRefCycles   (80),
-    .TimeoutRefCycles (100000)
+    .ResetRefCycles   (${bridge_reset_cycles}),
+    .TimeoutRefCycles (${bridge_timeout_cycles})
   ) u_usb_ulpi_fs_serial (
     .clk_ref_i          (clk_main),
     .rst_ref_ni         (rst_main_n),
@@ -515,8 +529,8 @@ module chip_${top["name"]}_${target["name"]} #(
 % else:
   logic       usb_phy_rx_dp, usb_phy_rx_dn, usb_phy_rx_d;
   usb_ulpi_fs_serial #(
-    .ResetRefCycles   (80),
-    .TimeoutRefCycles (100000)
+    .ResetRefCycles   (${bridge_reset_cycles}),
+    .TimeoutRefCycles (${bridge_timeout_cycles})
   ) u_usb_ulpi_fs_serial (
     .clk_ref_i          (clk_main),
     .rst_ref_ni         (rst_main_n),
@@ -787,7 +801,10 @@ module chip_${top["name"]}_${target["name"]} #(
   // the chip.
   logic clk_main, clk_usb_48mhz, clk_aon, rst_n;
   clkgen_xil7series # (
-    .AddClkBuf(0)
+    .AddClkBuf(0),
+    .ClkInPeriodNs(${"%.3f" % (1000 / board["clk_in_mhz"])}),
+    .ClkFbMult(${"%.1f" % board["clk_fb_mult"]}),
+    .MainDivide(${"%.1f" % board["main_divide"]})
   ) clkgen (
     .clk_i(clk_200m),
     .rst_ni(manual_in_por_n),
