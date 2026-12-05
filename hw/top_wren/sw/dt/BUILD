@@ -22,3 +22,12 @@ cc_library(
         "@pavona_pavona//sw/device/lib/base:macros",
     ],
 )
+
+cc_library(
+    name = "fpga_nexysvideo",
+    srcs = ["fpga_nexysvideo.c"],
+    deps = [
+        "@pavona_pavona//hw/top/dt:api",
+        "@pavona_pavona//sw/device/lib/base:macros",
+    ],
+)
