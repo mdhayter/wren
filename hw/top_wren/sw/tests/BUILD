@@ -9,12 +9,14 @@ load("@pavona_pavona//rules/pavona:defs.bzl", "fpga_params", "pavona_test")
 package(default_visibility = ["//visibility:public"])
 
 # usb_ohci with its PHY, and a device directly on the root port for the port reset (board setup in
-# the test). FPGA only: Verilator has no PHY, so its PHY side stays in reset.
+# the test). FPGA only: Verilator has no PHY, so its PHY side stays in reset. On the Nexys Video the
+# port is tied off, so only the controller, frames and port power are checked.
 pavona_test(
     name = "usb_ohci_smoketest",
     srcs = ["usb_ohci_smoketest.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     deps = [
         "//hw/top_wren/ip/usb_ohci/data:ohci_c_regs",
@@ -36,6 +38,7 @@ pavona_test(
     srcs = ["usb_ohci_csr_test.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
         "//hw/top_wren:sim_verilator": None,
     },
     deps = [

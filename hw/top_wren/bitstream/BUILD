@@ -35,8 +35,7 @@ fusesoc_build(
     target = "synth",
 )
 
-# The Nexys Video trial build (timing and utilization): a bare bitstream, with
-# no test ROM splice, manifest or execution environment yet.
+# The Nexys Video build: as the Genesys 2's, without the manifest and archive.
 fusesoc_build(
     name = "fpga_nexysvideo",
     testonly = True,
@@ -103,5 +102,29 @@ bitstream_splice(
     name = "fpga_genesys2_test_rom",
     testonly = True,
     exec_env = "//hw/top_wren:fpga_genesys2_test_rom",
+    tags = ["manual"],
+)
+
+filegroup(
+    name = "nexysvideo_bitstream",
+    testonly = True,
+    srcs = [":fpga_nexysvideo"],
+    output_group = "bitstream",
+    tags = ["manual"],
+)
+
+filegroup(
+    name = "nexysvideo_mmi",
+    testonly = True,
+    srcs = [":fpga_nexysvideo"],
+    output_group = "mmi",
+    tags = ["manual"],
+)
+
+# The bitstream with the test ROM spliced in, for loading by hand.
+bitstream_splice(
+    name = "fpga_nexysvideo_test_rom",
+    testonly = True,
+    exec_env = "//hw/top_wren:fpga_nexysvideo_test_rom",
     tags = ["manual"],
 )

@@ -15,3 +15,15 @@ cc_library(
         "@pavona_pavona//sw/device/silicon_creator/lib/drivers:ibex",
     ],
 )
+
+# Device library for Wren's Nexys Video build: its clock frequencies.
+cc_library(
+    name = "fpga_nexysvideo",
+    srcs = ["device_fpga_nexysvideo.c"],
+    deps = [
+        "@pavona_pavona//sw/device/lib/arch:device",
+        "@pavona_pavona//sw/device/lib/arch:uart",
+        "@pavona_pavona//sw/device/lib/base:macros",
+        "@pavona_pavona//sw/device/silicon_creator/lib/drivers:ibex",
+    ],
+)
