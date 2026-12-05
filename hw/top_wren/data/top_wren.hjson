@@ -28,8 +28,9 @@
   // List of unmanaged external clocks
   unmanaged_clocks: [
     // { name: "my_ext" }
-    // The USB host's PHY side (usb_ohci clk_phy_i): the TUSB1210's 60 MHz ULPI_CLK, which stops
-    // while the PHY is in reset, from the chip level (clk_ohci_phy_i).
+    // The USB host's PHY side (usb_ohci clk_phy_i), from the chip level (clk_ohci_phy_i): the
+    // TUSB1210's 60 MHz ULPI_CLK, which stops while the PHY is in reset, or on a board without a
+    // PHY the 48 MHz usb clock (the chip level sets PhyClkMhz to match).
     { name: "ohci_phy" }
   ]
 
@@ -361,7 +362,9 @@
       outgoing_alert: "wren",
     },
     // USB 1.1 OHCI host (Wren's own IP, ip/usb_ohci) on the TUSB1210 through the bridge's host
-    // role. Its bus side runs on the main clock, on xbar_main; its DMA reaches only the main SRAM.
+    // role (on a board without a TUSB1210, its port is tied off for now). Its bus side runs on the
+    // main clock, on xbar_main; its DMA reaches only the main SRAM. PhyClkMhz here is the
+    // TUSB1210's; the chip level sets it per board.
     { name: "usb_ohci",
       type: "usb_ohci",
       clock_srcs: {clk_i: "main", clk_phy_i: "ohci_phy"},
@@ -1203,6 +1206,55 @@
           { name: 'dft0',   pad: 'IOR5', desc: 'DFT strap signal.'   },
           { name: 'dft1',   pad: 'IOR7', desc: 'DFT strap signal.'   },
           // JTAG for rv_dm, on Pmod JD.
+          { name: 'tck',    pad: 'IOR3', desc: 'JTAG tck signal.'    },
+          { name: 'tms',    pad: 'IOR0', desc: 'JTAG tms signal.'    },
+          { name: 'trst_n', pad: 'IOR4', desc: 'JTAG trst_n signal.' },
+          { name: 'tdi',    pad: 'IOR2', desc: 'JTAG tdi signal.'    },
+          { name: 'tdo',    pad: 'IOR1', desc: 'JTAG tdo signal.'    },
+        ],
+      }
+    }
+    { name: 'nexysvideo',
+      pinout: {
+        remove_ports: [],
+        remove_pads: [
+          // Not on the Nexys Video board.
+          'CC1', 'CC2',
+          'FLASH_TEST_VOLT',
+          'FLASH_TEST_MODE0', 'FLASH_TEST_MODE1',
+          // spi_host0 drives the on-board flash. Its SCK is the FPGA's
+          // dedicated CCLK pin, which the chip level drives through STARTUPE2.
+          'SPI_HOST_CLK',
+          // The FT2232H's DSPI port carries single-lane SPI only.
+          'SPI_DEV_D2', 'SPI_DEV_D3',
+          // TAP straps: the chip level ties the TAP strap to rv_dm. The DFT
+          // strap pads (IOR5, IOR7) stay: without DFT enable (lc_dft_en is
+          // tied off) the pinmux never samples them, so they are GPIO pads.
+          'IOC5', 'IOC8',
+        ],
+
+        add_pads: [
+          // Reset from the FT2232H (ACBUS6, prog_oen), ANDed with the CPU reset button on POR_N.
+          { name: 'IO_FTDI_RST_N',    type: 'InputStd', bank: 'VCC', connection: 'manual', desc: 'Reset from the FT2232H, active low'}
+          // Enables the FT2232H channel A SPI path (prog_spien), driven high.
+          { name: 'IO_SPIEN',         type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'FT2232H SPI enable output'}
+          // PmodUSBUART CTS# input, driven low so a host using flow control still sends.
+          { name: 'IO_UART1_CTS_N',   type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'PmodUSBUART CTS# output'}
+          // D+ pull-up switch on the Dual USB PMOD.
+          { name: 'IO_USB_DPPULLUP0', type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB D+ pull-up enable'}
+        ],
+      }
+
+      pinmux: {
+        special_signals: [
+          // Straps: the TAP strap pads are removed above, and the chip level
+          // ties the TAP strap to select rv_dm. The DFT straps are never
+          // sampled (no DFT enable), so their pads are ordinary GPIO pads.
+          { name: 'tap0',   pad: 'IOC8', desc: 'TAP strap signal.'   },
+          { name: 'tap1',   pad: 'IOC5', desc: 'TAP strap signal.'   },
+          { name: 'dft0',   pad: 'IOR5', desc: 'DFT strap signal.'   },
+          { name: 'dft1',   pad: 'IOR7', desc: 'DFT strap signal.'   },
+          // JTAG for rv_dm, on Pmod JA.
           { name: 'tck',    pad: 'IOR3', desc: 'JTAG tck signal.'    },
           { name: 'tms',    pad: 'IOR0', desc: 'JTAG tms signal.'    },
           { name: 'trst_n', pad: 'IOR4', desc: 'JTAG trst_n signal.' },
