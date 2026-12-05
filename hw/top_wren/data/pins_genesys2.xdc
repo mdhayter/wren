@@ -13,6 +13,7 @@
 ## Clock: 200 MHz LVDS
 set_property -dict { PACKAGE_PIN AD12  IOSTANDARD LVDS } [get_ports { IO_CLK_P }];
 set_property -dict { PACKAGE_PIN AD11  IOSTANDARD LVDS } [get_ports { IO_CLK_N }];
+create_clock -add -name sys_clk_pin -period 5.00 -waveform {0 2.5} [get_ports IO_CLK_P]
 
 ## Resets
 # CPU reset button, active low.
