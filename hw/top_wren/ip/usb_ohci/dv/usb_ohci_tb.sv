@@ -2,8 +2,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Unit test of usb_ohci (dv/run.sh, Verilator --binary --timing), with NumPorts root-hub ports and
-// nothing attached to them:
+// Unit test of usb_ohci (dv/run.sh, Verilator --binary --timing), with NumPorts root-hub ports, a
+// PhyClkMhz PHY clock and nothing attached to the ports:
 // - STATUS: the PHY side's reset, port power and overcurrent;
 // - the window: HcRevision, HcRhDescriptorA's port count, HcFmInterval and HcHCCA written and
 //   read back, through TL-UL with integrity;
@@ -17,7 +17,8 @@
 `timescale 1ns / 1ps
 
 module usb_ohci_tb #(
-  parameter int NumPorts = 1
+  parameter int NumPorts = 1,
+  parameter int PhyClkMhz = 60  // 60: the TUSB1210's ULPI_CLK; 48: Wren's usb clock
 );
   import tlul_pkg::*;
 
@@ -55,7 +56,7 @@ module usb_ohci_tb #(
 
   logic clk = 1'b0, clk_phy = 1'b0, rst_n = 1'b0, rst_phy_n = 1'b0;
   always #10 clk = !clk;        // 50 MHz, as Wren's main clock
-  always #8.333 clk_phy = !clk_phy;  // 60 MHz, as the TUSB1210's ULPI_CLK
+  always #(500.0 / PhyClkMhz) clk_phy = !clk_phy;
 
   int unsigned errors = 0;
 
@@ -82,7 +83,7 @@ module usb_ohci_tb #(
 
   usb_ohci #(
     .NumPorts (NumPorts),
-    .PhyClkMhz(60)
+    .PhyClkMhz(PhyClkMhz)
   ) dut (
     .clk_i            (clk),
     .rst_ni           (rst_n),
@@ -285,8 +286,8 @@ module usb_ohci_tb #(
     check(v[0] == 1'b1, $sformatf("STATUS.phy_active set after rst_phy_ni (%08x)", v));
     check(v[15:1] == 15'h0 && v[31:17] == 15'h0, "STATUS: no port power, no overcurrent");
     rd(BuildConfig, v);
-    check(v == {16'h0, 8'd60, 4'h0, 4'(NumPorts)},
-          $sformatf("BUILD_CONFIG = %08x: NumPorts %0d, PhyClkMhz 60", v, NumPorts));
+    check(v == {16'h0, 8'(PhyClkMhz), 4'h0, 4'(NumPorts)},
+          $sformatf("BUILD_CONFIG = %08x: NumPorts %0d, PhyClkMhz %0d", v, NumPorts, PhyClkMhz));
 
     // The controller's registers.
     rd(HcRevision, v);

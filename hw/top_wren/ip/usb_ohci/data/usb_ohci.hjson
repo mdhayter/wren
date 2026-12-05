@@ -41,7 +41,7 @@
       expose:  "true"
     },
     { name:    "PhyClkMhz",
-      desc:    "Frequency of clk_phy_i in MHz (60; a netlist per value)",
+      desc:    "Frequency of clk_phy_i in MHz (60, or 48 with one port; a netlist per value)",
       type:    "int",
       default: "60",
       local:   "false",

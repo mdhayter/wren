@@ -304,6 +304,40 @@ module usb_ohci
       .ctrl_clk                   (clk_i),
       .ctrl_resetn                (rst_ni)
     );
+  end else if (NumPorts == 1 && PhyClkMhz == 48) begin : gen_p1f48
+    UsbOhciWrenP1F48 u_ohci (
+      .io_dma_req                 (dma_req),
+      .io_dma_gnt                 (dma_gnt),
+      .io_dma_we                  (dma_we),
+      .io_dma_addr                (dma_addr),
+      .io_dma_wdata               (dma_wdata),
+      .io_dma_be                  (dma_be),
+      .io_dma_rvalid              (dma_rvalid),
+      .io_dma_rdata               (dma_rdata),
+      .io_dma_err                 (dma_err),
+      .io_ctrl_req                (ctrl_req),
+      .io_ctrl_gnt                (ctrl_gnt),
+      .io_ctrl_we                 (win_we),
+      .io_ctrl_addr               ({win_addr, 2'b00}),
+      .io_ctrl_wdata              (win_wdata),
+      .io_ctrl_be                 (ctrl_be),
+      .io_ctrl_rvalid             (ctrl_rvalid),
+      .io_ctrl_rdata              (ctrl_rdata),
+      .io_ctrl_err                (ctrl_err),
+      .io_interrupt               (ohci_irq),
+      .io_usb_0_dp_read           (usb_rx_dp_i[0]),
+      .io_usb_0_dp_write          (phy_tx_dp[0]),
+      .io_usb_0_dp_writeEnable    (phy_tx_oe_dp[0]),
+      .io_usb_0_dm_read           (usb_rx_dn_i[0]),
+      .io_usb_0_dm_write          (phy_tx_dn[0]),
+      .io_usb_0_dm_writeEnable    (phy_tx_oe_dn[0]),
+      .io_management_0_overcurrent(overcurrent_phy[0]),
+      .io_management_0_power      (phy_power[0]),
+      .phy_clk                    (clk_phy_i),
+      .phy_resetn                 (rst_phy_ni),
+      .ctrl_clk                   (clk_i),
+      .ctrl_resetn                (rst_ni)
+    );
   end else begin : gen_no_netlist
     $error("usb_ohci: no netlist for NumPorts %0d at PhyClkMhz %0d", NumPorts, PhyClkMhz);
   end
