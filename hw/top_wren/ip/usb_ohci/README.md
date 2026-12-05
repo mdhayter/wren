@@ -26,7 +26,8 @@ TL-UL with Pavona's adapters.
 ## Clocks
 
 `clk_i` is the bus side. `clk_phy_i` is the controller's PHY side, an integer multiple of 12 MHz
-(`PhyClkMhz`, 60 for the TUSB1210's ULPI_CLK); it may stop while `rst_phy_ni` is asserted, as a
+(`PhyClkMhz`: 60 for the TUSB1210's ULPI_CLK, or 48 for Wren's `usb` clock on a board
+without a PHY, one port only); it may stop while `rst_phy_ni` is asserted, as a
 ULPI PHY's clock does while the PHY is in reset. The netlist crosses between the two.
 
 ## Parameters
