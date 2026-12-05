@@ -29,6 +29,7 @@ filesets:
     files:
       - data/pins_genesys2.xdc
       - data/clocks.xdc
+      - data/clocks_genesys2.xdc
     file_type: xdc
 
   files_tcl:
