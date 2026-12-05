@@ -42,7 +42,8 @@ one bit per port. Known difference from the specification: software can write `H
 ## Clocks
 
 `clk_i` is the bus side. `clk_phy_i` is the controller's PHY side, an integer multiple of 12 MHz
-(`PhyClkMhz`, 60 for the TUSB1210's ULPI_CLK); it may stop while `rst_phy_ni` is asserted, as a
+(`PhyClkMhz`: 60 for the TUSB1210's ULPI_CLK, or 48 for Wren's `usb` clock on a board
+without a PHY, one port only); it may stop while `rst_phy_ni` is asserted, as a
 ULPI PHY's clock does while the PHY is in reset. The netlist crosses between the two.
 `STATUS.phy_active` is set two `clk_phy_i` cycles after `rst_phy_ni` is released, so it also shows
 the PHY clock running.
