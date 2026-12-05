@@ -5,14 +5,22 @@
 ${gencmd}
 ## Copied (and modified) from hw/top_egret/templates/chiplevel.sv.tpl, which
 ## top_scafi_deprecated shares. Wren has its own, since the chip level is
-## specific to the board: this template only supports the Digilent Genesys 2
-## (target genesys2).
+## specific to the board: each target names a board in `boards` below.
 <%
 import re
 import topgen.lib as lib
 from copy import deepcopy
 
-assert target["name"] == "genesys2", "Wren's chip template only supports the genesys2 target"
+# What the chip level needs to know about each board, by target name:
+#   clk_in_diff  the board clock is a differential pair (IO_CLK_P/IO_CLK_N)
+#   clk_in_mhz   its frequency
+#   clk_fb_mult  clkgen's MMCM multiplier, for the 1200 MHz VCO its dividers assume
+boards = {
+  "genesys2": {"clk_in_diff": True, "clk_in_mhz": 200, "clk_fb_mult": 6},
+}
+assert target["name"] in boards, f"Wren's chip template has no board for target {target['name']}"
+board = boards[target["name"]]
+assert board["clk_in_mhz"] * board["clk_fb_mult"] == 1200
 
 # Provide shortcuts for some commonly used variables
 pinmux = top['pinmux']
@@ -787,7 +795,9 @@ module chip_${top["name"]}_${target["name"]} #(
   // the chip.
   logic clk_main, clk_usb_48mhz, clk_aon, rst_n;
   clkgen_xil7series # (
-    .AddClkBuf(0)
+    .AddClkBuf(0),
+    .ClkInPeriodNs(${"%.3f" % (1000 / board["clk_in_mhz"])}),
+    .ClkFbMult(${"%.1f" % board["clk_fb_mult"]})
   ) clkgen (
     .clk_i(clk_200m),
     .rst_ni(manual_in_por_n),
