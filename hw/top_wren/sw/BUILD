@@ -13,11 +13,12 @@ filegroup(
     srcs = glob(["**"]),
 )
 
-# The opentitantool configuration of Wren on the Genesys 2 (the pins of its reset
-# and straps), on top of the board's built-in ftdi_genesys2 configuration.
+# The opentitantool configurations of Wren on each board (the pins of its reset
+# and straps), for the board's built-in interface (ftdi_genesys2, ftdi_nexysvideo).
 exports_files([
     "ftdi_genesys2.json5",
     "ftdi_genesys2_tusb1210.json5",
+    "ftdi_nexysvideo.json5",
 ])
 
 # usbdev's PHY has a differential receiver: the TUSB1210 (RX_RCV) does, the

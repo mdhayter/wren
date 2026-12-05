@@ -13,8 +13,9 @@ Only sources are committed. Everything Pavona's generators make from them is lis
 
 The Pavona checkout must be next to this one, as `../pavona`:
 ```
-<dir>/pavona   Pavona, with the out-of-tree fixes (until they are upstream: the exttop-* and
-               hsw-* branches of github.com/mdhayter/pavona; use the stack tip)
+<dir>/pavona   Pavona, with the out-of-tree fixes (until they are upstream: the exttop-*,
+               hsw-*, newtop-* and nexys-* branches of github.com/mdhayter/pavona; use the
+               stack tip)
 <dir>/wren     this repository
 ```
 `MODULE.bazel` points at it (`local_path_override(path = "../pavona")`), `.bazelrc` imports its
@@ -33,7 +34,8 @@ util/regen.sh                      # once after a clone, and after any change to
 ```
 Wren maps Pavona's test roles to its environments (`test_envs` in `hw/top_wren/defs.bzl`), so
 Pavona's tests that ask for a role, and whose IPs Wren has, get Wren targets: `fpga_test_rom` gives
-`..._fpga_genesys2_test_rom`, `sim_verilator` gives `..._sim_verilator`. The first `bazel test` on
+`..._fpga_genesys2_test_rom` and `..._fpga_nexysvideo_test_rom` (one per board; see "Nexys Video
+setup"), `sim_verilator` gives `..._sim_verilator`. The first `bazel test` on
 the board synthesizes once more, for the test's configuration (the universal splice, as Egret's
 tests use).
 
@@ -89,6 +91,28 @@ Switch SW6 on at reset shows the TUSB1210 bridge on LED0-7 instead of GPIO 0-7: 
 the PHY's 60 MHz clock runs, LED6 set up, LED5 VBUS, LED4 D+ pull-up, LED3 serial mode, LED2-0
 the link state (0 PHY reset, 1 setup, 2 status read, 3 synchronous, 4 entering serial mode,
 5 serial mode, 6 leaving it, 7 error). Leave it off for tests: some drive the LEDs.
+
+## Nexys Video setup
+
+Wren also builds for the Digilent Nexys Video (Artix-7 XC7A200T; `nexysvideo` target,
+`data/pins_nexysvideo.xdc`), with the same pads, GPIOs and clocks as on the Genesys 2:
+```sh
+../pavona/.bin/bazelisk build //hw/top_wren/bitstream:fpga_nexysvideo    # needs Vivado
+../pavona/.bin/bazelisk test @pavona_pavona//sw/device/examples/hello_world:hello_world_fpga_nexysvideo_test_rom
+```
+Its FT2232H is wired as the Genesys 2's (interface `ftdi_nexysvideo`, Wren's pins in
+`hw/top_wren/sw/ftdi_nexysvideo.json5`); the board's USB UART is the console. The board has no
+USB PHY for the FPGA, so usbdev is on the Dual USB PMOD only (no `USB_PHY_SEL`, no LED debug view)
+and the USB host's port is tied off for now. The Pmods:
+- JA: JTAG adapter wires on 1-4 (TCK, TMS, TDI, TRST_N) and 7 (TDO), and the
+  [PmodHYGRO](https://digilent.com/reference/pmod/pmodhygro/start) in the bottom row (i2c0 on 9-10);
+- JB: the Dual USB PMOD on 7-10 (usbdev);
+- JC: the PmodUSBUART in the top row (uart1, the `dut` UART); GPIO 21 on JC7.
+
+The switches and buttons are on the board's VADJ supply, which Wren leaves at 1.2 V. As on the
+Genesys 2, give the two FT232Rs names with a udev rule (`/dev/nexysvideo-console` and
+`/dev/nexysvideo-dut`, a file such as `/etc/udev/rules.d/99-nexysvideo.rules`). Only one Digilent
+FT2232H board may be attached at a time.
 
 ## Sources and generated files
 
