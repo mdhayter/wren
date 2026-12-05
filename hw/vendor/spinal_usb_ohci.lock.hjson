@@ -9,7 +9,7 @@
   upstream:
   {
     url: https://github.com/mdhayter/spinal-usb-ohci.git
-    rev: 7e3977be4039040005ea3fa452288e61d43350ed
+    rev: f13da5e85665a1e54350a787dc476dd87f79b9d9
     only_subdir: gen-wren
   }
 }
