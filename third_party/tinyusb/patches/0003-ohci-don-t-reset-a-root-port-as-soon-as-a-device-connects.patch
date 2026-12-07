@@ -1,0 +1,46 @@
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Mon, 21 Dec 2026 03:00:00 +0000
+Subject: [PATCH] ohci: don't reset a root port as soon as a device connects
+
+The interrupt handler reset each root port the moment its device
+connected, before usbh enumerated it. A port reset enables the port,
+and the root hub repeats full-speed packets to every enabled full-speed
+port: with full-speed devices on two root ports at once (a flash drive
+on one, a hub on the other), both were enabled at address 0, both
+answered the first SETUP, and nothing enumerated. A device could be left
+unresponsive until unplugged, where VBUS is not switched.
+
+usbh already resets the port itself when it enumerates the device, one
+device at a time, so drop the early reset and its TODO. The TODO said
+the reset was there because a connect gave 2-3 connect status changes
+(contact bounce). usbh now debounces root-port attaches: the first
+attach event sets the port's bit in attach_debouncing_bm, further
+attach and remove events on that port are dropped until the 150 ms
+debounce ends, and usbh then checks the port is still connected before
+resetting it. A bounce after that is handled as before, by removing the
+device already on the port. The reset did not filter bounces in the
+controller either: OHCI sets ConnectStatusChange on a bounce whether or
+not the port has been reset.
+
+This is the OHCI half of 4766660 ("ehci: reset the root port only after
+USBH debounce"), which dropped the same early reset from the EHCI
+driver.
+
+---
+ src/portable/ohci/ohci.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+--- a/src/portable/ohci/ohci.c
++++ b/src/portable/ohci/ohci.c
+@@ -691,8 +691,9 @@
+       if (rhport_status & RHPORT_CONNECT_STATUS_CHANGE_MASK) {
+         // TODO check if remote wake-up
+         if (OHCI_REG->rhport_status_bit[i].current_connect_status) {
+-          // TODO reset port immediately, without this controller will got 2-3 (debouncing connection status change)
+-          OHCI_REG->rhport_status[i] = RHPORT_PORT_RESET_STATUS_MASK;
++          // Don't reset the port here: usbh resets it after debounce when it enumerates the device, one at a
++          // time. A reset enables the port, and the root hub repeats full-speed packets to every enabled port,
++          // so resetting each port as its device connects leaves two devices at address 0 when two connect.
+           hcd_event_device_attach(i, true);
+         } else {
+           hcd_event_device_remove(i, true);

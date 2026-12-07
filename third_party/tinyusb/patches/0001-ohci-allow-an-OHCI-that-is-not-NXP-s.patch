@@ -1,0 +1,34 @@
+From f6ed36fea9b288979bdbce81b7ea3289098f598a Mon Sep 17 00:00:00 2001
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Wed, 2 Dec 2026 17:24:08 +0000
+Subject: [PATCH] ohci: allow an OHCI that is not NXP's
+
+An OHCI controller other than NXP's had no way in: ohci.c stopped with
+"Unsupported OHCI IP". With TUP_USBIP_OHCI_GENERIC, the application
+defines OHCI_REG and TUP_OHCI_RHPORTS and implements hcd_int_enable()
+and hcd_int_disable().
+---
+ src/portable/ohci/ohci.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/src/portable/ohci/ohci.c b/src/portable/ohci/ohci.c
+index 553d202..8478c2e 100644
+--- a/src/portable/ohci/ohci.c
++++ b/src/portable/ohci/ohci.c
+@@ -43,6 +43,13 @@
+ 
+ #if defined(TUP_USBIP_OHCI_NXP)
+   #include "ohci_nxp.h"
++#elif defined(TUP_USBIP_OHCI_GENERIC)
++  // Any other OHCI: the application defines OHCI_REG (a pointer to ohci_registers_t) and
++  // TUP_OHCI_RHPORTS, and implements hcd_int_enable() and hcd_int_disable().
++  #ifndef OHCI_REG
++    #error TUP_USBIP_OHCI_GENERIC needs OHCI_REG
++  #endif
++  static void ohci_phy_init(uint8_t rhport) { (void) rhport; } // no PHY to set up
+ #else
+   #error Unsupported OHCI IP
+ #endif
+-- 
+2.53.0
+
