@@ -1,0 +1,47 @@
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+package(default_visibility = ["//visibility:public"])
+
+# TinyUSB's headers. Its sources include tusb_config.h, which the application provides, so the
+# library itself is defined beside that configuration (//third_party/tinyusb:tinyusb), as Pavona's
+# FreeRTOS does.
+cc_library(
+    name = "hdrs",
+    hdrs = glob([
+        "src/*.h",
+        "src/common/*.h",
+        "src/osal/*.h",
+        "src/host/*.h",
+        "src/class/hid/*.h",
+        "src/class/msc/*.h",
+        "src/portable/ohci/*.h",
+    ]),
+    includes = ["src"],
+)
+
+# The host stack and the OHCI driver.
+filegroup(
+    name = "host_srcs",
+    srcs = [
+        "src/common/tusb_fifo.c",
+        "src/host/hub.c",
+        "src/host/usbh.c",
+        "src/portable/ohci/ohci.c",
+        "src/tusb.c",
+    ],
+)
+
+# Class drivers, for the tests that use them.
+filegroup(
+    name = "hid_host_srcs",
+    srcs = ["src/class/hid/hid_host.c"],
+)
+
+filegroup(
+    name = "msc_host_srcs",
+    srcs = ["src/class/msc/msc_host.c"],
+)
+
+exports_files(["LICENSE"])
