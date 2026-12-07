@@ -4,7 +4,7 @@
 
 # Tests of Wren's own blocks, which Pavona's tests don't cover.
 
-load("@pavona_pavona//rules/pavona:defs.bzl", "pavona_test")
+load("@pavona_pavona//rules/pavona:defs.bzl", "fpga_params", "pavona_test")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -111,6 +111,28 @@ pavona_test(
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
     },
+    deps = [
+        "//sw/device/lib/tinyusb:tinyusb_hub_hid",
+        "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+# Manual: echo what is typed on a keyboard on usb_ohci (directly on the root port or behind a hub
+# there) to the UART until Enter (board setup as for usb_ohci_smoketest). Someone has to type
+# within two minutes.
+pavona_test(
+    name = "usb_ohci_tinyusb_keyboard_echo_test",
+    srcs = ["usb_ohci_tinyusb_keyboard_echo_test.c"],
+    exec_env = {
+        "//hw/top_wren:fpga_genesys2_test_rom": None,
+    },
+    fpga = fpga_params(
+        tags = ["manual"],
+        timeout = "long",
+    ),
     deps = [
         "//sw/device/lib/tinyusb:tinyusb_hub_hid",
         "@pavona_pavona//sw/device/lib/runtime:ibex",
