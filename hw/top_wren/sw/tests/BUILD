@@ -102,3 +102,20 @@ pavona_test(
         "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
     ],
 )
+
+# TinyUSB's HID class driver on usb_ohci: a boot keyboard directly on the root port or behind a hub
+# there, its LEDs flashed by SET_REPORT (board setup as for usb_ohci_smoketest).
+pavona_test(
+    name = "usb_ohci_tinyusb_hid_test",
+    srcs = ["usb_ohci_tinyusb_hid_test.c"],
+    exec_env = {
+        "//hw/top_wren:fpga_genesys2_test_rom": None,
+    },
+    deps = [
+        "//sw/device/lib/tinyusb:tinyusb_hub_hid",
+        "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
