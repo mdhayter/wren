@@ -54,6 +54,8 @@
 #ifndef CFG_TUH_MSC
 #define CFG_TUH_MSC 0
 #endif
+// One logical unit: a flash drive has one.
+#define CFG_TUH_MSC_MAXLUN 1
 #define CFG_TUH_VENDOR 0
 
 #endif  // OPENTITAN_SW_DEVICE_LIB_TINYUSB_TUSB_CONFIG_H_
