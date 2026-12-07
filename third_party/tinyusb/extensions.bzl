@@ -1,0 +1,32 @@
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Copied (and modified) from Pavona's third_party/freertos/extensions.bzl.
+
+load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+tinyusb = module_extension(
+    implementation = lambda _: _tinyusb_repos(),
+)
+
+def _tinyusb_repos():
+    # TinyUSB (MIT) 0.21.0, for its USB host stack and OHCI driver, with Mocha's generic-OHCI patch
+    # (paths here from the repository's root). Mocha's other OHCI patch, for 64-bit hosts, isn't
+    # needed on RV32: the transfer descriptor's pointers are 32 bits already.
+    # 0002 is TinyUSB's own fix 73e787ae418d (after 0.21.0): the OHCI driver handed out the same
+    # empty TD to two endpoints, so a hub's status transfer took over a keyboard's.
+    http_archive(
+        name = "tinyusb",
+        build_file = Label("//third_party/tinyusb:BUILD.tinyusb.bazel"),
+        sha256 = "b7cdf35c5ccefb0f61640aff94a732ab4ebcb21498201e4a161545891b23ba01",
+        strip_prefix = "tinyusb-0.21.0",
+        urls = [
+            "https://github.com/hathach/tinyusb/archive/refs/tags/0.21.0.tar.gz",
+        ],
+        patches = [
+            Label("//third_party/tinyusb/patches:0001-ohci-allow-an-OHCI-that-is-not-NXP-s.patch"),
+            Label("//third_party/tinyusb/patches:0002-ohci-fix-double-allocation-of-dummy-TDs-in-gtd_find_free.patch"),
+        ],
+        patch_args = ["-p1"],
+    )
