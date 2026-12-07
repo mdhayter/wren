@@ -67,3 +67,20 @@ pavona_test(
         "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
     ],
 )
+
+# TinyUSB's host stack and hub driver on usb_ohci: a hub on the root port with a full-speed flash
+# drive and a low-speed HID device (a keyboard) behind it (board setup as for usb_ohci_smoketest).
+pavona_test(
+    name = "usb_ohci_tinyusb_hub_test",
+    srcs = ["usb_ohci_tinyusb_hub_test.c"],
+    exec_env = {
+        "//hw/top_wren:fpga_genesys2_test_rom": None,
+    },
+    deps = [
+        "//sw/device/lib/tinyusb:tinyusb_hub",
+        "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
