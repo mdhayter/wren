@@ -186,6 +186,10 @@ use_repo(rust, "rust_toolchains")
 register_toolchains("@rust_toolchains//:all")
 
 # The Wren top, registered from outside Pavona.
+# TinyUSB (MIT), for usb_ohci's tests: an external repository with Mocha's generic-OHCI patch.
+tinyusb = use_extension("//third_party/tinyusb:extensions.bzl", "tinyusb")
+use_repo(tinyusb, "tinyusb")
+
 top_desc = use_extension("@pavona_pavona//hw/top:extensions.bzl", "top")
 top_desc.register(
     bazel_file = "//hw/top_wren:defs.bzl",
