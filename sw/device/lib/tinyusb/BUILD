@@ -21,3 +21,9 @@ tinyusb_library(
     hub = True,
     msc = True,
 )
+
+tinyusb_library(
+    name = "tinyusb_hub_hid",
+    hid = True,
+    hub = True,
+)

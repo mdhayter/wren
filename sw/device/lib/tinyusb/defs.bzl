@@ -17,7 +17,8 @@ def tinyusb_library(name, hub = False, msc = False, hid = False, **kwargs):
       name: the library's name.
       hub: with TinyUSB's hub driver (CFG_TUH_HUB).
       msc: with the mass storage class driver (CFG_TUH_MSC).
-      hid: with the HID class driver (CFG_TUH_HID).
+      hid: with the HID class driver, for up to 4 HID interfaces (CFG_TUH_HID): a keyboard often
+        has two.
       **kwargs: passed to cc_library.
     """
     srcs = ["tusb_pavona.c", "@tinyusb//:host_srcs"]
@@ -29,7 +30,7 @@ def tinyusb_library(name, hub = False, msc = False, hid = False, **kwargs):
         defines.append("CFG_TUH_MSC=1")
     if hid:
         srcs.append("@tinyusb//:hid_host_srcs")
-        defines.append("CFG_TUH_HID=1")
+        defines.append("CFG_TUH_HID=4")
     native.cc_library(
         name = name,
         srcs = srcs,
