@@ -185,7 +185,7 @@
   "moduleExtensions": {
     "//third_party/tinyusb:extensions.bzl%tinyusb": {
       "general": {
-        "bzlTransitiveDigest": "l0lCZ06TYXHMZ3o68iR4qxMZTEtQmFHNkCVWQsGZQnY=",
+        "bzlTransitiveDigest": "KGoOIT7+WXkXMfVgCvCqu1m4On35j6vcv3Ok+fU59DY=",
         "usagesDigest": "+HQesL1iu7ckzf80jxqt87QyvMjiszRkW411ZZbcbV0=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -203,7 +203,8 @@
               "patches": [
                 "@@//third_party/tinyusb/patches:0001-ohci-allow-an-OHCI-that-is-not-NXP-s.patch",
                 "@@//third_party/tinyusb/patches:0002-ohci-fix-double-allocation-of-dummy-TDs-in-gtd_find_free.patch",
-                "@@//third_party/tinyusb/patches:0003-ohci-don-t-reset-a-root-port-as-soon-as-a-device-connects.patch"
+                "@@//third_party/tinyusb/patches:0003-ohci-don-t-reset-a-root-port-as-soon-as-a-device-connects.patch",
+                "@@//third_party/tinyusb/patches:0004-hub-skip-class-descriptors-before-the-status-endpoint.patch"
               ],
               "patch_args": [
                 "-p1"

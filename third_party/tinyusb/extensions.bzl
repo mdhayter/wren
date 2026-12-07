@@ -19,6 +19,8 @@ def _tinyusb_repos():
     # 0003 (ours) stops the OHCI driver resetting a root port as soon as a device connects: that
     # enabled every port with a device at address 0, so two full-speed devices on two root ports
     # answered the same SETUP; usbh resets each port after debounce when it enumerates it.
+    # 0004 (ours, not yet in TinyUSB) lets hub_open() skip a hub's class descriptor placed between its
+    # interface and its status endpoint (TI 0451:1446 does), as Linux does.
     http_archive(
         name = "tinyusb",
         build_file = Label("//third_party/tinyusb:BUILD.tinyusb.bazel"),
@@ -31,6 +33,7 @@ def _tinyusb_repos():
             Label("//third_party/tinyusb/patches:0001-ohci-allow-an-OHCI-that-is-not-NXP-s.patch"),
             Label("//third_party/tinyusb/patches:0002-ohci-fix-double-allocation-of-dummy-TDs-in-gtd_find_free.patch"),
             Label("//third_party/tinyusb/patches:0003-ohci-don-t-reset-a-root-port-as-soon-as-a-device-connects.patch"),
+            Label("//third_party/tinyusb/patches:0004-hub-skip-class-descriptors-before-the-status-endpoint.patch"),
         ],
         patch_args = ["-p1"],
     )

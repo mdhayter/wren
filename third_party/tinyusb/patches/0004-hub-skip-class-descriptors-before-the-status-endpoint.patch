@@ -1,0 +1,37 @@
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Sun, 20 Dec 2026 22:30:00 +0000
+Subject: [PATCH] hub: skip class descriptors before the status endpoint
+
+hub_open() took the descriptor straight after the hub's interface to be
+its interrupt status endpoint. Some hubs (TI 0451:1446) put their
+class-specific hub descriptor (type 0x29) there, so opening the hub
+failed and nothing behind it enumerated. Skip descriptors other than an
+endpoint or an interface before the endpoint, as Linux does, and count
+them in the length the driver claims.
+---
+ src/host/hub.c | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/src/host/hub.c b/src/host/hub.c
+--- a/src/host/hub.c
++++ b/src/host/hub.c
+@@ -244,8 +244,17 @@
+     desc_itf_use = desc_alt1;
+   }
+ 
+-  // Interrupt Status endpoint
+-  const tusb_desc_endpoint_t *desc_ep = (const tusb_desc_endpoint_t *)tu_desc_next(desc_itf_use);
++  // Interrupt Status endpoint. Some hubs (TI 0451:1446) put their class-specific hub descriptor between the
++  // interface and the endpoint: skip such descriptors, as Linux does, and claim them with the interface.
++  const uint8_t *p_desc   = tu_desc_next(desc_itf_use);
++  const uint8_t *desc_end = (const uint8_t *)itf_desc + max_len;
++  while (p_desc + 2 <= desc_end && tu_desc_len(p_desc) >= 2 && tu_desc_type(p_desc) != TUSB_DESC_ENDPOINT &&
++         tu_desc_type(p_desc) != TUSB_DESC_INTERFACE) {
++    drv_len += tu_desc_len(p_desc);
++    p_desc = tu_desc_next(p_desc);
++  }
++  TU_ASSERT(drv_len <= max_len, 0);
++  const tusb_desc_endpoint_t *desc_ep = (const tusb_desc_endpoint_t *)p_desc;
+   TU_ASSERT(TUSB_DESC_ENDPOINT == desc_ep->bDescriptorType && TUSB_XFER_INTERRUPT == desc_ep->bmAttributes.xfer, 0);
+   TU_ASSERT(tuh_edpt_open(dev_addr, desc_ep), 0);
+ 
