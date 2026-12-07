@@ -11,8 +11,11 @@ repository (pavona_wren), so:
   becomes "@pavona_pavona//..." or, for one inside hw/top_wren, str(Label("//hw/top_wren/...")),
   since Pavona's rules resolve these strings in their own repository.
 Labels inside hw/top_wren or in the package hw/vendor (Wren's vendored code, hw/vendor/BUILD;
-not its subdirectories), "//visibility:..." and select()'s "//conditions:default" stay as they
-are. Idempotent; symlinks (files shared with the Pavona checkout) are left alone.
+not its subdirectories), labels of targets this repository defines elsewhere (Wren's code at the
+paths Pavona would give it, as sw/device/lib/dif:usb_ohci beside Pavona's sw/device/lib/dif:pinmux:
+the package's BUILD file here defines the target's name), "//visibility:..." and select()'s
+"//conditions:default" stay as they are. Idempotent; symlinks (files shared with the Pavona
+checkout) are left alone.
 """
 import re
 import sys
@@ -22,6 +25,7 @@ OWN = "hw/top_wren"
 # Wren's hw/vendor/BUILD (labels "//hw/vendor:..."); Pavona has no package there.
 OWN_PACKAGES = ("hw/vendor",)
 PAVONA = "@pavona_pavona//"
+REPO = Path(__file__).resolve().parents[1]
 
 # A label string "//pkg..." not already qualified with a repository.
 LABEL = re.compile(r'(?<![@\w])"//([^"]*)"')
@@ -29,10 +33,23 @@ LOAD = re.compile(r'(\bload\(\s*)"//([^"]*)"')
 STR_LABEL = re.compile(r'(?<!Label\()"//([^"]*)"')
 
 
+def defined_here(path: str) -> bool:
+    """Whether this repository's BUILD file for the label's package defines its target."""
+    pkg, _, name = path.partition(":")
+    name = name or pkg.rsplit("/", 1)[-1]
+    for build in ("BUILD", "BUILD.bazel"):
+        f = REPO / pkg / build
+        if f.is_file() and re.search(rf'\bname\s*=\s*"{re.escape(name)}"', f.read_text()):
+            return True
+    return False
+
+
 def own(path: str) -> bool:
     if any(path == p or path.startswith(p + ":") for p in OWN_PACKAGES):
         return True
-    return path == OWN or path.startswith(OWN + "/") or path.startswith(OWN + ":")
+    if path == OWN or path.startswith(OWN + "/") or path.startswith(OWN + ":"):
+        return True
+    return defined_here(path)
 
 
 def fix_build(text: str) -> str:

@@ -1,0 +1,52 @@
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+# Tests of Wren's own blocks, which Pavona's tests don't cover.
+
+load("@pavona_pavona//rules/pavona:defs.bzl", "pavona_test")
+
+package(default_visibility = ["//visibility:public"])
+
+# usb_ohci with its PHY, and a device directly on the root port for the port reset (board setup in
+# the test). FPGA only: Verilator has no PHY, so its PHY side stays in reset.
+pavona_test(
+    name = "usb_ohci_smoketest",
+    srcs = ["usb_ohci_smoketest.c"],
+    exec_env = {
+        "//hw/top_wren:fpga_genesys2_test_rom": None,
+    },
+    deps = [
+        "//hw/top_wren/ip/usb_ohci/data:ohci_c_regs",
+        "//sw/device/lib/dif:usb_ohci",
+        "@pavona_pavona//hw/top/dt:usb_ohci",
+        "@pavona_pavona//sw/device/lib/base:bitfield",
+        "@pavona_pavona//sw/device/lib/base:mmio",
+        "@pavona_pavona//sw/device/lib/runtime:hart",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+# usb_ohci's controller against its register description (ohci.hjson): reset values,
+# read/write and read-only bits, software reset. Needs no PHY or device, so it runs in Verilator too.
+pavona_test(
+    name = "usb_ohci_csr_test",
+    srcs = ["usb_ohci_csr_test.c"],
+    exec_env = {
+        "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:sim_verilator": None,
+    },
+    deps = [
+        "//hw/top_wren/ip/usb_ohci/data:ohci_c_regs",
+        "//sw/device/lib/dif:usb_ohci",
+        "@pavona_pavona//hw/top/dt:usb_ohci",
+        "@pavona_pavona//sw/device/lib/base:bitfield",
+        "@pavona_pavona//sw/device/lib/base:macros",
+        "@pavona_pavona//sw/device/lib/base:mmio",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
