@@ -389,7 +389,7 @@
     },
     "@@pavona_pavona+//third_party/openocd:extensions.bzl%openocd": {
       "general": {
-        "bzlTransitiveDigest": "J8a5n284o5ctu8No7nwnntfACgZSFMdlvwEH9ZecpOs=",
+        "bzlTransitiveDigest": "OTV6CK82GmGbPqVPChRz19vgIOsyeu0lwukm9a1f450=",
         "usagesDigest": "41RyEZV38nsUPdJVMm3c3it69H9q0wpBPv5JboSNO08=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -408,7 +408,8 @@
               "patches": [
                 "@@pavona_pavona+//third_party/openocd/patches:calloc_transpose.patch",
                 "@@pavona_pavona+//third_party/openocd/patches:reset_on_dmi_op_error.patch",
-                "@@pavona_pavona+//third_party/openocd/patches:string_truncate_build_error.patch"
+                "@@pavona_pavona+//third_party/openocd/patches:string_truncate_build_error.patch",
+                "@@pavona_pavona+//third_party/openocd/patches:strchr_constness.patch"
               ],
               "patch_args": [
                 "-p1"

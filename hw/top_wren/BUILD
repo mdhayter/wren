@@ -196,6 +196,9 @@ fpga_genesys2(
     ],
     exec_env = "fpga_genesys2_test_rom",
     mmi = "//hw/top_wren/bitstream:genesys2_mmi",
+    # rv_dm's JTAG pads through an FT232H (wiring in util/openocd/ft232h.cfg).
+    # The label names this repository: Pavona's tests expand it in their own packages.
+    openocd_adapter_config = "@@//hw/top_wren/util/openocd:ft232h.cfg",
     param = {
         "interface": "ftdi_genesys2",
         "exit_success": DEFAULT_TEST_SUCCESS_MSG,
@@ -251,6 +254,9 @@ fpga_nexysvideo(
     data = ["//hw/top_wren/sw:ftdi_nexysvideo.json5"],
     exec_env = "fpga_nexysvideo_test_rom",
     mmi = "//hw/top_wren/bitstream:nexysvideo_mmi",
+    # rv_dm's JTAG pads through an FT232H (wiring in util/openocd/ft232h.cfg).
+    # The label names this repository: Pavona's tests expand it in their own packages.
+    openocd_adapter_config = "@@//hw/top_wren/util/openocd:ft232h.cfg",
     param = {
         "interface": "ftdi_nexysvideo",
         "exit_success": DEFAULT_TEST_SUCCESS_MSG,

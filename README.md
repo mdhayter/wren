@@ -115,6 +115,23 @@ Genesys 2, give the two FT232Rs names with a udev rule (`/dev/nexysvideo-console
 `/dev/nexysvideo-dut`, a file such as `/etc/udev/rules.d/99-nexysvideo.rules`). Only one Digilent
 FT2232H board may be attached at a time.
 
+## JTAG debug through rv_dm
+
+rv_dm's JTAG pads are on the Genesys 2's Pmod JD and the Nexys Video's Pmod JA, at the same pin
+positions: 1 TCK, 2 TMS, 3 TDI, 4 TRST_N, 5 ground, 7 TDO (6 is the Pmod's 3.3 V: leave it
+unconnected). The test environments name a bare FT232H module as the adapter
+(`hw/top_wren/util/openocd/ft232h.cfg`): AD0 TCK, AD1 TDI, AD2 TDO, AD3 TMS, AD4 TRST_N, at 1 MHz
+(the Nexys Video's JA has 200 ohm series resistors). Wren's chip level ties the TAP strap to rv_dm,
+so the adapter needs no strap or reset wires. For a session by hand, with the bitstream loaded (any
+test loads it):
+```sh
+../pavona/.bin/bazelisk build @pavona_pavona//third_party/openocd:openocd_bin
+"$(../pavona/.bin/bazelisk info bazel-bin)"/external/pavona_pavona+/third_party/openocd/build_openocd/bin/openocd \
+    -f hw/top_wren/util/openocd/ft232h.cfg -f hw/top_wren/util/openocd/lowrisc-wren.cfg
+gdb-multiarch <elf> -ex 'target extended-remote :3333'    # in another shell
+```
+With more than one FT232H attached, add `-c "adapter serial <serial>"` before the target file.
+
 ## Sources and generated files
 
 Committed (the sources):
