@@ -9,6 +9,7 @@ load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
 load("@pavona_pavona//rules:fusesoc.bzl", "fusesoc_build")
 load("@pavona_pavona//rules:bitstreams.bzl", "bitstream_manifest_fragment")
 load("@pavona_pavona//rules/pavona:splice.bzl", "bitstream_splice")
+load("//hw/top_wren/util/openxc7:defs.bzl", "openxc7_bitstream")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -127,4 +128,35 @@ bitstream_splice(
     testonly = True,
     exec_env = "//hw/top_wren:fpga_nexysvideo_test_rom",
     tags = ["manual"],
+)
+
+# The Nexys Video bitstream from the open-source flow (openXC7), the test ROM built in: no MMI, no
+# splice. Tests use it with --//hw/top_wren:nexysvideo_flow=openxc7 (//hw/top_wren:BUILD). Needs
+# OPENXC7_ROOT and OSS_CAD_SUITE_ROOT (--repo_env); see hw/top_wren/util/openxc7/README.md.
+filegroup(
+    name = "test_rom_nexysvideo_rom32",
+    testonly = True,
+    srcs = ["@pavona_pavona//sw/device/lib/testing/test_rom"],
+    output_group = "fpga_nexysvideo_rom32",
+    tags = ["manual"],
+)
+
+openxc7_bitstream(
+    name = "fpga_nexysvideo_openxc7",
+    testonly = True,
+    srcs = [
+        "@pavona_pavona//hw:rtl_files",
+        "//hw/top_wren:rtl_files",
+    ],
+    cores = [
+        "@pavona_pavona//hw:cores",
+        "//hw/top_wren:cores",
+    ],
+    rom = ":test_rom_nexysvideo_rom32",
+    system = "lowrisc:systems:chip_wren_nexysvideo:0.1",
+    tags = ["manual"],
+    xdcs = [
+        "//hw/top_wren/data:pins_nexysvideo.xdc",
+        "//hw/top_wren/data:clocks.xdc",
+    ],
 )

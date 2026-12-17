@@ -3,6 +3,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
 load(
     "@pavona_pavona//rules/pavona:defs.bzl",
     "DEFAULT_TEST_FAILURE_MSG",
@@ -238,6 +239,22 @@ fpga_nexysvideo(
     test_cmd = "testing-not-supported",
 )
 
+# Which flow builds the Nexys Video bitstream the tests load: vivado (default) or openxc7
+# (//hw/top_wren/bitstream:fpga_nexysvideo_openxc7).
+string_flag(
+    name = "nexysvideo_flow",
+    build_setting_default = "vivado",
+    values = [
+        "openxc7",
+        "vivado",
+    ],
+)
+
+config_setting(
+    name = "nexysvideo_openxc7",
+    flag_values = {":nexysvideo_flow": "openxc7"},
+)
+
 fpga_nexysvideo(
     name = "fpga_nexysvideo_test_rom",
     testonly = True,
@@ -250,10 +267,18 @@ fpga_nexysvideo(
         "--conf=$(rootpath @@//hw/top_wren/sw:ftdi_nexysvideo.json5)",
     ],
     base = ":fpga_nexysvideo",
-    base_bitstream = "//hw/top_wren/bitstream:nexysvideo_bitstream",
+    # With --//hw/top_wren:nexysvideo_flow=openxc7, the open-source flow's bitstream, which has
+    # the test ROM built in: no ROM or MMI to splice.
+    base_bitstream = select({
+        ":nexysvideo_openxc7": "//hw/top_wren/bitstream:fpga_nexysvideo_openxc7",
+        "//conditions:default": "//hw/top_wren/bitstream:nexysvideo_bitstream",
+    }),
     data = ["//hw/top_wren/sw:ftdi_nexysvideo.json5"],
     exec_env = "fpga_nexysvideo_test_rom",
-    mmi = "//hw/top_wren/bitstream:nexysvideo_mmi",
+    mmi = select({
+        ":nexysvideo_openxc7": None,
+        "//conditions:default": "//hw/top_wren/bitstream:nexysvideo_mmi",
+    }),
     # rv_dm's JTAG pads through an FT232H (wiring in util/openocd/ft232h.cfg).
     # The label names this repository: Pavona's tests expand it in their own packages.
     openocd_adapter_config = "@@//hw/top_wren/util/openocd:ft232h.cfg",
@@ -262,7 +287,10 @@ fpga_nexysvideo(
         "exit_success": DEFAULT_TEST_SUCCESS_MSG,
         "exit_failure": DEFAULT_TEST_FAILURE_MSG,
     },
-    rom = "@pavona_pavona//sw/device/lib/testing/test_rom:test_rom",
+    rom = select({
+        ":nexysvideo_openxc7": None,
+        "//conditions:default": "@pavona_pavona//sw/device/lib/testing/test_rom:test_rom",
+    }),
     test_cmd = """
         --exec="transport init"
         --exec="fpga load-bitstream {bitstream}"
