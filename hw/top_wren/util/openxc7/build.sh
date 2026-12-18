@@ -14,6 +14,11 @@
 # with BUFHCE region constraints, openXC7/nextpnr-xilinx e60e8b84 or later), OSS_CAD_SUITE_ROOT
 # (Yosys with the slang plugin). Outputs in <out dir>: wren.bit, report.json, fmax.txt, logs.
 set -euo pipefail
+# A failed Bazel action keeps none of its files: show the step and the end of the newest log (the
+# Python steps write their errors to stderr already).
+trap 'rc=$?; echo "build.sh: line $LINENO failed (exit $rc): $BASH_COMMAND" >&2;
+  log=$(ls -t "${B:-.}"/*.log "${B:-.}"/*.out 2>/dev/null | head -n 1);
+  [ -n "$log" ] && { echo "--- tail of $log" >&2; tail -n 40 "$log" >&2; }' ERR
 HERE="$(cd "$(dirname "$0")" && pwd)"
 : "${OPENXC7_ROOT:?set OPENXC7_ROOT (--repo_env)}" "${OSS_CAD_SUITE_ROOT:?set OSS_CAD_SUITE_ROOT (--repo_env)}"
 OUT="$(mkdir -p "$1" && cd "$1" && pwd)"
@@ -46,6 +51,8 @@ python3 -I "$HERE/gen_prim_stubs.py" "$OSS_CAD_SUITE_ROOT/share/yosys/xilinx" pr
 # rejects; make it an assignment in the build copy only.
 sed -i 's/^\(\s*\)logic unused_scramble_inputs = /\1logic unused_scramble_inputs;\n\1assign unused_scramble_inputs = /' \
   "$(grep '/ibex_top.sv$' wren.f)"
+# The aon clock's MMCM cascade (CLKOUT4_CASCADE) is not in prjxray-db: divide in fabric instead.
+python3 -I "$HERE/aon_divider.py" "$(grep '/clkgen_xil7series.sv$' wren.f)"
 # prim_util_memload.svh prints the init file name with $display, and yosys-slang can't format a
 # string parameter at synthesis; drop the message (the $readmemh stays) in the build copy only.
 sed -i '/\$display("Initializing memory %m from file/d' \
@@ -77,12 +84,18 @@ python3 -I "$HERE/drop_unused_outputs.py" "$TOP.json" "$TOP.drop.json" MMCME2_AD
 # clock region's 12.
 python3 -I "$HERE/collapse_bufg_cascades.py" "$TOP.drop.json" "$TOP.collapse.json" \
   > collapse_bufg_cascades.txt
+# nextpnr times a clock behind a BUFGCE as a domain of its own and leaves the paths into it
+# unchecked: with Ibex's core clock gate in place, the Ibex <-> crossbar paths (the critical ones)
+# were not timed and whether a build booted was down to placement. Bypass the gate, as
+# prim_clock_gating's NoFpgaGate does (Ibex's clock then runs during WFI too).
+python3 -I "$HERE/ungate_clocks.py" "$TOP.collapse.json" "$TOP.ungate.json" \
+  u_core.core_clock_gate_i.gen_gate.gen_bufgce.u_bufgce > ungate_clocks.txt
 # nextpnr's placer packs the left column past 12 global clocks per region: give small domains a
 # BUFHCE LOC'd in a right-hand region with spare clocks (BUFHCE_X1Y12-23 = X1Y1, X1Y24-35 = X1Y2,
 # X1Y36-47 = X1Y3), so their loads stay there. Not X1Y0 or X1Y4: the GTP quads cut the fabric there
 # and the only left-right path is one interconnect column pair, which router2 cannot clear. The last
 # is spi_device's CSB clock, made in logic, named by its pad (regional_clocks.py 'bufg-from:').
-python3 -I "$HERE/regional_clocks.py" "$TOP.collapse.json" "$TOP.pnr.json" \
+python3 -I "$HERE/regional_clocks.py" "$TOP.ungate.json" "$TOP.regional.json" \
   'top_wren.u_spi_device.clk_spi_out_buf=BUFHCE_X1Y1' \
   'ast_base_clks[1]=BUFHCE_X1Y36' \
   'ast_base_clks[2]=BUFHCE_X1Y37' \
@@ -92,13 +105,20 @@ python3 -I "$HERE/regional_clocks.py" "$TOP.collapse.json" "$TOP.pnr.json" \
   'clkmgr_aon_clocks[9]=BUFHCE_X1Y14' \
   'bufg-from:u_padring.gen_dio_pads[11].u_dio_pad.gen_input_only.in=BUFHCE_X1Y26' \
   > regional_clocks.txt
+# The GTPs leave a hole in the middle of the top clock-region row with one thin fabric column inside
+# (CLBLL_L_X54Y200-249, grid x135-137): cells placed there connect only downwards, and their nets
+# jam the bottom of the hole. Keep it empty with a partial-reconfiguration window that holds only a
+# dummy cell (nextpnr allows one window, so the bottom hole's column is not covered).
+KEEPOUT=__keepout_dummy
+python3 -I "$HERE/keepout_cell.py" "$TOP.regional.json" "$TOP.pnr.json" "$KEEPOUT" > keepout.txt
 
 ### Place and route, bitstream. HeAP's congestion spreading at beta 0.5 and router2 are what route
 # Wren; timing failures are allowed (the maximum frequencies are in fmax.txt and report.json).
 /usr/bin/time -v -o pnr_time.txt "$OPENXC7_ROOT/bin/nextpnr-xilinx" --device "$PART" \
   --json "$TOP.pnr.json" -o xdc=wren.xdc -o fasm=wren.fasm --report report.json \
   --log pnr.log --threads 16 --router router2 \
-  --placer-heap-congestion-spread --placer-heap-beta 0.5 --timing-allow-fail > pnr.out 2>&1
+  --placer-heap-congestion-spread --placer-heap-beta 0.5 --timing-allow-fail \
+  -o pr-window=135,0,137,51 -o "pr-cells=$KEEPOUT" > pnr.out 2>&1
 grep -E "Max frequency|Hold/min time violations" pnr.out | tail -n 40 > fmax.txt || true
 "$OPENXC7_ROOT/bin/fasm2frames" --part "$PART" --db-root "$PRJXRAY_DB_DIR/artix7" \
   wren.fasm > wren.frames
@@ -109,4 +129,4 @@ python3 -I "$HERE/add_usr_access.py" wren-noaxss.bit "$OUT/wren.bit"
 cp report.json fmax.txt "$OUT/"
 mkdir -p "$OUT/logs"
 cp fusesoc.log synth.log synth_stat.txt synth_time.txt pnr.log pnr_time.txt regional_clocks.txt \
-  drop_unused_outputs.txt collapse_bufg_cascades.txt "$OUT/logs/"
+  drop_unused_outputs.txt collapse_bufg_cascades.txt ungate_clocks.txt keepout.txt "$OUT/logs/"
