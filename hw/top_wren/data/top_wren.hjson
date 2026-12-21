@@ -361,17 +361,18 @@
       },
       outgoing_alert: "wren",
     },
-    // USB 1.1 OHCI host (Wren's own IP, ip/usb_ohci) on the TUSB1210 through the bridge's host
-    // role (on a board without a TUSB1210, its port is tied off for now). Its bus side runs on the
-    // main clock, on xbar_main; its DMA reaches only the main SRAM. PhyClkMhz here is the
-    // TUSB1210's; the chip level sets it per board.
+    // USB 1.1 OHCI host (Wren's own IP, ip/usb_ohci) with two root-hub ports: on the Genesys 2,
+    // port 0 on the TUSB1210 through the bridge's host role and port 1 tied off; on the Nexys
+    // Video, both on the PMOD-USBHOST's USB-A ports. Its bus side runs on the main clock, on
+    // xbar_main; its DMA reaches only the main SRAM. PhyClkMhz here is the TUSB1210's; the chip
+    // level sets it per board.
     { name: "usb_ohci",
       type: "usb_ohci",
       clock_srcs: {clk_i: "main", clk_phy_i: "ohci_phy"},
       clock_group: "infra",
       reset_connections: {rst_ni: "sys", rst_phy_ni: "ohci_phy"},
       param_decl: {
-        NumPorts: "1",
+        NumPorts: "2",
         PhyClkMhz: "60"
       },
       base_addr: {

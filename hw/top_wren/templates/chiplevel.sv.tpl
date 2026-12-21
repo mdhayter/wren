@@ -22,9 +22,10 @@ from copy import deepcopy
 #   vadj_mv      the board has a VADJ rail that the design sets (VADJ_EN and
 #                SET_VADJ, as on Digilent boards), and its voltage in mV; None:
 #                no such rail, or left at the board's default
-#   usb_host_pmod  the USB host's port is on a USB-A Pmod on the FPGA's own pins
-#                (USB_HOST_DP/USB_HOST_DN, no PHY); only on a board without a
-#                TUSB1210. Without either, the port is tied off
+#   usb_host_pmod  the USB host's ports are on a USB-A Pmod on the FPGA's own
+#                pins (USB_HOST_DP/USB_HOST_DN, a bit per port, no PHY); only on
+#                a board without a TUSB1210. With the TUSB1210, it takes port 0
+#                and the others are tied off; with neither, all are tied off
 boards = {
   "genesys2":   {"clk_in_diff": True,  "clk_in_mhz": 200, "clk_fb_mult": 6,  "main_divide": 24, "tusb1210": True,  "vadj_mv": None, "usb_host_pmod": False},
   "nexysvideo": {"clk_in_diff": False, "clk_in_mhz": 100, "clk_fb_mult": 12, "main_divide": 48, "tusb1210": False, "vadj_mv": 3300, "usb_host_pmod": True},
@@ -108,6 +109,9 @@ ohci_phy_mhz = 60 if tusb else 48
 # The USB host's port on a USB-A Pmod (only with the USB host in the top).
 host_pmod = board["usb_host_pmod"] and ohci
 
+# The USB host's root-hub ports (the top's NumPorts for usb_ohci).
+ohci_ports = int(next(m for m in top["module"] if m["type"] == "usb_ohci")["param_decl"]["NumPorts"]) if ohci else 0
+
 # The TAP strap pads are removed; tie the strap to select the rv_dm TAP.
 tap1_pad = [s["pad"] for s in target["pinmux"]["special_signals"] if s["name"] == "tap1"][0]
 %>\
@@ -130,7 +134,7 @@ module chip_${top["name"]}_${target["name"]} #(
 % if tusb:
 
 % if ohci:
-  // TI TUSB1210 ULPI PHY, the USB host's port (usb_ohci), used through its
+  // TI TUSB1210 ULPI PHY, the USB host's port 0 (usb_ohci), used through its
   // 6-pin serial mode by usb_ulpi_fs_serial in its host role. The device goes in
   // the USB-A connector J7 (JP1 and JP2 closed: the board's VBUS switch on
   // CPEN; nothing in the USB OTG connector J6, which shares D+ and D-). Not
@@ -155,10 +159,11 @@ module chip_${top["name"]}_${target["name"]} #(
 % endif
 % if host_pmod:
 
-  // The USB host's port 0 on a USB-A Pmod (the PMOD-USBHOST's upper port): D+
-  // and D- on the FPGA's own pins, no PHY. Not pads: the chip level owns them.
-  inout        USB_HOST_DP,
-  inout        USB_HOST_DN,
+  // The USB host's ports on a USB-A Pmod (the PMOD-USBHOST: port 0 its upper
+  // USB-A, port 1 its lower): D+ and D- on the FPGA's own pins, no PHY. Not
+  // pads: the chip level owns them.
+  inout  [${ohci_ports - 1}:0] USB_HOST_DP,
+  inout  [${ohci_ports - 1}:0] USB_HOST_DN,
 % endif
 % if vadj is not None:
 
@@ -537,8 +542,9 @@ module chip_${top["name"]}_${target["name"]} #(
 
   logic [7:0] ulpi_data_out, ulpi_data_oe, usb_phy_debug;
 % if ohci:
-  logic       ohci_tx_dp, ohci_tx_dn, ohci_tx_oe, ohci_rx_dp, ohci_rx_dn;
-  logic       ohci_power, ohci_overcurrent, usb_vbus_fault;
+  logic [${ohci_ports - 1}:0] ohci_tx_dp, ohci_tx_dn, ohci_tx_oe, ohci_rx_dp, ohci_rx_dn;
+  logic [${ohci_ports - 1}:0] ohci_power, ohci_overcurrent;
+  logic       usb_vbus_fault;
   usb_ulpi_fs_serial #(
     .Host             (1'b1),
     .DropTxEcho       (1'b1),
@@ -557,15 +563,15 @@ module chip_${top["name"]}_${target["name"]} #(
     .ulpi_nxt_i         (ULPI_NXT),
     .ulpi_stp_o         (ULPI_STP),
     .usb_dp_pullup_en_i (1'b0),
-    .usb_vbus_power_i   (ohci_power),
+    .usb_vbus_power_i   (ohci_power[0]),
     .usb_tx_use_d_se0_i (1'b0),
     .usb_tx_d_i         (1'b0),
     .usb_tx_se0_i       (1'b0),
-    .usb_dp_i           (ohci_tx_dp),
-    .usb_dn_i           (ohci_tx_dn),
-    .usb_tx_oe_i        (ohci_tx_oe),
-    .usb_rx_dp_o        (ohci_rx_dp),
-    .usb_rx_dn_o        (ohci_rx_dn),
+    .usb_dp_i           (ohci_tx_dp[0]),
+    .usb_dn_i           (ohci_tx_dn[0]),
+    .usb_tx_oe_i        (ohci_tx_oe[0]),
+    .usb_rx_dp_o        (ohci_rx_dp[0]),
+    .usb_rx_dn_o        (ohci_rx_dn[0]),
     .usb_rx_d_o         ( ),
     .usb_sense_o        ( ),
     .usb_vbus_fault_o   (usb_vbus_fault),
@@ -589,7 +595,19 @@ module chip_${top["name"]}_${target["name"]} #(
 
   // Overcurrent: the VBUS switch's flag, or VBUS lost while the port is
   // powered (the bridge). usb_ohci synchronises it.
-  assign ohci_overcurrent = !USB_VBUSOC_N || usb_vbus_fault;
+  assign ohci_overcurrent[0] = !USB_VBUSOC_N || usb_vbus_fault;
+% if ohci_ports > 1:
+
+  // The other ports have no pins on this board: each sees an empty port (both
+  // lines low, SE0) and no overcurrent.
+  assign ohci_rx_dp[${ohci_ports - 1}:1] = '0;
+  assign ohci_rx_dn[${ohci_ports - 1}:1] = '0;
+  assign ohci_overcurrent[${ohci_ports - 1}:1] = '0;
+
+  logic unused_ohci_sigs;
+  assign unused_ohci_sigs = ^{ohci_tx_dp[${ohci_ports - 1}:1], ohci_tx_dn[${ohci_ports - 1}:1],
+                              ohci_tx_oe[${ohci_ports - 1}:1], ohci_power[${ohci_ports - 1}:1]};
+% endif
 % else:
   logic       usb_phy_rx_dp, usb_phy_rx_dn, usb_phy_rx_d;
   usb_ulpi_fs_serial #(
@@ -631,13 +649,13 @@ module chip_${top["name"]}_${target["name"]} #(
 
 % elif ohci:
 % if host_pmod:
-  // No USB PHY for the FPGA on this board: the USB host's port is on a USB-A
+  // No USB PHY for the FPGA on this board: the USB host's ports are on a USB-A
   // Pmod on the FPGA's own pins, at full or low speed. Its PHY side runs on
   // clkgen's 48 MHz usb clock, on a global buffer of its own (the AST buffers
   // its copy), and comes out of reset with the chip.
 % else:
-  // No USB PHY for the FPGA on this board, so the USB host's port has no pins:
-  // it sees an empty port (both lines low, SE0) and no overcurrent. Its PHY
+  // No USB PHY for the FPGA on this board, so the USB host's ports have no
+  // pins: each sees an empty port (both lines low, SE0) and no overcurrent. Its PHY
   // side runs on clkgen's 48 MHz usb clock, on a global buffer of its own (the
   // AST buffers its copy), and comes out of reset with the chip.
 % endif
@@ -658,13 +676,16 @@ module chip_${top["name"]}_${target["name"]} #(
     .scanmode_i  (prim_mubi_pkg::MuBi4False)
   );
 
-  logic ohci_tx_dp, ohci_tx_dn, ohci_tx_oe, ohci_power;
-  logic ohci_rx_dp, ohci_rx_dn, ohci_overcurrent;
+  logic [${ohci_ports - 1}:0] ohci_tx_dp, ohci_tx_dn, ohci_tx_oe, ohci_power;
+  logic [${ohci_ports - 1}:0] ohci_rx_dp, ohci_rx_dn, ohci_overcurrent;
 % if host_pmod:
-  // D+ and D-, driven while the OHCI transmits (its outputs come from flops on
-  // clk_ohci_48mhz; the XDC's pull-downs stand in for the host's 15 kohm).
-  assign USB_HOST_DP = ohci_tx_oe ? ohci_tx_dp : 1'bz;
-  assign USB_HOST_DN = ohci_tx_oe ? ohci_tx_dn : 1'bz;
+  // Each port's D+ and D-, driven while the OHCI transmits on it (its outputs
+  // come from flops on clk_ohci_48mhz; the XDC's pull-downs stand in for the
+  // host's 15 kohm).
+  for (genvar i = 0; i < ${ohci_ports}; i++) begin : gen_usb_host_port
+    assign USB_HOST_DP[i] = ohci_tx_oe[i] ? ohci_tx_dp[i] : 1'bz;
+    assign USB_HOST_DN[i] = ohci_tx_oe[i] ? ohci_tx_dn[i] : 1'bz;
+  end
 
   // The OHCI receives straight from the pins, its own transmission included:
   // its receiver ignores the line while its encoder sends, and the round trip
@@ -674,14 +695,14 @@ module chip_${top["name"]}_${target["name"]} #(
   assign ohci_rx_dn = USB_HOST_DN;
 
   // The module switches VBUS on by itself: no power switch, no overcurrent flag.
-  assign ohci_overcurrent = 1'b0;
+  assign ohci_overcurrent = '0;
 
   logic unused_ohci_power;
-  assign unused_ohci_power = ohci_power;
+  assign unused_ohci_power = ^ohci_power;
 % else:
-  assign ohci_rx_dp = 1'b0;
-  assign ohci_rx_dn = 1'b0;
-  assign ohci_overcurrent = 1'b0;
+  assign ohci_rx_dp = '0;
+  assign ohci_rx_dn = '0;
+  assign ohci_overcurrent = '0;
 
   logic unused_ohci_sigs;
   assign unused_ohci_sigs = ^{ohci_tx_dp, ohci_tx_dn, ohci_tx_oe, ohci_power};
