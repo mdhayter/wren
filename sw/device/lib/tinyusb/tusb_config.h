@@ -7,8 +7,8 @@
 #ifndef OPENTITAN_SW_DEVICE_LIB_TINYUSB_TUSB_CONFIG_H_
 #define OPENTITAN_SW_DEVICE_LIB_TINYUSB_TUSB_CONFIG_H_
 
-// TinyUSB configuration for usb_ohci in a Pavona top: a USB host (one root
-// port, full and low speed), bare metal, polled, no RTOS.
+// TinyUSB configuration for usb_ohci in a Pavona top: a USB host (full and low
+// speed), bare metal, polled, no RTOS.
 
 #include <stdint.h>
 
@@ -24,7 +24,14 @@
 // usb_ohci's window, the top's first usb_ohci from the devicetree.
 #define TUP_USBIP_OHCI
 #define TUP_USBIP_OHCI_GENERIC
-#define TUP_OHCI_RHPORTS 1
+// The root-hub ports: usb_ohci's NumPorts in the top, which TinyUSB needs when
+// it is built (2 by default); a top with another count defines it for its
+// build.
+// TinyUSB numbers each root port as a host port (rhport) of its own, all
+// serviced by tuh_int_handler(BOARD_TUH_RHPORT).
+#ifndef TUP_OHCI_RHPORTS
+#define TUP_OHCI_RHPORTS 2
+#endif
 #define OHCI_REG                                                  \
   ((ohci_registers_t *)((uintptr_t)dt_usb_ohci_primary_reg_block( \
                             kDtUsbOhciFirst) +                    \

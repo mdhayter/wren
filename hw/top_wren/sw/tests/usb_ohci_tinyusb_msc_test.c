@@ -6,15 +6,14 @@
 // storage class driver: waits for the drive to mount (the driver reads its
 // capacity), reads its first block and checks that it holds an MBR partition
 // table: the boot signature, at least one partition, and every partition's boot
-// flag and extent inside the drive. A drive formatted without a partition
-// table has a FAT boot sector there instead: its parameters are checked
-// against the drive, and the first block of its first FAT is read and checked
-// to start with the media byte. Its capacity and partitions (or FAT volume)
-// are logged; any flash drive with an MBR (or a GPT's protective MBR) or a FAT
-// file system on the whole drive will do. With hub support, so the drive may
-// be directly on the root port (J7 on the Genesys 2, the PMOD-USBHOST's upper
-// port on the Nexys Video) or behind a hub there; board setup as for
-// usb_ohci_smoketest.
+// flag and extent inside the drive. A drive formatted without a partition table
+// has a FAT boot sector there instead: its parameters are checked against the
+// drive, and the first block of its first FAT is read and checked to start with
+// the media byte. Its capacity and partitions (or FAT volume) are logged; any
+// flash drive with an MBR (or a GPT's protective MBR) or a FAT file system on
+// the whole drive will do. With hub support, so the drive may be directly on a
+// root port (J7 on the Genesys 2, either of the PMOD-USBHOST's ports on the
+// Nexys Video) or behind a hub there; board setup as for usb_ohci_smoketest.
 
 #include <stdbool.h>
 #include <stddef.h>

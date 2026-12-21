@@ -9,8 +9,8 @@
 // keyboard's speed, place and HID interfaces are logged; any keyboard with a
 // boot interface will do (typically a low-speed one, whose packets behind a
 // full-speed hub go with PRE). With hub support, so the keyboard may be
-// directly on the root port (J7 on the Genesys 2, the PMOD-USBHOST's upper port
-// on the Nexys Video) or behind a hub there; board setup as for
+// directly on a root port (J7 on the Genesys 2, either of the PMOD-USBHOST's
+// ports on the Nexys Video) or behind a hub there; board setup as for
 // usb_ohci_smoketest.
 
 #include <stdbool.h>

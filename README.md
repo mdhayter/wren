@@ -105,14 +105,15 @@ and IO clocks at 25 MHz (the Artix-7 doesn't meet timing at 50 MHz):
 Its FT2232H is wired as the Genesys 2's (interface `ftdi_nexysvideo`, Wren's pins in
 `hw/top_wren/sw/ftdi_nexysvideo.json5`); the board's USB UART is the console. The board has no
 USB PHY for the FPGA, so usbdev is on the Dual USB PMOD only (no `USB_PHY_SEL`, no LED debug view)
-and the USB host (usb_ohci) drives its port from the FPGA's own pins, on a USB-A Pmod. The Pmods:
+and the USB host (usb_ohci) drives its two ports from the FPGA's own pins, on a USB-A Pmod. The
+Pmods:
 - JA: JTAG adapter wires on 1-4 (TCK, TMS, TDI, TRST_N) and 7 (TDO), and the
   [PmodHYGRO](https://digilent.com/reference/pmod/pmodhygro/start) in the bottom row (i2c0 on 9-10);
 - JB: the Dual USB PMOD on 7-10 (usbdev);
 - JC: a [PMOD-USBHOST](https://github.com/wuxx/icesugar/blob/master/schematic/pmod-usbhost-v1.0.pdf)
-  (two USB-A ports, VBUS from a boost on the module), the USB host's port on its upper USB-A
-  (D+ on JC2, D- on JC8); the lower one is unused. Its boost gives about 300 mA for both ports:
-  no hub that draws its power from VBUS, no 500 mA device;
+  (two USB-A ports, VBUS from a boost on the module), the USB host's port 0 on its upper USB-A
+  (D+ on JC2, D- on JC8) and port 1 on its lower (D+ on JC1, D- on JC7). Its boost gives about
+  300 mA for both ports together: no hub that draws its power from VBUS, no 500 mA device;
 - JXADC: the PmodUSBUART in the top row, its JP1 on LCL (uart1, the `dut` UART); GPIO 21 on 7.
 
 JXADC, the switches and the buttons are on the board's VADJ supply, which Wren's chip level sets

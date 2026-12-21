@@ -6,13 +6,14 @@
 
 // Bring-up test of the USB host controller usb_ohci: the block's STATUS and
 // BUILD_CONFIG, the controller's revision, software reset and root hub, 1 ms
-// frames with the frame number DMA'd into an HCCA in SRAM, root port power,
-// and, if a device is plugged in, a port reset. On the Genesys 2 (the
-// TUSB1210's host board setup): JP1 and JP2 closed, nothing in J6, the device
-// (if any) in J7. With JP1 open the port still reads as powered but has no
-// VBUS, so a device never connects: the test passes with "no device
-// connected". On the Nexys Video: the PMOD-USBHOST in Pmod JC, the device (if
-// any) in its upper USB-A port.
+// frames with the frame number DMA'd into an HCCA in SRAM, power on every root
+// port, and a port reset on each port with a device plugged in (none needed).
+// On the Genesys 2, port 0 is the TUSB1210 (its host board setup: JP1 and JP2
+// closed, nothing in J6, the device, if any, in J7) and port 1 has no pins.
+// With JP1 open port 0 still reads as powered but has no VBUS, so a device
+// never connects: the test passes with "no device connected". On the Nexys
+// Video: the PMOD-USBHOST in Pmod JC, port 0 its upper USB-A port and port 1
+// its lower.
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -32,7 +33,6 @@
 OTTF_DEFINE_TEST_CONFIG();
 
 enum {
-  kPort = 0,
   kCcs = 1u << OHCI_RH_PORT_STATUS_0_CCS_0_BIT,
   kPes = 1u << OHCI_RH_PORT_STATUS_0_PES_0_BIT,
   kPss = 1u << OHCI_RH_PORT_STATUS_0_PSS_0_BIT,
@@ -56,19 +56,30 @@ static volatile uint32_t hcca[64] __attribute__((aligned(256)));
 
 static dif_usb_ohci_t ohci;
 
-static uint32_t port_status(void) {
+static uint32_t num_ports;
+
+static uint32_t port_status(uint32_t port) {
   uint32_t ps;
-  CHECK_DIF_OK(dif_usb_ohci_get_port_status(&ohci, kPort, &ps));
+  CHECK_DIF_OK(dif_usb_ohci_get_port_status(&ohci, port, &ps));
   return ps;
 }
 
-static void log_port(uint32_t ps) {
+static void log_port(uint32_t port, uint32_t ps) {
   LOG_INFO(
-      "port: connect %d, enabled %d, suspend %d, overcurrent %d, reset %d, "
+      "port %d: connect %d, enabled %d, suspend %d, overcurrent %d, reset %d, "
       "power %d, low speed %d, changes 0x%x",
-      (ps & kCcs) != 0, (ps & kPes) != 0, (ps & kPss) != 0, (ps & kPoci) != 0,
-      (ps & kPrs) != 0, (ps & kPps) != 0, (ps & kLsda) != 0,
+      port, (ps & kCcs) != 0, (ps & kPes) != 0, (ps & kPss) != 0,
+      (ps & kPoci) != 0, (ps & kPrs) != 0, (ps & kPps) != 0, (ps & kLsda) != 0,
       (ps & kPortChanges) >> kPortChangesShift);
+}
+
+static bool any_connected(void) {
+  for (uint32_t port = 0; port < num_ports; ++port) {
+    if (port_status(port) & kCcs) {
+      return true;
+    }
+  }
+  return false;
 }
 
 bool test_main(void) {
@@ -100,7 +111,6 @@ bool test_main(void) {
         "state %d after reset, expected suspend", state);
   dif_usb_ohci_config_t config;
   CHECK_DIF_OK(dif_usb_ohci_get_config(&ohci, &config));
-  uint32_t num_ports;
   CHECK_DIF_OK(dif_usb_ohci_get_num_ports(&ohci, &num_ports));
   LOG_INFO("%d root ports (BUILD_CONFIG %d), PHY clock %d MHz", num_ports,
            config.num_ports, config.phy_clk_mhz);
@@ -135,50 +145,64 @@ bool test_main(void) {
   CHECK(hcca_fn != 0 && (uint16_t)(fn1 - hcca_fn) <= 2,
         "HCCA frame number %d not written by DMA", hcca_fn);
 
-  // Root port power, then wait the power-on to power-good time (2 ms units).
-  CHECK_DIF_OK(dif_usb_ohci_set_port_power(&ohci, kPort, kDifToggleEnabled));
+  // Power on every root port (power switching is ganged, so the first turns on
+  // them all), then wait the power-on to power-good time (2 ms units).
+  for (uint32_t port = 0; port < num_ports; ++port) {
+    CHECK_DIF_OK(dif_usb_ohci_set_port_power(&ohci, port, kDifToggleEnabled));
+  }
   uint32_t power_good_ms = 2 * potpgt;
   busy_spin_micros(1000 * (power_good_ms > 20 ? power_good_ms : 20));
-  uint32_t ps = port_status();
-  log_port(ps);
   CHECK_DIF_OK(dif_usb_ohci_get_status(&ohci, &status));
-  CHECK(ps & kPps, "port not powered");
-  CHECK(status.power & 1, "STATUS.power[0] not set");
-  // Overcurrent: the VBUS switch's flag, or VBUS lost while the port is
-  // powered.
-  CHECK(!(ps & kPoci),
-        "port overcurrent (VBUS switch flag, or VBUS lost: a short?)");
-  CHECK(!(status.overcurrent & 1), "STATUS.overcurrent[0] set");
+  for (uint32_t port = 0; port < num_ports; ++port) {
+    uint32_t ps = port_status(port);
+    log_port(port, ps);
+    CHECK(ps & kPps, "port %d not powered", port);
+    CHECK(status.power & (1u << port), "STATUS.power[%d] not set", port);
+    // Overcurrent: the VBUS switch's flag, or VBUS lost while the port is
+    // powered.
+    CHECK(!(ps & kPoci),
+          "port %d overcurrent (VBUS switch flag, or VBUS lost: a short?)",
+          port);
+    CHECK(!(status.overcurrent & (1u << port)), "STATUS.overcurrent[%d] set",
+          port);
+  }
 
-  // A device, if there is one: wait for it to connect after power-up, debounce
-  // (USB 2.0 7.1.7.3: 100 ms), then reset the port.
+  // Devices, if there are any: wait for one to connect after power-up,
+  // debounce (USB 2.0 7.1.7.3: 100 ms), by when the others have connected too,
+  // then reset each port with a device.
   waited_ms = 0;
-  while (!(port_status() & kCcs) && waited_ms < 5000) {
+  while (!any_connected() && waited_ms < 5000) {
     busy_spin_micros(10000);
     waited_ms += 10;
   }
-  if (!(port_status() & kCcs)) {
-    LOG_INFO("no device connected (not a failure)");
-  } else {
-    LOG_INFO("device connected after %d ms", waited_ms);
+  if (any_connected()) {
+    LOG_INFO("first device connected after %d ms", waited_ms);
     busy_spin_micros(100000);
-    CHECK_DIF_OK(dif_usb_ohci_clear_port_changes(&ohci, kPort));
-    CHECK_DIF_OK(dif_usb_ohci_reset_port(&ohci, kPort));
+  }
+  for (uint32_t port = 0; port < num_ports; ++port) {
+    if (!(port_status(port) & kCcs)) {
+      LOG_INFO("port %d: no device connected (not a failure)", port);
+      continue;
+    }
+    CHECK_DIF_OK(dif_usb_ohci_clear_port_changes(&ohci, port));
+    CHECK_DIF_OK(dif_usb_ohci_reset_port(&ohci, port));
     waited_ms = 0;
-    while (!(port_status() & kPrsc) && waited_ms < 100) {
+    while (!(port_status(port) & kPrsc) && waited_ms < 100) {
       busy_spin_micros(1000);
       waited_ms++;
     }
-    ps = port_status();
-    log_port(ps);
-    LOG_INFO("port reset took %d ms; device is %s speed", waited_ms,
+    uint32_t ps = port_status(port);
+    log_port(port, ps);
+    LOG_INFO("port %d: reset took %d ms; device is %s speed", port, waited_ms,
              (ps & kLsda) ? "low" : "full");
-    CHECK((ps & kPrsc) && !(ps & kPrs), "port reset did not complete");
-    CHECK(ps & kPes, "port not enabled after reset");
+    CHECK((ps & kPrsc) && !(ps & kPrs), "port %d reset did not complete", port);
+    CHECK(ps & kPes, "port %d not enabled after reset", port);
   }
 
-  // Leave the port unpowered and the controller in reset.
-  CHECK_DIF_OK(dif_usb_ohci_set_port_power(&ohci, kPort, kDifToggleDisabled));
+  // Leave the ports unpowered and the controller in reset.
+  for (uint32_t port = 0; port < num_ports; ++port) {
+    CHECK_DIF_OK(dif_usb_ohci_set_port_power(&ohci, port, kDifToggleDisabled));
+  }
   CHECK_DIF_OK(dif_usb_ohci_reset(&ohci));
   return true;
 }

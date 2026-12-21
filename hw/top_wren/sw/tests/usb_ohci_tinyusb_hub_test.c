@@ -2,14 +2,15 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-// Enumerates a USB hub on usb_ohci's root port and the devices behind it with
-// TinyUSB's host stack and hub driver, and checks that behind the hub there are
-// a full-speed mass storage device (a flash drive) and a low-speed HID device
-// (a keyboard or mouse): the low-speed device's packets go through the hub with
-// PRE. Each device's IDs, speed, hub port and interfaces are logged; any hub,
-// flash drive and low-speed HID device will do. Board setup as for
-// usb_ohci_smoketest, with the hub on the root port (J7 on the Genesys 2, the
-// PMOD-USBHOST's upper port on the Nexys Video) and the two devices in it.
+// Enumerates a USB hub on a root port of usb_ohci and the devices behind it
+// with TinyUSB's host stack and hub driver, and checks that behind the hub
+// there are a full-speed mass storage device (a flash drive) and a low-speed
+// HID device (a keyboard or mouse): the low-speed device's packets go through
+// the hub with PRE. Each device's IDs, speed, hub port and interfaces are
+// logged; any hub, flash drive and low-speed HID device will do. Board setup as
+// for usb_ohci_smoketest, with the hub on a root port (J7 on the Genesys 2,
+// either of the PMOD-USBHOST's ports on the Nexys Video) and the two devices in
+// it.
 
 #include <stdbool.h>
 #include <stddef.h>

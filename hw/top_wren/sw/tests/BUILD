@@ -8,7 +8,7 @@ load("@pavona_pavona//rules/pavona:defs.bzl", "fpga_params", "pavona_test")
 
 package(default_visibility = ["//visibility:public"])
 
-# usb_ohci with its PHY, and a device directly on the root port for the port reset (board setup in
+# usb_ohci with its PHY, and a device directly on any root port for the port reset (board setup in
 # the test). FPGA only: Verilator has no PHY, so its PHY side stays in reset.
 pavona_test(
     name = "usb_ohci_smoketest",
@@ -53,7 +53,7 @@ pavona_test(
     ],
 )
 
-# TinyUSB's host stack on usb_ohci: enumerate a full-speed flash drive (any make) directly on the
+# TinyUSB's host stack on usb_ohci: enumerate a full-speed flash drive (any make) directly on a
 # root port (board setup as for usb_ohci_smoketest).
 pavona_test(
     name = "usb_ohci_tinyusb_enum_test",
@@ -71,7 +71,27 @@ pavona_test(
     ],
 )
 
-# TinyUSB's host stack and hub driver on usb_ohci: a hub on the root port with a full-speed flash
+# TinyUSB's host stack on both of usb_ohci's root ports: a device or hub enumerated on each, directly
+# or behind a hub (board setup as for usb_ohci_smoketest). Nexys Video only: the Genesys 2's second
+# port has no pins.
+pavona_test(
+    name = "usb_ohci_tinyusb_two_port_test",
+    srcs = ["usb_ohci_tinyusb_two_port_test.c"],
+    exec_env = {
+        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
+    },
+    deps = [
+        "//sw/device/lib/dif:usb_ohci",
+        "//sw/device/lib/tinyusb:tinyusb_hub",
+        "@pavona_pavona//hw/top/dt:usb_ohci",
+        "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+# TinyUSB's host stack and hub driver on usb_ohci: a hub on a root port with a full-speed flash
 # drive and a low-speed HID device (a keyboard) behind it (board setup as for usb_ohci_smoketest).
 pavona_test(
     name = "usb_ohci_tinyusb_hub_test",
@@ -90,7 +110,7 @@ pavona_test(
 )
 
 # TinyUSB's mass storage class driver on usb_ohci: read a flash drive's first block and check its
-# partition table, the drive directly on the root port or behind a hub there (board setup as for
+# partition table, the drive directly on a root port or behind a hub there (board setup as for
 # usb_ohci_smoketest).
 pavona_test(
     name = "usb_ohci_tinyusb_msc_test",
@@ -108,7 +128,7 @@ pavona_test(
     ],
 )
 
-# TinyUSB's HID class driver on usb_ohci: a boot keyboard directly on the root port or behind a hub
+# TinyUSB's HID class driver on usb_ohci: a boot keyboard directly on a root port or behind a hub
 # there, its LEDs flashed by SET_REPORT (board setup as for usb_ohci_smoketest).
 pavona_test(
     name = "usb_ohci_tinyusb_hid_test",
@@ -126,7 +146,7 @@ pavona_test(
     ],
 )
 
-# Manual: echo what is typed on a keyboard on usb_ohci (directly on the root port or behind a hub
+# Manual: echo what is typed on a keyboard on usb_ohci (directly on a root port or behind a hub
 # there) to the UART until Enter (board setup as for usb_ohci_smoketest). Someone has to type
 # within two minutes.
 pavona_test(
