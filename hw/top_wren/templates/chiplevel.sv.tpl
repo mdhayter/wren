@@ -6,49 +6,111 @@ ${gencmd}
 ## Copied (and modified) from hw/top_egret/templates/chiplevel.sv.tpl, which
 ## top_scafi_deprecated shares. Wren has its own, since the chip level is
 ## specific to the board: each target names a board in `boards` below
-## (Digilent Genesys 2: genesys2; Digilent Nexys Video: nexysvideo).
+## (Digilent Genesys 2: genesys2; Digilent Nexys Video: nexysvideo). The longer
+## text that depends on the board (USB, VADJ) is in sections of its own at the end
+## of this file, called from the module.
 <%
 import re
 import topgen.lib as lib
 from copy import deepcopy
+from types import SimpleNamespace
 
 # What the chip level needs to know about each board, by target name:
 #   clk_in_diff  the board clock is a differential pair (IO_CLK_P/IO_CLK_N)
 #   clk_in_mhz   its frequency
 #   clk_fb_mult  clkgen's MMCM multiplier, for the 1200 MHz VCO its dividers assume
 #   main_divide  clkgen's main clock divider from that VCO (24: 50 MHz, 48: 25 MHz)
-#   tusb1210     the board has a TI TUSB1210 ULPI PHY for the FPGA (used through
-#                usb_ulpi_fs_serial); without one, USB is on the Dual USB PMOD only
 #   vadj_mv      the board has a VADJ rail that the design sets (VADJ_EN and
 #                SET_VADJ, as on Digilent boards), and its voltage in mV; None:
 #                no such rail, or left at the board's default
-#   usb_host_pmod  the USB host's ports are on a USB-A Pmod on the FPGA's own
-#                pins (USB_HOST_DP/USB_HOST_DN, a bit per port, no PHY); only on
-#                a board without a TUSB1210. With the TUSB1210, it takes port 0
-#                and the others are tied off; with neither, all are tied off
+#   tusb1210     the board has a TI TUSB1210 ULPI PHY for the FPGA (used through
+#                usb_ulpi_fs_serial), for one of the USB roles below
+#   usbdev       usbdev's PHYs, one of:
+#                ["pmod"]              D+, D- and the pull-up on the FPGA's own
+#                                      pins (any of the USB device Pmods: the
+#                                      connector is a matter for the XDC)
+#                ["pmod", "tusb1210"]  both, chosen at reset by USB_PHY_SEL
+#   usb_host     what each of usb_ohci's root-hub ports is on, from port 0:
+#                "tusb1210" (port 0 only), "pmod" (a USB-A Pmod on the FPGA's own
+#                pins, USB_HOST_DP/USB_HOST_DN) or None (tied off)
 boards = {
-  "genesys2":   {"clk_in_diff": True,  "clk_in_mhz": 200, "clk_fb_mult": 6,  "main_divide": 24, "tusb1210": True,  "vadj_mv": None, "usb_host_pmod": False},
-  "nexysvideo": {"clk_in_diff": False, "clk_in_mhz": 100, "clk_fb_mult": 12, "main_divide": 48, "tusb1210": False, "vadj_mv": 3300, "usb_host_pmod": True},
+  "genesys2": {
+    "clk_in_diff": True,
+    "clk_in_mhz": 200,
+    "clk_fb_mult": 6,
+    "main_divide": 24,
+    "vadj_mv": None,
+    "tusb1210": True,
+    "usbdev": ["pmod"],
+    "usb_host": ["tusb1210", None],
+  },
+  "nexysvideo": {
+    "clk_in_diff": False,
+    "clk_in_mhz": 100,
+    "clk_fb_mult": 12,
+    "main_divide": 48,
+    "vadj_mv": 3300,
+    "tusb1210": False,
+    "usbdev": ["pmod"],
+    "usb_host": ["pmod", "pmod"],
+  },
 }
 assert target["name"] in boards, f"Wren's chip template has no board for target {target['name']}"
 board = boards[target["name"]]
 assert board["clk_in_mhz"] * board["clk_fb_mult"] == 1200
+
+# The configuration, as the sections at the end of this file (<%def>) take it:
+# they can't see this block's variables.
+cfg = SimpleNamespace()
+
 # The main clock, and the TUSB1210 bridge's counts on it (RESETB 1.6 us, watchdog 2 ms).
-main_mhz = 1200 / board["main_divide"]
-bridge_reset_cycles = round(1.6 * main_mhz)
-bridge_timeout_cycles = round(2000 * main_mhz)
-tusb = board["tusb1210"]
-assert not (tusb and board["usb_host_pmod"]), "a board's USB host port is the TUSB1210 or a Pmod, not both"
+cfg.main_mhz = 1200 / board["main_divide"]
+cfg.bridge_reset_cycles = round(1.6 * cfg.main_mhz)
+cfg.bridge_timeout_cycles = round(2000 * cfg.main_mhz)
+
 # VADJ: SET_VADJ's code for the voltage, and the sequence's counts on the main
 # clock (VADJ_EN low for 1 ms, SET_VADJ changed halfway through it, then the
 # chip held in reset for 30 ms more while the regulator's soft start brings VADJ
 # up).
-vadj = board["vadj_mv"]
-if vadj is not None:
-  set_vadj = {1200: 0, 1800: 1, 2500: 2, 3300: 3}[vadj]
-  vadj_set_cycles = round(500 * main_mhz)
-  vadj_enable_cycles = round(1000 * main_mhz)
-  vadj_ready_cycles = round(31000 * main_mhz)
+cfg.vadj_mv = board["vadj_mv"]
+if cfg.vadj_mv is not None:
+  cfg.set_vadj = {1200: 0, 1800: 1, 2500: 2, 3300: 3}[cfg.vadj_mv]
+  cfg.vadj_set_cycles = round(500 * cfg.main_mhz)
+  cfg.vadj_enable_cycles = round(1000 * cfg.main_mhz)
+  cfg.vadj_ready_cycles = round(31000 * cfg.main_mhz)
+
+# USB: usb_ohci's ports (the top's NumPorts) and who uses the TUSB1210.
+ohci = next(m for m in top["module"] if m["type"] == "usb_ohci")
+cfg.host_ports = int(ohci["param_decl"]["NumPorts"])
+assert board["usbdev"] in (["pmod"], ["pmod", "tusb1210"]), "no such choice of PHYs for usbdev"
+assert len(board["usb_host"]) == cfg.host_ports, "usb_host needs an entry for each of usb_ohci's ports"
+assert set(board["usb_host"]) <= {"tusb1210", "pmod", None}, "no such PHY for a USB host port"
+assert "tusb1210" not in board["usb_host"][1:], "only the USB host's port 0 can be on the TUSB1210"
+cfg.host_tusb = board["usb_host"][0] == "tusb1210"
+# usbdev has a choice of PHY (the USB_PHY_SEL strap).
+cfg.phy_sel = "tusb1210" in board["usbdev"]
+assert not (cfg.host_tusb and cfg.phy_sel), "the TUSB1210 is the USB host's or usbdev's, not both"
+cfg.tusb = cfg.host_tusb or cfg.phy_sel
+assert cfg.tusb == board["tusb1210"], "a USB role on the TUSB1210 needs one on the board, and one there needs a user"
+
+# The USB host's ports of a kind, as a range of its port vectors.
+def host_range(kind):
+  ports = [i for i, k in enumerate(board["usb_host"]) if k == kind]
+  if not ports:
+    return None
+  lo, hi = ports[0], ports[-1]
+  assert ports == list(range(lo, hi + 1)), "all USB host ports of the same kind must be on neighbouring ports"
+  # sel: the part select on a vector of all the ports ("" for the whole of it)
+  return SimpleNamespace(lo=lo, hi=hi, sel="" if len(ports) == cfg.host_ports else f"[{hi}:{lo}]")
+
+cfg.host_pmod = host_range("pmod")
+cfg.host_none = host_range(None)
+
+# The USB host's PHY clock, one for all its ports, and its frequency (usb_ohci
+# picks a netlist by it): the TUSB1210's 60 MHz ULPI_CLK if a port is on it,
+# otherwise the 48 MHz usb clock from clkgen.
+ohci_phy_clk = "clk_ulpi" if cfg.host_tusb else "clk_ohci_48mhz"
+ohci_phy_mhz = 60 if cfg.host_tusb else 48
 
 # Provide shortcuts for some commonly used variables
 pinmux = top['pinmux']
@@ -87,30 +149,9 @@ for pad in target["pinout"]["add_pads"]:
 # software and the test ROM see them as active high.
 inverted_pads = ["IOC0", "IOC1", "IOC2"]
 
-# The TUSB1210 belongs to the USB host (usb_ohci) when the top has one (its
-# jumpers differ between the roles); otherwise usbdev may use it, chosen by
-# the USB_PHY_SEL strap.
-ohci = any(m["type"] == "usb_ohci" for m in top["module"])
-
-# usbdev chooses its PHY (the USB_PHY_SEL strap) only on a board with a TUSB1210
-# that the USB host doesn't own.
-phy_sel = tusb and not ohci
-
-# IOC7 is usbdev's VBUS sense: the Dual USB PMOD's pin, or the TUSB1210's VBUS
-# state when USB_PHY_SEL selects that PHY.
-usb_sense_pad = "IOC7" if phy_sel else None
-
-# The USB host's PHY clock, and its frequency (usb_ohci picks a netlist by it):
-# the TUSB1210's 60 MHz ULPI_CLK, or on a board without a PHY, the 48 MHz usb
-# clock from clkgen.
-ohci_phy_clk = "clk_ulpi" if tusb else "clk_ohci_48mhz"
-ohci_phy_mhz = 60 if tusb else 48
-
-# The USB host's port on a USB-A Pmod (only with the USB host in the top).
-host_pmod = board["usb_host_pmod"] and ohci
-
-# The USB host's root-hub ports (the top's NumPorts for usb_ohci).
-ohci_ports = int(next(m for m in top["module"] if m["type"] == "usb_ohci")["param_decl"]["NumPorts"]) if ohci else 0
+# IOC7 is usbdev's VBUS sense: the Pmod's pin, or the TUSB1210's VBUS state when
+# USB_PHY_SEL selects that PHY.
+usb_sense_pad = "IOC7" if cfg.phy_sel else None
 
 # The TAP strap pads are removed; tie the strap to select the rv_dm TAP.
 tap1_pad = [s["pad"] for s in target["pinmux"]["special_signals"] if s["name"] == "tap1"][0]
@@ -131,43 +172,15 @@ module chip_${top["name"]}_${target["name"]} #(
   // not through the padring.
   input IO_CLK,
 % endif
-% if tusb:
-
-% if ohci:
-  // TI TUSB1210 ULPI PHY, the USB host's port 0 (usb_ohci), used through its
-  // 6-pin serial mode by usb_ulpi_fs_serial in its host role. The device goes in
-  // the USB-A connector J7 (JP1 and JP2 closed: the board's VBUS switch on
-  // CPEN; nothing in the USB OTG connector J6, which shares D+ and D-). Not
-  // pads: the chip level owns them.
-% else:
-  // TI TUSB1210 ULPI PHY on the USB OTG connector (J6), used through its 6-pin
-  // serial mode by usb_ulpi_fs_serial. Not pads: the chip level owns them.
+% if cfg.tusb:
+${tusb1210_ports(cfg)}\
 % endif
-  input        ULPI_CLK,
-  inout  [7:0] ULPI_DATA,
-  input        ULPI_DIR,
-  input        ULPI_NXT,
-  output       ULPI_STP,
-  output       ULPI_RESET_N,
-  // FT2232H channel A ADBUS6: which USB PHY usbdev uses, latched at reset
-  // (low, or not driven: the Dual USB PMOD; high: the TUSB1210). Unused with
-  // the USB host, whose PHY the TUSB1210 is.
-  input        USB_PHY_SEL,
-  // The board's USB-A VBUS switch's overcurrent flag (VBUSOC, active low).
-  // Unused without the USB host.
-  input        USB_VBUSOC_N,
+% if cfg.host_pmod:
+${host_pmod_ports(cfg)}\
 % endif
-% if host_pmod:
+% if cfg.vadj_mv is not None:
 
-  // The USB host's ports on a USB-A Pmod (the PMOD-USBHOST: port 0 its upper
-  // USB-A, port 1 its lower): D+ and D- on the FPGA's own pins, no PHY. Not
-  // pads: the chip level owns them.
-  inout  [${ohci_ports - 1}:0] USB_HOST_DP,
-  inout  [${ohci_ports - 1}:0] USB_HOST_DN,
-% endif
-% if vadj is not None:
-
-  // The board's VADJ regulator, set to ${"%.1f" % (vadj / 1000)} V here: it supplies banks 15 and 16
+  // The board's VADJ regulator, set to ${"%.1f" % (cfg.vadj_mv / 1000)} V here: it supplies banks 15 and 16
   // (switches, buttons, Pmod JXADC). Not pads: the chip level owns them.
   output       VADJ_EN,
   output [1:0] SET_VADJ,
@@ -287,7 +300,7 @@ module chip_${top["name"]}_${target["name"]} #(
   // mio_out and mio_oe as the padring gets them (the LED debug view)
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_out_board;
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_oe_board;
-% if phy_sel:
+% if cfg.phy_sel:
   // The USB PHY usbdev uses (1: the TUSB1210), and the TUSB1210's VBUS state
   logic usb_phy_sel;
   logic usb_phy_sense;
@@ -449,7 +462,7 @@ module chip_${top["name"]}_${target["name"]} #(
 % endfor
   );
 
-% if tusb:
+% if cfg.tusb:
   /////////////////////////////////////////////////
   // USB: Dual USB PMOD (JB 7-10) or the TUSB1210 //
   /////////////////////////////////////////////////
@@ -467,314 +480,36 @@ module chip_${top["name"]}_${target["name"]} #(
   logic usb_tx_use_d_se0;
   logic usb_rx_enable;
 
-% if tusb:
-% if ohci:
-  // SW6 (IOC12, the LED debug view) is sampled while the chip is in reset and
-  // held until the next reset, so it can't change under a test. clk_main runs
-  // during reset (rst_n includes the PLL's lock).
+% if cfg.tusb:
+${tusb1210_straps(cfg)}\
+% endif
+% if cfg.phy_sel:
+${tusb1210_usbdev(cfg)}\
+% endif
+% if cfg.host_tusb:
+${tusb1210_host(cfg)}\
 % else:
-  // USB_PHY_SEL and SW6 (IOC12, the LED debug view) are sampled while the chip is
-  // in reset and held until the next reset, so they can't change under a test.
-  // clk_main runs during reset (rst_n includes the PLL's lock).
+${host_clk_48mhz(cfg)}\
 % endif
-  logic rst_main_n;
-  prim_rst_sync #(
-    .ActiveHigh (1'b0),
-    .SkipScan   (1'b1)
-  ) u_rst_main_sync (
-    .clk_i       (clk_main),
-    .d_i         (rst_n),
-    .q_o         (rst_main_n),
-    .scan_rst_ni (1'b1),
-    .scanmode_i  (prim_mubi_pkg::MuBi4False)
-  );
-
-% if ohci:
-  logic led_dbg_sync, led_dbg;
-  prim_flop_2sync #(
-    .Width (1)
-  ) u_strap_sync (
-    .clk_i  (clk_main),
-    .rst_ni (1'b1),
-    .d_i    (mio_in[MioPadIoc12]),
-    .q_o    (led_dbg_sync)
-  );
-  // No reset: FPGA flops start at 0 (no LED debug) at configuration.
-  always_ff @(posedge clk_main) begin
-    if (!rst_main_n) begin
-      led_dbg <= led_dbg_sync;
-    end
-  end
-
-  // The TUSB1210 bridge in its host role, for usb_ohci's port 0: RESETB and the
-  // watchdog on clk_main (${"%g" % main_mhz} MHz; ResetRefCycles: 1.6 us,
-  // TimeoutRefCycles: 2 ms). DropTxEcho: the OHCI would decode its own
-  // transmission's echo.
-% else:
-  logic usb_phy_sel_sync, led_dbg_sync, led_dbg;
-  prim_flop_2sync #(
-    .Width (2)
-  ) u_strap_sync (
-    .clk_i  (clk_main),
-    .rst_ni (1'b1),
-    .d_i    ({USB_PHY_SEL, mio_in[MioPadIoc12]}),
-    .q_o    ({usb_phy_sel_sync, led_dbg_sync})
-  );
-  // No reset: FPGA flops start at 0 (the Pmod, no LED debug) at configuration.
-  always_ff @(posedge clk_main) begin
-    if (!rst_main_n) begin
-      usb_phy_sel <= usb_phy_sel_sync;
-      led_dbg     <= led_dbg_sync;
-    end
-  end
-
-  // The TUSB1210 bridge: RESETB and the watchdog on clk_main
-  // (${"%g" % main_mhz} MHz); the PHY stays in reset while the Pmod is
-  // selected. ResetRefCycles: 1.6 us, TimeoutRefCycles: 2 ms.
+% if cfg.host_pmod:
+${host_pmod(cfg)}\
 % endif
-  // The PHY's 60 MHz clock on a global buffer (Vivado doesn't add one for a
-  // clock pin driving a few flops, and warns: CKLD-2).
-  logic clk_ulpi;
-  BUFG u_ulpi_clk_bufg (
-    .I (ULPI_CLK),
-    .O (clk_ulpi)
-  );
-
-  logic [7:0] ulpi_data_out, ulpi_data_oe, usb_phy_debug;
-% if ohci:
-  logic [${ohci_ports - 1}:0] ohci_tx_dp, ohci_tx_dn, ohci_tx_oe, ohci_rx_dp, ohci_rx_dn;
-  logic [${ohci_ports - 1}:0] ohci_power, ohci_overcurrent;
-  logic       usb_vbus_fault;
-  usb_ulpi_fs_serial #(
-    .Host             (1'b1),
-    .DropTxEcho       (1'b1),
-    .ResetRefCycles   (${bridge_reset_cycles}),
-    .TimeoutRefCycles (${bridge_timeout_cycles})
-  ) u_usb_ulpi_fs_serial (
-    .clk_ref_i          (clk_main),
-    .rst_ref_ni         (rst_main_n),
-    .en_i               (1'b1),
-    .ulpi_clk_i         (clk_ulpi),
-    .ulpi_rst_no        (ULPI_RESET_N),
-    .ulpi_data_i        (ULPI_DATA),
-    .ulpi_data_o        (ulpi_data_out),
-    .ulpi_data_oe_o     (ulpi_data_oe),
-    .ulpi_dir_i         (ULPI_DIR),
-    .ulpi_nxt_i         (ULPI_NXT),
-    .ulpi_stp_o         (ULPI_STP),
-    .usb_dp_pullup_en_i (1'b0),
-    .usb_vbus_power_i   (ohci_power[0]),
-    .usb_tx_use_d_se0_i (1'b0),
-    .usb_tx_d_i         (1'b0),
-    .usb_tx_se0_i       (1'b0),
-    .usb_dp_i           (ohci_tx_dp[0]),
-    .usb_dn_i           (ohci_tx_dn[0]),
-    .usb_tx_oe_i        (ohci_tx_oe[0]),
-    .usb_rx_dp_o        (ohci_rx_dp[0]),
-    .usb_rx_dn_o        (ohci_rx_dn[0]),
-    .usb_rx_d_o         ( ),
-    .usb_sense_o        ( ),
-    .usb_vbus_fault_o   (usb_vbus_fault),
-    .debug_o            (usb_phy_debug)
-  );
-
-  // The OHCI's PHY side runs on ULPI_CLK, which only runs once the PHY is out
-  // of reset: hold it in reset until the bridge has set the PHY up
-  // (debug_o[6]), and put it back if the bridge loses the PHY. Asserted
-  // asynchronously with the chip's reset.
-  logic rst_ohci_phy_n;
-  prim_flop_2sync #(
-    .Width      (1),
-    .ResetValue (1'b0)
-  ) u_rst_ohci_phy_sync (
-    .clk_i  (clk_ulpi),
-    .rst_ni (rst_main_n),
-    .d_i    (usb_phy_debug[6]),
-    .q_o    (rst_ohci_phy_n)
-  );
-
-  // Overcurrent: the VBUS switch's flag, or VBUS lost while the port is
-  // powered (the bridge). usb_ohci synchronises it.
-  assign ohci_overcurrent[0] = !USB_VBUSOC_N || usb_vbus_fault;
-% if ohci_ports > 1:
-
-  // The other ports have no pins on this board: each sees an empty port (both
-  // lines low, SE0) and no overcurrent.
-  assign ohci_rx_dp[${ohci_ports - 1}:1] = '0;
-  assign ohci_rx_dn[${ohci_ports - 1}:1] = '0;
-  assign ohci_overcurrent[${ohci_ports - 1}:1] = '0;
-
-  logic unused_ohci_sigs;
-  assign unused_ohci_sigs = ^{ohci_tx_dp[${ohci_ports - 1}:1], ohci_tx_dn[${ohci_ports - 1}:1],
-                              ohci_tx_oe[${ohci_ports - 1}:1], ohci_power[${ohci_ports - 1}:1]};
+% if cfg.host_none:
+${host_none(cfg)}\
 % endif
-% else:
-  logic       usb_phy_rx_dp, usb_phy_rx_dn, usb_phy_rx_d;
-  usb_ulpi_fs_serial #(
-    .ResetRefCycles   (${bridge_reset_cycles}),
-    .TimeoutRefCycles (${bridge_timeout_cycles})
-  ) u_usb_ulpi_fs_serial (
-    .clk_ref_i          (clk_main),
-    .rst_ref_ni         (rst_main_n),
-    .en_i               (usb_phy_sel),
-    .ulpi_clk_i         (clk_ulpi),
-    .ulpi_rst_no        (ULPI_RESET_N),
-    .ulpi_data_i        (ULPI_DATA),
-    .ulpi_data_o        (ulpi_data_out),
-    .ulpi_data_oe_o     (ulpi_data_oe),
-    .ulpi_dir_i         (ULPI_DIR),
-    .ulpi_nxt_i         (ULPI_NXT),
-    .ulpi_stp_o         (ULPI_STP),
-    .usb_dp_pullup_en_i (usb_dp_pullup_en),
-    .usb_vbus_power_i   (1'b0),
-    .usb_tx_use_d_se0_i (usb_tx_use_d_se0),
-    .usb_tx_d_i         (usb_tx_d),
-    .usb_tx_se0_i       (usb_tx_se0),
-    .usb_dp_i           (dio_out[DioUsbdevUsbDp]),
-    .usb_dn_i           (dio_out[DioUsbdevUsbDn]),
-    .usb_tx_oe_i        (dio_oe[DioUsbdevUsbDp]),
-    .usb_rx_dp_o        (usb_phy_rx_dp),
-    .usb_rx_dn_o        (usb_phy_rx_dn),
-    .usb_rx_d_o         (usb_phy_rx_d),
-    .usb_sense_o        (usb_phy_sense),
-    .usb_vbus_fault_o   (),
-    .debug_o            (usb_phy_debug)
-  );
-% endif
-
+% if cfg.tusb:
   // ULPI DATA: each bit driven by the bridge or the PHY, as the bridge says.
   for (genvar i = 0; i < 8; i++) begin : gen_ulpi_data
     assign ULPI_DATA[i] = ulpi_data_oe[i] ? ulpi_data_out[i] : 1'bz;
   end
 
-% elif ohci:
-% if host_pmod:
-  // No USB PHY for the FPGA on this board: the USB host's ports are on a USB-A
-  // Pmod on the FPGA's own pins, at full or low speed. Its PHY side runs on
-  // clkgen's 48 MHz usb clock, on a global buffer of its own (the AST buffers
-  // its copy), and comes out of reset with the chip.
+% endif
+% if cfg.phy_sel:
+${usbdev_pmod_or_tusb1210(cfg)}\
 % else:
-  // No USB PHY for the FPGA on this board, so the USB host's ports have no
-  // pins: each sees an empty port (both lines low, SE0) and no overcurrent. Its PHY
-  // side runs on clkgen's 48 MHz usb clock, on a global buffer of its own (the
-  // AST buffers its copy), and comes out of reset with the chip.
+${usbdev_pmod(cfg)}\
 % endif
-  logic clk_ohci_48mhz, rst_ohci_phy_n;
-  BUFG u_ohci_clk_bufg (
-    .I (clk_usb_48mhz),
-    .O (clk_ohci_48mhz)
-  );
-
-  prim_rst_sync #(
-    .ActiveHigh (1'b0),
-    .SkipScan   (1'b1)
-  ) u_rst_ohci_phy_sync (
-    .clk_i       (clk_ohci_48mhz),
-    .d_i         (rst_n),
-    .q_o         (rst_ohci_phy_n),
-    .scan_rst_ni (1'b1),
-    .scanmode_i  (prim_mubi_pkg::MuBi4False)
-  );
-
-  logic [${ohci_ports - 1}:0] ohci_tx_dp, ohci_tx_dn, ohci_tx_oe, ohci_power;
-  logic [${ohci_ports - 1}:0] ohci_rx_dp, ohci_rx_dn, ohci_overcurrent;
-% if host_pmod:
-  // Each port's D+ and D-, driven while the OHCI transmits on it (its outputs
-  // come from flops on clk_ohci_48mhz; the XDC's pull-downs stand in for the
-  // host's 15 kohm).
-  for (genvar i = 0; i < ${ohci_ports}; i++) begin : gen_usb_host_port
-    assign USB_HOST_DP[i] = ohci_tx_oe[i] ? ohci_tx_dp[i] : 1'bz;
-    assign USB_HOST_DN[i] = ohci_tx_oe[i] ? ohci_tx_dn[i] : 1'bz;
-  end
-
-  // The OHCI receives straight from the pins, its own transmission included:
-  // its receiver ignores the line while its encoder sends, and the round trip
-  // through the IOBs is under a clock cycle, as for any simple driver on the
-  // pins.
-  assign ohci_rx_dp = USB_HOST_DP;
-  assign ohci_rx_dn = USB_HOST_DN;
-
-  // The module switches VBUS on by itself: no power switch, no overcurrent flag.
-  assign ohci_overcurrent = '0;
-
-  logic unused_ohci_power;
-  assign unused_ohci_power = ^ohci_power;
-% else:
-  assign ohci_rx_dp = '0;
-  assign ohci_rx_dn = '0;
-  assign ohci_overcurrent = '0;
-
-  logic unused_ohci_sigs;
-  assign unused_ohci_sigs = ^{ohci_tx_dp, ohci_tx_dn, ohci_tx_oe, ohci_power};
-% endif
-
-% endif
-% if not phy_sel:
-  // usbdev: D+ and D- on the Dual USB PMOD's pads.
-  assign dio_in[DioUsbdevUsbDp] = manual_in_usb_p;
-  assign manual_out_usb_p = dio_out[DioUsbdevUsbDp];
-  assign manual_oe_usb_p = dio_oe[DioUsbdevUsbDp];
-  assign manual_attr_usb_p = dio_attr[DioUsbdevUsbDp];
-
-  assign dio_in[DioUsbdevUsbDn] = manual_in_usb_n;
-  assign manual_out_usb_n = dio_out[DioUsbdevUsbDn];
-  assign manual_oe_usb_n = dio_oe[DioUsbdevUsbDn];
-  assign manual_attr_usb_n = dio_attr[DioUsbdevUsbDn];
-
-  // The DP pull-up: a pin on the Pmod (which has no DN pull-up).
-  assign manual_out_io_usb_dppullup0 = usb_dp_pullup_en;
-  assign manual_oe_io_usb_dppullup0 = 1'b1;
-  assign manual_attr_io_usb_dppullup0 = '0;
-
-  // The differential receiver: the Pmod has none.
-  assign usb_rx_d = 1'b0;
-
-  logic unused_usb_sigs;
-  assign unused_usb_sigs = ^{
-    usb_dn_pullup_en,
-    usb_rx_enable,
-    usb_tx_d,
-    usb_tx_se0,
-    usb_tx_use_d_se0,
-% if tusb:
-    manual_in_io_usb_dppullup0,
-    USB_PHY_SEL
-% else:
-    manual_in_io_usb_dppullup0
-% endif
-  };
-% else:
-  // D+ and D-: the Pmod's pads, or the bridge. On the TUSB1210 path the Pmod's
-  // pads are inputs and its pull-up pin drives 0.
-  assign dio_in[DioUsbdevUsbDp] = usb_phy_sel ? usb_phy_rx_dp : manual_in_usb_p;
-  assign manual_out_usb_p = dio_out[DioUsbdevUsbDp];
-  assign manual_oe_usb_p = dio_oe[DioUsbdevUsbDp] && !usb_phy_sel;
-  assign manual_attr_usb_p = dio_attr[DioUsbdevUsbDp];
-
-  assign dio_in[DioUsbdevUsbDn] = usb_phy_sel ? usb_phy_rx_dn : manual_in_usb_n;
-  assign manual_out_usb_n = dio_out[DioUsbdevUsbDn];
-  assign manual_oe_usb_n = dio_oe[DioUsbdevUsbDn] && !usb_phy_sel;
-  assign manual_attr_usb_n = dio_attr[DioUsbdevUsbDn];
-
-  // The DP pull-up: a pin on the Pmod (which has no DN pull-up), a register in
-  // the TUSB1210 that the bridge writes.
-  assign manual_out_io_usb_dppullup0 = usb_dp_pullup_en && !usb_phy_sel;
-  assign manual_oe_io_usb_dppullup0 = 1'b1;
-  assign manual_attr_io_usb_dppullup0 = '0;
-
-  // The differential receiver: the TUSB1210's RX_RCV; the Pmod has none.
-  assign usb_rx_d = usb_phy_sel ? usb_phy_rx_d : 1'b0;
-
-  logic unused_usb_sigs;
-  assign unused_usb_sigs = ^{
-    usb_dn_pullup_en,
-    usb_rx_enable,
-    manual_in_io_usb_dppullup0,
-    USB_VBUSOC_N
-  };
-% endif
-
-% if tusb:
+% if cfg.tusb:
   // LED debug view (SW6 on at reset): LED0-7 show the bridge's debug_o instead
   // of GPIO 0-7. Off for automated tests, since they drive the LEDs.
   localparam int unsigned LedPads[8] = '{
@@ -956,12 +691,10 @@ module chip_${top["name"]}_${target["name"]} #(
 
   // The reset button (POR_N) and the FT2232H reset (IO_FTDI_RST_N) both reset
   // the chip.
-% if vadj is not None:
+% if cfg.vadj_mv is not None:
   // The reset also waits for VADJ (below).
-  logic clk_main, clk_usb_48mhz, clk_aon, rst_clkgen_n, rst_n, mmcm_locked;
-% else:
-  logic clk_main, clk_usb_48mhz, clk_aon, rst_n;
 % endif
+  logic clk_main, clk_usb_48mhz, clk_aon, ${"rst_clkgen_n, rst_n, mmcm_locked" if cfg.vadj_mv else "rst_n"};
   clkgen_xil7series # (
     .AddClkBuf(0),
     .ClkInPeriodNs(${"%.3f" % (1000 / board["clk_in_mhz"])}),
@@ -974,66 +707,11 @@ module chip_${top["name"]}_${target["name"]} #(
     .clk_main_o(clk_main),
     .clk_48MHz_o(clk_usb_48mhz),
     .clk_aon_o(clk_aon),
-% if vadj is not None:
-    .rst_no(rst_clkgen_n),
-    .locked_o(mmcm_locked)
-% else:
-    .rst_no(rst_n),
-    .locked_o()
-% endif
+    .rst_no(${"rst_clkgen_n" if cfg.vadj_mv else "rst_n"}),
+    .locked_o(${"mmcm_locked" if cfg.vadj_mv else ""})
   );
-% if vadj is not None:
-
-  // VADJ: the board's pulls enable it at 1.2 V until the design drives
-  // VADJ_EN and SET_VADJ. The reference manual's sequence to change it:
-  // disable the regulator (VADJ_EN low), set SET_VADJ, enable it again. A
-  // counter on clk_main keeps VADJ_EN low for 1 ms, sets SET_VADJ halfway
-  // through, then enables VADJ and holds the chip in reset for 30 ms more,
-  // past the regulator's soft start (ADP2384: about 10.5 ms with the board's
-  // 56 nF on SS), so software and the straps never see the change. The
-  // counter's reset is the MMCM's lock alone, low from configuration until
-  // clk_main is stable: the reset button and the FT2232H's reset don't
-  // restart it, so VADJ changes once per configuration (or again if the board
-  // clock is lost). The I/O standards of banks 15 and 16 (the XDC) are for
-  // ${"%.1f" % (vadj / 1000)} V.
-  localparam int unsigned VadjSetCycles    = ${vadj_set_cycles};
-  localparam int unsigned VadjEnableCycles = ${vadj_enable_cycles};
-  localparam int unsigned VadjReadyCycles  = ${vadj_ready_cycles};
-  localparam int unsigned VadjCountW       = $clog2(VadjReadyCycles + 1);
-
-  logic rst_vadj_n;
-  prim_rst_sync #(
-    .ActiveHigh (1'b0),
-    .SkipScan   (1'b1)
-  ) u_rst_vadj_sync (
-    .clk_i       (clk_main),
-    .d_i         (mmcm_locked),
-    .q_o         (rst_vadj_n),
-    .scan_rst_ni (1'b1),
-    .scanmode_i  (prim_mubi_pkg::MuBi4False)
-  );
-
-  logic [VadjCountW-1:0] vadj_count_q;
-  logic vadj_set_q, vadj_en_q, vadj_ready_q;
-  always_ff @(posedge clk_main or negedge rst_vadj_n) begin
-    if (!rst_vadj_n) begin
-      vadj_count_q <= '0;
-      vadj_set_q   <= 1'b0;
-      vadj_en_q    <= 1'b0;
-      vadj_ready_q <= 1'b0;
-    end else begin
-      if (vadj_count_q != VadjCountW'(VadjReadyCycles)) begin
-        vadj_count_q <= vadj_count_q + 1'b1;
-      end
-      vadj_set_q   <= vadj_count_q >= VadjCountW'(VadjSetCycles);
-      vadj_en_q    <= vadj_count_q >= VadjCountW'(VadjEnableCycles);
-      vadj_ready_q <= vadj_count_q == VadjCountW'(VadjReadyCycles);
-    end
-  end
-
-  assign SET_VADJ = vadj_set_q ? 2'd${set_vadj} : 2'd0;
-  assign VADJ_EN  = vadj_en_q;
-  assign rst_n    = rst_clkgen_n & vadj_ready_q;
+% if cfg.vadj_mv is not None:
+${vadj(cfg)}\
 % endif
 
   logic [31:0] fpga_info;
@@ -1184,9 +862,7 @@ module chip_${top["name"]}_${target["name"]} #(
     .RvCoreIbexRegFile(ibex_pkg::RegFileFPGA),
     .RvCoreIbexPipeLine(1),
     .SramCtrlMainInstrExec(1),
-% if ohci:
     .UsbOhciPhyClkMhz(${ohci_phy_mhz}),
-% endif
     .PinmuxAonTargetCfg(PinmuxTargetCfg)
   ) top_${top["name"]} (
     .por_n_i                      ( por_n                 ),
@@ -1226,8 +902,7 @@ module chip_${top["name"]}_${target["name"]} #(
     .hi_speed_sel_o               ( hi_speed_sel          ),
     .div_step_down_req_i          ( div_step_down_req     ),
     .fpga_info_i                  ( fpga_info             ),
-% if ohci:
-% if tusb:
+% if cfg.host_tusb:
     // USB host: port 0 on the TUSB1210 bridge; its PHY side on ULPI_CLK.
 % else:
     // USB host: no port pins on this board; its PHY side on clkgen's 48 MHz.
@@ -1246,7 +921,6 @@ module chip_${top["name"]}_${target["name"]} #(
     .cg_en_ohci_phy_i             ( prim_mubi_pkg::MuBi4False ),
     .rst_ohci_phy_i               ( rst_ohci_phy_n        ),
     .rst_en_ohci_phy_i            ( prim_mubi_pkg::mubi4_bool_to_mubi(!rst_ohci_phy_n) ),
-% endif
     .dft_strap_test_o             ( dft_strap_test        ),
 
     // Outgoing alerts
@@ -1283,3 +957,411 @@ module chip_${top["name"]}_${target["name"]} #(
   );
 
 endmodule : chip_${top["name"]}_${target["name"]}
+##
+## The sections for USB and VADJ, in the order of their use above. Each
+## takes the configuration (cfg, made at the top of this file).
+##
+## The TUSB1210's ports, whichever role uses it.
+<%def name="tusb1210_ports(cfg)">\
+
+% if cfg.host_tusb:
+  // TI TUSB1210 ULPI PHY, the USB host's port 0 (usb_ohci), used through its
+  // 6-pin serial mode by usb_ulpi_fs_serial in its host role. The device goes in
+  // the USB-A connector J7 (JP1 and JP2 closed: the board's VBUS switch on
+  // CPEN; nothing in the USB OTG connector J6, which shares D+ and D-). Not
+  // pads: the chip level owns them.
+% else:
+  // TI TUSB1210 ULPI PHY on the USB OTG connector (J6), used through its 6-pin
+  // serial mode by usb_ulpi_fs_serial. Not pads: the chip level owns them.
+% endif
+  input        ULPI_CLK,
+  inout  [7:0] ULPI_DATA,
+  input        ULPI_DIR,
+  input        ULPI_NXT,
+  output       ULPI_STP,
+  output       ULPI_RESET_N,
+  // FT2232H channel A ADBUS6: which USB PHY usbdev uses, latched at reset
+  // (low, or not driven: the Dual USB PMOD; high: the TUSB1210). Unused with
+  // the USB host, whose PHY the TUSB1210 is.
+  input        USB_PHY_SEL,
+  // The board's USB-A VBUS switch's overcurrent flag (VBUSOC, active low).
+  // Unused without the USB host.
+  input        USB_VBUSOC_N,
+</%def>\
+## The ports for the USB host on a USB-A Pmod, numbered as the OHCI's.
+<%def name="host_pmod_ports(cfg)">\
+
+  // The USB host's ports on a USB-A Pmod (the PMOD-USBHOST: port 0 its upper
+  // USB-A, port 1 its lower): D+ and D- on the FPGA's own pins, no PHY. Not
+  // pads: the chip level owns them.
+  inout  [${cfg.host_pmod.hi}:${cfg.host_pmod.lo}] USB_HOST_DP,
+  inout  [${cfg.host_pmod.hi}:${cfg.host_pmod.lo}] USB_HOST_DN,
+</%def>\
+## The straps, sampled at reset: the LED debug view and usbdev's PHY.
+<%def name="tusb1210_straps(cfg)">\
+% if cfg.phy_sel:
+  // USB_PHY_SEL and SW6 (IOC12, the LED debug view) are sampled while the chip is
+  // in reset and held until the next reset, so they can't change under a test.
+  // clk_main runs during reset (rst_n includes the PLL's lock).
+% else:
+  // SW6 (IOC12, the LED debug view) is sampled while the chip is in reset and
+  // held until the next reset, so it can't change under a test. clk_main runs
+  // during reset (rst_n includes the PLL's lock).
+% endif
+  logic rst_main_n;
+  prim_rst_sync #(
+    .ActiveHigh (1'b0),
+    .SkipScan   (1'b1)
+  ) u_rst_main_sync (
+    .clk_i       (clk_main),
+    .d_i         (rst_n),
+    .q_o         (rst_main_n),
+    .scan_rst_ni (1'b1),
+    .scanmode_i  (prim_mubi_pkg::MuBi4False)
+  );
+
+% if cfg.phy_sel:
+  logic usb_phy_sel_sync, led_dbg_sync, led_dbg;
+  prim_flop_2sync #(
+    .Width (2)
+  ) u_strap_sync (
+    .clk_i  (clk_main),
+    .rst_ni (1'b1),
+    .d_i    ({USB_PHY_SEL, mio_in[MioPadIoc12]}),
+    .q_o    ({usb_phy_sel_sync, led_dbg_sync})
+  );
+  // No reset: FPGA flops start at 0 (the Pmod, no LED debug) at configuration.
+  always_ff @(posedge clk_main) begin
+    if (!rst_main_n) begin
+      usb_phy_sel <= usb_phy_sel_sync;
+      led_dbg     <= led_dbg_sync;
+    end
+  end
+% else:
+  logic led_dbg_sync, led_dbg;
+  prim_flop_2sync #(
+    .Width (1)
+  ) u_strap_sync (
+    .clk_i  (clk_main),
+    .rst_ni (1'b1),
+    .d_i    (mio_in[MioPadIoc12]),
+    .q_o    (led_dbg_sync)
+  );
+  // No reset: FPGA flops start at 0 (no LED debug) at configuration.
+  always_ff @(posedge clk_main) begin
+    if (!rst_main_n) begin
+      led_dbg <= led_dbg_sync;
+    end
+  end
+% endif
+
+</%def>\
+## The TUSB1210 bridge for the USB host's port 0, with the OHCI's signals and its
+## PHY clock's reset.
+<%def name="tusb1210_host(cfg)">\
+  // The TUSB1210 bridge in its host role, for usb_ohci's port 0: RESETB and the
+  // watchdog on clk_main (${"%g" % cfg.main_mhz} MHz; ResetRefCycles: 1.6 us,
+  // TimeoutRefCycles: 2 ms). DropTxEcho: the OHCI would decode its own
+  // transmission's echo.
+${tusb1210_clk(cfg)}\
+  logic [${cfg.host_ports - 1}:0] ohci_tx_dp, ohci_tx_dn, ohci_tx_oe, ohci_rx_dp, ohci_rx_dn;
+  logic [${cfg.host_ports - 1}:0] ohci_power, ohci_overcurrent;
+  logic       usb_vbus_fault;
+  usb_ulpi_fs_serial #(
+    .Host             (1'b1),
+    .DropTxEcho       (1'b1),
+    .ResetRefCycles   (${cfg.bridge_reset_cycles}),
+    .TimeoutRefCycles (${cfg.bridge_timeout_cycles})
+  ) u_usb_ulpi_fs_serial (
+    .clk_ref_i          (clk_main),
+    .rst_ref_ni         (rst_main_n),
+    .en_i               (1'b1),
+    .ulpi_clk_i         (clk_ulpi),
+    .ulpi_rst_no        (ULPI_RESET_N),
+    .ulpi_data_i        (ULPI_DATA),
+    .ulpi_data_o        (ulpi_data_out),
+    .ulpi_data_oe_o     (ulpi_data_oe),
+    .ulpi_dir_i         (ULPI_DIR),
+    .ulpi_nxt_i         (ULPI_NXT),
+    .ulpi_stp_o         (ULPI_STP),
+    .usb_dp_pullup_en_i (1'b0),
+    .usb_vbus_power_i   (ohci_power[0]),
+    .usb_tx_use_d_se0_i (1'b0),
+    .usb_tx_d_i         (1'b0),
+    .usb_tx_se0_i       (1'b0),
+    .usb_dp_i           (ohci_tx_dp[0]),
+    .usb_dn_i           (ohci_tx_dn[0]),
+    .usb_tx_oe_i        (ohci_tx_oe[0]),
+    .usb_rx_dp_o        (ohci_rx_dp[0]),
+    .usb_rx_dn_o        (ohci_rx_dn[0]),
+    .usb_rx_d_o         ( ),
+    .usb_sense_o        ( ),
+    .usb_vbus_fault_o   (usb_vbus_fault),
+    .debug_o            (usb_phy_debug)
+  );
+
+  // The OHCI's PHY side runs on ULPI_CLK, which only runs once the PHY is out
+  // of reset: hold it in reset until the bridge has set the PHY up
+  // (debug_o[6]), and put it back if the bridge loses the PHY. Asserted
+  // asynchronously with the chip's reset.
+  logic rst_ohci_phy_n;
+  prim_flop_2sync #(
+    .Width      (1),
+    .ResetValue (1'b0)
+  ) u_rst_ohci_phy_sync (
+    .clk_i  (clk_ulpi),
+    .rst_ni (rst_main_n),
+    .d_i    (usb_phy_debug[6]),
+    .q_o    (rst_ohci_phy_n)
+  );
+
+  // Overcurrent: the VBUS switch's flag, or VBUS lost while the port is
+  // powered (the bridge). usb_ohci synchronises it.
+  assign ohci_overcurrent[0] = !USB_VBUSOC_N || usb_vbus_fault;
+
+</%def>\
+## The TUSB1210 bridge for usbdev.
+<%def name="tusb1210_usbdev(cfg)">\
+  // The TUSB1210 bridge: RESETB and the watchdog on clk_main
+  // (${"%g" % cfg.main_mhz} MHz); the PHY stays in reset while the Pmod is
+  // selected. ResetRefCycles: 1.6 us, TimeoutRefCycles: 2 ms.
+${tusb1210_clk(cfg)}\
+  logic       usb_phy_rx_dp, usb_phy_rx_dn, usb_phy_rx_d;
+  usb_ulpi_fs_serial #(
+    .ResetRefCycles   (${cfg.bridge_reset_cycles}),
+    .TimeoutRefCycles (${cfg.bridge_timeout_cycles})
+  ) u_usb_ulpi_fs_serial (
+    .clk_ref_i          (clk_main),
+    .rst_ref_ni         (rst_main_n),
+    .en_i               (usb_phy_sel),
+    .ulpi_clk_i         (clk_ulpi),
+    .ulpi_rst_no        (ULPI_RESET_N),
+    .ulpi_data_i        (ULPI_DATA),
+    .ulpi_data_o        (ulpi_data_out),
+    .ulpi_data_oe_o     (ulpi_data_oe),
+    .ulpi_dir_i         (ULPI_DIR),
+    .ulpi_nxt_i         (ULPI_NXT),
+    .ulpi_stp_o         (ULPI_STP),
+    .usb_dp_pullup_en_i (usb_dp_pullup_en),
+    .usb_vbus_power_i   (1'b0),
+    .usb_tx_use_d_se0_i (usb_tx_use_d_se0),
+    .usb_tx_d_i         (usb_tx_d),
+    .usb_tx_se0_i       (usb_tx_se0),
+    .usb_dp_i           (dio_out[DioUsbdevUsbDp]),
+    .usb_dn_i           (dio_out[DioUsbdevUsbDn]),
+    .usb_tx_oe_i        (dio_oe[DioUsbdevUsbDp]),
+    .usb_rx_dp_o        (usb_phy_rx_dp),
+    .usb_rx_dn_o        (usb_phy_rx_dn),
+    .usb_rx_d_o         (usb_phy_rx_d),
+    .usb_sense_o        (usb_phy_sense),
+    .usb_vbus_fault_o   (),
+    .debug_o            (usb_phy_debug)
+  );
+
+</%def>\
+## The PHY's clock, and the bridge's signals common to both roles.
+<%def name="tusb1210_clk(cfg)">\
+  // The PHY's 60 MHz clock on a global buffer (Vivado doesn't add one for a
+  // clock pin driving a few flops, and warns: CKLD-2).
+  logic clk_ulpi;
+  BUFG u_ulpi_clk_bufg (
+    .I (ULPI_CLK),
+    .O (clk_ulpi)
+  );
+
+  logic [7:0] ulpi_data_out, ulpi_data_oe, usb_phy_debug;
+</%def>\
+## The USB host's PHY clock and reset when no port is on the TUSB1210, with the
+## OHCI's signals.
+<%def name="host_clk_48mhz(cfg)">\
+% if cfg.host_pmod:
+  // No USB PHY for the FPGA on this board: the USB host's ports are on a USB-A
+  // Pmod on the FPGA's own pins, at full or low speed. Its PHY side runs on
+  // clkgen's 48 MHz usb clock, on a global buffer of its own (the AST buffers
+  // its copy), and comes out of reset with the chip.
+% else:
+  // No USB PHY for the FPGA on this board, so the USB host's ports have no
+  // pins: each sees an empty port (both lines low, SE0) and no overcurrent. Its PHY
+  // side runs on clkgen's 48 MHz usb clock, on a global buffer of its own (the
+  // AST buffers its copy), and comes out of reset with the chip.
+% endif
+  logic clk_ohci_48mhz, rst_ohci_phy_n;
+  BUFG u_ohci_clk_bufg (
+    .I (clk_usb_48mhz),
+    .O (clk_ohci_48mhz)
+  );
+
+  prim_rst_sync #(
+    .ActiveHigh (1'b0),
+    .SkipScan   (1'b1)
+  ) u_rst_ohci_phy_sync (
+    .clk_i       (clk_ohci_48mhz),
+    .d_i         (rst_n),
+    .q_o         (rst_ohci_phy_n),
+    .scan_rst_ni (1'b1),
+    .scanmode_i  (prim_mubi_pkg::MuBi4False)
+  );
+
+  logic [${cfg.host_ports - 1}:0] ohci_tx_dp, ohci_tx_dn, ohci_tx_oe, ohci_power;
+  logic [${cfg.host_ports - 1}:0] ohci_rx_dp, ohci_rx_dn, ohci_overcurrent;
+</%def>\
+## The USB host's ports on a USB-A Pmod.
+<%def name="host_pmod(cfg)">\
+  // Each port's D+ and D-, driven while the OHCI transmits on it (its outputs
+  // come from flops on clk_ohci_48mhz; the XDC's pull-downs stand in for the
+  // host's 15 kohm).
+  for (genvar i = ${cfg.host_pmod.lo}; i < ${cfg.host_pmod.hi + 1}; i++) begin : gen_usb_host_port
+    assign USB_HOST_DP[i] = ohci_tx_oe[i] ? ohci_tx_dp[i] : 1'bz;
+    assign USB_HOST_DN[i] = ohci_tx_oe[i] ? ohci_tx_dn[i] : 1'bz;
+  end
+
+  // The OHCI receives straight from the pins, its own transmission included:
+  // its receiver ignores the line while its encoder sends, and the round trip
+  // through the IOBs is under a clock cycle, as for any simple driver on the
+  // pins.
+  assign ohci_rx_dp${cfg.host_pmod.sel} = USB_HOST_DP;
+  assign ohci_rx_dn${cfg.host_pmod.sel} = USB_HOST_DN;
+
+  // The module switches VBUS on by itself: no power switch, no overcurrent flag.
+  assign ohci_overcurrent${cfg.host_pmod.sel} = '0;
+
+  logic unused_ohci_power;
+  assign unused_ohci_power = ^ohci_power${cfg.host_pmod.sel};
+
+</%def>\
+## The USB host's ports without pins.
+<%def name="host_none(cfg)">\
+  // The other ports have no pins on this board: each sees an empty port (both
+  // lines low, SE0) and no overcurrent.
+  assign ohci_rx_dp${cfg.host_none.sel} = '0;
+  assign ohci_rx_dn${cfg.host_none.sel} = '0;
+  assign ohci_overcurrent${cfg.host_none.sel} = '0;
+
+  logic unused_ohci_sigs;
+  assign unused_ohci_sigs = ^{ohci_tx_dp${cfg.host_none.sel}, ohci_tx_dn${cfg.host_none.sel},
+                              ohci_tx_oe${cfg.host_none.sel}, ohci_power${cfg.host_none.sel}};
+
+</%def>\
+## usbdev on a Pmod alone.
+<%def name="usbdev_pmod(cfg)">\
+  // usbdev: D+ and D- on the Dual USB PMOD's pads.
+  assign dio_in[DioUsbdevUsbDp] = manual_in_usb_p;
+  assign manual_out_usb_p = dio_out[DioUsbdevUsbDp];
+  assign manual_oe_usb_p = dio_oe[DioUsbdevUsbDp];
+  assign manual_attr_usb_p = dio_attr[DioUsbdevUsbDp];
+
+  assign dio_in[DioUsbdevUsbDn] = manual_in_usb_n;
+  assign manual_out_usb_n = dio_out[DioUsbdevUsbDn];
+  assign manual_oe_usb_n = dio_oe[DioUsbdevUsbDn];
+  assign manual_attr_usb_n = dio_attr[DioUsbdevUsbDn];
+
+  // The DP pull-up: a pin on the Pmod (which has no DN pull-up).
+  assign manual_out_io_usb_dppullup0 = usb_dp_pullup_en;
+  assign manual_oe_io_usb_dppullup0 = 1'b1;
+  assign manual_attr_io_usb_dppullup0 = '0;
+
+  // The differential receiver: the Pmod has none.
+  assign usb_rx_d = 1'b0;
+
+  logic unused_usb_sigs;
+  assign unused_usb_sigs = ^{
+    usb_dn_pullup_en,
+    usb_rx_enable,
+    usb_tx_d,
+    usb_tx_se0,
+    usb_tx_use_d_se0,
+% if cfg.tusb:
+    manual_in_io_usb_dppullup0,
+    USB_PHY_SEL
+% else:
+    manual_in_io_usb_dppullup0
+% endif
+  };
+
+</%def>\
+## usbdev on a Pmod or the TUSB1210, by USB_PHY_SEL.
+<%def name="usbdev_pmod_or_tusb1210(cfg)">\
+  // D+ and D-: the Pmod's pads, or the bridge. On the TUSB1210 path the Pmod's
+  // pads are inputs and its pull-up pin drives 0.
+  assign dio_in[DioUsbdevUsbDp] = usb_phy_sel ? usb_phy_rx_dp : manual_in_usb_p;
+  assign manual_out_usb_p = dio_out[DioUsbdevUsbDp];
+  assign manual_oe_usb_p = dio_oe[DioUsbdevUsbDp] && !usb_phy_sel;
+  assign manual_attr_usb_p = dio_attr[DioUsbdevUsbDp];
+
+  assign dio_in[DioUsbdevUsbDn] = usb_phy_sel ? usb_phy_rx_dn : manual_in_usb_n;
+  assign manual_out_usb_n = dio_out[DioUsbdevUsbDn];
+  assign manual_oe_usb_n = dio_oe[DioUsbdevUsbDn] && !usb_phy_sel;
+  assign manual_attr_usb_n = dio_attr[DioUsbdevUsbDn];
+
+  // The DP pull-up: a pin on the Pmod (which has no DN pull-up), a register in
+  // the TUSB1210 that the bridge writes.
+  assign manual_out_io_usb_dppullup0 = usb_dp_pullup_en && !usb_phy_sel;
+  assign manual_oe_io_usb_dppullup0 = 1'b1;
+  assign manual_attr_io_usb_dppullup0 = '0;
+
+  // The differential receiver: the TUSB1210's RX_RCV; the Pmod has none.
+  assign usb_rx_d = usb_phy_sel ? usb_phy_rx_d : 1'b0;
+
+  logic unused_usb_sigs;
+  assign unused_usb_sigs = ^{
+    usb_dn_pullup_en,
+    usb_rx_enable,
+    manual_in_io_usb_dppullup0,
+    USB_VBUSOC_N
+  };
+
+</%def>\
+## The VADJ sequence, and the chip's reset held through it.
+<%def name="vadj(cfg)">\
+
+  // VADJ: the board's pulls enable it at 1.2 V until the design drives
+  // VADJ_EN and SET_VADJ. The reference manual's sequence to change it:
+  // disable the regulator (VADJ_EN low), set SET_VADJ, enable it again. A
+  // counter on clk_main keeps VADJ_EN low for 1 ms, sets SET_VADJ halfway
+  // through, then enables VADJ and holds the chip in reset for 30 ms more,
+  // past the regulator's soft start (ADP2384: about 10.5 ms with the board's
+  // 56 nF on SS), so software and the straps never see the change. The
+  // counter's reset is the MMCM's lock alone, low from configuration until
+  // clk_main is stable: the reset button and the FT2232H's reset don't
+  // restart it, so VADJ changes once per configuration (or again if the board
+  // clock is lost). The I/O standards of banks 15 and 16 (the XDC) are for
+  // ${"%.1f" % (cfg.vadj_mv / 1000)} V.
+  localparam int unsigned VadjSetCycles    = ${cfg.vadj_set_cycles};
+  localparam int unsigned VadjEnableCycles = ${cfg.vadj_enable_cycles};
+  localparam int unsigned VadjReadyCycles  = ${cfg.vadj_ready_cycles};
+  localparam int unsigned VadjCountW       = $clog2(VadjReadyCycles + 1);
+
+  logic rst_vadj_n;
+  prim_rst_sync #(
+    .ActiveHigh (1'b0),
+    .SkipScan   (1'b1)
+  ) u_rst_vadj_sync (
+    .clk_i       (clk_main),
+    .d_i         (mmcm_locked),
+    .q_o         (rst_vadj_n),
+    .scan_rst_ni (1'b1),
+    .scanmode_i  (prim_mubi_pkg::MuBi4False)
+  );
+
+  logic [VadjCountW-1:0] vadj_count_q;
+  logic vadj_set_q, vadj_en_q, vadj_ready_q;
+  always_ff @(posedge clk_main or negedge rst_vadj_n) begin
+    if (!rst_vadj_n) begin
+      vadj_count_q <= '0;
+      vadj_set_q   <= 1'b0;
+      vadj_en_q    <= 1'b0;
+      vadj_ready_q <= 1'b0;
+    end else begin
+      if (vadj_count_q != VadjCountW'(VadjReadyCycles)) begin
+        vadj_count_q <= vadj_count_q + 1'b1;
+      end
+      vadj_set_q   <= vadj_count_q >= VadjCountW'(VadjSetCycles);
+      vadj_en_q    <= vadj_count_q >= VadjCountW'(VadjEnableCycles);
+      vadj_ready_q <= vadj_count_q == VadjCountW'(VadjReadyCycles);
+    end
+  end
+
+  assign SET_VADJ = vadj_set_q ? 2'd${cfg.set_vadj} : 2'd0;
+  assign VADJ_EN  = vadj_en_q;
+  assign rst_n    = rst_clkgen_n & vadj_ready_q;
+</%def>\
