@@ -15,6 +15,7 @@ pavona_test(
     srcs = ["usb_ohci_smoketest.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_genesys2_usbdev_ulpi_test_rom": None,
         "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     deps = [
@@ -37,6 +38,7 @@ pavona_test(
     srcs = ["usb_ohci_csr_test.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_genesys2_usbdev_ulpi_test_rom": None,
         "//hw/top_wren:fpga_nexysvideo_test_rom": None,
         "//hw/top_wren:sim_verilator": None,
     },
@@ -60,6 +62,7 @@ pavona_test(
     srcs = ["usb_ohci_tinyusb_enum_test.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_genesys2_usbdev_ulpi_test_rom": None,
         "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     deps = [
@@ -72,12 +75,13 @@ pavona_test(
 )
 
 # TinyUSB's host stack on both of usb_ohci's root ports: a device or hub enumerated on each, directly
-# or behind a hub (board setup as for usb_ohci_smoketest). Nexys Video only: the Genesys 2's second
-# port has no pins.
+# or behind a hub (board setup as for usb_ohci_smoketest). Only where both ports have pins: not the
+# genesys2 target, whose second port has none.
 pavona_test(
     name = "usb_ohci_tinyusb_two_port_test",
     srcs = ["usb_ohci_tinyusb_two_port_test.c"],
     exec_env = {
+        "//hw/top_wren:fpga_genesys2_usbdev_ulpi_test_rom": None,
         "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     deps = [
@@ -98,6 +102,7 @@ pavona_test(
     srcs = ["usb_ohci_tinyusb_hub_test.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_genesys2_usbdev_ulpi_test_rom": None,
         "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     deps = [
@@ -117,6 +122,7 @@ pavona_test(
     srcs = ["usb_ohci_tinyusb_msc_test.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_genesys2_usbdev_ulpi_test_rom": None,
         "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     deps = [
@@ -135,6 +141,7 @@ pavona_test(
     srcs = ["usb_ohci_tinyusb_hid_test.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_genesys2_usbdev_ulpi_test_rom": None,
         "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     deps = [
@@ -154,6 +161,7 @@ pavona_test(
     srcs = ["usb_ohci_tinyusb_keyboard_echo_test.c"],
     exec_env = {
         "//hw/top_wren:fpga_genesys2_test_rom": None,
+        "//hw/top_wren:fpga_genesys2_usbdev_ulpi_test_rom": None,
         "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     fpga = fpga_params(

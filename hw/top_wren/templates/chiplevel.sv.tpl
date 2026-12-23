@@ -6,8 +6,9 @@ ${gencmd}
 ## Copied (and modified) from hw/top_egret/templates/chiplevel.sv.tpl, which
 ## top_scafi_deprecated shares. Wren has its own, since the chip level is
 ## specific to the board: each target names a board in `boards` below
-## (Digilent Genesys 2: genesys2; Digilent Nexys Video: nexysvideo). The longer
-## text that depends on the board (USB, VADJ) is in sections of its own at the end
+## (Digilent Genesys 2: genesys2, and genesys2_usbdev_ulpi with its TUSB1210 USB
+## PHY for usbdev in place of the USB host; Digilent Nexys Video: nexysvideo). The
+## longer text that depends on the board (USB, VADJ) is in sections of its own at the end
 ## of this file, called from the module.
 <%
 import re
@@ -15,7 +16,8 @@ import topgen.lib as lib
 from copy import deepcopy
 from types import SimpleNamespace
 
-# What the chip level needs to know about each board, by target name:
+# What the chip level needs to know about each board, and what its USB blocks are
+# connected to, by target name:
 #   clk_in_diff  the board clock is a differential pair (IO_CLK_P/IO_CLK_N)
 #   clk_in_mhz   its frequency
 #   clk_fb_mult  clkgen's MMCM multiplier, for the 1200 MHz VCO its dividers assume
@@ -43,6 +45,16 @@ boards = {
     "tusb1210": True,
     "usbdev": ["pmod"],
     "usb_host": ["tusb1210", None],
+  },
+  "genesys2_usbdev_ulpi": {
+    "clk_in_diff": True,
+    "clk_in_mhz": 200,
+    "clk_fb_mult": 6,
+    "main_divide": 24,
+    "vadj_mv": None,
+    "tusb1210": True,
+    "usbdev": ["pmod", "tusb1210"],
+    "usb_host": ["pmod", "pmod"],
   },
   "nexysvideo": {
     "clk_in_diff": False,
@@ -302,7 +314,7 @@ ${host_pmod_ports(cfg)}\
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_oe_board;
 % if cfg.phy_sel:
   // The USB PHY usbdev uses (1: the TUSB1210), and the TUSB1210's VBUS state
-  logic usb_phy_sel;
+  logic usbdev_phy_sel;
   logic usb_phy_sense;
 % endif
   logic [${len(dedicated_pads)}-1:0]                       dio_in_raw;
@@ -349,8 +361,8 @@ ${host_pmod_ports(cfg)}\
   assign mio_in_raw[${pad["idx"]}] = ~mio_in_raw_pad[${loop.index}];
   % elif pad["name"] == usb_sense_pad:
   // ${pad["name"]} is usbdev's VBUS sense, from the selected USB PHY.
-  assign mio_in[${pad["idx"]}] = usb_phy_sel ? usb_phy_sense : mio_in_pad[${loop.index}];
-  assign mio_in_raw[${pad["idx"]}] = usb_phy_sel ? usb_phy_sense : mio_in_raw_pad[${loop.index}];
+  assign mio_in[${pad["idx"]}] = usbdev_phy_sel ? usb_phy_sense : mio_in_pad[${loop.index}];
+  assign mio_in_raw[${pad["idx"]}] = usbdev_phy_sel ? usb_phy_sense : mio_in_raw_pad[${loop.index}];
   % else:
   assign mio_in[${pad["idx"]}] = mio_in_pad[${loop.index}];
   assign mio_in_raw[${pad["idx"]}] = mio_in_raw_pad[${loop.index}];
@@ -1021,19 +1033,19 @@ endmodule : chip_${top["name"]}_${target["name"]}
   );
 
 % if cfg.phy_sel:
-  logic usb_phy_sel_sync, led_dbg_sync, led_dbg;
+  logic usbdev_phy_sel_sync, led_dbg_sync, led_dbg;
   prim_flop_2sync #(
     .Width (2)
   ) u_strap_sync (
     .clk_i  (clk_main),
     .rst_ni (1'b1),
     .d_i    ({USB_PHY_SEL, mio_in[MioPadIoc12]}),
-    .q_o    ({usb_phy_sel_sync, led_dbg_sync})
+    .q_o    ({usbdev_phy_sel_sync, led_dbg_sync})
   );
   // No reset: FPGA flops start at 0 (the Pmod, no LED debug) at configuration.
   always_ff @(posedge clk_main) begin
     if (!rst_main_n) begin
-      usb_phy_sel <= usb_phy_sel_sync;
+      usbdev_phy_sel <= usbdev_phy_sel_sync;
       led_dbg     <= led_dbg_sync;
     end
   end
@@ -1133,7 +1145,7 @@ ${tusb1210_clk(cfg)}\
   ) u_usb_ulpi_fs_serial (
     .clk_ref_i          (clk_main),
     .rst_ref_ni         (rst_main_n),
-    .en_i               (usb_phy_sel),
+    .en_i               (usbdev_phy_sel),
     .ulpi_clk_i         (clk_ulpi),
     .ulpi_rst_no        (ULPI_RESET_N),
     .ulpi_data_i        (ULPI_DATA),
@@ -1282,24 +1294,24 @@ ${tusb1210_clk(cfg)}\
 <%def name="usbdev_pmod_or_tusb1210(cfg)">\
   // D+ and D-: the Pmod's pads, or the bridge. On the TUSB1210 path the Pmod's
   // pads are inputs and its pull-up pin drives 0.
-  assign dio_in[DioUsbdevUsbDp] = usb_phy_sel ? usb_phy_rx_dp : manual_in_usb_p;
+  assign dio_in[DioUsbdevUsbDp] = usbdev_phy_sel ? usb_phy_rx_dp : manual_in_usb_p;
   assign manual_out_usb_p = dio_out[DioUsbdevUsbDp];
-  assign manual_oe_usb_p = dio_oe[DioUsbdevUsbDp] && !usb_phy_sel;
+  assign manual_oe_usb_p = dio_oe[DioUsbdevUsbDp] && !usbdev_phy_sel;
   assign manual_attr_usb_p = dio_attr[DioUsbdevUsbDp];
 
-  assign dio_in[DioUsbdevUsbDn] = usb_phy_sel ? usb_phy_rx_dn : manual_in_usb_n;
+  assign dio_in[DioUsbdevUsbDn] = usbdev_phy_sel ? usb_phy_rx_dn : manual_in_usb_n;
   assign manual_out_usb_n = dio_out[DioUsbdevUsbDn];
-  assign manual_oe_usb_n = dio_oe[DioUsbdevUsbDn] && !usb_phy_sel;
+  assign manual_oe_usb_n = dio_oe[DioUsbdevUsbDn] && !usbdev_phy_sel;
   assign manual_attr_usb_n = dio_attr[DioUsbdevUsbDn];
 
   // The DP pull-up: a pin on the Pmod (which has no DN pull-up), a register in
   // the TUSB1210 that the bridge writes.
-  assign manual_out_io_usb_dppullup0 = usb_dp_pullup_en && !usb_phy_sel;
+  assign manual_out_io_usb_dppullup0 = usb_dp_pullup_en && !usbdev_phy_sel;
   assign manual_oe_io_usb_dppullup0 = 1'b1;
   assign manual_attr_io_usb_dppullup0 = '0;
 
   // The differential receiver: the TUSB1210's RX_RCV; the Pmod has none.
-  assign usb_rx_d = usb_phy_sel ? usb_phy_rx_d : 1'b0;
+  assign usb_rx_d = usbdev_phy_sel ? usb_phy_rx_d : 1'b0;
 
   logic unused_usb_sigs;
   assign unused_usb_sigs = ^{

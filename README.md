@@ -35,7 +35,8 @@ util/regen.sh                      # once after a clone, and after any change to
 ```
 Wren maps Pavona's test roles to its environments (`test_envs` in `hw/top_wren/defs.bzl`), so
 Pavona's tests that ask for a role, and whose IPs Wren has, get Wren targets: `fpga_test_rom` gives
-`..._fpga_genesys2_test_rom` and `..._fpga_nexysvideo_test_rom` (one per board; see "Nexys Video
+`..._fpga_genesys2_test_rom` and `..._fpga_genesys2_usbdev_ulpi_test_rom` (the Genesys 2's two USB
+configurations; see "Genesys 2 setup") and `..._fpga_nexysvideo_test_rom` (see "Nexys Video
 setup"), `sim_verilator` gives `..._sim_verilator`. The first `bazel test` on
 the board synthesizes once more, for the test's configuration (the universal splice, as Egret's
 tests use).
@@ -69,24 +70,34 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=tt
 The rule is needed even without the PmodUSBUART (the console is always opened by name). The user
 running the tests needs access to the FTDI devices (on Ubuntu, the `plugdev` group).
 
-### USB: two PHYs, one bitstream
+### USB: two targets
 
-usbdev runs on either of two USB PHYs, chosen at reset by `USB_PHY_SEL` (the FT2232H's ADBUS6):
-- **low** (the default; the FPGA pulls it down): the Dual USB PMOD on Pmod JB 7-10;
-- **high**: the board's TI TUSB1210 on the USB OTG connector J6, through
-  `hw/vendor/usb_ulpi_fs_serial/rtl/usb_ulpi_fs_serial.sv` (the PHY's 6-pin serial mode). Jumpers JP1 and JP2 open (device
-  role, no VBUS drive). A micro-USB cable from J6 to the host (J7A, the USB-A beside it, is for
-  host role and stays empty).
+The board has one USB PHY for the FPGA, a TI TUSB1210, which Wren uses in its 6-pin serial mode
+(`hw/vendor/usb_ulpi_fs_serial/rtl/usb_ulpi_fs_serial.sv`). Either the USB host or usbdev can have
+it, and each choice is a target, with its own bitstream, test environment, jumpers and Pmods:
 
-Tests use the Pmod unless they add the second transport configuration, which sets the pin high
-before bootstrap (whose reset latches it):
+| | `genesys2` | `genesys2_usbdev_ulpi` |
+|---|---|---|
+| environment | `fpga_genesys2_test_rom` | `fpga_genesys2_usbdev_ulpi_test_rom` |
+| TUSB1210 | the USB host's port 0, on the USB-A connector J7 | usbdev, on the USB OTG connector J6 |
+| jumpers JP1 and JP2 (host role, VBUS drive) | closed | open |
+| the PHY's connectors | a device in J7, J6 empty | a micro-USB cable from J6 to the host, J7 empty |
+| the USB host's other ports | port 1 has no pins | both on a PMOD-USBHOST in Pmod JA, as in the Nexys Video's JC |
+| usbdev | the Dual USB PMOD on Pmod JB 7-10 | the TUSB1210, or that Pmod by `USB_PHY_SEL` |
+| i2c0 (PmodHYGRO) | Pmod JA 3-4 | Pmod JD 9-10, below rv_dm's JTAG |
+| spare GPIO 21 | Pmod JA 7 | Pmod JD 8 |
+
+Change the jumpers and Pmods before loading the other target's bitstream.
+
+In `genesys2_usbdev_ulpi`, usbdev's PHY is chosen at reset by `USB_PHY_SEL` (the FT2232H's
+ADBUS6): low (the FPGA pulls it down) is the Dual USB PMOD, high the TUSB1210. Its test environment
+sets it high before bootstrap, whose reset latches it (`hw/top_wren/sw/ftdi_genesys2_tusb1210.json5`).
+By hand: `opentitantool ... gpio write USB_PHY_SEL true`, then reset the chip. To have the usbdev
+tests also use the PHY's differential receiver (the TUSB1210's RX_RCV; the Pmod has none, so leave it
+off there), build their software for it:
 ```sh
-../pavona/.bin/bazelisk test <test> --test_arg=--conf=hw/top_wren/sw/ftdi_genesys2_tusb1210.json5 \
-    --//hw/top_wren/sw:usbdev_diff_rcvr
+../pavona/.bin/bazelisk test <test>_fpga_genesys2_usbdev_ulpi_test_rom --//hw/top_wren/sw:usbdev_diff_rcvr
 ```
-The flag tells the test software that the PHY has a differential receiver (the TUSB1210's RX_RCV;
-the Pmod has none, so leave it off there). It rebuilds the test software, not the bitstream.
-By hand: `opentitantool ... gpio write USB_PHY_SEL true`, then reset the chip.
 
 Switch SW6 on at reset shows the TUSB1210 bridge on LED0-7 instead of GPIO 0-7: LED7 blinks while
 the PHY's 60 MHz clock runs, LED6 set up, LED5 VBUS, LED4 D+ pull-up, LED3 serial mode, LED2-0

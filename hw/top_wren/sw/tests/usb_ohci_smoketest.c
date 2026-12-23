@@ -12,8 +12,9 @@
 // closed, nothing in J6, the device, if any, in J7) and port 1 has no pins.
 // With JP1 open port 0 still reads as powered but has no VBUS, so a device
 // never connects: the test passes with "no device connected". On the Nexys
-// Video: the PMOD-USBHOST in Pmod JC, port 0 its upper USB-A port and port 1
-// its lower.
+// Video, and on the Genesys 2 with usbdev on the TUSB1210
+// (genesys2_usbdev_ulpi): the PMOD-USBHOST in Pmod JC or JA, port 0 its upper
+// USB-A port and port 1 its lower.
 
 #include <stdbool.h>
 #include <stddef.h>

@@ -49,9 +49,6 @@ set_property -dict { PACKAGE_PIN M19   IOSTANDARD LVCMOS18 } [get_ports { IOB9 }
 set_property -dict { PACKAGE_PIN M20   IOSTANDARD LVCMOS18 } [get_ports { IOB10 }]; # BTNL
 set_property -dict { PACKAGE_PIN C19   IOSTANDARD LVCMOS18 } [get_ports { IOC6 }];  # BTNR
 
-## Spare GPIO 21 on Pmod JA7
-set_property -dict { PACKAGE_PIN T22   IOSTANDARD LVCMOS33 } [get_ports { IOR6 }];  # JA7
-
 ## Boot straps (GPIO 22-24) on FT2232H channel A ACBUS0, ACBUS3 and ACBUS5
 ## (PROG_RXFN, PROG_WRN, PROG_CLKO). Active low at the board and inverted in
 ## the chip level. These ACBUS pins are not driven in FTDI bit-bang modes and
@@ -92,10 +89,6 @@ set_property -dict { PACKAGE_PIN AH30  IOSTANDARD LVCMOS33 } [get_ports { IOB4 }
 set_property -dict { PACKAGE_PIN AJ27  IOSTANDARD LVCMOS33 } [get_ports { IOB5 }];           # TX, JC2 (Pmod RXD)
 set_property -dict { PACKAGE_PIN AK29  IOSTANDARD LVCMOS33 } [get_ports { IO_UART1_CTS_N }]; # JC4 (Pmod CTS#)
 
-## i2c0 on Pmod JA 3-4, as Mocha. The FPGA pull-ups help over the long tracks.
-set_property -dict { PACKAGE_PIN T26   IOSTANDARD LVCMOS33 PULLTYPE PULLUP } [get_ports { IOB11 }]; # SCL
-set_property -dict { PACKAGE_PIN T27   IOSTANDARD LVCMOS33 PULLTYPE PULLUP } [get_ports { IOB12 }]; # SDA
-
 ## spi_device on FT2232H channel A (Digilent DSPI): the FT2232H is the SPI host.
 set_property -dict { PACKAGE_PIN AD27  IOSTANDARD LVCMOS33 PULLTYPE PULLDOWN } [get_ports { SPI_DEV_CLK  }];
 set_property -dict { PACKAGE_PIN W29   IOSTANDARD LVCMOS33 PULLTYPE PULLUP   } [get_ports { SPI_DEV_CS_L }];
@@ -110,8 +103,8 @@ set_property -dict { PACKAGE_PIN U22   IOSTANDARD LVCMOS33 } [get_ports { IO_USB
 set_property -dict { PACKAGE_PIN U23   IOSTANDARD LVCMOS33 } [get_ports { IOC7 }];             # JB10, VBUS sense
 
 ## The TUSB1210 ULPI PHY, through its 6-pin serial mode: the USB host's
-## (usb_ohci) port, in USB-A J7, when the top has one; otherwise usbdev's, in
-## USB OTG J6. Bank 32, 1.8 V. ULPI_CLK is the PHY's 60 MHz output (MRCC pin).
+## (usb_ohci) port 0, in USB-A J7, or in genesys2_usbdev_ulpi usbdev's, in USB
+## OTG J6. Bank 32, 1.8 V. ULPI_CLK is the PHY's 60 MHz output (MRCC pin).
 set_property -dict { PACKAGE_PIN AD18  IOSTANDARD LVCMOS18 } [get_ports { ULPI_CLK }];
 set_property -dict { PACKAGE_PIN AE14  IOSTANDARD LVCMOS18 } [get_ports { ULPI_DATA[0] }];
 set_property -dict { PACKAGE_PIN AE15  IOSTANDARD LVCMOS18 } [get_ports { ULPI_DATA[1] }];

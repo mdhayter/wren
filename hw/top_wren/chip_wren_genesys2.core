@@ -28,6 +28,7 @@ filesets:
   files_constraints:
     files:
       - data/pins_genesys2.xdc
+      - data/pins_genesys2_usbhost_ulpi.xdc
       - data/clocks.xdc
       - data/clocks_genesys2.xdc
     file_type: xdc

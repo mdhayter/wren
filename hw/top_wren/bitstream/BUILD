@@ -57,6 +57,29 @@ fusesoc_build(
     target = "synth",
 )
 
+# The Genesys 2 with usbdev on the TUSB1210 and the USB host on a Pmod: also
+# without the manifest and archive.
+fusesoc_build(
+    name = "fpga_genesys2_usbdev_ulpi",
+    testonly = True,
+    srcs = [
+        "@pavona_pavona//hw:rtl_files",
+        "//hw/top_wren:rtl_files",
+    ],
+    cores = [
+        "@pavona_pavona//hw:cores",
+        "//hw/top_wren:cores",
+    ],
+    output_groups = {
+        "bitstream": [_FPGA_PATH_TMPL.format("chip_wren_genesys2_usbdev_ulpi", "lowrisc_systems_chip_wren_genesys2_usbdev_ulpi_0.1.bit")],
+        "mmi": [_FPGA_PATH_TMPL.format("chip_wren_genesys2_usbdev_ulpi", "memories.mmi")],
+        "logs": [_FPGA_PATH_TMPL.format("chip_wren_genesys2_usbdev_ulpi", "lowrisc_systems_chip_wren_genesys2_usbdev_ulpi_0.1.runs/")],
+    },
+    systems = ["lowrisc:systems:chip_wren_genesys2_usbdev_ulpi:0.1"],
+    tags = ["manual"],
+    target = "synth",
+)
+
 filegroup(
     name = "genesys2_bitstream",
     testonly = True,
@@ -126,5 +149,29 @@ bitstream_splice(
     name = "fpga_nexysvideo_test_rom",
     testonly = True,
     exec_env = "//hw/top_wren:fpga_nexysvideo_test_rom",
+    tags = ["manual"],
+)
+
+filegroup(
+    name = "genesys2_usbdev_ulpi_bitstream",
+    testonly = True,
+    srcs = [":fpga_genesys2_usbdev_ulpi"],
+    output_group = "bitstream",
+    tags = ["manual"],
+)
+
+filegroup(
+    name = "genesys2_usbdev_ulpi_mmi",
+    testonly = True,
+    srcs = [":fpga_genesys2_usbdev_ulpi"],
+    output_group = "mmi",
+    tags = ["manual"],
+)
+
+# The bitstream with the test ROM spliced in, for loading by hand.
+bitstream_splice(
+    name = "fpga_genesys2_usbdev_ulpi_test_rom",
+    testonly = True,
+    exec_env = "//hw/top_wren:fpga_genesys2_usbdev_ulpi_test_rom",
     tags = ["manual"],
 )

@@ -187,13 +187,7 @@ fpga_genesys2(
     ],
     base = ":fpga_genesys2",
     base_bitstream = "//hw/top_wren/bitstream:genesys2_bitstream",
-    # The second file selects the TUSB1210 USB PHY for usbdev when a test adds it
-    # (--test_arg=--conf=hw/top_wren/sw/ftdi_genesys2_tusb1210.json5), in a build
-    # without usb_ohci: with it, the TUSB1210 is the host's and the strap is unused.
-    data = [
-        "//hw/top_wren/sw:ftdi_genesys2.json5",
-        "//hw/top_wren/sw:ftdi_genesys2_tusb1210.json5",
-    ],
+    data = ["//hw/top_wren/sw:ftdi_genesys2.json5"],
     exec_env = "fpga_genesys2_test_rom",
     mmi = "//hw/top_wren/bitstream:genesys2_mmi",
     # rv_dm's JTAG pads through an FT232H (wiring in util/openocd/ft232h.cfg).
@@ -212,6 +206,32 @@ fpga_genesys2(
         --exec="console --non-interactive --exit-success='{exit_success}' --exit-failure='{exit_failure}'"
         no-op
     """,
+)
+
+# The Genesys 2 with usbdev on the TUSB1210 USB PHY and the USB host on a Pmod: its
+# own bitstream (and jumpers and Pmods: see the README), the same software. The
+# second configuration file selects the TUSB1210 for usbdev; the bitstream can
+# also use the Pmod.
+fpga_genesys2(
+    name = "fpga_genesys2_usbdev_ulpi_test_rom",
+    testonly = True,
+    args = [
+        "--rcfile=",
+        "--logging=info",
+        "--top=wren",
+        "--interface={interface}",
+        # The labels name this repository: Pavona's tests expand them in their own packages.
+        "--conf=$(rootpath @@//hw/top_wren/sw:ftdi_genesys2.json5)",
+        "--conf=$(rootpath @@//hw/top_wren/sw:ftdi_genesys2_tusb1210.json5)",
+    ],
+    base = ":fpga_genesys2_test_rom",
+    base_bitstream = "//hw/top_wren/bitstream:genesys2_usbdev_ulpi_bitstream",
+    data = [
+        "//hw/top_wren/sw:ftdi_genesys2.json5",
+        "//hw/top_wren/sw:ftdi_genesys2_tusb1210.json5",
+    ],
+    exec_env = "fpga_genesys2_usbdev_ulpi_test_rom",
+    mmi = "//hw/top_wren/bitstream:genesys2_usbdev_ulpi_mmi",
 )
 
 ###########################################################################

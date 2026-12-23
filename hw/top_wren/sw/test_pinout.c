@@ -96,9 +96,9 @@ void test_pinout_init_extra(dif_pinmux_t *pinmux) {
 // Wren's GPIOs follow the Genesys 2 board: 0-7 LEDs, 8-15 switches, 16-20
 // buttons, 21 Pmod JA7, 22-24 the straps, and 25-28 the OLED's DC, RES#, VDD
 // and VBAT enables. 29-30 are on the FT2232H's ADBUS4-5; 31 has no board pin:
-// its pad (IOC8, a TAP strap) is removed in the genesys2 target. The Nexys
-// Video has the same, except that 21 is on Pmod JXADC7 (its JA7 is JTAG's
-// TDO).
+// its pad (IOC8, a TAP strap) is removed in the genesys2 target. 21 is on Pmod
+// JD8 in the genesys2_usbdev_ulpi target, and on JXADC7 on the Nexys Video;
+// the rest are the same in all targets.
 const dt_pad_t kPinmuxTestutilsGpioPads[kDifGpioNumPins] = {
     kDtPadIob0,  kDtPadIob1,  kDtPadIob2,  kDtPadIob3,  kDtPadIob6,
     kDtPadIob7,  kDtPadIob8,  kDtPadIoc9,  kDtPadIor10, kDtPadIor11,

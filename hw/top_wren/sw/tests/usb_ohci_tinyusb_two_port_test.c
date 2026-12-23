@@ -8,8 +8,8 @@
 // a device or hub enumerates on each root port, directly or behind a hub. That
 // is enough to show both ports work; the hub, HID and MSC tests check each kind
 // of device. Each device's IDs, speed and place are logged; any device or hub
-// on each port will do. Board setup as for usb_ohci_smoketest, on the Nexys
-// Video: something in each of the PMOD-USBHOST's USB-A ports.
+// on each port will do. Board setup as for usb_ohci_smoketest, with
+// something in each of the PMOD-USBHOST's USB-A ports.
 
 #include <stdbool.h>
 #include <stddef.h>

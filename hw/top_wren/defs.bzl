@@ -13,10 +13,12 @@ WREN = pavona_top(
     top_lib = str(Label("//hw/top_wren/sw/autogen:top_wren")),
     test_pinout = str(Label("//hw/top_wren/sw:test_pinout")),
     # Execution environments by role, for pavona_test_envs().
-    # fpga_test_rom names both boards: a test asking for the role runs on each.
+    # fpga_test_rom names both boards, and the Genesys 2's two USB configurations: a
+    # test asking for the role has a target for each.
     test_envs = {
         "fpga_test_rom": [
             str(Label("//hw/top_wren:fpga_genesys2_test_rom")),
+            str(Label("//hw/top_wren:fpga_genesys2_usbdev_ulpi_test_rom")),
             str(Label("//hw/top_wren:fpga_nexysvideo_test_rom")),
         ],
         "sim_verilator": str(Label("//hw/top_wren:sim_verilator")),
