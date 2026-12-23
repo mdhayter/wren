@@ -104,12 +104,15 @@ and IO clocks at 25 MHz (the Artix-7 doesn't meet timing at 50 MHz):
 ```
 Its FT2232H is wired as the Genesys 2's (interface `ftdi_nexysvideo`, Wren's pins in
 `hw/top_wren/sw/ftdi_nexysvideo.json5`); the board's USB UART is the console. The board has no
-USB PHY for the FPGA, so usbdev is on the Dual USB PMOD only (no `USB_PHY_SEL`, no LED debug view)
+USB PHY for the FPGA, so usbdev is on a Pmod only (no `USB_PHY_SEL`, no LED debug view)
 and the USB host (usb_ohci) drives its two ports from the FPGA's own pins, on a USB-A Pmod. The
 Pmods:
 - JA: JTAG adapter wires on 1-4 (TCK, TMS, TDI, TRST_N) and 7 (TDO), and the
   [PmodHYGRO](https://digilent.com/reference/pmod/pmodhygro/start) in the bottom row (i2c0 on 9-10);
-- JB: the Dual USB PMOD on 7-10 (usbdev);
+- JB: the USB PHY PMOD (usbdev), a TUSB1106 transceiver that uses all eight signals. The Dual USB
+  PMOD has other signals on the same pins: don't plug it in under this bitstream, nor the USB PHY
+  PMOD under one built for the Dual USB PMOD. The TUSB1106 has a differential receiver, which the
+  usbdev tests use with `--//hw/top_wren/sw:usbdev_diff_rcvr`;
 - JC: a [PMOD-USBHOST](https://github.com/wuxx/icesugar/blob/master/schematic/pmod-usbhost-v1.0.pdf)
   (two USB-A ports, VBUS from a boost on the module), the USB host's port 0 on its upper USB-A
   (D+ on JC2, D- on JC8) and port 1 on its lower (D+ on JC1, D- on JC7). Its boost gives about

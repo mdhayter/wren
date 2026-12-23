@@ -30,6 +30,9 @@ from types import SimpleNamespace
 #                                      pins (any of the USB device Pmods: the
 #                                      connector is a matter for the XDC)
 #                ["pmod", "tusb1210"]  both, chosen at reset by USB_PHY_SEL
+#                ["tusb1106"]          a TUSB1106 transceiver on a Pmod (the USB
+#                                      PHY PMOD), with separate transmit and
+#                                      receive signals
 #   usb_host     what each of usb_ohci's root-hub ports is on, from port 0:
 #                "tusb1210" (port 0 only), "pmod" (a USB-A Pmod on the FPGA's own
 #                pins, USB_HOST_DP/USB_HOST_DN) or None (tied off)
@@ -51,7 +54,7 @@ boards = {
     "main_divide": 48,
     "vadj_mv": 3300,
     "tusb1210": False,
-    "usbdev": ["pmod"],
+    "usbdev": ["tusb1106"],
     "usb_host": ["pmod", "pmod"],
   },
 }
@@ -82,13 +85,14 @@ if cfg.vadj_mv is not None:
 # USB: usb_ohci's ports (the top's NumPorts) and who uses the TUSB1210.
 ohci = next(m for m in top["module"] if m["type"] == "usb_ohci")
 cfg.host_ports = int(ohci["param_decl"]["NumPorts"])
-assert board["usbdev"] in (["pmod"], ["pmod", "tusb1210"]), "no such choice of PHYs for usbdev"
+assert board["usbdev"] in (["pmod"], ["pmod", "tusb1210"], ["tusb1106"]), "no such choice of PHYs for usbdev"
 assert len(board["usb_host"]) == cfg.host_ports, "usb_host needs an entry for each of usb_ohci's ports"
 assert set(board["usb_host"]) <= {"tusb1210", "pmod", None}, "no such PHY for a USB host port"
 assert "tusb1210" not in board["usb_host"][1:], "only the USB host's port 0 can be on the TUSB1210"
 cfg.host_tusb = board["usb_host"][0] == "tusb1210"
 # usbdev has a choice of PHY (the USB_PHY_SEL strap).
 cfg.phy_sel = "tusb1210" in board["usbdev"]
+cfg.usbdev_tusb1106 = board["usbdev"] == ["tusb1106"]
 assert not (cfg.host_tusb and cfg.phy_sel), "the TUSB1210 is the USB host's or usbdev's, not both"
 cfg.tusb = cfg.host_tusb or cfg.phy_sel
 assert cfg.tusb == board["tusb1210"], "a USB role on the TUSB1210 needs one on the board, and one there needs a user"
@@ -174,6 +178,9 @@ module chip_${top["name"]}_${target["name"]} #(
 % endif
 % if cfg.tusb:
 ${tusb1210_ports(cfg)}\
+% endif
+% if cfg.usbdev_tusb1106:
+${usbdev_tusb1106_ports(cfg)}\
 % endif
 % if cfg.host_pmod:
 ${host_pmod_ports(cfg)}\
@@ -466,6 +473,10 @@ ${host_pmod_ports(cfg)}\
   /////////////////////////////////////////////////
   // USB: Dual USB PMOD (JB 7-10) or the TUSB1210 //
   /////////////////////////////////////////////////
+% elif cfg.usbdev_tusb1106:
+  //////////////////////////////////
+  // USB: USB PHY PMOD (TUSB1106) //
+  //////////////////////////////////
 % else:
   ///////////////////////////////////
   // USB: Dual USB PMOD (JB 7-10) //
@@ -506,6 +517,8 @@ ${host_none(cfg)}\
 % endif
 % if cfg.phy_sel:
 ${usbdev_pmod_or_tusb1210(cfg)}\
+% elif cfg.usbdev_tusb1106:
+${usbdev_tusb1106(cfg)}\
 % else:
 ${usbdev_pmod(cfg)}\
 % endif
@@ -988,6 +1001,19 @@ endmodule : chip_${top["name"]}_${target["name"]}
   // Unused unless the TUSB1210 is the USB host's.
   input        USB_VBUSOC_N,
 </%def>\
+## The TUSB1106's ports that usbdev's pads don't cover.
+<%def name="usbdev_tusb1106_ports(cfg)">\
+
+  // usbdev's TI TUSB1106 USB transceiver, on the USB PHY PMOD: D+ and D- to
+  // transmit (VPO, VMO), the output enable (OE, active low) and the differential
+  // receiver (RCV). Not pads: the chip level owns them. The single-ended
+  // receivers (VP, VM), the D+ pull-up switch (SOFTCON) and VBUS sense are on
+  // the pads USB_P, USB_N, IO_USB_DPPULLUP0 and IOC7.
+  output       USB_PHY_TX_DP,
+  output       USB_PHY_TX_DN,
+  output       USB_PHY_OE_N,
+  input        USB_PHY_RX_D,
+</%def>\
 ## The ports for the USB host on a USB-A Pmod, numbered as the OHCI's.
 <%def name="host_pmod_ports(cfg)">\
 
@@ -1275,6 +1301,48 @@ ${tusb1210_clk(cfg)}\
 % else:
     manual_in_io_usb_dppullup0
 % endif
+  };
+
+</%def>\
+## usbdev on a TUSB1106 alone.
+<%def name="usbdev_tusb1106(cfg)">\
+  // usbdev transmits through the TUSB1106, which takes D+ and D- (not data and
+  // SE0: usbdev's tx_use_d_se0 must be 0).
+  assign USB_PHY_TX_DP = dio_out[DioUsbdevUsbDp];
+  assign USB_PHY_TX_DN = dio_out[DioUsbdevUsbDn];
+  assign USB_PHY_OE_N = !dio_oe[DioUsbdevUsbDp];
+
+  // The single-ended receivers: the pads are only ever inputs. Both read 1
+  // without VBUS, which supplies the transceiver's USB side.
+  assign dio_in[DioUsbdevUsbDp] = manual_in_usb_p;
+  assign manual_out_usb_p = 1'b0;
+  assign manual_oe_usb_p = 1'b0;
+  assign manual_attr_usb_p = '0;
+
+  assign dio_in[DioUsbdevUsbDn] = manual_in_usb_n;
+  assign manual_out_usb_n = 1'b0;
+  assign manual_oe_usb_n = 1'b0;
+  assign manual_attr_usb_n = '0;
+
+  // The differential receiver.
+  assign usb_rx_d = USB_PHY_RX_D;
+
+  // The DP pull-up: switched by the TUSB1106 (there is no DN pull-up).
+  assign manual_out_io_usb_dppullup0 = usb_dp_pullup_en;
+  assign manual_oe_io_usb_dppullup0 = 1'b1;
+  assign manual_attr_io_usb_dppullup0 = '0;
+
+  logic unused_usb_sigs;
+  assign unused_usb_sigs = ^{
+    dio_oe[DioUsbdevUsbDn],
+    dio_attr[DioUsbdevUsbDp],
+    dio_attr[DioUsbdevUsbDn],
+    usb_dn_pullup_en,
+    usb_rx_enable,
+    usb_tx_d,
+    usb_tx_se0,
+    usb_tx_use_d_se0,
+    manual_in_io_usb_dppullup0
   };
 
 </%def>\

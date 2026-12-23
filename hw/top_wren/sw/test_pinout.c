@@ -22,12 +22,13 @@ const test_pinout_init_t kTestPinoutInit = {
     .straps = {kDtPadIoc0, kDtPadIoc1, kDtPadIoc2},
 };
 
-// VBUS sense on Pmod JB10 (the Dual USB PMOD's J1).
+// VBUS sense: on Pmod JB10 (the Dual USB PMOD's J1) on the Genesys 2, on JB8
+// (the USB PHY PMOD) on the Nexys Video.
 const dt_pad_t kTestPinoutUsbdevSense = kDtPadIoc7;
 
-// The TUSB1210's RX_RCV reaches `usb_rx_d`; the Dual USB PMOD has no
-// differential receiver (`usb_rx_d` is 0 when it is selected). Set by the
-// //hw/top_wren/sw:usbdev_diff_rcvr flag, for runs on the TUSB1210.
+// The TUSB1210's RX_RCV and the TUSB1106's RCV reach `usb_rx_d`; the Dual USB
+// PMOD has no differential receiver (`usb_rx_d` is 0 when it is selected). Set
+// by the //hw/top_wren/sw:usbdev_diff_rcvr flag, for runs on those two.
 const bool kTestPinoutUsbdevHasDiffRcvr = WREN_USBDEV_DIFF_RCVR;
 
 // I2C0 on Pmod JA3 (SCL, IOB11) and JA4 (SDA, IOB12): the PmodHYGRO.
