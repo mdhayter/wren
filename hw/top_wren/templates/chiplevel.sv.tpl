@@ -905,7 +905,7 @@ ${vadj(cfg)}\
 % if cfg.host_tusb:
     // USB host: port 0 on the TUSB1210 bridge; its PHY side on ULPI_CLK.
 % else:
-    // USB host: no port pins on this board; its PHY side on clkgen's 48 MHz.
+    // USB host: no port on a PHY; its PHY side on clkgen's 48 MHz.
 % endif
     .usb_ohci_usb_tx_dp_o         ( ohci_tx_dp            ),
     .usb_ohci_usb_tx_dn_o         ( ohci_tx_dn            ),
@@ -981,11 +981,11 @@ endmodule : chip_${top["name"]}_${target["name"]}
   output       ULPI_STP,
   output       ULPI_RESET_N,
   // FT2232H channel A ADBUS6: which USB PHY usbdev uses, latched at reset
-  // (low, or not driven: the Dual USB PMOD; high: the TUSB1210). Unused with
-  // the USB host, whose PHY the TUSB1210 is.
+  // (low, or not driven: the Dual USB PMOD; high: the TUSB1210). Unused when
+  // the TUSB1210 is the USB host's.
   input        USB_PHY_SEL,
   // The board's USB-A VBUS switch's overcurrent flag (VBUSOC, active low).
-  // Unused without the USB host.
+  // Unused unless the TUSB1210 is the USB host's.
   input        USB_VBUSOC_N,
 </%def>\
 ## The ports for the USB host on a USB-A Pmod, numbered as the OHCI's.
@@ -1175,15 +1175,14 @@ ${tusb1210_clk(cfg)}\
 ## OHCI's signals.
 <%def name="host_clk_48mhz(cfg)">\
 % if cfg.host_pmod:
-  // No USB PHY for the FPGA on this board: the USB host's ports are on a USB-A
-  // Pmod on the FPGA's own pins, at full or low speed. Its PHY side runs on
-  // clkgen's 48 MHz usb clock, on a global buffer of its own (the AST buffers
-  // its copy), and comes out of reset with the chip.
+  // The USB host's ports are on a USB-A Pmod on the FPGA's own pins, with no
+  // PHY, at full or low speed. Its PHY side runs on clkgen's 48 MHz usb clock,
+  // on a global buffer of its own (the AST buffers its copy), and comes out of
+  // reset with the chip.
 % else:
-  // No USB PHY for the FPGA on this board, so the USB host's ports have no
-  // pins: each sees an empty port (both lines low, SE0) and no overcurrent. Its PHY
-  // side runs on clkgen's 48 MHz usb clock, on a global buffer of its own (the
-  // AST buffers its copy), and comes out of reset with the chip.
+  // None of the USB host's ports has pins. Its PHY side runs on clkgen's 48 MHz
+  // usb clock, on a global buffer of its own (the AST buffers its copy), and
+  // comes out of reset with the chip.
 % endif
   logic clk_ohci_48mhz, rst_ohci_phy_n;
   BUFG u_ohci_clk_bufg (
@@ -1231,8 +1230,8 @@ ${tusb1210_clk(cfg)}\
 </%def>\
 ## The USB host's ports without pins.
 <%def name="host_none(cfg)">\
-  // The other ports have no pins on this board: each sees an empty port (both
-  // lines low, SE0) and no overcurrent.
+  // Ports without pins on this board: each sees an empty port (both lines low,
+  // SE0) and no overcurrent.
   assign ohci_rx_dp${cfg.host_none.sel} = '0;
   assign ohci_rx_dn${cfg.host_none.sel} = '0;
   assign ohci_overcurrent${cfg.host_none.sel} = '0;
