@@ -40,6 +40,9 @@ VCO_MHZ = 1200
 #                                      pins (any of the USB device Pmods: the
 #                                      connector is a matter for the XDC)
 #                ["pmod", "tusb1210"]  both, chosen at reset by USB_PHY_SEL
+#                ["tusb1106"]          a TUSB1106 transceiver on a Pmod (the USB
+#                                      PHY PMOD), with separate transmit and
+#                                      receive signals
 #   usb_host     what each of usb_ohci's root-hub ports is on, from port 0:
 #                "tusb1210" (port 0 only), "pmod" (a USB-A Pmod on the FPGA's own
 #                pins, USB_HOST_DP/USB_HOST_DN) or None (tied off)
@@ -77,7 +80,7 @@ BOARDS = {
         "io_divide": 48,
         "vadj_mv": 3300,
         "tusb1210": False,
-        "usbdev": ["pmod"],
+        "usbdev": ["tusb1106"],
         "usb_host": ["pmod", "pmod"],
     },
 }

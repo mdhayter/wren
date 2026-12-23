@@ -122,12 +122,17 @@ set_property -dict { PACKAGE_PIN P14   IOSTANDARD LVCMOS33 PULLTYPE PULLDOWN } [
 set_property -dict { PACKAGE_PIN P15   IOSTANDARD LVCMOS33 PULLTYPE PULLDOWN } [get_ports { SPI_DEV_D1   }]; # prog_d2, host MISO
 set_property -dict { PACKAGE_PIN R14   IOSTANDARD LVCMOS33                   } [get_ports { IO_SPIEN     }]; # prog_spien
 
-## usbdev on the Dual USB PMOD (connector J1) in Pmod JB 7-10. JB7/JB8 are a
-## differential pair with 0 ohm shunts, as on the Genesys 2's JB.
-set_property -dict { PACKAGE_PIN W9    IOSTANDARD LVCMOS33 } [get_ports { USB_P }];            # JB7, D+
-set_property -dict { PACKAGE_PIN Y9    IOSTANDARD LVCMOS33 } [get_ports { USB_N }];            # JB8, D-
-set_property -dict { PACKAGE_PIN Y8    IOSTANDARD LVCMOS33 } [get_ports { IO_USB_DPPULLUP0 }]; # JB9, D+ pull-up
-set_property -dict { PACKAGE_PIN Y7    IOSTANDARD LVCMOS33 } [get_ports { IOC7 }];             # JB10, VBUS sense
+## usbdev on the USB PHY PMOD (a TI TUSB1106 transceiver) in Pmod JB: all eight
+## signals, each in one direction, through JB's 0 ohm shunts. Not for the Dual USB
+## PMOD, whose D+, D-, pull-up and VBUS sense are on 7-10.
+set_property -dict { PACKAGE_PIN V9    IOSTANDARD LVCMOS33 } [get_ports { USB_PHY_TX_DP }];    # JB1, VPO
+set_property -dict { PACKAGE_PIN V8    IOSTANDARD LVCMOS33 } [get_ports { USB_PHY_TX_DN }];    # JB2, VMO
+set_property -dict { PACKAGE_PIN V7    IOSTANDARD LVCMOS33 } [get_ports { USB_P }];            # JB3, VP
+set_property -dict { PACKAGE_PIN W7    IOSTANDARD LVCMOS33 } [get_ports { USB_N }];            # JB4, VM
+set_property -dict { PACKAGE_PIN W9    IOSTANDARD LVCMOS33 } [get_ports { IO_USB_DPPULLUP0 }]; # JB7, SOFTCON: D+ pull-up
+set_property -dict { PACKAGE_PIN Y9    IOSTANDARD LVCMOS33 } [get_ports { IOC7 }];             # JB8, VBUS sense (VBUS / 2)
+set_property -dict { PACKAGE_PIN Y8    IOSTANDARD LVCMOS33 } [get_ports { USB_PHY_OE_N }];     # JB9, OE
+set_property -dict { PACKAGE_PIN Y7    IOSTANDARD LVCMOS33 } [get_ports { USB_PHY_RX_D }];     # JB10, RCV
 
 ## usb_ohci's ports on the PMOD-USBHOST in Pmod JC: port 0 its upper USB-A
 ## port, port 1 its lower, each with D+ in the top row and D- below it (a meter

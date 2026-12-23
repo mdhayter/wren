@@ -245,9 +245,10 @@ Its FT2232H is wired as the Genesys 2's (interface `ftdi_nexysvideo`, Wren's pin
 The board has no USB PHY for the FPGA, so usbdev is on a Pmod only (no `USB_PHY_SEL`, no LED debug view) and the USB host (usb_ohci) drives its two ports from the FPGA's own pins, on a USB-A Pmod.
 The Pmods:
 - JA: JTAG adapter wires on 1-4 (TCK, TMS, TDI, TRST_N) and 7 (TDO), and the [PmodHYGRO](https://digilent.com/reference/pmod/pmodhygro/start) in the bottom row (i2c0 on 9-10);
-- JB: usbdev's Pmod, on 7-10.
-  The usbdev tests pass with the Dual USB PMOD and with a USB-C PMOD, connected through a SuzyQable.
-  With the patch on the branch [`wren-nexys-usb-phy-pmod`](https://github.com/mdhayter/wren/tree/wren-nexys-usb-phy-pmod) they also pass with the USB PHY PMOD (TUSB1106), which uses all eight signals and needs a bitstream of its own;
+- JB: the USB PHY PMOD (usbdev), a TUSB1106 transceiver that uses all eight signals.
+  Its differential receiver is used by the usbdev tests with `--//hw/wren/sw:usbdev_diff_rcvr`; they pass with and without it.
+  This is for this branch only: without its patch JB takes the Dual USB PMOD, or a USB-C PMOD connected through a SuzyQable, on 7-10, and the usbdev tests pass with both.
+  Those have other signals on the same pins: don't plug them in under this bitstream, nor the USB PHY PMOD under one built without the patch;
 - JC: a [PMOD-USBHOST](https://github.com/wuxx/icesugar/blob/master/schematic/pmod-usbhost-v1.0.pdf) (two USB-A ports, VBUS from a boost on the module), the USB host's port 0 on its upper USB-A (D+ on JC2, D- on JC8) and port 1 on its lower (D+ on JC1, D- on JC7).
   Its boost gives about 300 mA for both ports together: no hub that draws its power from VBUS, no 500 mA device;
 - JXADC: the PmodUSBUART in the top row, its JP1 on LCL (uart1, the `dut` UART); GPIO 21 on 7.

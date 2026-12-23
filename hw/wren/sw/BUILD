@@ -24,10 +24,10 @@ exports_files([
     "test_rom_core_vexii.c",
 ])
 
-# usbdev's PHY has a differential receiver: the TUSB1210 (RX_RCV) does, the
-# Dual USB PMOD doesn't. Set it for test runs on the TUSB1210 only
-# (--//hw/wren/sw:usbdev_diff_rcvr): the usbdev tests then also run with the
-# receiver on, which fails on the Pmod.
+# usbdev's PHY has a differential receiver: the TUSB1210 (RX_RCV) and the USB
+# PHY PMOD's TUSB1106 (RCV) do, the Dual USB PMOD doesn't. Set it for test runs
+# on those two only (--//hw/wren/sw:usbdev_diff_rcvr): the usbdev tests then
+# also run with the receiver on, which fails on the Dual USB PMOD.
 bool_flag(
     name = "usbdev_diff_rcvr",
     build_setting_default = False,
