@@ -1,0 +1,31 @@
+// Copyright Mark Hayter.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+
+`verilator_config
+
+// Kudu is vendored and not edited here, so its style warnings are waived. These are the rules that its
+// own simulation flow turns off (sim/verilator/kudu.verilator.f).
+lint_off -rule WIDTHEXPAND -file "*/microsoft_kudu/rtl/*"
+lint_off -rule WIDTHTRUNC -file "*/microsoft_kudu/rtl/*"
+lint_off -rule UNOPTFLAT -file "*/microsoft_kudu/rtl/*"
+lint_off -rule IMPLICIT -file "*/microsoft_kudu/rtl/*"
+lint_off -rule ALWCOMBORDER -file "*/microsoft_kudu/rtl/*"
+lint_off -rule CASEINCOMPLETE -file "*/microsoft_kudu/rtl/*"
+lint_off -rule UNSIGNED -file "*/microsoft_kudu/rtl/*"
+lint_off -rule INITIALDLY -file "*/microsoft_kudu/rtl/*"
+lint_off -rule CASEX -file "*/microsoft_kudu/rtl/*"
+lint_off -rule LATCH -file "*/microsoft_kudu/rtl/*"
+lint_off -rule WIDTHCONCAT -file "*/microsoft_kudu/rtl/*"
+lint_off -rule BLKANDNBLK -file "*/microsoft_kudu/rtl/*"
+lint_off -rule BLKLOOPINIT -file "*/microsoft_kudu/rtl/*"
+lint_off -rule IGNOREDRETURN -file "*/microsoft_kudu/rtl/*"
+// And those it leaves on only because it doesn't use -Wall. The undriven signals (checked at 0c3c82b)
+// belong to CHERIoT, to a pipeline stage or decoder that the configuration leaves out, or to the tracer.
+lint_off -rule DECLFILENAME -file "*/microsoft_kudu/rtl/*"
+lint_off -rule GENUNNAMED -file "*/microsoft_kudu/rtl/*"
+lint_off -rule VARHIDDEN -file "*/microsoft_kudu/rtl/*"
+lint_off -rule UNUSEDSIGNAL -file "*/microsoft_kudu/rtl/*"
+lint_off -rule UNUSEDPARAM -file "*/microsoft_kudu/rtl/*"
+lint_off -rule UNDRIVEN -file "*/microsoft_kudu/rtl/*"
+lint_off -rule BLKSEQ -file "*/microsoft_kudu/rtl/tracer.sv"

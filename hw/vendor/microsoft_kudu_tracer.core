@@ -1,0 +1,20 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "microsoft:ip:kudu_tracer"
+description: "CHERIoT-Kudu's instruction tracer, for simulation: kudu_top instantiates it if RVFI is defined"
+
+filesets:
+  files_dv:
+    depend:
+      - microsoft:ip:kudu
+    files:
+      - microsoft_kudu/rtl/tracer_pkg.sv
+      - microsoft_kudu/rtl/tracer.sv
+    file_type: systemVerilogSource
+
+targets:
+  default:
+    filesets:
+      - files_dv

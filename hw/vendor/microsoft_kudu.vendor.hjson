@@ -1,0 +1,26 @@
+// Copyright Mark Hayter.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+{
+  name: "microsoft_kudu",
+  target_dir: "microsoft_kudu",
+  patch_dir: "patches/microsoft_kudu",
+
+  // The CHERIoT-Kudu core: RTL and licence only. There are no releases, so a commit is pinned.
+  upstream: {
+    url: "https://github.com/microsoft/cheriot-kudu.git",
+    rev: "0c3c82b492432225ce0dfb562be0002c64973f4d",
+  },
+
+  mapping: [
+    {from: "rtl",        to: "rtl", patch_dir: "rtl"},
+    {from: "LICENSE",    to: "LICENSE"},
+    {from: "NOTICE.txt", to: "NOTICE.txt"},
+  ],
+
+  exclude_from_upstream: [
+    // The tracer's DPI half: simulation only, not used here, and without licence headers.
+    "rtl/tracer_dpi.cpp",
+    "rtl/tracer_dpi_wrapper.sv",
+  ],
+}

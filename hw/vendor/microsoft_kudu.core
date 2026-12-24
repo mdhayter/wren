@@ -1,0 +1,59 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "microsoft:ip:kudu"
+description: "CHERIoT-Kudu RISC-V core, with a FENCE.I output added"
+
+filesets:
+  files_rtl:
+    files:
+      - microsoft_kudu/rtl/cheri_pkg.sv
+      - microsoft_kudu/rtl/csr_pkg.sv
+      - microsoft_kudu/rtl/super_pkg.sv
+      - microsoft_kudu/rtl/kudu_cfg_pkg.sv
+      - microsoft_kudu/rtl/dual_fifo.sv
+      - microsoft_kudu/rtl/stage_fifo.sv
+      - microsoft_kudu/rtl/wt_fifo.sv
+      - microsoft_kudu/rtl/waw_tracking_fifo.sv
+      - microsoft_kudu/rtl/regfile.sv
+      - microsoft_kudu/rtl/ir_decoder.sv
+      - microsoft_kudu/rtl/ir_stage.sv
+      - microsoft_kudu/rtl/issuer.sv
+      - microsoft_kudu/rtl/fetch_fifo64.sv
+      - microsoft_kudu/rtl/prefetch_buffer64.sv
+      - microsoft_kudu/rtl/compressed_decoder.sv
+      - microsoft_kudu/rtl/if_stage.sv
+      - microsoft_kudu/rtl/alu_decoder.sv
+      - microsoft_kudu/rtl/rv32_alu.sv
+      - microsoft_kudu/rtl/cheri_alu.sv
+      - microsoft_kudu/rtl/alu_pipeline.sv
+      - microsoft_kudu/rtl/load_store_unit.sv
+      - microsoft_kudu/rtl/lsu_if.sv
+      - microsoft_kudu/rtl/dcache.sv
+      - microsoft_kudu/rtl/cheri_trvk_stage.sv
+      - microsoft_kudu/rtl/ls_pipeline.sv
+      - microsoft_kudu/rtl/multdiv32.sv
+      - microsoft_kudu/rtl/mult_pipeline.sv
+      - microsoft_kudu/rtl/committer.sv
+      - microsoft_kudu/rtl/branch_unit.sv
+      - microsoft_kudu/rtl/branch_predict.sv
+      - microsoft_kudu/rtl/ibex_counter.sv
+      - microsoft_kudu/rtl/ibex_csr.sv
+      - microsoft_kudu/rtl/cs_registers.sv
+      - microsoft_kudu/rtl/cmplx_unit.sv
+      - microsoft_kudu/rtl/kudu_top.sv
+      # cs_registers.sv includes it.
+      - microsoft_kudu/rtl/ibex_pmp_reset_default.svh: {is_include_file: true}
+    file_type: systemVerilogSource
+
+  files_verilator_waiver:
+    files:
+      - lint/microsoft_kudu.vlt
+    file_type: vlt
+
+targets:
+  default:
+    filesets:
+      - tool_verilator ? (files_verilator_waiver)
+      - files_rtl

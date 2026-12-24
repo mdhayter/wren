@@ -1,0 +1,49 @@
+Add an output that pulses when FENCE.I refetches
+
+An instruction cache outside the core must be cleared by FENCE.I. The core
+already refetches then; fencei_o is one cycle long, in the cycle of that
+refetch, when older stores are done.
+
+diff --git a/issuer.sv b/issuer.sv
+index ae63298..8a5bb6c 100644
+--- a/issuer.sv
++++ b/issuer.sv
+@@ -104,6 +104,7 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
+   output exc_info_t        csr_exc_info_o,
+   output logic             csr_restore_mret_o,
+   output logic             csr_restore_dret_o,
++  output logic             fencei_o,          // FENCE.I refetch, in the cycle of its pc_set_o
+   output logic             csr_mispredict_o,
+ 
+   // Debug signals
+@@ -964,6 +965,7 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
+   assign csr_mtvec_init_o   = ctrl_fsm_cs[CSM_BOOT_SET];
+   assign csr_restore_mret_o = ctrl_fsm_cs[CSM_ISSUE_SPECIAL] & (special_case_q == SYSCTL) & sysctl_q.mret;
+   assign csr_restore_dret_o = ctrl_fsm_cs[CSM_ISSUE_SPECIAL] & (special_case_q == SYSCTL) & sysctl_q.dret;
++  assign fencei_o           = ctrl_fsm_cs[CSM_ISSUE_SPECIAL] & (special_case_q == SYSCTL) & sysctl_q.fencei;
+ 
+   logic [4:0]     cjalr_err_cause;
+   lschk_err_t     ir0_perm_err;
+diff --git a/kudu_top.sv b/kudu_top.sv
+index b8ff58b..d86ed6d 100644
+--- a/kudu_top.sv
++++ b/kudu_top.sv
+@@ -43,6 +43,10 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+   input  logic [31:0]                  tsmap_rdata_i,
+   output logic                         cheri_fatal_err_o,
+ 
++  // One-cycle pulse when FENCE.I refetches: clear any instruction cache. Older stores are done, and
++  // fetches granted in this cycle or later belong to the code after the FENCE.I.
++  output logic                         fencei_o,
++
+   // Interrupt inputs
+   input  logic                         irq_software_i,
+   input  logic                         irq_timer_i,
+@@ -382,6 +386,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+     .csr_exc_info_o            (csr_exc_info            ),
+     .csr_restore_mret_o        (csr_restore_mret        ),
+     .csr_restore_dret_o        (csr_restore_dret        ),
++    .fencei_o                  (fencei_o                ),
+     .csr_mispredict_o          (ex1_mispredict          ),
+     .debug_req_i               (debug_req_i             ),
+     .csr_depc_i                (csr_depc                ),

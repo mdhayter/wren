@@ -7,7 +7,9 @@ package(default_visibility = ["//visibility:public"])
 # Vendored code (never edit a copy: change it upstream and re-vendor, see the *.vendor.hjson):
 # - usb_ulpi_fs_serial/: the TUSB1210 serial-mode bridge, from github.com/mdhayter/usb-ulpi-fs-serial;
 # - spinal_usb_ohci/: the UsbOhciWren netlists, from github.com/mdhayter/spinal-usb-ohci (gen-wren/),
-#   with its core file and lint waivers here beside it (spinal_usb_ohci.core, lint/).
+#   with its core file and lint waivers here beside it (spinal_usb_ohci.core, lint/;
+# - microsoft_kudu/: the CHERIoT-Kudu core and its tracer, from github.com/microsoft/cheriot-kudu with
+#   the patches in patches/microsoft_kudu/, its core files and lint waivers beside it in the same way.
 filegroup(
     name = "rtl_files",
     srcs = glob([
@@ -16,6 +18,12 @@ filegroup(
         "lint/**",
         "*.core",
     ]),
+)
+
+# Apart, so that a change to Kudu rebuilds only the tops that have it.
+filegroup(
+    name = "microsoft_kudu_files",
+    srcs = glob(["microsoft_kudu/**"]),
 )
 
 # A core file at the top of hw/vendor, so that FuseSoC searches all of it (the bridge's cores
