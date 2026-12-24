@@ -4,6 +4,8 @@
 
 package(default_visibility = ["//visibility:public"])
 
+exports_files(["kudu_icache.core"])
+
 filegroup(
     name = "rtl_files",
     srcs = glob([

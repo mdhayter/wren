@@ -4,6 +4,8 @@
 
 package(default_visibility = ["//visibility:public"])
 
+exports_files(["rv_core_kudu.core"])
+
 filegroup(
     name = "rtl_files",
     srcs = glob(

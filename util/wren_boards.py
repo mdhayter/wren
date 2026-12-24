@@ -10,6 +10,7 @@ tells the software about them, so the two can't differ.
 # The core of each top: its block's type and name in the top's description.
 TOPS = {
     "wren": "rv_core_ibex",
+    "cactuswren": "rv_core_kudu",
 }
 
 # clkgen_xil7series's dividers assume this VCO frequency.
@@ -45,7 +46,10 @@ BOARDS = {
         "clk_in_diff": True,
         "clk_in_mhz": 200,
         "clk_fb_mult": 6,
-        "main_divide": {"rv_core_ibex": 24},
+        "main_divide": {
+            "rv_core_ibex": 24,
+            "rv_core_kudu": 24
+        },
         "vadj_mv": None,
         "tusb1210": True,
         "usbdev": ["pmod"],
@@ -58,7 +62,10 @@ BOARDS = {
         "clk_in_diff": False,
         "clk_in_mhz": 100,
         "clk_fb_mult": 12,
-        "main_divide": {"rv_core_ibex": 48},
+        "main_divide": {
+            "rv_core_ibex": 48,
+            "rv_core_kudu": 48
+        },
         "vadj_mv": 3300,
         "tusb1210": False,
         "usbdev": ["pmod"],

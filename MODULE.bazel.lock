@@ -224,7 +224,7 @@
     "@@pavona_pavona+//hw/top:extensions.bzl%top": {
       "general": {
         "bzlTransitiveDigest": "7VoHwvBmwXOVQiLOiFaAd/FwtsVcx1Ij6vACDW6Tqyo=",
-        "usagesDigest": "o8OnJK01ws8bWZf145RrmI38cSjd3L4ekbyuuIj2ndU=",
+        "usagesDigest": "wEaJLI6BRTstXatV0q68tFb1l0YMQhhnfvIIyVh6goo=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
         "envVariables": {},
@@ -234,17 +234,20 @@
             "attributes": {
               "bazel_files": [
                 "@@//hw/top_wren:defs.bzl",
+                "@@//hw/top_cactuswren:defs.bzl",
                 "@@pavona_pavona+//hw/top_egret:defs.bzl",
                 "@@pavona_pavona+//hw/top_dragonfly:defs.bzl",
                 "@@pavona_pavona+//hw/top_scafi_deprecated:defs.bzl"
               ],
               "top_vars": [
                 "WREN",
+                "CACTUSWREN",
                 "EGRET",
                 "DRAGONFLY",
                 "SCAFI_DEPRECATED"
               ],
               "top_names": [
+                "",
                 "",
                 "",
                 "",

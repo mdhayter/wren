@@ -12,6 +12,10 @@ ${top.upper()} = pavona_top(
     hjson = str(Label("//hw/top_${top}/data/autogen:top_${top}.gen.hjson")),
     top_lib = str(Label("//hw/top_${top}/sw/autogen:top_${top}")),
     test_pinout = str(Label("//hw/wren/sw:test_pinout")),
+% if core == "rv_core_kudu":
+    # What the test ROM does for the core.
+    test_rom_core = str(Label("//hw/top_${top}/sw:test_rom_core")),
+% endif
     # Execution environments by role, for pavona_test_envs().
     # fpga_test_rom names both boards: a test asking for the role runs on each.
     test_envs = {

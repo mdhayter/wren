@@ -43,7 +43,11 @@ filesets:
       - lowrisc:${top}_ip:rv_plic
       - lowrisc:${top}_ip:gpio
       - lowrisc:${top}_ip:pwm
-      - lowrisc:${top}_ip:${core}
+% if core == "rv_core_ibex":
+      - lowrisc:${top}_ip:rv_core_ibex
+% else:
+      - lowrisc:ip:${core}
+% endif
       - lowrisc:ip:rom_ctrl
       - lowrisc:ip:aon_timer
       - lowrisc:tlul:headers

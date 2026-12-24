@@ -65,6 +65,11 @@ filegroup(
         "//hw/top_${top}/dv/verilator:all_files",
         "//hw/top_${top}/ip:rtl_files",
         "//hw/wren:rtl_files",
+% if core == "rv_core_kudu":
+        "//hw/ip/kudu_icache:rtl_files",
+        "//hw/ip/rv_core_kudu:rtl_files",
+        "//hw/vendor:microsoft_kudu_files",
+% endif
     ],
     visibility = ["//visibility:public"],
 )
@@ -75,6 +80,10 @@ filegroup(
     srcs = [
         "top_${top}.core",
         "//hw/wren:cores",
+% if core == "rv_core_kudu":
+        "//hw/ip/kudu_icache:kudu_icache.core",
+        "//hw/ip/rv_core_kudu:rv_core_kudu.core",
+% endif
     ],
 )
 
@@ -111,7 +120,11 @@ sim_verilator(
     exec_env = "sim_verilator",
     libs = [
         "@pavona_pavona//sw/device/lib/arch:boot_stage_rom_ext",
+% if core == "rv_core_ibex":
         "@pavona_pavona//sw/device/lib/arch:sim_verilator",
+% else:
+        "//hw/top_${top}/sw:arch_sim_verilator",
+% endif
         "//hw/wren/sw/dt:sim_verilator",
     ],
     linker_script = "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_ld_silicon_creator_slot_a",

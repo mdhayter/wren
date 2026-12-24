@@ -19,6 +19,8 @@ exports_files([
     "ftdi_genesys2.json5",
     "ftdi_genesys2_tusb1210.json5",
     "ftdi_nexysvideo.json5",
+    # Built in the top's own sw/BUILD, for a top with this core.
+    "test_rom_core_kudu.c",
 ])
 
 # usbdev's PHY has a differential receiver: the TUSB1210 (RX_RCV) does, the

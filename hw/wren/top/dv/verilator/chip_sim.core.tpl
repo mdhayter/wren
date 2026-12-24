@@ -23,7 +23,11 @@ filesets:
       - lowrisc:dv_dpi_sv:usbdpi
       - lowrisc:dv_verilator:memutil_verilator
       - lowrisc:dv_verilator:simutil_verilator
+% if core == "rv_core_ibex":
       - lowrisc:ibex:ibex_tracer
+% else:
+      - microsoft:ip:kudu_tracer
+% endif
       - lowrisc:dv:sim_sram
       - lowrisc:dv:sw_test_status
       - lowrisc:dv:dv_test_status

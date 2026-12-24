@@ -5,6 +5,11 @@
 # The device libraries of ${top}'s FPGA builds: the shared sources in hw/wren/sw, with this top's
 # clocks from util/wren_boards.py.
 
+% if core == "rv_core_kudu":
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@pavona_pavona//rules/pavona:defs.bzl", "PAVONA_CPU")
+
+% endif
 package(default_visibility = ["//visibility:public"])
 % for name, info in boards.BOARDS.items():
 
@@ -19,9 +24,12 @@ cc_library(
     local_defines = _CLOCKS_${name.upper()},
     deps = [
         "@pavona_pavona//sw/device/lib/arch:device",
+% if core == "rv_core_ibex":
         "@pavona_pavona//sw/device/lib/arch:uart",
+% else:
+        "@pavona_pavona//sw/device/lib/arch:stub",
+% endif
         "@pavona_pavona//sw/device/lib/base:macros",
-        "@pavona_pavona//sw/device/silicon_creator/lib/drivers:ibex",
     ],
 )
 
@@ -35,3 +43,47 @@ cc_library(
     ],
 )
 % endfor
+% if core == "rv_core_kudu":
+
+# Pavona's own is for Ibex: the test status goes to a register of the core's block.
+cc_library(
+    name = "arch_sim_verilator",
+    srcs = ["//hw/wren/sw/arch:device_sim_verilator_kudu.c"],
+    deps = [
+        "@pavona_pavona//hw/top:rv_core_kudu_c_regs",
+        "@pavona_pavona//hw/top:top_lib",
+        "@pavona_pavona//hw/top/dt",
+        "@pavona_pavona//sw/device/lib/arch:device",
+        "@pavona_pavona//sw/device/lib/arch:stub",
+        "@pavona_pavona//sw/device/lib/base:macros",
+    ],
+)
+
+# The test ROM switches the core's instruction cache on. Off: --no//hw/top_${top}/sw:kudu_icache
+bool_flag(
+    name = "kudu_icache",
+    build_setting_default = True,
+)
+
+config_setting(
+    name = "kudu_icache_on",
+    flag_values = {":kudu_icache": "True"},
+)
+
+# What the test ROM does for the core: see sw/device/lib/testing/test_rom/test_rom_core.h.
+cc_library(
+    name = "test_rom_core",
+    srcs = ["//hw/wren/sw:test_rom_core_kudu.c"],
+    local_defines = select({
+        ":kudu_icache_on": ["WREN_KUDU_ICACHE=1"],
+        "//conditions:default": ["WREN_KUDU_ICACHE=0"],
+    }),
+    target_compatible_with = [PAVONA_CPU],
+    deps = [
+        "//sw/device/lib/dif:rv_core_kudu",
+        "@pavona_pavona//hw/top/dt",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_rom:test_rom_core_intf",
+    ],
+)
+% endif

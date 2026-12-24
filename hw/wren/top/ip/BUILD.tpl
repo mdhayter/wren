@@ -20,7 +20,9 @@ filegroup(
         "//hw/top_${top}/ip_autogen/pwm:rtl_files",
         "//hw/top_${top}/ip_autogen/pwrmgr:rtl_files",
         "//hw/top_${top}/ip_autogen/rstmgr:rtl_files",
-        "//hw/top_${top}/ip_autogen/${core}:rtl_files",
+% if core == "rv_core_ibex":
+        "//hw/top_${top}/ip_autogen/rv_core_ibex:rtl_files",
+% endif
         "//hw/top_${top}/ip_autogen/rv_plic:rtl_files",
     ],
 )
@@ -30,6 +32,9 @@ filegroup(
     name = "block_descriptions",
     srcs = [
         "//hw/top_${top}/ip/ast/data:ast.hjson",
+% if core == "rv_core_kudu":
+        "//hw/top_${top}/ip/rv_core_kudu/data:rv_core_kudu.hjson",
+% endif
         "//hw/top_${top}/ip/sensor_ctrl/data:sensor_ctrl.hjson",
         "//hw/top_${top}/ip/usb_ohci/data:usb_ohci.hjson",
     ],
