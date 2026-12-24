@@ -26,6 +26,7 @@ VCO_MHZ = 1200
 #   main_divide  clkgen's main clock divider from VCO_MHZ, by core (24: 50 MHz, 48: 25 MHz). The
 #                Artix-7 of the Nexys Video doesn't meet timing at 50 MHz
 #   io_divide    the same for the IO clock, which the peripherals' clocks are made from
+#                and the flash controller runs on (its longest path is about 38 ns on the Artix-7)
 #   vadj_mv      the board has a VADJ rail that the design sets (VADJ_EN and
 #                SET_VADJ, as on Digilent boards), and its voltage in mV; None:
 #                no such rail, or left at the board's default

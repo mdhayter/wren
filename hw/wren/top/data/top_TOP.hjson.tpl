@@ -163,9 +163,11 @@
       { name: "por_usb",     gen: true,  type: "top", parent: "por_aon", clock: "usb"     }
       { name: "lc",          gen: true,  type: "top", parent: "lc_src",  clock: "main"    }
       { name: "lc_aon",      gen: true,  type: "top", parent: "lc_src",  clock: "aon"     }
+      { name: "lc_io",       gen: true,  type: "top", parent: "lc_src",  clock: "io"      }
       { name: "lc_io_div2",  gen: true,  type: "top", parent: "lc_src",  clock: "io_div2" }
       { name: "lc_io_div4",  gen: true,  type: "top", parent: "lc_src",  clock: "io_div4" }
       { name: "sys",         gen: true,  type: "top", parent: "sys_src", clock: "main"    }
+      { name: "sys_io",      gen: true,  type: "top", parent: "sys_src", clock: "io"      }
       { name: "sys_io_div4", gen: true,  type: "top", parent: "sys_src", clock: "io_div4" }
       { name: "sys_aon",     gen: true,  type: "top", parent: "sys_src", clock: "aon"     }
       { name: "spi_device",  gen: true,  type: "top", parent: "sys_src", clock: "io_div2", sw: true }
@@ -539,12 +541,16 @@
       },
       attr: "reggen_only",
     },
+    // The flash controller and its macro run on the IO clock: they are too slow for a faster main
+    // clock. They stay on the life cycle reset, as on Pavona's tops. Their ports of the main crossbar
+    // are on the system reset like the rest of it, because both sides of a crossing must be reset
+    // together.
     { name: "flash_ctrl",
       type: "flash_ctrl",
       template_type: "flash_ctrl",
-      clock_srcs: {clk_i: "main", clk_otp_i: "io_div4"},
+      clock_srcs: {clk_i: "io", clk_otp_i: "io_div4"},
       clock_group: "infra",
-      reset_connections: {rst_ni: "lc", rst_otp_ni: "lc_io_div4"},
+      reset_connections: {rst_ni: "lc_io", rst_otp_ni: "lc_io_div4"},
       base_addrs: {
         core: {hart: "0x41000000"},
         mem:  {hart: "0x20000000"}
@@ -576,9 +582,9 @@
     },
     { name: "flash_macro_wrapper",
       type: "flash_macro_wrapper",
-      clock_srcs: {clk_i: "main"},
+      clock_srcs: {clk_i: "io"},
       clock_group: "infra",
-      reset_connections: {rst_ni: "lc"},
+      reset_connections: {rst_ni: "lc_io"},
       base_addr: {
         hart: "0x41008000",
       },
@@ -897,10 +903,11 @@
   // Assume xbar.hjson is located in the same directory of top.hjson
   xbar: [
     { name: "main",
-      clock_srcs: {clk_main_i: "main", clk_fixed_i: "io_div4", clk_usb_i: "usb"},
+      clock_srcs: {clk_main_i: "main", clk_fixed_i: "io_div4", clk_io_i: "io", clk_usb_i: "usb"},
       clock_group: "infra",
       reset: "sys",
-      reset_connections: {rst_main_ni: "sys", rst_fixed_ni: "sys_io_div4", rst_usb_ni: "usb"}
+      reset_connections: {rst_main_ni: "sys", rst_fixed_ni: "sys_io_div4",
+                          rst_io_ni: "sys_io", rst_usb_ni: "usb"}
     },
     { name: "peri",
       clock_srcs: {clk_peri_i: "io_div4", clk_spi_host0_i: "io", clk_spi_host1_i: "io_div2"},

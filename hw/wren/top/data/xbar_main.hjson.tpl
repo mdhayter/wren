@@ -6,9 +6,9 @@
 { name: "main",
   type: "xbar",
   clock_primary: "clk_main_i", // Main clock, used in sockets
-  other_clock_list: [ "clk_fixed_i", "clk_usb_i" ] // Secondary clocks used by specific nodes
+  other_clock_list: [ "clk_fixed_i", "clk_io_i", "clk_usb_i" ] // Secondary clocks used by specific nodes
   reset_primary: "rst_main_ni", // Main reset, used in sockets
-  other_reset_list: [ "rst_fixed_ni", "rst_usb_ni" ] // Secondary clocks used by specific nodes
+  other_reset_list: [ "rst_fixed_ni", "rst_io_ni", "rst_usb_ni" ] // Secondary clocks used by specific nodes
 
   nodes: [
     { name:  "${core}.corei",
@@ -73,27 +73,29 @@
       reset:     "rst_fixed_ni",
       pipeline:  false,
     },
+    // Flash is on the IO clock, behind asynchronous FIFOs. They are 4 deep because an instruction
+    // cache miss fetches several words in a row: at depth 1 each would wait for the one before it
+    // to cross and its response to come back.
     { name:      "flash_ctrl.core",
       type:      "device",
-      clock:     "clk_main_i",
-      reset:     "rst_main_ni",
-      pipeline:  true,
-      req_fifo_pass: false,
-      rsp_fifo_pass: true,
+      clock:     "clk_io_i",
+      reset:     "rst_io_ni",
+      cdc_depth: "4",
+      pipeline:  false,
     },
     { name:      "flash_macro_wrapper",
       type:      "device",
-      clock:     "clk_main_i",
-      reset:     "rst_main_ni",
-      req_fifo_pass: true,
-      rsp_fifo_pass: false,
+      clock:     "clk_io_i",
+      reset:     "rst_io_ni",
+      cdc_depth: "4",
+      pipeline:  false,
     },
     { name:      "flash_ctrl.mem",
       type:      "device",
-      clock:     "clk_main_i",
-      reset:     "rst_main_ni",
-      req_fifo_pass: true,
-      rsp_fifo_pass: false,
+      clock:     "clk_io_i",
+      reset:     "rst_io_ni",
+      cdc_depth: "4",
+      pipeline:  false,
     },
     { name:      "rv_plic",
       type:      "device",
