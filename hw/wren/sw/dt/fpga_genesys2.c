@@ -9,7 +9,7 @@
 
 #include "hw/top/dt/api.h"  // Generated
 
-// The clocks of Wren's Genesys 2 build (`hw/top_wren/rtl/clkgen_xil7series.sv`
+// The clocks of Wren's Genesys 2 build (`hw/wren/rtl/clkgen_xil7series.sv`
 // and the chip template): IO runs from the main clock.
 static const uint32_t clock_freqs[kDtClockCount] = {
     [kDtClockMain] = 50 * 1000 * 1000,   [kDtClockIo] = 50 * 1000 * 1000,

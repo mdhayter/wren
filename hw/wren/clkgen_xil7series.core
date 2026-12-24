@@ -13,6 +13,7 @@ filesets:
       - rtl/clkgen_xil7series.sv
       # piggy-back here for now
       - rtl/usr_access_xil7series.sv
+      - rtl/startup_xil7series.sv
     file_type: systemVerilogSource
 
 targets:

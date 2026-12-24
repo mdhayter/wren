@@ -11,7 +11,7 @@ WREN = pavona_top(
     name = "wren",
     hjson = str(Label("//hw/top_wren/data/autogen:top_wren.gen.hjson")),
     top_lib = str(Label("//hw/top_wren/sw/autogen:top_wren")),
-    test_pinout = str(Label("//hw/top_wren/sw:test_pinout")),
+    test_pinout = str(Label("//hw/wren/sw:test_pinout")),
     # Execution environments by role, for pavona_test_envs().
     # fpga_test_rom names both boards: a test asking for the role runs on each.
     test_envs = {

@@ -28,7 +28,7 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_main.h"
 
-#include "hw/top_wren/ip/usb_ohci/data/ohci_regs.h"  // Generated.
+#include "hw/ip/usb_ohci/data/ohci_regs.h"  // Generated.
 
 OTTF_DEFINE_TEST_CONFIG();
 

@@ -7,7 +7,7 @@
 // init sets it, and the bootstrap's reset latches it. Only in a build without
 // usb_ohci, which otherwise has the TUSB1210. From Bazel, with the same
 // bitstream and test environment:
-//   --test_arg=--conf=hw/top_wren/sw/ftdi_genesys2_tusb1210.json5
+//   --test_arg=--conf=hw/wren/sw/ftdi_genesys2_tusb1210.json5
 {
   "pins": [
     {

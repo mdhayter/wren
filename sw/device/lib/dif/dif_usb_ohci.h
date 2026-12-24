@@ -7,7 +7,7 @@
 
 /**
  * @file
- * @brief <a href="/hw/top_wren/ip/usb_ohci/README.md">USB_OHCI</a> Device
+ * @brief <a href="/hw/ip/usb_ohci/README.md">USB_OHCI</a> Device
  * Interface Functions
  *
  * usb_ohci's own registers (`STATUS`) and its window onto the OHCI controller's

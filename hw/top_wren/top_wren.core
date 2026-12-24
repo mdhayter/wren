@@ -48,7 +48,7 @@ filesets:
       - lowrisc:ip:aon_timer
       - lowrisc:tlul:headers
       - lowrisc:systems:top_wren_pkg
-      - lowrisc:constants:top_wren_jtag_id_pkg
+      - lowrisc:wren_constants:jtag_id_pkg
       - lowrisc:constants:top_wren_ibex_pmp_reset_pkg
       - lowrisc:wren_constants:top_pkg
     files:

@@ -23,7 +23,7 @@ exports_files([
 
 # usbdev's PHY has a differential receiver: the TUSB1210 (RX_RCV) does, the
 # Dual USB PMOD doesn't. Set it for test runs on the TUSB1210 only
-# (--//hw/top_wren/sw:usbdev_diff_rcvr): the usbdev tests then also run with the
+# (--//hw/wren/sw:usbdev_diff_rcvr): the usbdev tests then also run with the
 # receiver on, which fails on the Pmod.
 bool_flag(
     name = "usbdev_diff_rcvr",

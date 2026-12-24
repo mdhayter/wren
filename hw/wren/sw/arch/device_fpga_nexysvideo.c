@@ -17,11 +17,11 @@
  * @brief Device-specific symbol definitions for the Digilent Nexys Video.
  *
  * The clock frequencies are those of top_wren's Nexys Video build
- * (`hw/top_wren/rtl/clkgen_xil7series.sv`: the 100 MHz board clock times 12
+ * (`hw/wren/rtl/clkgen_xil7series.sv`: the 100 MHz board clock times 12
  * for the same 1200 MHz VCO as the Genesys 2), divided by 48 for main and IO
  * (`main_divide` in the chip template's board table: the Artix-7 doesn't meet
  * timing at the Genesys 2's 50 MHz), 25 for USB and 40 * 120 for AON. The
- * peripheral clock is IO / 4. Keep these, `hw/top_wren/sw/dt/fpga_nexysvideo.c`
+ * peripheral clock is IO / 4. Keep these, `hw/wren/sw/dt/fpga_nexysvideo.c`
  * and the board table in step.
  */
 

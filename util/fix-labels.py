@@ -2,28 +2,28 @@
 # Copyright Mark Hayter.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
-"""Make the labels in Wren's Bazel files work from this repository.
+"""Make the labels in a Wren top's Bazel files work from this repository.
 
 Pavona's generators write every label as "//...", as for a top inside Pavona. Here "//" is this
 repository (pavona_wren), so:
-- in BUILD files, a label outside hw/top_wren becomes "@pavona_pavona//...";
-- in .bzl files, a load() outside hw/top_wren becomes "@pavona_pavona//...", and a string label
-  becomes "@pavona_pavona//..." or, for one inside hw/top_wren, str(Label("//hw/top_wren/...")),
-  since Pavona's rules resolve these strings in their own repository.
-Labels inside hw/top_wren or in the package hw/vendor (Wren's vendored code, hw/vendor/BUILD;
-not its subdirectories), labels of targets this repository defines elsewhere (Wren's code at the
-paths Pavona would give it, as sw/device/lib/dif:usb_ohci beside Pavona's sw/device/lib/dif:pinmux:
-the package's BUILD file here defines the target's name), "//visibility:..." and select()'s
-"//conditions:default" stay as they are. Idempotent; symlinks (files shared with the Pavona
-checkout) are left alone.
+- in BUILD files, a label outside this repository becomes "@pavona_pavona//...";
+- in .bzl files, a load() from outside this repository becomes "@pavona_pavona//...", and a string
+  label becomes "@pavona_pavona//..." or, for one of this repository's, str(Label("//...")), since
+  Pavona's rules resolve these strings in their own repository.
+This repository's labels are:
+- those in a top here (hw/top_*) and in its other packages under hw (hw/wren, hw/ip/usb_ohci);
+- those of targets it defines elsewhere, at the paths Pavona would give them (as
+  sw/device/lib/dif:usb_ohci beside Pavona's sw/device/lib/dif:pinmux): the package's BUILD file
+  here defines the target's name.
+The generators look for the blocks in hw/ip here inside the top (a link to the block's data is
+enough for them), so "//hw/top_<name>/ip/<ip>..." becomes "//hw/ip/<ip>..." for those.
+"//visibility:..." and select()'s "//conditions:default" stay as they are. Idempotent; symlinks
+(files shared with the Pavona checkout) are left alone.
 """
 import re
 import sys
 from pathlib import Path
 
-OWN = "hw/top_wren"
-# Wren's hw/vendor/BUILD (labels "//hw/vendor:..."); Pavona has no package there.
-OWN_PACKAGES = ("hw/vendor",)
 PAVONA = "@pavona_pavona//"
 REPO = Path(__file__).resolve().parents[1]
 
@@ -45,14 +45,25 @@ def defined_here(path: str) -> bool:
 
 
 def own(path: str) -> bool:
-    if any(path == p or path.startswith(p + ":") for p in OWN_PACKAGES):
+    pkg = path.partition(":")[0]
+    top = re.match(r"hw/top_\w+", pkg)
+    if top and (REPO / top.group(0)).is_dir():
         return True
-    if path == OWN or path.startswith(OWN + "/") or path.startswith(OWN + ":"):
+    if pkg.startswith("hw/") and (REPO / pkg / "BUILD").is_file():
         return True
     return defined_here(path)
 
 
+def shared_ip(text: str) -> str:
+    """Point labels of a block in hw/ip here, written as the top's own, at the block."""
+    def sub(m):
+        return f"//hw/ip/{m.group(1)}" if (REPO / "hw/ip" / m.group(1)).is_dir() else m.group(0)
+    return re.sub(r"//hw/top_\w+/ip/(\w+)", sub, text)
+
+
 def fix_build(text: str) -> str:
+    text = shared_ip(text)
+
     def sub(m):
         path = m.group(1)
         if own(path) or path.startswith("visibility:") or path == "conditions:default":
@@ -62,6 +73,8 @@ def fix_build(text: str) -> str:
 
 
 def fix_bzl(text: str) -> str:
+    text = shared_ip(text)
+
     def load(m):
         path = m.group(2)
         return m.group(0) if own(path) else f'{m.group(1)}"{PAVONA}{path}"'
@@ -84,7 +97,7 @@ def fix_bzl(text: str) -> str:
 
 
 def main():
-    root = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parents[1] / OWN)
+    root = Path(sys.argv[1])
     changed = 0
     for p in sorted(root.rglob("*")):
         if p.is_symlink() or not p.is_file():

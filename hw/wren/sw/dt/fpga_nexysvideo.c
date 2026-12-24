@@ -10,10 +10,10 @@
 
 #include "hw/top/dt/api.h"  // Generated
 
-// The clocks of Wren's Nexys Video build (`hw/top_wren/rtl/clkgen_xil7series.sv`
+// The clocks of Wren's Nexys Video build (`hw/wren/rtl/clkgen_xil7series.sv`
 // and the chip template's board table: main at 1200 MHz / 48, as the Artix-7
 // doesn't meet timing at the Genesys 2's 50 MHz): IO runs from the main clock.
-// Keep these, `hw/top_wren/sw/arch/device_fpga_nexysvideo.c` and the board
+// Keep these, `hw/wren/sw/arch/device_fpga_nexysvideo.c` and the board
 // table in step.
 static const uint32_t clock_freqs[kDtClockCount] = {
     [kDtClockMain] = 25 * 1000 * 1000,   [kDtClockIo] = 25 * 1000 * 1000,

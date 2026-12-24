@@ -14,7 +14,7 @@ cc_library(
     hdrs = ["dif_usb_ohci.h"],
     target_compatible_with = [PAVONA_CPU],
     deps = [
-        "//hw/top_wren/ip/usb_ohci/data:ohci_c_regs",
+        "//hw/ip/usb_ohci/data:ohci_c_regs",
         "@pavona_pavona//hw/top:usb_ohci_c_regs",
         "@pavona_pavona//sw/device/lib/base:bitfield",
         "@pavona_pavona//sw/device/lib/base:macros",

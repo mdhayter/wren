@@ -18,7 +18,7 @@ pavona_test(
         "//hw/top_wren:fpga_nexysvideo_test_rom": None,
     },
     deps = [
-        "//hw/top_wren/ip/usb_ohci/data:ohci_c_regs",
+        "//hw/ip/usb_ohci/data:ohci_c_regs",
         "//sw/device/lib/dif:usb_ohci",
         "@pavona_pavona//hw/top/dt:usb_ohci",
         "@pavona_pavona//sw/device/lib/base:bitfield",
@@ -41,7 +41,7 @@ pavona_test(
         "//hw/top_wren:sim_verilator": None,
     },
     deps = [
-        "//hw/top_wren/ip/usb_ohci/data:ohci_c_regs",
+        "//hw/ip/usb_ohci/data:ohci_c_regs",
         "//sw/device/lib/dif:usb_ohci",
         "@pavona_pavona//hw/top/dt:usb_ohci",
         "@pavona_pavona//sw/device/lib/base:bitfield",

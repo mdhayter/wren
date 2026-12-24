@@ -32,7 +32,7 @@ laid out as in `HcRhDescriptorB`) and `BUILD_CONFIG` (the
 specification's section 7: offsets (from the window), fields, access and the specification's reset
 values. It is a description only: the controller implements the registers, answering a cycle after
 a request and stalling while it changes state, which reggen's own registers can't do. It generates
-`ohci_regs.h` (`//hw/top_wren/ip/usb_ohci/data:ohci_c_regs`) and the documentation.
+`ohci_regs.h` (`//hw/ip/usb_ohci/data:ohci_c_regs`) and the documentation.
 
 This controller's configuration, the values the specification leaves to the implementation:
 `HcRhDescriptorA` NDP = `NumPorts` (in `BUILD_CONFIG`), ganged power switching (PSM 0, NPS 0), global

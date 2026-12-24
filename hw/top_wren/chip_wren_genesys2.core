@@ -14,33 +14,18 @@ filesets:
       - lowrisc:systems:top_wren_pkg
       - lowrisc:systems:top_wren_ast
       - lowrisc:ip:usb_ulpi_fs_serial
+      - lowrisc:systems:clkgen_xil7series
       - lowrisc:systems:top_egret_padring
       - lowrisc:ip:flash_macro_wrapper_reg_top
       - lowrisc:egret_systems:scan_role_pkg
       - lowrisc:prim_xilinx:all
     files:
-      - rtl/clkgen_xil7series.sv
-      - rtl/usr_access_xil7series.sv
-      - rtl/startup_xil7series.sv
       - rtl/autogen/chip_wren_genesys2.sv
     file_type: systemVerilogSource
 
-  files_constraints:
-    files:
-      - data/pins_genesys2.xdc
-      - data/clocks.xdc
-      - data/clocks_genesys2.xdc
-    file_type: xdc
-
-  files_tcl:
-    files:
-      - util/vivado_setup_hooks.tcl: { file_type: tclSource }
-      # File copied by fusesoc into the workroot (the file containing the
-      # .eda.yml file), and referenced from vivado_setup_hooks.tcl
-      - util/vivado_hook_synth_design_pre.tcl: { file_type: user, copyto: vivado_hook_synth_design_pre.tcl }
-      - util/vivado_hook_init_design_post.tcl: { file_type: user, copyto: vivado_hook_init_design_post.tcl }
-      - util/vivado_hook_write_bitstream_pre.tcl: { file_type: user, copyto: vivado_hook_write_bitstream_pre.tcl }
-      - util/vivado_hook_opt_design_post.tcl: { file_type: user, copyto: vivado_hook_opt_design_post.tcl }
+  files_board:
+    depend:
+      - lowrisc:systems:wren_board_genesys2
 
 parameters:
   # XXX: This parameter needs to be absolute, or relative to the *.runs/synth_1
@@ -73,8 +58,7 @@ targets:
     default_tool: vivado
     filesets:
       - files_rtl_genesys2
-      - files_constraints
-      - files_tcl
+      - files_board
     toplevel: chip_wren_genesys2
     parameters:
       - BootRomInitFile

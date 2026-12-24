@@ -4,8 +4,8 @@ CAPI=2:
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-name: "lowrisc:constants:top_wren_jtag_id_pkg"
-description: "jtag id for top_wren"
+name: "lowrisc:wren_constants:jtag_id_pkg"
+description: "JTAG IDs of the Wren tops"
 
 filesets:
   files_rtl:

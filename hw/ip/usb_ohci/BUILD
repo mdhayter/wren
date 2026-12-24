@@ -4,6 +4,8 @@
 
 package(default_visibility = ["//visibility:public"])
 
+exports_files(["usb_ohci.core"])
+
 filegroup(
     name = "rtl_files",
     srcs = glob(
@@ -14,6 +16,6 @@ filegroup(
             "README.md",
         ],
     ) + [
-        "//hw/top_wren/ip/usb_ohci/data:all_files",
+        "//hw/ip/usb_ohci/data:all_files",
     ],
 )

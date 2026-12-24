@@ -17,10 +17,10 @@ cfg=$D/data/autogen/$TOP.gen.hjson
 seed=$D/data/autogen/$TOP.secrets.$SEED_MODE.gen.hjson
 
 cd "$PRJ"
-# Top-only IPs with their own RTL here: their register files, from their descriptions (as
+# IPs with their own RTL here, in hw/ip: their register files, from their descriptions (as
 # hw/Makefile's regs target does for Pavona's hw/ip).
 for ip in usb_ohci; do
-  util/regtool.py -r -t "$D/ip/$ip/rtl" "$D/ip/$ip/data/$ip.hjson"
+  util/regtool.py -r -t "$WREN/hw/ip/$ip/rtl" "$WREN/hw/ip/$ip/data/$ip.hjson"
 done
 util/topgen.py -t "$D/data/$TOP.hjson" -s "$D/data/${TOP}_seed.$SEED_MODE.hjson" -o "$D/"
 # In a variable first, so that a failure of the lister stops the script (set -e).
@@ -35,10 +35,10 @@ for xbar in xbar_main xbar_peri xbar_mbx xbar_dbg; do
   out=$D/ip/$xbar/data/autogen/$xbar.gen.hjson
   if [ -f "$out" ]; then util/tlgen.py --libname "$TOP" -t "$out" -o "$D/ip/$xbar"; else rm -rf "$D/ip/$xbar"; fi
 done
-util/gen_top_sv.py -t "$cfg" -s "$seed"
+util/gen_top_sv.py -t "$cfg" -s "$seed" -p "$WREN/hw/wren/templates"
 util/gen_top_docs.py -t "$cfg"
 util/gen_top_sw.py -t "$cfg"
-util/gen_top_host.py -t "$cfg" --top-dir "$D"
+util/gen_top_host.py -t "$cfg" --top-dir "$D" --jtag-id-pkg "$WREN/hw/wren/rtl/jtag_id_pkg.sv"
 
 # Labels for this repository (see util/fix-labels.py).
 python3 "$WREN/util/fix-labels.py" "$D"

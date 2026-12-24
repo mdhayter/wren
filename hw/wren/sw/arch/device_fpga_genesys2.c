@@ -16,7 +16,7 @@
  * @brief Device-specific symbol definitions for the Digilent Genesys 2 device.
  *
  * The clock frequencies are those of top_wren's Genesys 2 build
- * (`hw/top_wren/rtl/clkgen_xil7series.sv`): a 1200 MHz VCO divided by 24
+ * (`hw/wren/rtl/clkgen_xil7series.sv`): a 1200 MHz VCO divided by 24
  * for main and IO, 25 for USB and 40 * 120 for AON. The peripheral clock is
  * IO / 4.
  */

@@ -58,26 +58,23 @@ filegroup(
             "*.core",
             "lint/**",
             "rtl/**",
-            "util/**",
         ],
     ) + [
         ":egret_rtl_files",
         "//hw/top_wren/data:all_files",
         "//hw/top_wren/dv/verilator:all_files",
         "//hw/top_wren/ip:rtl_files",
-        # Vendored code the top uses (usb_ohci's netlists, the TUSB1210 bridge).
-        "//hw/vendor:rtl_files",
+        "//hw/wren:rtl_files",
     ],
     visibility = ["//visibility:public"],
 )
 
-# A core file in this directory, so that FuseSoC searches it for Wren's cores.
+# A core file in this directory, so that FuseSoC searches it for Wren's cores, and the shared ones.
 filegroup(
     name = "cores",
-    # hw/vendor's cores: usb_ohci (in the top) needs its netlists' core.
     srcs = [
         "top_wren.core",
-        "//hw/vendor:cores",
+        "//hw/wren:cores",
     ],
 )
 
@@ -115,7 +112,7 @@ sim_verilator(
     libs = [
         "@pavona_pavona//sw/device/lib/arch:boot_stage_rom_ext",
         "@pavona_pavona//sw/device/lib/arch:sim_verilator",
-        "//hw/top_wren/sw/dt:sim_verilator",
+        "//hw/wren/sw/dt:sim_verilator",
     ],
     linker_script = "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_ld_silicon_creator_slot_a",
     test_cmd = "testing-not-supported",
@@ -167,8 +164,8 @@ fpga_genesys2(
     exec_env = "fpga_genesys2",
     libs = [
         "@pavona_pavona//sw/device/lib/arch:boot_stage_rom_ext",
-        "//hw/top_wren/sw/arch:fpga_genesys2",
-        "//hw/top_wren/sw/dt:fpga_genesys2",
+        "//hw/wren/sw/arch:fpga_genesys2",
+        "//hw/wren/sw/dt:fpga_genesys2",
     ],
     linker_script = "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_ld_silicon_creator_slot_a",
     test_cmd = "testing-not-supported",
@@ -183,22 +180,22 @@ fpga_genesys2(
         "--top=wren",
         "--interface={interface}",
         # The label names this repository: Pavona's tests expand it in their own packages.
-        "--conf=$(rootpath @@//hw/top_wren/sw:ftdi_genesys2.json5)",
+        "--conf=$(rootpath @@//hw/wren/sw:ftdi_genesys2.json5)",
     ],
     base = ":fpga_genesys2",
     base_bitstream = "//hw/top_wren/bitstream:genesys2_bitstream",
     # The second file selects the TUSB1210 USB PHY for usbdev when a test adds it
-    # (--test_arg=--conf=hw/top_wren/sw/ftdi_genesys2_tusb1210.json5), in a build
+    # (--test_arg=--conf=hw/wren/sw/ftdi_genesys2_tusb1210.json5), in a build
     # without usb_ohci: with it, the TUSB1210 is the host's and the strap is unused.
     data = [
-        "//hw/top_wren/sw:ftdi_genesys2.json5",
-        "//hw/top_wren/sw:ftdi_genesys2_tusb1210.json5",
+        "//hw/wren/sw:ftdi_genesys2.json5",
+        "//hw/wren/sw:ftdi_genesys2_tusb1210.json5",
     ],
     exec_env = "fpga_genesys2_test_rom",
     mmi = "//hw/top_wren/bitstream:genesys2_mmi",
     # rv_dm's JTAG pads through an FT232H (wiring in util/openocd/ft232h.cfg).
     # The label names this repository: Pavona's tests expand it in their own packages.
-    openocd_adapter_config = "@@//hw/top_wren/util/openocd:ft232h.cfg",
+    openocd_adapter_config = "@@//hw/wren/util/openocd:ft232h.cfg",
     param = {
         "interface": "ftdi_genesys2",
         "exit_success": DEFAULT_TEST_SUCCESS_MSG,
@@ -231,8 +228,8 @@ fpga_nexysvideo(
     exec_env = "fpga_nexysvideo",
     libs = [
         "@pavona_pavona//sw/device/lib/arch:boot_stage_rom_ext",
-        "//hw/top_wren/sw/arch:fpga_nexysvideo",
-        "//hw/top_wren/sw/dt:fpga_nexysvideo",
+        "//hw/wren/sw/arch:fpga_nexysvideo",
+        "//hw/wren/sw/dt:fpga_nexysvideo",
     ],
     linker_script = "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_ld_silicon_creator_slot_a",
     test_cmd = "testing-not-supported",
@@ -247,16 +244,16 @@ fpga_nexysvideo(
         "--top=wren",
         "--interface={interface}",
         # The label names this repository: Pavona's tests expand it in their own packages.
-        "--conf=$(rootpath @@//hw/top_wren/sw:ftdi_nexysvideo.json5)",
+        "--conf=$(rootpath @@//hw/wren/sw:ftdi_nexysvideo.json5)",
     ],
     base = ":fpga_nexysvideo",
     base_bitstream = "//hw/top_wren/bitstream:nexysvideo_bitstream",
-    data = ["//hw/top_wren/sw:ftdi_nexysvideo.json5"],
+    data = ["//hw/wren/sw:ftdi_nexysvideo.json5"],
     exec_env = "fpga_nexysvideo_test_rom",
     mmi = "//hw/top_wren/bitstream:nexysvideo_mmi",
     # rv_dm's JTAG pads through an FT232H (wiring in util/openocd/ft232h.cfg).
     # The label names this repository: Pavona's tests expand it in their own packages.
-    openocd_adapter_config = "@@//hw/top_wren/util/openocd:ft232h.cfg",
+    openocd_adapter_config = "@@//hw/wren/util/openocd:ft232h.cfg",
     param = {
         "interface": "ftdi_nexysvideo",
         "exit_success": DEFAULT_TEST_SUCCESS_MSG,

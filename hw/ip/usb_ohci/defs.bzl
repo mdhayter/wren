@@ -5,5 +5,5 @@ load("@pavona_pavona//rules/pavona:hw.bzl", "pavona_ip")
 
 USB_OHCI = pavona_ip(
     name = "usb_ohci",
-    hjson = "@@//hw/top_wren/ip/usb_ohci/data:usb_ohci.hjson",
+    hjson = "@@//hw/ip/usb_ohci/data:usb_ohci.hjson",
 )

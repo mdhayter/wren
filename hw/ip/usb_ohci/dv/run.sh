@@ -5,13 +5,13 @@
 #
 # Build and run the usb_ohci unit test with Verilator (--binary --timing), once per netlist
 # usb_ohci picks from (NumPorts:PhyClkMhz): 1:60, 2:60, 1:48 and 2:48, or the CONFIGS given.
-#   [CONFIGS="1:60 1:48"] hw/top_wren/ip/usb_ohci/dv/run.sh [build-dir]
+#   [CONFIGS="1:60 1:48"] hw/ip/usb_ohci/dv/run.sh [build-dir]
 # Needs the Pavona checkout next to this repository (../pavona), its Python venv, and the
 # Verilator that Pavona's Bazel build makes (any Verilator simulation, once).
 # Copied (and modified) from hw/vendor/usb_ulpi_fs_serial/dv/run.sh.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-repo=$(cd "$here/../../../../.." && pwd)
+repo=$(cd "$here/../../../.." && pwd)
 pavona=$(cd "$repo/../pavona" && pwd)
 build=${1:-$repo/build/usb-ohci-tb}
 # PAVONA_OUTPUT_BASE skips asking Bazel (which waits while another Bazel command runs).
