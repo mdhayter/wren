@@ -659,17 +659,19 @@ ${usbdev_pmod(cfg)}\
 % if cfg.vadj_mv is not None:
   // The reset also waits for VADJ (below).
 % endif
-  logic clk_main, clk_usb_48mhz, clk_aon, ${"rst_clkgen_n, rst_n, mmcm_locked" if cfg.vadj_mv else "rst_n"};
+  logic clk_main, clk_io, clk_usb_48mhz, clk_aon, ${"rst_clkgen_n, rst_n, mmcm_locked" if cfg.vadj_mv else "rst_n"};
   clkgen_xil7series # (
     .AddClkBuf(0),
     .ClkInPeriodNs(${"%.3f" % (1000 / board["clk_in_mhz"])}),
     .ClkFbMult(${"%.1f" % board["clk_fb_mult"]}),
-    .MainDivide(${"%.1f" % main_divide})
+    .MainDivide(${"%.1f" % main_divide}),
+    .IoDivide(${board["io_divide"]})
   ) clkgen (
     .clk_i(${"clk_200m" if board["clk_in_diff"] else "IO_CLK"}),
     .rst_ni(manual_in_por_n),
     .srst_ni(manual_in_io_ftdi_rst_n),
     .clk_main_o(clk_main),
+    .clk_io_o(clk_io),
     .clk_48MHz_o(clk_usb_48mhz),
     .clk_aon_o(clk_aon),
     .rst_no(${"rst_clkgen_n" if cfg.vadj_mv else "rst_n"}),
@@ -688,7 +690,7 @@ ${vadj(cfg)}\
   assign clks_osc_byp = '{
     usb: clk_usb_48mhz,
     sys: clk_main,
-    io:  clk_main,
+    io:  clk_io,
     aon: clk_aon
   };
 

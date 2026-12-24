@@ -11,12 +11,16 @@ module clkgen_xil7series # (
   parameter real ClkInPeriodNs = 5.0,
   parameter real ClkFbMult     = 6.0,
   // The main clock's divider from the VCO: 24.0 for 50 MHz, 48.0 for 25 MHz.
-  parameter real MainDivide    = 24.0
+  parameter real MainDivide    = 24.0,
+  // The IO clock's divider from the VCO. It has an output of its own, so that the
+  // peripherals' clocks don't follow the main clock.
+  parameter int  IoDivide      = 24
 ) (
   input  clk_i,
   input  rst_ni,
   input  srst_ni,
   output clk_main_o,
+  output clk_io_o,
   output clk_48MHz_o,
   output clk_aon_o,
   output rst_no,
@@ -29,6 +33,8 @@ module clkgen_xil7series # (
   logic io_rst_buf_n;
   logic clk_main_buf;
   logic clk_main_unbuf;
+  logic clk_io_buf;
+  logic clk_io_unbuf;
   logic clk_fb_buf;
   logic clk_fb_unbuf;
   logic clk_48_buf;
@@ -50,6 +56,9 @@ module clkgen_xil7series # (
     .CLKOUT1_DIVIDE       (25),
     .CLKOUT1_PHASE        (0.000),
     .CLKOUT1_DUTY_CYCLE   (0.500),
+    .CLKOUT2_DIVIDE       (IoDivide),  // f_io = 1200 MHz / IoDivide
+    .CLKOUT2_PHASE        (0.000),
+    .CLKOUT2_DUTY_CYCLE   (0.500),
     // With CLKOUT4_CASCADE, CLKOUT6's divider is an input to CLKOUT4's
     // divider. The effective ratio is a multiplication of the two.
     .CLKOUT4_DIVIDE       (40),
@@ -64,7 +73,7 @@ module clkgen_xil7series # (
     .CLKOUT0B            (),
     .CLKOUT1             (clk_48_unbuf),
     .CLKOUT1B            (),
-    .CLKOUT2             (),
+    .CLKOUT2             (clk_io_unbuf),
     .CLKOUT2B            (),
     .CLKOUT3             (),
     .CLKOUT3B            (),
@@ -115,6 +124,11 @@ module clkgen_xil7series # (
       .O (clk_main_buf)
     );
 
+    BUFG clk_io_bufg (
+      .I (clk_io_unbuf),
+      .O (clk_io_buf)
+    );
+
     BUFG clk_48_bufg (
       .I (clk_48_unbuf),
       .O (clk_48_buf)
@@ -122,12 +136,14 @@ module clkgen_xil7series # (
   end else begin : gen_no_clk_bufs
     // BUFGs added by downstream modules, no need to add here
     assign clk_main_buf = clk_main_unbuf;
+    assign clk_io_buf = clk_io_unbuf;
     assign clk_48_buf = clk_48_unbuf;
   end
 
   // outputs
   // clock
   assign clk_main_o = clk_main_buf;
+  assign clk_io_o = clk_io_buf;
   assign clk_48MHz_o = clk_48_buf;
   assign clk_aon_o = clk_aon_buf;
 

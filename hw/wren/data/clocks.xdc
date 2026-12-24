@@ -9,15 +9,16 @@
 
 ## Name the MMCM outputs and the AST's IO clock, as Egret's clocks.xdc does:
 ## Wren's chip level, AST and clkgen are built the same way. Without clk_io,
-## Vivado times the AST's IO clock synchronizers as the main clock, with the
+## Vivado times the AST's IO clock synchronizers as the MMCM's output, with the
 ## skew of the AST's clock buffer between them.
 create_generated_clock -name clk_main [get_pin clkgen/pll/CLKOUT0]
 create_generated_clock -name clk_usb_48 [get_pin clkgen/pll/CLKOUT1]
+create_generated_clock -name clk_io_pll [get_pin clkgen/pll/CLKOUT2]
 create_generated_clock -name clk_aon [get_pin clkgen/pll/CLKOUT4]
 set clk_io_pin [get_pin u_ast/u_ast_clks_byp/u_no_scan_clk_src_io_d1ord2/u_clk_div_buf/gen_fpga_buf.gen_bufg.bufg_i/O]
 create_generated_clock -name clk_io -divide_by 1 -add \
-    -master_clock [get_clocks clk_main] \
-    -source [get_pins clkgen/pll/CLKOUT0] \
+    -master_clock [get_clocks clk_io_pll] \
+    -source [get_pins clkgen/pll/CLKOUT2] \
     ${clk_io_pin}
 
 ## Clock Domain Crossings
@@ -115,7 +116,7 @@ set_input_delay  -add_delay -clock_fall -clock jtag_tck -min  0.0 [get_ports {IO
 set_input_delay  -add_delay -clock_fall -clock jtag_tck -max 15.0 [get_ports {IOR0 IOR2}]
 
 ## Set asynchronous clock groups
-set_clock_groups -group clk_main -group clk_usb_48 -group clk_aon -group clk_io -group clk_io_div2 -group clk_io_div4 -group [get_clocks -include_generated_clocks jtag_tck] -group {clk_spi clk_spi_in clk_spi_out} -group sys_clk_pin -asynchronous
+set_clock_groups -group clk_main -group clk_usb_48 -group clk_aon -group {clk_io clk_io_pll} -group clk_io_div2 -group clk_io_div4 -group [get_clocks -include_generated_clocks jtag_tck] -group {clk_spi clk_spi_in clk_spi_out} -group sys_clk_pin -asynchronous
 
 ## The usb calibration handling inside ast is assumed to be async to the outside world
 ## even though its interface is also a usb clock.

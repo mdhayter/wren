@@ -9,12 +9,11 @@
 
 #include "hw/top/dt/api.h"  // Generated
 
-// WREN_MAIN_HZ: see `hw/wren/sw/arch/device_fpga.c`. IO runs from the main
-// clock.
+// WREN_MAIN_HZ and WREN_IO_HZ: see `hw/wren/sw/arch/device_fpga.c`.
 static const uint32_t clock_freqs[kDtClockCount] = {
-    [kDtClockMain] = WREN_MAIN_HZ,       [kDtClockIo] = WREN_MAIN_HZ,
-    [kDtClockUsb] = 48 * 1000 * 1000,    [kDtClockAon] = 250 * 1000,
-    [kDtClockIoDiv2] = WREN_MAIN_HZ / 2, [kDtClockIoDiv4] = WREN_MAIN_HZ / 4,
+    [kDtClockMain] = WREN_MAIN_HZ,     [kDtClockIo] = WREN_IO_HZ,
+    [kDtClockUsb] = 48 * 1000 * 1000,  [kDtClockAon] = 250 * 1000,
+    [kDtClockIoDiv2] = WREN_IO_HZ / 2, [kDtClockIoDiv4] = WREN_IO_HZ / 4,
 };
 
 uint32_t dt_clock_frequency(dt_clock_t clk) {

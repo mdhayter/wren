@@ -16,10 +16,11 @@
  *
  * The build defines, from the board table in `util/wren_boards.py`:
  * - WREN_DEVICE_TYPE: the board;
- * - WREN_MAIN_HZ: the main clock, which the chip template makes from the same
- *   table (`hw/wren/rtl/clkgen_xil7series.sv`: a 1200 MHz VCO and a divider).
- * IO runs from the main clock, and the peripheral clock is IO / 4. USB is the
- * VCO divided by 25, and AON by 40 * 120.
+ * - WREN_MAIN_HZ, WREN_IO_HZ: the main and IO clocks, which the chip template
+ *   makes from the same table (`hw/wren/rtl/clkgen_xil7series.sv`: a 1200 MHz
+ *   VCO and a divider for each).
+ * The peripheral clock is IO / 4. USB is the VCO divided by 25, and AON by
+ * 40 * 120.
  */
 
 const device_type_t kDeviceType = WREN_DEVICE_TYPE;
@@ -30,9 +31,9 @@ const uint64_t kClockFreqCpuHz = WREN_MAIN_HZ;
 
 uint64_t to_cpu_cycles(uint64_t usec) { return usec * kClockFreqCpuMhz; }
 
-const uint64_t kClockFreqPeripheralHz = WREN_MAIN_HZ / 4;
+const uint64_t kClockFreqPeripheralHz = WREN_IO_HZ / 4;
 
-const uint64_t kClockFreqHiSpeedPeripheralHz = WREN_MAIN_HZ;  // IO
+const uint64_t kClockFreqHiSpeedPeripheralHz = WREN_IO_HZ;  // IO
 
 const uint64_t kClockFreqUsbHz = 48 * 1000 * 1000;  // 48MHz
 

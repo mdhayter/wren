@@ -16,6 +16,7 @@ package(default_visibility = ["//visibility:public"])
 _CLOCKS_${name.upper()} = [
     "WREN_DEVICE_TYPE=${info["device_type"]}",
     "WREN_MAIN_HZ=${boards.main_hz(name, core)}",
+    "WREN_IO_HZ=${boards.io_hz(name)}",
 ]
 
 cc_library(

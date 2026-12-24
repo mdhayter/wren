@@ -25,6 +25,7 @@ VCO_MHZ = 1200
 #   clk_fb_mult  clkgen's MMCM multiplier, for VCO_MHZ
 #   main_divide  clkgen's main clock divider from VCO_MHZ, by core (24: 50 MHz, 48: 25 MHz). The
 #                Artix-7 of the Nexys Video doesn't meet timing at 50 MHz
+#   io_divide    the same for the IO clock, which the peripherals' clocks are made from
 #   vadj_mv      the board has a VADJ rail that the design sets (VADJ_EN and
 #                SET_VADJ, as on Digilent boards), and its voltage in mV; None:
 #                no such rail, or left at the board's default
@@ -50,6 +51,7 @@ BOARDS = {
             "rv_core_ibex": 24,
             "rv_core_kudu": 24
         },
+        "io_divide": 24,
         "vadj_mv": None,
         "tusb1210": True,
         "usbdev": ["pmod"],
@@ -66,6 +68,7 @@ BOARDS = {
             "rv_core_ibex": 48,
             "rv_core_kudu": 48
         },
+        "io_divide": 48,
         "vadj_mv": 3300,
         "tusb1210": False,
         "usbdev": ["pmod"],
@@ -77,3 +80,8 @@ BOARDS = {
 def main_hz(board: str, core: str) -> int:
     """The main clock of a board's build with a core, in Hz (rounded to a whole number)."""
     return round(VCO_MHZ * 1000 * 1000 / BOARDS[board]["main_divide"][core])
+
+
+def io_hz(board: str) -> int:
+    """The IO clock of a board, in Hz (rounded to a whole number)."""
+    return round(VCO_MHZ * 1000 * 1000 / BOARDS[board]["io_divide"])
