@@ -357,7 +357,7 @@
       clock_group: "peri",
       reset_connections: {rst_ni: "usb", rst_aon_ni: "sys_aon"},
       base_addr: {
-        hart: "0x40320000",
+        hart: "0x41310000",
       },
       outgoing_alert: "wren",
     },
@@ -946,16 +946,16 @@
   // Assume xbar.hjson is located in the same directory of top.hjson
   xbar: [
     { name: "main",
-      clock_srcs: {clk_main_i: "main", clk_fixed_i: "io_div4"},
+      clock_srcs: {clk_main_i: "main", clk_fixed_i: "io_div4", clk_usb_i: "usb"},
       clock_group: "infra",
       reset: "sys",
-      reset_connections: {rst_main_ni: "sys", rst_fixed_ni: "sys_io_div4"}
+      reset_connections: {rst_main_ni: "sys", rst_fixed_ni: "sys_io_div4", rst_usb_ni: "usb"}
     },
     { name: "peri",
-      clock_srcs: {clk_peri_i: "io_div4", clk_spi_host0_i: "io", clk_spi_host1_i: "io_div2", clk_usb_i: "usb"},
+      clock_srcs: {clk_peri_i: "io_div4", clk_spi_host0_i: "io", clk_spi_host1_i: "io_div2"},
       clock_group: "infra",
       reset: "sys_io_div4",
-      reset_connections: {rst_peri_ni: "sys_io_div4", rst_spi_host0_ni: "spi_host0", rst_spi_host1_ni: "lc_io_div2", rst_usb_ni: "usb"},
+      reset_connections: {rst_peri_ni: "sys_io_div4", rst_spi_host0_ni: "spi_host0", rst_spi_host1_ni: "lc_io_div2"},
     }
   ],
 

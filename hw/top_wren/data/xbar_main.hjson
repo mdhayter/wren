@@ -6,9 +6,9 @@
 { name: "main",
   type: "xbar",
   clock_primary: "clk_main_i", // Main clock, used in sockets
-  other_clock_list: [ "clk_fixed_i" ] // Secondary clocks used by specific nodes
+  other_clock_list: [ "clk_fixed_i", "clk_usb_i" ] // Secondary clocks used by specific nodes
   reset_primary: "rst_main_ni", // Main reset, used in sockets
-  other_reset_list: [ "rst_fixed_ni" ] // Secondary clocks used by specific nodes
+  other_reset_list: [ "rst_fixed_ni", "rst_usb_ni" ] // Secondary clocks used by specific nodes
 
   nodes: [
     { name:  "rv_core_ibex.corei",
@@ -120,6 +120,12 @@
       reset:     "rst_main_ni",
       pipeline: false
     },
+    { name:      "usbdev",
+      type:      "device",
+      clock:     "clk_usb_i",
+      reset:     "rst_usb_ni",
+      pipeline:  false
+    },
     { name:      "usb_ohci",
       type:      "device",
       clock:     "clk_main_i",
@@ -133,13 +139,13 @@
       "rom_ctrl.rom", "rom_ctrl.regs", "rv_dm.mem", "rv_dm.regs",
       "sram_ctrl_main.ram", "flash_ctrl.mem", "peri", "flash_ctrl.core", "flash_macro_wrapper",
       "rv_plic", "sram_ctrl_main.regs",
-      "rv_core_ibex.cfg", "usb_ohci"
+      "rv_core_ibex.cfg", "usb_ohci", "usbdev"
     ],
     rv_dm.sba: [
       "rom_ctrl.rom", "rom_ctrl.regs", "rv_dm.mem", "rv_dm.regs",
       "sram_ctrl_main.ram", "flash_ctrl.mem", "peri", "flash_ctrl.core", "flash_macro_wrapper",
       "rv_plic", "sram_ctrl_main.regs",
-      "rv_core_ibex.cfg", "usb_ohci"
+      "rv_core_ibex.cfg", "usb_ohci", "usbdev"
     ],
     // The USB host's DMA: the main SRAM only (not flash, ROM or registers), where software puts
     // the controller's descriptors and buffers.

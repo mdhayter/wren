@@ -5,9 +5,9 @@
 { name: "peri",
   type: "xbar",
   clock_primary: "clk_peri_i", // Main clock, used in sockets
-  other_clock_list: [ "clk_spi_host0_i", "clk_spi_host1_i", "clk_usb_i" ] // Secondary clocks used by specific nodes
+  other_clock_list: [ "clk_spi_host0_i", "clk_spi_host1_i" ] // Secondary clocks used by specific nodes
   reset_primary: "rst_peri_ni", // Main reset, used in sockets
-  other_reset_list: [ "rst_spi_host0_ni", "rst_spi_host1_ni", "rst_usb_ni" ] // Secondary resets used by specific nodes
+  other_reset_list: [ "rst_spi_host0_ni", "rst_spi_host1_ni" ] // Secondary resets used by specific nodes
 
   nodes: [
     { name:  "main",
@@ -73,12 +73,6 @@
       reset:     "rst_peri_ni",
       pipeline:  false
     },
-    { name:      "usbdev",
-      type:      "device",
-      clock:     "clk_usb_i",
-      reset:     "rst_usb_ni",
-      pipeline:  false
-    },
     { name:      "pwrmgr_aon",
       type:      "device",
       clock:     "clk_peri_i",
@@ -119,7 +113,7 @@
   connections: {
     main:  [
       "uart0", "uart1", "i2c0",
-      "gpio", "spi_device", "spi_host0", "spi_host1", "rv_timer", "usbdev",
+      "gpio", "spi_device", "spi_host0", "spi_host1", "rv_timer",
       "pwrmgr_aon", "rstmgr_aon", "clkmgr_aon", "pwm_aon", "pinmux_aon",
       "aon_timer_aon", "ast"
     ],
