@@ -16,7 +16,7 @@ This repository's labels are:
   sw/device/lib/dif:usb_ohci beside Pavona's sw/device/lib/dif:pinmux): the package's BUILD file
   here defines the target's name.
 The generators look for the blocks in hw/ip here inside the top (a link to the block's data is
-enough for them), so "//hw/top_<name>/ip/<ip>..." becomes "//hw/ip/<ip>..." for those.
+enough for them), so "//hw/top_<name>/ip/<ip>:..." becomes "//hw/ip/<ip>:..." for those.
 "//visibility:..." and select()'s "//conditions:default" stay as they are. Idempotent; symlinks
 (files shared with the Pavona checkout) are left alone.
 """
@@ -58,7 +58,7 @@ def shared_ip(text: str) -> str:
     """Point labels of a block in hw/ip here, written as the top's own, at the block."""
     def sub(m):
         return f"//hw/ip/{m.group(1)}" if (REPO / "hw/ip" / m.group(1)).is_dir() else m.group(0)
-    return re.sub(r"//hw/top_\w+/ip/(\w+)", sub, text)
+    return re.sub(r"//hw/top_\w+/ip/(\w+)(?=:)", sub, text)
 
 
 def fix_build(text: str) -> str:

@@ -9,9 +9,21 @@ bazel-*
 /hw/ip/*/rtl/*_reg_pkg.sv
 /hw/ip/*/rtl/*_reg_top.sv
 /hw/top_*/**/autogen/**
-# Hand-written, inside a generated directory.
-!/hw/top_*/sw/autogen/chip/
-!/hw/top_*/sw/autogen/chip/BUILD
+# Rendered by util/render-top.py from hw/wren/top.
+/hw/top_*/**/BUILD
+/hw/top_*/**/defs.bzl
+/hw/top_*/*.core
+!/hw/top_*/ibex_pmp_reset_pkg.core
+/hw/top_*/data/top_*.hjson
+!/hw/top_*/data/top_*_seed.*.hjson
+/hw/top_*/data/xbar_*.hjson
+/hw/top_*/dv/verilator/chip_sim*
+/hw/top_*/ip/ast/*.core
+/hw/top_*/lint/top_*.vbl
+/hw/top_*/lint/top_*.vlt
+/hw/top_*/lint/top_*.waiver
+
+__pycache__/
 
 # Local build output of scripts such as hw/vendor/usb_ulpi_fs_serial/dv/run.sh
 /build/

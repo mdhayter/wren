@@ -4,6 +4,7 @@
 
 # Tests of Wren's own blocks, which Pavona's tests don't cover.
 
+load("@pavona_pavona//hw/top:defs.bzl", "pavona_test_envs")
 load("@pavona_pavona//rules/pavona:defs.bzl", "fpga_params", "pavona_test")
 
 package(default_visibility = ["//visibility:public"])
@@ -13,10 +14,10 @@ package(default_visibility = ["//visibility:public"])
 pavona_test(
     name = "usb_ohci_smoketest",
     srcs = ["usb_ohci_smoketest.c"],
-    exec_env = {
-        "//hw/top_wren:fpga_genesys2_test_rom": None,
-        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
-    },
+    exec_env = pavona_test_envs(
+        ["fpga_test_rom"],
+        required_ips = ["usb_ohci"],
+    ),
     deps = [
         "//hw/ip/usb_ohci/data:ohci_c_regs",
         "//sw/device/lib/dif:usb_ohci",
@@ -35,11 +36,10 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_csr_test",
     srcs = ["usb_ohci_csr_test.c"],
-    exec_env = {
-        "//hw/top_wren:fpga_genesys2_test_rom": None,
-        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
-        "//hw/top_wren:sim_verilator": None,
-    },
+    exec_env = pavona_test_envs(
+        ["fpga_test_rom", "sim_verilator"],
+        required_ips = ["usb_ohci"],
+    ),
     deps = [
         "//hw/ip/usb_ohci/data:ohci_c_regs",
         "//sw/device/lib/dif:usb_ohci",
@@ -58,10 +58,10 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_tinyusb_enum_test",
     srcs = ["usb_ohci_tinyusb_enum_test.c"],
-    exec_env = {
-        "//hw/top_wren:fpga_genesys2_test_rom": None,
-        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
-    },
+    exec_env = pavona_test_envs(
+        ["fpga_test_rom"],
+        required_ips = ["usb_ohci"],
+    ),
     deps = [
         "//sw/device/lib/tinyusb",
         "@pavona_pavona//sw/device/lib/runtime:ibex",
@@ -77,9 +77,10 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_tinyusb_two_port_test",
     srcs = ["usb_ohci_tinyusb_two_port_test.c"],
-    exec_env = {
-        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
-    },
+    exec_env = pavona_test_envs(
+        ["fpga_nexysvideo_test_rom"],
+        required_ips = ["usb_ohci"],
+    ),
     deps = [
         "//sw/device/lib/dif:usb_ohci",
         "//sw/device/lib/tinyusb:tinyusb_hub",
@@ -96,10 +97,10 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_tinyusb_hub_test",
     srcs = ["usb_ohci_tinyusb_hub_test.c"],
-    exec_env = {
-        "//hw/top_wren:fpga_genesys2_test_rom": None,
-        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
-    },
+    exec_env = pavona_test_envs(
+        ["fpga_test_rom"],
+        required_ips = ["usb_ohci"],
+    ),
     deps = [
         "//sw/device/lib/tinyusb:tinyusb_hub",
         "@pavona_pavona//sw/device/lib/runtime:ibex",
@@ -115,10 +116,10 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_tinyusb_msc_test",
     srcs = ["usb_ohci_tinyusb_msc_test.c"],
-    exec_env = {
-        "//hw/top_wren:fpga_genesys2_test_rom": None,
-        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
-    },
+    exec_env = pavona_test_envs(
+        ["fpga_test_rom"],
+        required_ips = ["usb_ohci"],
+    ),
     deps = [
         "//sw/device/lib/tinyusb:tinyusb_hub_msc",
         "@pavona_pavona//sw/device/lib/runtime:ibex",
@@ -133,10 +134,10 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_tinyusb_hid_test",
     srcs = ["usb_ohci_tinyusb_hid_test.c"],
-    exec_env = {
-        "//hw/top_wren:fpga_genesys2_test_rom": None,
-        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
-    },
+    exec_env = pavona_test_envs(
+        ["fpga_test_rom"],
+        required_ips = ["usb_ohci"],
+    ),
     deps = [
         "//sw/device/lib/tinyusb:tinyusb_hub_hid",
         "@pavona_pavona//sw/device/lib/runtime:ibex",
@@ -152,10 +153,10 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_tinyusb_keyboard_echo_test",
     srcs = ["usb_ohci_tinyusb_keyboard_echo_test.c"],
-    exec_env = {
-        "//hw/top_wren:fpga_genesys2_test_rom": None,
-        "//hw/top_wren:fpga_nexysvideo_test_rom": None,
-    },
+    exec_env = pavona_test_envs(
+        ["fpga_test_rom"],
+        required_ips = ["usb_ohci"],
+    ),
     fpga = fpga_params(
         tags = ["manual"],
         timeout = "long",

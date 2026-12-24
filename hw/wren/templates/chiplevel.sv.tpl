@@ -5,66 +5,31 @@
 ${gencmd}
 ## Copied (and modified) from hw/top_egret/templates/chiplevel.sv.tpl, which
 ## top_scafi_deprecated shares. Wren has its own, since the chip level is
-## specific to the board: each target names a board in `boards` below
+## specific to the board: each target names a board in util/wren_boards.py
 ## (Digilent Genesys 2: genesys2; Digilent Nexys Video: nexysvideo). The longer
 ## text that depends on the board (USB, VADJ) is in sections of its own at the end
 ## of this file, called from the module.
 <%
 import re
 import topgen.lib as lib
+import wren_boards
 from copy import deepcopy
 from types import SimpleNamespace
 
-# What the chip level needs to know about each board, by target name:
-#   clk_in_diff  the board clock is a differential pair (IO_CLK_P/IO_CLK_N)
-#   clk_in_mhz   its frequency
-#   clk_fb_mult  clkgen's MMCM multiplier, for the 1200 MHz VCO its dividers assume
-#   main_divide  clkgen's main clock divider from that VCO (24: 50 MHz, 48: 25 MHz)
-#   vadj_mv      the board has a VADJ rail that the design sets (VADJ_EN and
-#                SET_VADJ, as on Digilent boards), and its voltage in mV; None:
-#                no such rail, or left at the board's default
-#   tusb1210     the board has a TI TUSB1210 ULPI PHY for the FPGA (used through
-#                usb_ulpi_fs_serial), for one of the USB roles below
-#   usbdev       usbdev's PHYs, one of:
-#                ["pmod"]              D+, D- and the pull-up on the FPGA's own
-#                                      pins (any of the USB device Pmods: the
-#                                      connector is a matter for the XDC)
-#                ["pmod", "tusb1210"]  both, chosen at reset by USB_PHY_SEL
-#   usb_host     what each of usb_ohci's root-hub ports is on, from port 0:
-#                "tusb1210" (port 0 only), "pmod" (a USB-A Pmod on the FPGA's own
-#                pins, USB_HOST_DP/USB_HOST_DN) or None (tied off)
-boards = {
-  "genesys2": {
-    "clk_in_diff": True,
-    "clk_in_mhz": 200,
-    "clk_fb_mult": 6,
-    "main_divide": 24,
-    "vadj_mv": None,
-    "tusb1210": True,
-    "usbdev": ["pmod"],
-    "usb_host": ["tusb1210", None],
-  },
-  "nexysvideo": {
-    "clk_in_diff": False,
-    "clk_in_mhz": 100,
-    "clk_fb_mult": 12,
-    "main_divide": 48,
-    "vadj_mv": 3300,
-    "tusb1210": False,
-    "usbdev": ["pmod"],
-    "usb_host": ["pmod", "pmod"],
-  },
-}
-assert target["name"] in boards, f"Wren's chip template has no board for target {target['name']}"
-board = boards[target["name"]]
-assert board["clk_in_mhz"] * board["clk_fb_mult"] == 1200
+# The boards are in util/wren_boards.py, which regen.sh puts on the Python path.
+assert target["name"] in wren_boards.BOARDS, f"no board for target {target['name']} in wren_boards"
+board = wren_boards.BOARDS[target["name"]]
+assert board["clk_in_mhz"] * board["clk_fb_mult"] == wren_boards.VCO_MHZ
+
+rv_core = lib.find_rv_core(top["module"])["name"]
+main_divide = board["main_divide"][rv_core]
 
 # The configuration, as the sections at the end of this file (<%def>) take it:
 # they can't see this block's variables.
 cfg = SimpleNamespace()
 
 # The main clock, and the TUSB1210 bridge's counts on it (RESETB 1.6 us, watchdog 2 ms).
-cfg.main_mhz = 1200 / board["main_divide"]
+cfg.main_mhz = wren_boards.VCO_MHZ / main_divide
 cfg.bridge_reset_cycles = round(1.6 * cfg.main_mhz)
 cfg.bridge_timeout_cycles = round(2000 * cfg.main_mhz)
 
@@ -699,7 +664,7 @@ ${usbdev_pmod(cfg)}\
     .AddClkBuf(0),
     .ClkInPeriodNs(${"%.3f" % (1000 / board["clk_in_mhz"])}),
     .ClkFbMult(${"%.1f" % board["clk_fb_mult"]}),
-    .MainDivide(${"%.1f" % board["main_divide"]})
+    .MainDivide(${"%.1f" % main_divide})
   ) clkgen (
     .clk_i(${"clk_200m" if board["clk_in_diff"] else "IO_CLK"}),
     .rst_ni(manual_in_por_n),
@@ -859,8 +824,10 @@ ${vadj(cfg)}\
 
   top_${top["name"]} #(
     .RomCtrlBootRomInitFile(BootRomInitFile),
+% if rv_core == "rv_core_ibex":
     .RvCoreIbexRegFile(ibex_pkg::RegFileFPGA),
-    .RvCoreIbexPipeLine(1),
+% endif
+    .${lib.Name.from_snake_case(rv_core).as_camel_case()}PipeLine(1),
     .SramCtrlMainInstrExec(1),
     .UsbOhciPhyClkMhz(${ohci_phy_mhz}),
     .PinmuxAonTargetCfg(PinmuxTargetCfg)
