@@ -24,7 +24,7 @@ fi
 cd "$PRJ"
 # IPs with their own RTL here, in hw/ip: their register files, from their descriptions (as
 # hw/Makefile's regs target does for Pavona's hw/ip).
-for ip in usb_ohci; do
+for ip in rv_core_kudu usb_ohci; do
   util/regtool.py -r -t "$WREN/hw/ip/$ip/rtl" "$WREN/hw/ip/$ip/data/$ip.hjson"
 done
 

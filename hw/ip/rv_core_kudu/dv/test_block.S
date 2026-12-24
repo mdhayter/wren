@@ -1,0 +1,246 @@
+// Copyright Mark Hayter.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Self-checking test of rv_core_kudu, in rv_core_kudu_tb (memory map there). Exit code 0 = pass,
+// otherwise the failing check.
+  .equ BENCH, 0x83800200         // +0x10 exit code, +0x20 levels, +0x30.. alert counts
+  .equ CFG,   0x411f0000         // the block's registers
+  .equ SLOW,  0xa0000000
+  .section .text
+  .global _start
+  .option norvc
+  j trap                         // 0x80000000: direct-mode trap entry
+  .org 0x80
+  .type _start, @function
+_start:
+  la   t0, trap
+  csrw mtvec, t0
+  li   s8, BENCH
+  li   s9, CFG
+  li   s11, 0                    // interrupts taken
+  li   s6, 0                     // expected exception, 0: none
+  li   sp, 0x80020000
+
+  // 1: hart_id and FPGA_INFO
+  li   a7, 1
+  csrr t0, mhartid
+  li   t1, 5
+  bne  t0, t1, fail
+  lw   t0, 0x14(s9)
+  li   t1, 0xcafe1234
+  bne  t0, t1, fail
+
+  // 2: each interrupt, 20 times: one vector, the right cause
+  li   a7, 2
+  li   t0, 0x888                 // MEIE, MTIE, MSIE
+  csrw mie, t0
+  csrsi mstatus, 8
+  li   s0, 20
+2:li   t0, 1
+  li   s7, 0x80000003
+  jal  one_irq
+  li   t0, 2
+  li   s7, 0x80000007
+  jal  one_irq
+  li   t0, 4
+  li   s7, 0x8000000b
+  jal  one_irq
+  addi s0, s0, -1
+  bnez s0, 2b
+  li   t0, 60
+  bne  s11, t0, fail
+
+  // 3: WFI wakes for an enabled interrupt, also with interrupts off in mstatus
+  li   a7, 3
+  csrci mstatus, 8
+  li   t0, 2
+  sw   t0, 0x20(s8)
+  wfi
+  sw   zero, 0x20(s8)
+  lw   t0, 0x20(s8)
+  li   t0, 60
+  bne  s11, t0, fail             // no trap
+
+  // 4: bus errors: load, store, fetch from an address with no device; the simulation window
+  li   a7, 4
+  li   s5, 0x90000000
+  li   s6, 5
+  la   s10, 4f
+  lw   t0, 0(s5)
+  j    fail
+4:li   s6, 7
+  la   s10, 5f
+  sw   t0, 0(s5)
+  lw   t0, 0(sp)
+  nop
+  nop
+  j    fail
+5:li   s6, 1
+  la   s10, 6f
+  jr   s5
+6:li   s6, 5
+  la   s10, 7f
+  lw   t0, 0x80(s9)
+  j    fail
+7:li   s6, 0
+
+  // 5: debug request: halts at DmHaltAddr; an exception there goes to DmExceptionAddr, which returns
+  //    with dret; 10 times
+  li   a7, 5
+  la   t0, dbg_code
+  la   t1, dbg_end
+  li   t2, 0x80030800
+8:lw   t3, 0(t0)
+  sw   t3, 0(t2)
+  addi t0, t0, 4
+  addi t2, t2, 4
+  bltu t0, t1, 8b
+  lw   t3, -4(t2)
+  li   s4, 0                     // debug entries
+  li   s2, 0                     // exceptions in debug mode
+  li   s0, 0
+9:li   t0, 8
+  sw   t0, 0x20(s8)
+  addi s0, s0, 1
+1:bne  s4, s0, 1b
+  li   t0, 10
+  bne  s0, t0, 9b
+  bne  s2, t0, fail
+
+  // 6: code in the slow memory, calling back into the fast one; responses must stay in order.
+  //    Cache on and off in turn.
+  li   a7, 6
+  la   t0, slow_code
+  la   t1, slow_end
+  li   t2, SLOW
+2:lw   t3, 0(t0)
+  sw   t3, 0(t2)
+  addi t0, t0, 4
+  addi t2, t2, 4
+  bltu t0, t1, 2b
+  lw   t3, -4(t2)
+  fence.i
+  li   s0, 0
+  li   s1, 100
+  li   a0, 0
+  la   a1, back
+3:andi t0, s0, 1
+  sw   t0, 0x10(s9)
+  lw   t1, 0x10(s9)
+  bne  t0, t1, fail
+  li   t0, SLOW
+  jalr ra, 0(t0)
+  addi s0, s0, 1
+  bne  s0, s1, 3b
+  li   t0, 1100
+  bne  a0, t0, fail
+
+  // 7: software alerts and ALERT_TEST; the fatal one last, since it is sent again and again
+  li   a7, 7
+  li   t0, 6                     // kMultiBitBool4True
+  sw   t0, 4(s9)
+  jal  settle
+  lw   t0, 0x34(s8)
+  li   t1, 1
+  bne  t0, t1, fail
+  lw   t0, 4(s9)                 // cleared itself
+  li   t1, 9
+  bne  t0, t1, fail
+  li   t0, 7
+  sw   t0, 0(s9)
+  jal  settle
+  li   t1, 1
+  lw   t0, 0x30(s8)
+  bne  t0, t1, fail
+  lw   t0, 0x38(s8)
+  bne  t0, t1, fail
+  lw   t0, 0x34(s8)
+  li   t1, 2
+  bne  t0, t1, fail
+  li   t0, 6
+  sw   t0, 8(s9)
+  jal  settle
+  li   t1, 1
+  lw   t0, 0x30(s8)
+  bleu t0, t1, fail
+  lw   t0, 0xc(s9)               // and no hardware error
+  bnez t0, fail
+
+  li   a7, 0
+fail:
+  sw   a7, 0x10(s8)
+1:j    1b
+  .size _start, .-_start
+
+  .type one_irq, @function
+one_irq:                         // t0: levels to raise, s7: the expected cause
+  addi s3, s11, 1
+  sw   t0, 0x20(s8)
+1:bne  s11, s3, 1b
+  ret
+  .size one_irq, .-one_irq
+
+  .type settle, @function
+settle:
+  li   t0, 100
+1:addi t0, t0, -1
+  bnez t0, 1b
+  ret
+  .size settle, .-settle
+
+  .type back, @function
+back:                            // a0 += 1
+  addi a0, a0, 1
+  ret
+  .size back, .-back
+
+  .type trap, @function
+trap:
+  csrr t5, mcause
+  bltz t5, 1f
+  beqz s6, 2f
+  bne  t5, s6, 2f                // an exception that test 4 expects
+  csrw mepc, s10
+  mret
+2:li   a7, 100                   // unexpected: exit code 100 + mcause
+  add  a7, a7, t5
+  j    fail
+1:bne  t5, s7, 2b
+  sw   zero, 0x20(s8)            // lower the level, wait until it is done
+  lw   t5, 0x20(s8)
+3:csrr t5, mip                   // the timer interrupt has a synchroniser
+  bnez t5, 3b
+  addi s11, s11, 1
+  mret
+  .size trap, .-trap
+
+  .balign 4
+  .type dbg_code, @function
+dbg_code:                        // runs at DmHaltAddr
+  j    dbg_main
+  nop
+  addi s2, s2, 1                 // DmExceptionAddr, 8 bytes on
+  csrr t0, dscratch0
+  dret
+dbg_main:
+  csrw dscratch0, t0
+  sw   zero, 0x20(s8)
+  lw   t0, 0x20(s8)
+  addi s4, s4, 1
+  ecall
+  .size dbg_code, .-dbg_code
+dbg_end:
+
+  .type slow_code, @function
+slow_code:                       // a0 += 11, ten of it here and one in the fast memory
+  mv   s2, ra
+  addi a0, a0, 1
+  addi a0, a0, 2
+  jalr ra, 0(a1)
+  addi a0, a0, 3
+  addi a0, a0, 4
+  mv   ra, s2
+  ret
+  .size slow_code, .-slow_code
+slow_end:

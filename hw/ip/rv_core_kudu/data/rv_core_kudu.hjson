@@ -1,0 +1,276 @@
+// Copyright lowRISC contributors (OpenTitan project).
+// Copyright Mark Hayter.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+//
+// RV_CORE_KUDU register description: Microsoft's CHERIoT-Kudu core as plain RV32, with kudu_icache,
+// on TL-UL.
+//
+// Copied (and modified) from Pavona's hw/ip_templates/rv_core_ibex/data/rv_core_ibex.hjson.tpl.
+{
+  name:               "rv_core_kudu",
+  human_name:         "RISC-V Core Kudu",
+  one_line_desc:      "Dual-issue RV32IMC core (CHERIoT-Kudu, CHERIoT off) with a 4 KiB instruction cache",
+  one_paragraph_desc: '''
+  CHERIoT-Kudu is Microsoft's open-source, in-order, dual-issue 32-bit RISC-V core. This block runs it
+  as plain RV32IMC with Zba, Zbb, Zbc and Zbs, adds an instruction cache (kudu_icache), and connects
+  its fetch and data ports to TL-UL. It has machine and user modes, debug support through the RISC-V
+  debug module, and direct-mode traps only. It has no PMP, no non-maskable interrupt and no sleep
+  output.
+  '''
+  // Top-only for now; take a number from Pavona's list when it goes upstream.
+  cip_id:             "47",
+  design_spec:        "../README.md",
+  version:            "0.1.0",
+
+  clocking: [{clock: "clk_i", reset: "rst_ni", primary: true}],
+  bus_interfaces: [
+    { protocol: "tlul", direction: "host",   name: "corei" }
+    { protocol: "tlul", direction: "host",   name: "cored" }
+    { protocol: "tlul", direction: "device", name: "cfg" }
+  ],
+  interrupt_list: [],
+  alert_list: [
+    { name: "fatal_sw_err",
+      desc: "Software triggered alert for fatal faults",
+    },
+    { name: "recov_sw_err",
+      desc: "Software triggered alert for recoverable faults",
+    },
+    { name: "fatal_hw_err",
+      desc: "A TL-UL integrity error: in a command to this block, or in a response to the core",
+    },
+  ],
+  countermeasures: [
+    { name: "BUS.INTEGRITY",
+      desc: '''
+        Bus integrity scheme. Checked are the commands to the device port, and the control bits of the
+        responses to both host ports; the data of those responses isn't.
+      '''
+    }
+  ]
+
+  inter_signal_list: [
+    { struct:  "logic",
+      type:    "uni",
+      name:    "hart_id",
+      act:     "rcv",
+      width:   "32",
+      desc:    "The value of mhartid",
+    },
+    { struct:  "logic",
+      type:    "uni",
+      name:    "boot_addr",
+      act:     "rcv",
+      width:   "32",
+      desc:    "The first fetch is at this address, its low 8 bits replaced by 0x80",
+    },
+    { struct:  "logic",
+      type:    "uni",
+      name:    "irq_software",
+      act:     "rcv",
+      desc:    "Machine software interrupt, synchronous to clk_i",
+    },
+    { struct:  "logic",
+      type:    "uni",
+      name:    "irq_timer",
+      act:     "rcv",
+      desc:    "Machine timer interrupt (synchronised inside)",
+    },
+    { struct:  "logic",
+      type:    "uni",
+      name:    "irq_external",
+      act:     "rcv",
+      desc:    "Machine external interrupt, synchronous to clk_i",
+    },
+    { struct:  "logic",
+      type:    "uni",
+      name:    "debug_req",
+      act:     "rcv",
+      desc:    "Halt request from the debug module",
+    },
+    { struct:  "lc_tx",
+      type:    "uni",
+      name:    "pwrmgr_cpu_en",
+      act:     "rcv",
+      package: "lc_ctrl_pkg",
+      desc:    "Fetch enable from pwrmgr: no fetch leaves the core before it is On",
+    },
+    { struct:  "cpu_pwrmgr",
+      type:    "uni",
+      name:    "pwrmgr",
+      act:     "req",
+      package: "rv_core_ibex_pkg",
+      desc:    "Core sleeping. Kudu does not tell, so this is always 0: no low-power entry",
+    },
+    { struct:  "cpu_crash_dump",
+      type:    "uni",
+      name:    "crash_dump",
+      act:     "req",
+      package: "rv_core_ibex_pkg",
+      desc:    "Crash information for rstmgr. Kudu gives none, so this is always 0",
+    },
+    { struct:  "logic",
+      type:    "uni",
+      name:    "fpga_info",
+      act:     "rcv",
+      width:   "32",
+      desc:    "Value of FPGA_INFO",
+    },
+  ],
+
+  param_list: [
+    { name:    "NumScratchWords",
+      type:    "int",
+      default: "8",
+      desc:    "Number of words in the simulation window",
+      local:   "true",
+    },
+    { name:    "DmBaseAddr",
+      type:    "int unsigned",
+      default: "65536",
+      desc:    "Base address of the debug module's memory, which is never cached",
+      local:   "false",
+      expose:  "true",
+    },
+    { name:    "DmAddrMask",
+      type:    "int unsigned",
+      default: "4095",
+      desc:    "Address mask of the debug module's memory",
+      local:   "false",
+      expose:  "true",
+    },
+    { name:    "DmHaltAddr",
+      type:    "int unsigned",
+      default: "67584",
+      desc:    "Address to jump to on a debug request",
+      local:   "false",
+      expose:  "true",
+    },
+    { name:    "DmExceptionAddr",
+      type:    "int unsigned",
+      default: "67592",
+      desc:    "Address to jump to on an exception in debug mode",
+      local:   "false",
+      expose:  "true",
+    },
+    { name:    "RetPredictBase",
+      type:    "int unsigned",
+      default: "0",
+      desc:    "Function returns are predicted only to addresses from here (4 KiB steps)",
+      local:   "false",
+      expose:  "true",
+    },
+    { name:    "RetPredictLimit",
+      type:    "int unsigned",
+      default: "4294963200",
+      desc:    "Function returns are predicted only to addresses below this one (4 KiB steps)",
+      local:   "false",
+      expose:  "true",
+    },
+    { name:    "PipeLine",
+      type:    "bit",
+      default: "1'b0",
+      desc:    "Add a pipeline stage to the fetch and data buses, for timing",
+      local:   "false",
+      expose:  "true",
+    },
+  ],
+
+  regwidth: "32",
+  registers: { cfg: [
+    { name: "SW_RECOV_ERR",
+      desc: "Software recoverable error",
+      swaccess: "rw",
+      hwaccess: "hrw",
+      fields: [
+        { bits: "3:0",
+          mubi: true,
+          name: "VAL",
+          resval: false,
+          desc: '''
+            Any value other than kMultiBitBool4False sends a recoverable alert. The field then returns to
+            kMultiBitBool4False.
+          '''
+        },
+      ],
+      // Clears itself when set.
+      tags: ["excl:CsrNonInitTests:CsrExclWriteCheck"],
+    },
+    { name: "SW_FATAL_ERR",
+      desc: "Software fatal error",
+      swaccess: "rw1s",
+      hwaccess: "hro",
+      fields: [
+        { bits: "3:0",
+          mubi: true,
+          name: "VAL",
+          resval: false,
+          desc: '''
+            Any value other than kMultiBitBool4False sends a fatal alert. Once set, it can't be cleared,
+            and the alert is sent until the next reset.
+          '''
+        },
+      ],
+      // Triggers fatal alerts.
+      tags: ["excl:CsrNonInitTests:CsrExclWrite"],
+    },
+    { name: "ERR_STATUS",
+      desc: "Hardware errors seen. The core stops fetching after any of them.",
+      swaccess: "rw1c",
+      hwaccess: "hwo",
+      fields: [
+        { bits: "0",
+          name: "REG_INTG_ERR",
+          desc: "Integrity error in an access to this block's registers",
+        },
+        { bits: "1",
+          name: "FATAL_INTG_ERR",
+          desc: "Integrity error in a response to the core's fetch or data port",
+        },
+      ]
+    },
+    { name: "ICACHE_CTRL",
+      desc: "Instruction cache control",
+      swaccess: "rw",
+      hwaccess: "hro",
+      fields: [
+        { bits: "0",
+          name: "ENABLE",
+          resval: "0",
+          desc: '''
+            1: use the instruction cache. 0: every fetch reads the bus. It can be changed at any time.
+            Lines stay in the cache while it is off, so after changing code with the cache off, execute
+            FENCE.I as usual.
+          '''
+        },
+      ]
+    },
+    { name: "FPGA_INFO",
+      desc: "FPGA build timestamp; 0 on anything but an FPGA",
+      swaccess: "ro",
+      hwaccess: "hwo",
+      hwext: "true",
+      fields: [
+        { bits: "31:0",
+          name: "VAL",
+          desc: "FPGA build timestamp information",
+        },
+      ]
+    },
+    { skipto: "0x80" },
+    { window: {
+        name: "DV_SIM_WINDOW",
+        items: "NumScratchWords",
+        validbits: "32",
+        byte-write: "true",
+        swaccess: "rw",
+        unusual: "true",
+        desc: '''
+          For simulation: the test bench connects here to see software's test status. Accesses return an
+          error otherwise.
+        '''
+      },
+    },
+  ]},
+}

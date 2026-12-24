@@ -1,0 +1,45 @@
+# rv_core_kudu
+
+Microsoft's CHERIoT-Kudu core as plain RV32IMC (CHERIoT off), with `kudu_icache`, on TL-UL.
+It takes the place of `rv_core_ibex` in a top; it is a block of its own, with its own registers.
+
+```sh
+dv/run.sh      # lint and unit tests; about 30 s
+```
+
+## Design
+- **Fetch:** Kudu's 64-bit port, then `kudu_icache`, then a 32-bit TL-UL host.
+  FENCE.I empties the cache.
+  The debug module's memory is never cached.
+- **Data:** a 32-bit TL-UL host, one access at a time.
+- **Start:** no fetch leaves the block until pwrmgr enables the core.
+  After an integrity error the core never fetches again until reset.
+- **Integrity:** the control bits of every response are checked, not the data (as in `rv_core_ibex` without lockstep): the core reads ahead, also in memory that was never written.
+- **`PipeLine`** adds FIFOs on both buses, for timing.
+  The FPGA chip levels set it.
+- **Sleep and crash dump:** Kudu has neither output.
+  The signals to pwrmgr and rstmgr are constant, so there is no low-power entry and no crash information.
+  Their types come from `rv_core_ibex_pkg`, because Pavona's templates use them.
+- **Early loads are off.**
+  Kudu can start a load a cycle earlier in address ranges that have no read side effects.
+  Its built-in range is 0x80xx_xxxx, which the Wren tops don't use.
+
+## Registers
+`data/rv_core_kudu.hjson` describes them.
+`ICACHE_CTRL.ENABLE` is 0 out of reset.
+The simulation window is at offset 0x80.
+
+## Instruction trace
+In simulations that define `RVFI` (Wren's Verilator model does), Kudu's own tracer writes `trace_kudu_core.log` in the working directory: time, cycle, PC, instruction, registers and memory address.
+`-->` marks an instruction that trapped, `==>` an interrupt.
+The core file is `microsoft:ip:kudu_tracer`; a test bench depends on it, the design does not.
+
+## Tests
+`dv/rv_core_kudu_tb.sv`: two memories (1 and 5 cycles), the block's registers and the bench as a second host on them.
+Both programs run with the pipeline and the cache off and on, without and with 40% random stalls.
+- `dv/test_block.S`: hart ID, `FPGA_INFO`, 60 interrupts of the three kinds, WFI, bus errors on load, store and fetch, 10 debug requests, code in both memories with the cache switched on and off, alerts, an exception in debug mode.
+- `../kudu_icache/dv/test_icache.S`: rewritten code, the uncached region, fetch errors.
+- The bench checks: no fetch before the enable, waiting requests don't change, and a loop in the cache doesn't read the bus.
+  After a corrupted fetch response, data response or register access it checks the alert, `ERR_STATUS` and that fetching stops.
+- `dv/check_trace.py` follows the program through each trace: addresses, instruction words (the program's, or stored by it earlier), register values, traps, interrupts and debug entries.
+- Not tested: user mode, a debugger, other bus hosts writing to code or data, the timer interrupt's synchroniser (everything here has one clock), the range of return prediction (it only changes the speed).

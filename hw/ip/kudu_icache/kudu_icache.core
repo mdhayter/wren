@@ -1,0 +1,54 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "lowrisc:ip:kudu_icache:0.1"
+description: "Instruction cache for the 64-bit fetch port of CHERIoT-Kudu, on a 32-bit bus"
+filesets:
+  files_rtl:
+    depend:
+      - lowrisc:prim:ram_1p
+      - lowrisc:prim:ram_1p_pkg
+    files:
+      - rtl/kudu_icache.sv
+    file_type: systemVerilogSource
+
+  files_verilator_waiver:
+    depend:
+      # common waivers
+      - lowrisc:lint:common
+    files:
+      - lint/kudu_icache.vlt
+    file_type: vlt
+
+  # One choice of technology for linting the block alone; a top makes its own.
+  files_lint_prim:
+    depend:
+      - lowrisc:prim_generic:all
+
+parameters:
+  SYNTHESIS:
+    datatype: bool
+    paramtype: vlogdefine
+
+targets:
+  default: &default_target
+    filesets:
+      - tool_verilator ? (files_verilator_waiver)
+      - files_rtl
+    toplevel: kudu_icache
+
+  lint:
+    <<: *default_target
+    filesets:
+      - tool_verilator   ? (files_verilator_waiver)
+      - files_lint_prim
+      - files_rtl
+    default_tool: verilator
+    parameters:
+      - SYNTHESIS=true
+    tools:
+      verilator:
+        mode: lint-only
+        verilator_options:
+          - "-Wall"

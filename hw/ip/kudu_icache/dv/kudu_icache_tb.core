@@ -1,0 +1,55 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "lowrisc:dv:kudu_icache_tb"
+description: "Tests of kudu_icache, alone and with the Kudu core (run.sh)"
+filesets:
+  files_cache:
+    depend:
+      - lowrisc:ip:kudu_icache
+      - lowrisc:prim_generic:ram_1p_pkg
+      - lowrisc:prim_generic:ram_1p
+
+  files_sys:
+    depend:
+      - microsoft:ip:kudu
+    files:
+      - kudu_sys.sv
+    file_type: systemVerilogSource
+
+  files_fpga:
+    depend:
+      - lowrisc:ip:kudu_icache
+      - lowrisc:prim_xilinx:prim_xilinx_default_pkg
+      - lowrisc:prim_xilinx:ram_1p
+      - microsoft:ip:kudu
+    files:
+      - kudu_sys.sv
+      - ../fpga/kudu_fetch_ooc.sv
+    file_type: systemVerilogSource
+
+# run.sh takes the file lists from these targets and adds the C++ test benches.
+targets:
+  default: &cache
+    filesets:
+      - files_cache
+    toplevel: kudu_icache
+    default_tool: verilator
+    tools:
+      verilator:
+        mode: lint-only
+  cache:
+    <<: *cache
+  sys:
+    <<: *cache
+    filesets:
+      - files_cache
+      - files_sys
+    toplevel: kudu_sys
+  # ../fpga/run.sh takes the file list from this one.
+  fpga:
+    <<: *cache
+    filesets:
+      - files_fpga
+    toplevel: kudu_fetch_ooc

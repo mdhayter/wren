@@ -1,0 +1,77 @@
+CAPI=2:
+# Copyright lowRISC contributors (OpenTitan project).
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Copied (and modified) from Pavona's hw/ip_templates/rv_core_ibex/rv_core_ibex.core.tpl.
+name: "lowrisc:ip:rv_core_kudu:0.1"
+description: "CHERIoT-Kudu RISC-V core (RV32) with an instruction cache, on TL-UL"
+filesets:
+  files_rtl:
+    depend:
+      - lowrisc:prim:all
+      - lowrisc:prim:lc_sync
+      - lowrisc:prim:mubi
+      - lowrisc:tlul:headers
+      - lowrisc:tlul:adapter_host
+      - lowrisc:ip:tlul
+      - lowrisc:ip:lc_ctrl_pkg
+      # Only for the types of the signals to pwrmgr and rstmgr.
+      - lowrisc:ip:rv_core_ibex_pkg
+      - lowrisc:ip:kudu_icache
+      - microsoft:ip:kudu
+    files:
+      - rtl/rv_core_kudu_reg_pkg.sv
+      - rtl/rv_core_kudu_cfg_reg_top.sv
+      - rtl/rv_core_kudu.sv
+    file_type: systemVerilogSource
+
+  files_verilator_waiver:
+    depend:
+      # common waivers
+      - lowrisc:lint:common
+      - lowrisc:lint:comportable
+    files:
+      - lint/rv_core_kudu.vlt
+    file_type: vlt
+
+  files_veriblelint_waiver:
+    depend:
+      # common waivers
+      - lowrisc:lint:common
+      - lowrisc:lint:comportable
+
+  # One choice of technology for linting the block alone; a top makes its own.
+  files_lint_prim:
+    depend:
+      - lowrisc:prim_generic:all
+
+parameters:
+  SYNTHESIS:
+    datatype: bool
+    paramtype: vlogdefine
+
+targets:
+  default: &default_target
+    filesets:
+      - tool_verilator   ? (files_verilator_waiver)
+      - tool_veriblelint ? (files_veriblelint_waiver)
+      - files_rtl
+    toplevel: rv_core_kudu
+
+  lint:
+    <<: *default_target
+    filesets:
+      - tool_verilator   ? (files_verilator_waiver)
+      - tool_veriblelint ? (files_veriblelint_waiver)
+      - files_lint_prim
+      - files_rtl
+    default_tool: verilator
+    parameters:
+      - SYNTHESIS=true
+    tools:
+      verilator:
+        mode: lint-only
+        verilator_options:
+          - "-Wall"
