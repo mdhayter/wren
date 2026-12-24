@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Copyright Mark Hayter.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
@@ -15,7 +15,10 @@ PRJ=$(cd "$WREN/../pavona" && pwd)
 SEED_MODE=${SEED_MODE:-testing}
 export PYTHONPATH=$WREN/util  # wren_boards, for the templates
 if [ $# = 0 ]; then
-  set -- $(python3 -c 'import wren_boards; print(*wren_boards.TOPS)')
+  # In a variable first, so that a failure stops the script (set -e).
+  tops=$(python3 -c 'import wren_boards; print(*wren_boards.TOPS)')
+  # shellcheck disable=SC2086  # one word for each top
+  set -- $tops
 fi
 
 cd "$PRJ"
