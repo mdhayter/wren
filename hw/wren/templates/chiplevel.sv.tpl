@@ -829,7 +829,6 @@ ${vadj(cfg)}\
 % if rv_core == "rv_core_ibex":
     .RvCoreIbexRegFile(ibex_pkg::RegFileFPGA),
 % endif
-    .${lib.Name.from_snake_case(rv_core).as_camel_case()}PipeLine(1),
     .SramCtrlMainInstrExec(1),
     .UsbOhciPhyClkMhz(${ohci_phy_mhz}),
     .PinmuxAonTargetCfg(PinmuxTargetCfg)

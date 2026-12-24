@@ -11,20 +11,25 @@
   other_reset_list: [ "rst_fixed_ni", "rst_io_ni", "rst_usb_ni" ] // Secondary clocks used by specific nodes
 
   nodes: [
+    // The core's one register on the way to memory is here, on its requests. Both cores have it in the
+    // same place, so that the tops' crossbars differ only in the core's name.
     { name:  "${core}.corei",
       type:  "host",
       addr_space: "hart",
       clock: "clk_main_i",
       reset: "rst_main_ni",
-      pipeline: false
-
+      pipeline: true,
+      req_fifo_pass: false,
+      rsp_fifo_pass: true,
     },
     { name:  "${core}.cored",
       type:  "host",
       addr_space: "hart",
       clock: "clk_main_i",
       reset: "rst_main_ni",
-      pipeline: false
+      pipeline: true,
+      req_fifo_pass: false,
+      rsp_fifo_pass: true,
     },
     { name:      "rv_dm.sba",
       type:      "host",
@@ -39,7 +44,9 @@
       addr_space: "hart",
       clock:     "clk_main_i",
       reset:     "rst_main_ni",
-      pipeline:  false
+      pipeline:  true,
+      req_fifo_pass: false,
+      rsp_fifo_pass: false,
     },
     { name:      "rom_ctrl.rom",
       type:      "device",
@@ -47,11 +54,17 @@
       reset:     "rst_main_ni",
       pipeline:  false,
     },
+    // The ports that carry little traffic (this one, rv_plic, the cfg and regs ports below and
+    // usb_ohci) have registers both ways, for timing. The registers need both pass options false:
+    // with true, an empty FIFO passes a transfer straight through in the same cycle, and the long
+    // path stays.
     { name:      "rom_ctrl.regs",
       type:      "device",
       clock:     "clk_main_i",
       reset:     "rst_main_ni",
-      pipeline:  false,
+      pipeline:  true,
+      req_fifo_pass: false,
+      rsp_fifo_pass: false,
     },
     { name:      "rv_dm.regs",
       type:      "device",
@@ -102,19 +115,25 @@
       clock:     "clk_main_i",
       reset:     "rst_main_ni",
       inst_type: "rv_plic",
-      pipeline:  false,
+      pipeline:  true,
+      req_fifo_pass: false,
+      rsp_fifo_pass: false,
     },
     { name:      "${core}.cfg",
       type:      "device",
       clock:     "clk_main_i"
       reset:     "rst_main_ni"
-      pipeline:  false,
+      pipeline:  true,
+      req_fifo_pass: false,
+      rsp_fifo_pass: false,
     },
     { name:      "sram_ctrl_main.regs",
       type:      "device",
       clock:     "clk_main_i",
       reset:     "rst_main_ni",
-      pipeline: false
+      pipeline:  true,
+      req_fifo_pass: false,
+      rsp_fifo_pass: false,
     },
     { name:      "sram_ctrl_main.ram",
       type:      "device",
@@ -132,7 +151,9 @@
       type:      "device",
       clock:     "clk_main_i",
       reset:     "rst_main_ni",
-      pipeline:  false
+      pipeline:  true,
+      req_fifo_pass: false,
+      rsp_fifo_pass: false,
     },
   ],
   connections: {

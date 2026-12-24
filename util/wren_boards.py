@@ -23,10 +23,11 @@ VCO_MHZ = 1200
 #   clk_in_diff  the board clock is a differential pair (IO_CLK_P/IO_CLK_N)
 #   clk_in_mhz   its frequency
 #   clk_fb_mult  clkgen's MMCM multiplier, for VCO_MHZ
-#   main_divide  clkgen's main clock divider from VCO_MHZ, by core (24: 50 MHz, 48: 25 MHz). The
-#                Artix-7 of the Nexys Video doesn't meet timing at 50 MHz
-#   io_divide    the same for the IO clock, which the peripherals' clocks are made from
-#                and the flash controller runs on (its longest path is about 38 ns on the Artix-7)
+#   main_divide  clkgen's main clock divider from VCO_MHZ, by core (24: 50 MHz, 30: 40 MHz,
+#                34: 35.3 MHz). The Artix-7 of the Nexys Video doesn't meet timing at 50 MHz
+#   io_divide    the same for the IO clock (48: 25 MHz), which the peripherals' clocks are made
+#                from and the flash controller runs on (its longest path is about 38 ns on the
+#                Artix-7)
 #   vadj_mv      the board has a VADJ rail that the design sets (VADJ_EN and
 #                SET_VADJ, as on Digilent boards), and its voltage in mV; None:
 #                no such rail, or left at the board's default
@@ -66,8 +67,8 @@ BOARDS = {
         "clk_in_mhz": 100,
         "clk_fb_mult": 12,
         "main_divide": {
-            "rv_core_ibex": 48,
-            "rv_core_kudu": 48
+            "rv_core_ibex": 34,
+            "rv_core_kudu": 30
         },
         "io_divide": 48,
         "vadj_mv": 3300,

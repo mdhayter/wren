@@ -58,8 +58,9 @@ clocks and software) and `//hw/ip/...` (its own blocks). For host options, see
 | `wren` | Ibex | nothing, it is the default |
 | `cactuswren` | [CHERIoT-Kudu](hw/top_cactuswren/README.md), as plain RV32IMC | `--config=kudu` |
 
-Both are written from the same templates, for the same boards and at the same clocks. What this file
-says about Wren holds for both, with `top_cactuswren` for `top_wren`:
+Both are written from the same templates, for the same boards. Only the core and, on the Nexys
+Video, the main clock differ. What this file says about Wren holds for both, with `top_cactuswren`
+for `top_wren`:
 ```sh
 ../pavona/.bin/bazelisk test --config=kudu @pavona_pavona//sw/device/examples/hello_world:hello_world_sim_verilator
 ../pavona/.bin/bazelisk build --config=kudu //hw/top_cactuswren/bitstream:fpga_nexysvideo
@@ -114,8 +115,9 @@ the link state (0 PHY reset, 1 setup, 2 status read, 3 synchronous, 4 entering s
 ## Nexys Video setup
 
 Wren also builds for the Digilent Nexys Video (Artix-7 XC7A200T; `nexysvideo` target,
-`data/pins_nexysvideo.xdc`), with the same pads and GPIOs as on the Genesys 2, but its main
-and IO clocks at 25 MHz (the Artix-7 doesn't meet timing at 50 MHz):
+`data/pins_nexysvideo.xdc`), with the same pads and GPIOs as on the Genesys 2, but slower
+clocks, because the Artix-7 doesn't meet timing at 50 MHz: IO (with flash) at 25 MHz, and main at
+35.3 MHz (`wren`) or 40 MHz (`cactuswren`):
 ```sh
 ../pavona/.bin/bazelisk build //hw/top_wren/bitstream:fpga_nexysvideo    # needs Vivado
 ../pavona/.bin/bazelisk test @pavona_pavona//sw/device/examples/hello_world:hello_world_fpga_nexysvideo_test_rom

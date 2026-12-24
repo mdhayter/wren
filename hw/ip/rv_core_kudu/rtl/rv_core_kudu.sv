@@ -162,6 +162,7 @@ module rv_core_kudu
   logic [3:0]  data_be;
   logic [31:0] data_addr, data_wdata, data_rdata;
   logic        fencei;
+  logic        debug_req;
 
   kudu_top #(
     .CHERIoTEn(1'b0),
@@ -204,7 +205,16 @@ module rv_core_kudu
     .irq_timer_i      (irq_timer),
     .irq_external_i,
     .irq_fast_i       ('0),
-    .debug_req_i
+    .debug_req_i      (debug_req)
+  );
+
+  // The debug module makes its request in logic, and the core's next fetch address depends on it: a
+  // register keeps the two apart.
+  prim_flop u_debug_req (
+    .clk_i,
+    .rst_ni,
+    .d_i (debug_req_i),
+    .q_o (debug_req)
   );
 
   // The core does not say when it sleeps, and has no crash information.

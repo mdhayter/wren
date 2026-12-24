@@ -55,7 +55,7 @@ module usb_ohci_tb #(
   /////////////////////
 
   logic clk = 1'b0, clk_phy = 1'b0, rst_n = 1'b0, rst_phy_n = 1'b0;
-  always #10 clk = !clk;        // 50 MHz, as Wren's main clock
+  always #10 clk = !clk;        // 50 MHz, as Wren's main clock on the Genesys 2
   always #(500.0 / PhyClkMhz) clk_phy = !clk_phy;
 
   int unsigned errors = 0;

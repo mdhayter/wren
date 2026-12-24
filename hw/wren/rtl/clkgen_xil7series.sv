@@ -10,7 +10,7 @@ module clkgen_xil7series # (
   // 1200 MHz VCO every output divider below assumes (f_CLKIN * ClkFbMult).
   parameter real ClkInPeriodNs = 5.0,
   parameter real ClkFbMult     = 6.0,
-  // The main clock's divider from the VCO: 24.0 for 50 MHz, 48.0 for 25 MHz.
+  // The main clock's divider from the VCO: 24.0 for 50 MHz, 30.0 for 40 MHz.
   parameter real MainDivide    = 24.0,
   // The IO clock's divider from the VCO. It has an output of its own, so that the
   // peripherals' clocks don't follow the main clock.

@@ -6,6 +6,7 @@
 // Copied (and modified) from sw/device/lib/arch/device_fpga_cw305.c.
 
 #include <stdbool.h>
+#include <stdint.h>
 
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/base/macros.h"
@@ -25,11 +26,19 @@
 
 const device_type_t kDeviceType = WREN_DEVICE_TYPE;
 
+// Rounded down: the main clock need not be a whole number of MHz.
 const uint64_t kClockFreqCpuMhz = WREN_MAIN_HZ / (1000 * 1000);
 
 const uint64_t kClockFreqCpuHz = WREN_MAIN_HZ;
 
-uint64_t to_cpu_cycles(uint64_t usec) { return usec * kClockFreqCpuMhz; }
+// Cycles in a microsecond, in 1/1024ths. This and the result below are rounded
+// up, so that a wait is never too short.
+static const uint64_t kCpuCyclesPerUsecX1024 =
+    (WREN_MAIN_HZ * UINT64_C(1024) + 999999) / 1000000;
+
+uint64_t to_cpu_cycles(uint64_t usec) {
+  return (usec * kCpuCyclesPerUsecX1024 + 1023) >> 10;
+}
 
 const uint64_t kClockFreqPeripheralHz = WREN_IO_HZ / 4;
 
