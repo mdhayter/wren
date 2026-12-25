@@ -58,6 +58,9 @@ filegroup(
             "*.core",
             "lint/**",
             "rtl/**",
+% if core == "rv_core_vexii":
+            "util/**",
+% endif
         ],
     ) + [
         ":egret_rtl_files",
@@ -69,6 +72,9 @@ filegroup(
         "//hw/ip/kudu_icache:rtl_files",
         "//hw/ip/rv_core_kudu:rtl_files",
         "//hw/vendor:microsoft_kudu_files",
+% elif core == "rv_core_vexii":
+        "//hw/ip/rv_core_vexii:rtl_files",
+        "//hw/vendor:vexiiriscv_files",
 % endif
     ],
     visibility = ["//visibility:public"],
@@ -83,6 +89,8 @@ filegroup(
 % if core == "rv_core_kudu":
         "//hw/ip/kudu_icache:kudu_icache.core",
         "//hw/ip/rv_core_kudu:rv_core_kudu.core",
+% elif core == "rv_core_vexii":
+        "//hw/ip/rv_core_vexii:rv_core_vexii.core",
 % endif
     ],
 )

@@ -1,11 +1,11 @@
 # Wren: a Pavona top kept outside Pavona
 
-Wren is a small [Pavona](https://pavona.org) top (64 KiB flash, no OTP or lc_ctrl) for Verilator
-and two FPGA boards, the Digilent Genesys 2 and Nexys Video. It comes with a choice of two cores:
-`wren` has Ibex, and `cactuswren` has Microsoft's CHERIoT-Kudu (see "Two tops"). This repository
-holds only these tops. It is a Bazel module (`pavona_wren`) that uses a Pavona checkout as a
-dependency, so Pavona needs no line naming Wren. It is also meant as the model for keeping any top out of tree: see "Making your own
-out-of-tree top" below.
+Wren is a small [Pavona](https://pavona.org) top (64 KiB flash, no OTP or lc_ctrl) for Verilator and
+two FPGA boards, the Digilent Genesys 2 and Nexys Video. It comes with a choice of three cores:
+`wren` has Ibex, `cactuswren` has Microsoft's CHERIoT-Kudu and `giantwren` has VexiiRiscv (see
+"Three tops"). This repository holds only these tops. It is a Bazel module (`pavona_wren`) that uses
+a Pavona checkout as a dependency, so Pavona needs no line naming Wren. It is also meant as the
+model for keeping any top out of tree: see "Making your own out-of-tree top" below.
 
 Only sources are committed. Everything Pavona's generators make from them is listed in
 `.gitignore` and is made by `util/regen.sh`.
@@ -15,7 +15,7 @@ Only sources are committed. Everything Pavona's generators make from them is lis
 The Pavona checkout must be next to this one, as `../pavona`:
 ```
 <dir>/pavona   Pavona, with the out-of-tree fixes until they are upstream: branch kudu-core of
-               github.com/mdhayter/pavona. PAVONA_COMMIT has the commit both tops were last
+               github.com/mdhayter/pavona. PAVONA_COMMIT has the commit the tops were last
                tested with, and util/regen.sh warns if the checkout is at another one
 <dir>/wren     this repository
 ```
@@ -50,37 +50,97 @@ Wren the top (`--@pavona_pavona//hw/top:top=wren`). Pavona's labels are
 clocks and software) and `//hw/ip/...` (its own blocks). For host options, see
 `.bazelrc`.
 
-## Two tops
+## Three tops
 
 | top | core | select it with |
 |---|---|---|
 | `wren` | Ibex | nothing, it is the default |
 | `cactuswren` | [CHERIoT-Kudu](hw/top_cactuswren/README.md), as plain RV32IMC | `--config=kudu` |
+| `giantwren` | [VexiiRiscv](hw/top_giantwren/README.md), 32-bit | `--config=vexii` |
 
-Both are written from the same templates, for the same boards. Only the core and, on the Nexys
+All are written from the same templates, for the same boards. Only the core and, on the Nexys
 Video, the main clock differ:
 
 | board | top | main | IO and flash | tested on the board |
 |---|---|---|---|---|
 | Genesys 2 | `wren` | 50 MHz | 50 MHz | earlier versions only, before flash ran on the IO clock |
 | Genesys 2 | `cactuswren` | 50 MHz | 50 MHz | no |
+| Genesys 2 | `giantwren` | 50 MHz | 50 MHz | no |
 | Nexys Video | `wren` | 35.3 MHz | 25 MHz | yes |
 | Nexys Video | `cactuswren` | 40 MHz | 25 MHz | yes |
+| Nexys Video | `giantwren` | 50 MHz | 25 MHz | yes |
 
 The peripherals run at IO / 4, except the SPI hosts (IO and IO / 2) and USB (48 MHz). The clocks are
-set in `util/wren_boards.py`.
+set in `util/wren_boards.py`. On the Genesys 2 the main clocks are expected to go up, once they can be
+tested on a board: its FPGA is faster than the Nexys Video's.
 
-**Which one?** Kudu is faster: CoreMark gives 125.2 against 90.5 on the Nexys Video, 22% more per MHz
-and the rest from the clock. Ibex has PMP, sleep and vectored interrupts, which Kudu
-[doesn't](hw/ip/rv_core_kudu/doc/notes.md).
+**Which one?**
 
-What this file says about Wren holds for both, with `top_cactuswren` for `top_wren`:
+| | `wren` | `cactuswren` | `giantwren` |
+|---|---|---|---|
+| CoreMark on the Nexys Video | 90.5 | 125.2 | 162.1 |
+| PMP | yes | no | yes |
+| vectored interrupts | yes | no | yes |
+| sleep, crash dump | yes | no | no |
+| a debugger can halt the core | yes | yes | **no** |
+
+[Kudu](hw/ip/rv_core_kudu/doc/notes.md) and [VexiiRiscv](hw/ip/rv_core_vexii/README.md) have notes on
+what differs from Ibex.
+
+### Measurements
+
+Whole chips on the Nexys Video, compiled with `-O3` (`util/test-nexysvideo.sh -m`). CoreMark validated
+every run.
+
+| | `wren` | `cactuswren` | `giantwren` |
+|---|---|---|---|
+| main clock | 35.3 MHz | 40 MHz | 50 MHz |
+| CoreMark | 90.5 | 125.2 | 162.1 |
+| CoreMark/MHz | 2.56 | 3.13 | 3.24 |
+| LUTs, whole chip | 65,476 (49%) | 70,686 (53%) | 66,958 (50%) |
+| LUTs, core and its cache | 10,728 | 17,102 | 13,068 |
+| registers, core and its cache | 2,149 | 6,424 | 6,102 |
+| block RAM tiles, whole chip | 125.5 (34%) | 125.5 (34%) | 132.5 (36%) |
+| block RAM tiles, core and its cache | 3 | 3 | 10 |
+| DSP blocks | 6 | 0 | 4 |
+
+- The sizes are from one Vivado 2026.2 build of each top, on 2026-12-24 and 2026-12-25. They change with
+  every build and with the design, so read them as a direction.
+- The Genesys 2 hasn't been measured. CoreMark follows the main clock, so it should score higher there on
+  `wren` and `cactuswren`, whose clocks are higher.
+- Ibex's and VexiiRiscv's LUTs include their PMP; Kudu has none. Kudu's multiplier is built from LUTs.
+  VexiiRiscv's block RAM is also for the branch prediction and the registers.
+- The longest path is between the main crossbar and the SRAM controller on `cactuswren` (0.6 ns to spare)
+  and `giantwren` (0.16 ns). About 80% of its delay is routing.
+- `giantwren` needs more of Vivado's effort for its clock (`hw/top_giantwren/util/vivado_effort.tcl`). With
+  the other tops' settings an earlier version missed 50 MHz by 0.10 ns.
+
+Core cycles for some of `perf_test`'s kernels, from the same runs:
+
+| kernel | `wren` | `cactuswren` | `giantwren` |
+|---|---|---|---|
+| independent ALU instructions, 32768 | 34,666 | 17,001 | 17,019 |
+| multiplications that depend on each other, 8192 | 8,972 | 16,417 | 24,663 |
+| SRAM loads that don't depend on each other, 4096 | 9,742 | 8,204 | 9,272 |
+| SRAM loads that depend on each other, 4096 | 12,812 | 16,393 | 16,436 |
+| flash loads in sequence, 4096 | 39,725 | 40,975 | 29,122 |
+| code that is never in the cache, 8192 instructions | 18,242 | 19,872 | 24,977 |
+
+Kudu and VexiiRiscv gain from issuing two instructions at a time. Ibex needs fewer cycles where each step
+waits for a multiplication or an SRAM load. Flash runs on the IO clock, so the last two rows also depend on
+the ratio of the clocks.
+
+### Using them
+
+What this file says about Wren holds for all three, with `top_cactuswren` or `top_giantwren` for
+`top_wren`:
 ```sh
 ../pavona/.bin/bazelisk test --config=kudu @pavona_pavona//sw/device/examples/hello_world:hello_world_sim_verilator
 ../pavona/.bin/bazelisk build --config=kudu //hw/top_cactuswren/bitstream:fpga_nexysvideo
 ```
-`cactuswren` needs Pavona's test ROM and test framework to run on Kudu, which is what the branch
-`kudu-core` adds. `pwrmgr_smoketest` can't pass on it, because Kudu doesn't tell the chip that it sleeps.
+`cactuswren` and `giantwren` need Pavona's test ROM and test framework to run on another core than
+Ibex, which is what the branch `kudu-core` adds. `pwrmgr_smoketest` can't pass on them, because their
+cores don't tell the chip that they sleep.
 
 ## Genesys 2 setup
 
@@ -130,8 +190,8 @@ the link state (0 PHY reset, 1 setup, 2 status read, 3 synchronous, 4 entering s
 
 Wren also builds for the Digilent Nexys Video (Artix-7 XC7A200T; `nexysvideo` target,
 `data/pins_nexysvideo.xdc`), with the same pads and GPIOs as on the Genesys 2, but slower
-clocks, because the Artix-7 doesn't meet timing at 50 MHz: IO (with flash) at 25 MHz, and main at
-35.3 MHz (`wren`) or 40 MHz (`cactuswren`):
+clocks, because the Artix-7 is slower: IO (with flash) at 25 MHz, and main at 35.3 MHz (`wren`),
+40 MHz (`cactuswren`) or 50 MHz (`giantwren`, with more of Vivado's effort):
 ```sh
 ../pavona/.bin/bazelisk build //hw/top_wren/bitstream:fpga_nexysvideo    # needs Vivado
 ../pavona/.bin/bazelisk test @pavona_pavona//sw/device/examples/hello_world:hello_world_fpga_nexysvideo_test_rom
@@ -169,6 +229,8 @@ low-speed keyboard. `util/coremark-sim.sh` runs CoreMark in Verilator.
 
 ## JTAG debug through rv_dm
 
+This doesn't work on `giantwren`: rv_dm answers and can read memory, but can't halt the core.
+
 rv_dm's JTAG pads are on the Genesys 2's Pmod JD and the Nexys Video's Pmod JA, at the same pin
 positions: 1 TCK, 2 TMS, 3 TDI, 4 TRST_N, 5 ground, 7 TDO (6 is the Pmod's 3.3 V: leave it
 unconnected). The test environments name a bare FT232H module as the adapter
@@ -195,9 +257,12 @@ Committed (the sources):
   - `data/*.xdc`, `rtl/`, `util/`: the boards' pins and clocks, the clock generator, Vivado hooks and
     OpenOCD configurations, with the `.core` files that give them to FuseSoC;
   - `sw/`: device libraries, test pinout, the boards' FTDI pins, and the tests of Wren's own blocks;
-- `hw/ip/`: Wren's own blocks: the USB host, and Kudu's core block and instruction cache;
-- `hw/top_wren/` and `hw/top_cactuswren/`: what only one top has: its seed, Ibex's PMP reset values or
-  Kudu's ROM test, and links to shared files that its cores and topgen look for there;
+- `hw/ip/`: Wren's own blocks: the USB host, the core blocks of Kudu and VexiiRiscv, and
+  Kudu's instruction cache;
+- `hw/top_wren/`, `hw/top_cactuswren/` and `hw/top_giantwren/`: what only one top has: its seed, Ibex's
+  PMP reset values or Kudu's ROM test, and links to shared files that its cores and topgen look for
+  there;
+- `hw/vendor/`: other projects' hardware; `util/gen-vexiiriscv.sh` makes VexiiRiscv's netlist there;
 - `util/wren_boards.py`: the tops with their cores, and the boards with their clocks and USB
   connections. The chip level and the software both take their clocks from it;
 - `util/regen.sh`, `util/render-top.py` and `util/fix-labels.py`;

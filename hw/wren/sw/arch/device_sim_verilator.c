@@ -4,15 +4,25 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Copied (and modified) from Pavona's
-// sw/device/lib/arch/device_sim_verilator.c: the core is rv_core_kudu.
+// sw/device/lib/arch/device_sim_verilator.c: for a core that isn't
+// Ibex (WREN_RV_CORE_*).
 
 #include <assert.h>
 #include <stdbool.h>
 
-#include "hw/top/dt/rv_core_kudu.h"
 #include "sw/device/lib/arch/device.h"
 
+#if defined(WREN_RV_CORE_KUDU)
+#include "hw/top/dt/rv_core_kudu.h"
+
 #include "hw/top/rv_core_kudu_regs.h"
+#elif defined(WREN_RV_CORE_VEXII)
+#include "hw/top/dt/rv_core_vexii.h"
+
+#include "hw/top/rv_core_vexii_regs.h"
+#else
+#error "Define the core: WREN_RV_CORE_KUDU or WREN_RV_CORE_VEXII"
+#endif
 
 /**
  * @file
@@ -71,8 +81,13 @@ const uint32_t kAstCheckPollCpuCycles =
     CALCULATE_AST_CHECK_POLL_CPU_CYCLES(kClockFreqCpuHz);
 
 uintptr_t device_test_status_address(void) {
+#if defined(WREN_RV_CORE_KUDU)
   return (uintptr_t)dt_rv_core_kudu_primary_reg_block(kDtRvCoreKudu) +
          RV_CORE_KUDU_DV_SIM_WINDOW_REG_OFFSET;
+#else
+  return (uintptr_t)dt_rv_core_vexii_primary_reg_block(kDtRvCoreVexii) +
+         RV_CORE_VEXII_DV_SIM_WINDOW_REG_OFFSET;
+#endif
 }
 
 uintptr_t device_log_bypass_uart_address(void) { return 0; }

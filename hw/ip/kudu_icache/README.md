@@ -59,3 +59,13 @@ Not covered: formal proof, real TL-UL, debug through rv_dm, interrupts with the 
   This costs a little capacity and nothing else.
 - No ECC or scrambling.
   Ibex's cache has both as options; Wren has them off.
+
+## Size and speed
+Kudu's core and this cache alone, Vivado 2026.2, placed and routed, one run each (`fpga/run.sh`):
+
+| FPGA | LUTs | clock |
+|---|---|---|
+| xc7k325t-2 (Genesys 2) | 17,105 | 100 MHz |
+| xc7a200t-1 (Nexys Video) | 17,512 | 55 MHz |
+
+A whole chip is slower.

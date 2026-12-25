@@ -25,7 +25,7 @@ filesets:
       - lowrisc:dv_verilator:simutil_verilator
 % if core == "rv_core_ibex":
       - lowrisc:ibex:ibex_tracer
-% else:
+% elif core == "rv_core_kudu":
       - microsoft:ip:kudu_tracer
 % endif
       - lowrisc:dv:sim_sram

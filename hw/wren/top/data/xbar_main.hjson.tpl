@@ -11,7 +11,7 @@
   other_reset_list: [ "rst_fixed_ni", "rst_io_ni", "rst_usb_ni" ] // Secondary clocks used by specific nodes
 
   nodes: [
-    // The core's one register on the way to memory is here, on its requests. Both cores have it in the
+    // The core's one register on the way to memory is here, on its requests. All cores have it in the
     // same place, so that the tops' crossbars differ only in the core's name.
     { name:  "${core}.corei",
       type:  "host",

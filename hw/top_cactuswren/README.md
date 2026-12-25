@@ -4,7 +4,7 @@ Wren with Microsoft's [CHERIoT-Kudu](https://github.com/microsoft/cheriot-kudu) 
 Everything else is the same as in [Wren](../top_wren/README.md): both are written from the templates in `hw/wren`.
 
 The core is in the block [`rv_core_kudu`](../ip/rv_core_kudu/README.md), and its cache is [`kudu_icache`](../ip/kudu_icache/README.md).
-[Notes on Kudu](../ip/rv_core_kudu/doc/notes.md) compares it with Ibex and has the measurements.
+[Notes on Kudu](../ip/rv_core_kudu/doc/notes.md) compares it with Ibex. The [main README](../../README.md#measurements) has the measurements.
 
 Differences that software sees:
 - Kudu has no physical memory protection (PMP) and takes all interrupts and exceptions at one address.

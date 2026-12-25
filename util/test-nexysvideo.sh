@@ -9,7 +9,7 @@ set -uo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: util/test-nexysvideo.sh [-m] [-l dir] wren|cactuswren
+Usage: util/test-nexysvideo.sh [-m] [-l dir] wren|cactuswren|giantwren
   -m      afterwards, measure: CoreMark, perf_test, and usbdev_stream_test three times
   -l dir  where the logs go (default build/nexysvideo-<top>)
 Vivado must be on the PATH, and the top regenerated (util/regen.sh).
@@ -37,7 +37,9 @@ usbdev=$D/tests:usbdev
 smoke=(aon_timer clkmgr gpio pwm rstmgr rv_plic rv_timer spi_device_flash sram_ctrl uart)
 case $top in
   wren) config=() smoke+=(pwrmgr) ;;
-  cactuswren) config=(--config=kudu) ;;  # Kudu can't sleep: no pwrmgr_smoketest
+  # These cores can't sleep: no pwrmgr_smoketest.
+  cactuswren) config=(--config=kudu) ;;
+  giantwren) config=(--config=vexii) ;;
   *) usage >&2; exit 2 ;;
 esac
 tests=("$D/examples/hello_world:hello_world$S")

@@ -11,6 +11,7 @@ tells the software about them, so the two can't differ.
 TOPS = {
     "wren": "rv_core_ibex",
     "cactuswren": "rv_core_kudu",
+    "giantwren": "rv_core_vexii",
 }
 
 # clkgen_xil7series's dividers assume this VCO frequency.
@@ -24,7 +25,8 @@ VCO_MHZ = 1200
 #   clk_in_mhz   its frequency
 #   clk_fb_mult  clkgen's MMCM multiplier, for VCO_MHZ
 #   main_divide  clkgen's main clock divider from VCO_MHZ, by core (24: 50 MHz, 30: 40 MHz,
-#                34: 35.3 MHz). The Artix-7 of the Nexys Video doesn't meet timing at 50 MHz
+#                34: 35.3 MHz). On the Artix-7 of the Nexys Video only VexiiRiscv meets
+#                timing at 50 MHz, with more effort (hw/top_giantwren/util/vivado_effort.tcl)
 #   io_divide    the same for the IO clock (48: 25 MHz), which the peripherals' clocks are made
 #                from and the flash controller runs on (its longest path is about 38 ns on the
 #                Artix-7)
@@ -51,7 +53,8 @@ BOARDS = {
         "clk_fb_mult": 6,
         "main_divide": {
             "rv_core_ibex": 24,
-            "rv_core_kudu": 24
+            "rv_core_kudu": 24,
+            "rv_core_vexii": 24
         },
         "io_divide": 24,
         "vadj_mv": None,
@@ -68,7 +71,8 @@ BOARDS = {
         "clk_fb_mult": 12,
         "main_divide": {
             "rv_core_ibex": 34,
-            "rv_core_kudu": 30
+            "rv_core_kudu": 30,
+            "rv_core_vexii": 24
         },
         "io_divide": 48,
         "vadj_mv": 3300,

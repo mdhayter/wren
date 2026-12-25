@@ -28,6 +28,11 @@ filesets:
   files_board:
     depend:
       - lowrisc:systems:wren_board_${board}
+% if core == "rv_core_vexii" and board == "nexysvideo":
+    # After the board's own files
+    files:
+      - util/vivado_effort.tcl: { file_type: tclSource }
+% endif
 
 parameters:
   # XXX: This parameter needs to be absolute, or relative to the *.runs/synth_1

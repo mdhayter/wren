@@ -1,0 +1,15 @@
+// Copyright lowRISC contributors (OpenTitan project).
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Copied (and modified) from Pavona's hw/top_egret/data/top_egret_seed.testing.hjson.
+//
+//////////////////////////////////////////////////////////////////////////////////////
+// Seed configuration for topgen and subsequent flows                               //
+// 256 bit seeds for compile-time random constants. All seeds must be different     //
+// NOTE: REPLACE THIS FILE WITH A PRODUCTION SEED CONFIGURATION BEFORE THE TAPEOUT  //
+//////////////////////////////////////////////////////////////////////////////////////
+{
+  name: "testing"
+  topgen_seed: 37214901038000296974380735252985852458073270751586484482972616578590353816152
+}

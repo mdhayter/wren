@@ -1,7 +1,7 @@
 # Notes on Kudu in Wren
 
-What differs from Ibex, for the hardware around the core and for software, and what was measured.
-From reading the code of Kudu 0c3c82b, except the measurements.
+What differs from Ibex, for the hardware around the core and for software, from reading the code of Kudu 0c3c82b.
+The measurements of all three tops are in the [main README](../../../../README.md#measurements).
 The block itself is described in the [README](../README.md).
 
 ## Kudu in short
@@ -59,49 +59,6 @@ The debug module's memory is never cached: a debugger changes that code without 
 
 Pavona's branch `kudu-core` handles these in the test ROM and the test framework.
 Other start-up code (ROM, ROM_EXT, FreeRTOS) hasn't been checked.
-
-## Measurements
-Whole chip on the Nexys Video, compiled with `-O3` (`util/test-nexysvideo.sh -m`). CoreMark validated both runs:
-
-| | `cactuswren` (Kudu) | `wren` (Ibex) |
-|---|---|---|
-| main clock | 40 MHz | 35.3 MHz |
-| CoreMark | 125.2 | 90.5 |
-| CoreMark/MHz | 3.13 | 2.56 |
-| LUTs, whole chip | 70,686 (53%) | 65,476 (49%) |
-| LUTs, core and its cache | 17,102 | 10,728 |
-| registers, core and its cache | 6,424 | 2,149 |
-| block RAM tiles, whole chip | 125.5 (34%) | 125.5 (34%) |
-| block RAM tiles, the cache | 3 | 3 |
-| DSP blocks | 0 | 6 |
-
-The sizes are from one Vivado 2026.2 build of each top on 2026-12-24.
-They change with every build and with the design, so read them as a direction: Kudu gives 38% more CoreMark, 22% more per MHz, for about 6,400 more LUTs in the core.
-Ibex's LUTs include its PMP, which Kudu doesn't have.
-Kudu uses no DSP blocks: its multiplier is built from LUTs.
-
-Core cycles for some of `perf_test`'s kernels, from the same runs:
-
-| kernel | Kudu | Ibex |
-|---|---|---|
-| independent ALU instructions, 32768 | 17,001 | 34,666 |
-| multiplications that depend on each other, 8192 | 16,417 | 8,972 |
-| SRAM loads that don't depend on each other, 4096 | 8,204 | 9,742 |
-| SRAM loads that depend on each other, 4096 | 16,393 | 12,812 |
-| flash loads in sequence, 4096 | 40,975 | 39,725 |
-| code that is never in the cache, 8192 instructions | 19,872 | 18,242 |
-
-So Kudu gains from issuing two instructions at a time, and is slower than Ibex where each step waits for a multiplication or a load.
-
-Core and cache alone, Vivado 2026.2, placed and routed, one run each (`kudu_icache/fpga/run.sh`):
-
-| FPGA | LUTs | clock |
-|---|---|---|
-| xc7k325t-2 (Genesys 2) | 17,105 | 100 MHz |
-| xc7a200t-1 (Nexys Video) | 17,512 | 55 MHz |
-
-A whole chip is slower.
-On the Nexys Video the longest path is outside the core: from the main crossbar into the SRAM controller, with 0.6 ns to spare at 40 MHz. 80% of its delay is routing.
 
 ## Sources
 - [Kudu](https://github.com/microsoft/cheriot-kudu); `doc/integration/docs/` there is its integration guide.

@@ -7,6 +7,8 @@
 
 % if core == "rv_core_kudu":
 load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+% endif
+% if core != "rv_core_ibex":
 load("@pavona_pavona//rules/pavona:defs.bzl", "PAVONA_CPU")
 
 % endif
@@ -44,14 +46,15 @@ cc_library(
     ],
 )
 % endfor
-% if core == "rv_core_kudu":
+% if core != "rv_core_ibex":
 
 # Pavona's own is for Ibex: the test status goes to a register of the core's block.
 cc_library(
     name = "arch_sim_verilator",
-    srcs = ["//hw/wren/sw/arch:device_sim_verilator_kudu.c"],
+    srcs = ["//hw/wren/sw/arch:device_sim_verilator.c"],
+    local_defines = ["WREN_${core.upper()}"],
     deps = [
-        "@pavona_pavona//hw/top:rv_core_kudu_c_regs",
+        "@pavona_pavona//hw/top:${core}_c_regs",
         "@pavona_pavona//hw/top:top_lib",
         "@pavona_pavona//hw/top/dt",
         "@pavona_pavona//sw/device/lib/arch:device",
@@ -59,6 +62,8 @@ cc_library(
         "@pavona_pavona//sw/device/lib/base:macros",
     ],
 )
+% endif
+% if core == "rv_core_kudu":
 
 # The test ROM switches the core's instruction cache on. Off: --no//hw/top_${top}/sw:kudu_icache
 bool_flag(
@@ -84,6 +89,21 @@ cc_library(
         "//sw/device/lib/dif:rv_core_kudu",
         "@pavona_pavona//hw/top/dt",
         "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_rom:test_rom_core_intf",
+    ],
+)
+% endif
+% if core == "rv_core_vexii":
+
+# What the test ROM does for the core: see sw/device/lib/testing/test_rom/test_rom_core.h.
+cc_library(
+    name = "test_rom_core",
+    srcs = ["//hw/wren/sw:test_rom_core_vexii.c"],
+    target_compatible_with = [PAVONA_CPU],
+    deps = [
+        "@pavona_pavona//hw/top:rv_core_vexii_c_regs",
+        "@pavona_pavona//hw/top/dt",
+        "@pavona_pavona//sw/device/lib/base:mmio",
         "@pavona_pavona//sw/device/lib/testing/test_rom:test_rom_core_intf",
     ],
 )

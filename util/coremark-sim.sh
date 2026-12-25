@@ -9,7 +9,7 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: util/coremark-sim.sh [-z] wren|cactuswren [bazel options...]
+Usage: util/coremark-sim.sh [-z] wren|cactuswren|giantwren [bazel options...]
   -z  with the options Pavona builds its software with (-Oz), instead of -O3
 A run takes 2 to 4 minutes; its files go to build/coremark/<top>.
 Kudu without its instruction cache: cactuswren --no//hw/top_cactuswren/sw:kudu_icache
@@ -33,6 +33,7 @@ shift
 case $top in
   wren) config=() ;;
   cactuswren) config=(--config=kudu) ;;
+  giantwren) config=(--config=vexii) ;;
   *) usage >&2; exit 2 ;;
 esac
 

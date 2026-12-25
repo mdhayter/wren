@@ -44,6 +44,8 @@ It is a netlist, `hw/vendor/vexiiriscv/VexiiRiscv.v`, made by `util/gen-vexiiris
 `data/rv_core_vexii.hjson` describes them.
 The simulation window is at offset 0x80.
 
+The block's speed and size are with those of the other cores in the [main README](../../../README.md#measurements).
+
 ## Tests
 `dv/rv_core_vexii_tb.sv`: two memories (1 and 5 cycles), the block's registers and the bench as a second host on them.
 The programs run with the pipeline off and on, and with 0 to 70% random stalls.

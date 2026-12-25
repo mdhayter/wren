@@ -199,3 +199,7 @@ top_desc.register(
     bazel_file = "//hw/top_cactuswren:defs.bzl",
     top_var = "CACTUSWREN",
 )
+top_desc.register(
+    bazel_file = "//hw/top_giantwren:defs.bzl",
+    top_var = "GIANTWREN",
+)
