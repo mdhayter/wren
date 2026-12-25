@@ -1,0 +1,915 @@
+// Copyright Mark Hayter.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+//
+// USB_EHCI register and interface description: a USB 2.0 high-speed host controller with the
+// Enhanced Host Controller Interface (EHCI 1.0), on TL-UL. See ../doc/architecture.md.
+{
+  name:               "usb_ehci",
+  human_name:         "USB 2.0 EHCI Host Controller",
+  one_line_desc:      "USB 2.0 high-speed host controller with the EHCI 1.0 register interface, TL-UL DMA and UTMI+ PHY ports",
+  one_paragraph_desc: '''
+  A USB 2.0 high-speed (480 Mbit/s) host controller with the Enhanced Host Controller Interface (EHCI 1.0), so that a standard EHCI driver (Linux's, TinyUSB's, U-Boot's) can drive it.
+  It walks the EHCI periodic and asynchronous schedules in memory through a TL-UL host port, and runs the transactions on each root-hub port through a UTMI+ PHY interface, with a ULPI adapter for an external PHY.
+  Full- and low-speed devices on a root-hub port are served by an integrated transaction translator on the root port, or, as a build option, handed to a companion controller (Pavona's OHCI host, usb_ohci) through the port routing logic.
+  Full- and low-speed devices behind a high-speed hub are reached with split transactions, as EHCI requires.
+  '''
+  // Not yet in Pavona's list of known IP identifiers (util/reggen/ip_block.py): take a number
+  // when the block goes upstream. 46 is Wren's usb_ohci and 47 its rv_core_kudu.
+  cip_id:             "48",
+  design_spec:        "../doc",
+  hw_checklist:       "../doc/checklist",
+  version:            "0.1.0",
+  life_stage:         "L0",
+  design_stage:       "D0",
+  verification_stage: "V0",
+  dif_stage:          "S0",
+
+  // clk_i: the bus side (registers, schedule walkers, DMA). clk_usb_i: the PHY side, 60 MHz from
+  // the first port's PHY (UTMI+ 8-bit or the ULPI clock); it may stop while rst_usb_ni is
+  // asserted, as a ULPI PHY's clock does while the PHY is in reset. clk_usb1_i: the second port's
+  // PHY, in the same way; not used if NumPorts is 1 (see ../doc/architecture.md, "Clock domains").
+  clocking: [
+    {clock: "clk_i", reset: "rst_ni", primary: true},
+    {clock: "clk_usb_i", reset: "rst_usb_ni"}
+    {clock: "clk_usb1_i", reset: "rst_usb1_ni"}
+  ],
+  // USBCMD.HCRESET makes a reset of its own in each clock domain.
+  scan:       "true",
+  scan_reset: "true",
+  bus_interfaces: [
+    { protocol: "tlul", direction: "device" }
+    { protocol: "tlul", direction: "host", name: "dma" }
+  ],
+  param_list: [
+    { name:    "NumPorts",
+      desc:    '''
+               Number of root-hub ports: 1 or 2 in this version, though the register map has room for MaxPorts.
+               Each port has its own UTMI+ PHY interface; the ports share one transaction engine and one packet buffer.
+               ''',
+      type:    "int",
+      default: "1",
+      local:   "false",
+      expose:  "true"
+    },
+    { name:    "MaxPorts",
+      desc:    '''
+               Most ports the register map has room for: PORTSC registers and STATUS fields.
+               EHCI allows 15, but a controller with a root-port transaction translator has USBMODE at the offset of the ninth PORTSC, so the map stops at 8.
+               ''',
+      type:    "int",
+      default: "8",
+      local:   "true"
+    },
+    { name:    "NumSlots",
+      desc:    '''
+               Number of 1024-byte packet buffer slots, 2 to 8, in one dual-clock RAM shared by the ports and by both directions.
+               The asynchronous schedule never holds more than 3; 4 are one RAMB36 on a 7-series FPGA.
+               ''',
+      type:    "int",
+      default: "4",
+      local:   "false",
+      expose:  "true"
+    },
+    { name:    "IsoLead",
+      desc:    '''
+               How many microframes ahead the schedule engine may fetch iTDs and siTDs, 1 to 7, reported in HCCPARAMS.IST.
+               Set higher in a system whose memory is slow to answer descriptor reads.
+               ''',
+      type:    "int",
+      default: "1",
+      local:   "false",
+      expose:  "true"
+    },
+    { name:    "AsyncSleepCycles",
+      desc:    '''
+               How many cycles of clk_i the walk of the asynchronous schedule rests when it has found nothing to do, before it looks again in the same microframe.
+               EHCI 1.0 section 4.8.4 suggests 10 us, which the default is at 50 MHz.
+               ''',
+      type:    "int",
+      default: "500",
+      local:   "false",
+      expose:  "true"
+    },
+    { name:    "DmaMaxReqs",
+      desc:    '''
+               Most DMA accesses outstanding on the dma port, reads and writes.
+               Throughput on TL-UL is about DmaMaxReqs x 4 bytes / memory latency; back-to-back high-speed bulk needs about 53 Mbyte/s.
+               The AXI4 variant (see ../doc/architecture.md, "DMA engine") moves up to 64 bytes per request.
+               ''',
+      type:    "int",
+      default: "4",
+      local:   "false",
+      expose:  "true"
+    },
+    { name:    "Companion",
+      desc:    '''
+               Build the companion port interface: a full- or low-speed device on a root-hub port is handed to a companion OHCI controller through port routing (EHCI section 4.2).
+               An alternative to RootPortTt: the two must not both be set.
+               ''',
+      type:    "bit",
+      default: "1'b0",
+      local:   "false",
+      expose:  "true"
+    },
+    { name:    "RootPortTt",
+      desc:    '''
+               Build the integrated root-port transaction translator, which serves full- and low-speed devices on a root-hub port without a companion controller (see ../doc/root_port_tt.md).
+               With neither RootPortTt nor Companion, the controller is high-speed only.
+               ''',
+      type:    "bit",
+      default: "1'b1",
+      local:   "false",
+      expose:  "true"
+    },
+  ],
+  interrupt_list: [
+    { name: "ehci",
+      desc: '''
+            The controller's interrupt: any USBSTS interrupt bit (USBINT, USBERRINT, PCD, FLR, HSE, IAA) that is set and enabled in USBINTR.
+            Cleared in USBSTS.
+            '''
+      type: "status"
+    }
+    { name: "phy_lost",
+      desc: '''
+            A port's PHY lost its power or reset itself: any PHY_STATUS.LOST bit is set.
+            Cleared in PHY_STATUS.
+            '''
+      type: "status"
+    }
+  ],
+  alert_list: [
+    { name: "fatal_fault",
+      desc: '''
+            A TL-UL integrity error: in a command to this block, or in a response to the controller's DMA.
+            '''
+    }
+  ],
+  countermeasures: [
+    { name: "BUS.INTEGRITY",
+      desc: "End-to-end bus integrity scheme, on the device port and the DMA host port."
+    }
+  ]
+  inter_signal_list: [
+    // Root-hub ports, one element per port, each in the domain of its PHY's clock: clk_usb_i for
+    // the first and clk_usb1_i for the second.
+    { name:    "utmi_req",
+      desc:    '''
+               UTMI+ Level 3 signals from the controller to each port's PHY: transmit data and valid, XcvrSelect, TermSelect, OpMode, the D+ and D- pull-downs, SuspendM, the PHY reset, DrvVbus, and the full- and low-speed serial-mode signals (transmit enable, data and SE0) that carry a companion controller's traffic.
+               ''',
+      type:    "uni",
+      act:     "req",
+      package: "usb_ehci_pkg",
+      struct:  "utmi_req",
+      width:   "NumPorts"
+    }
+    { name:    "utmi_rsp",
+      desc:    '''
+               UTMI+ Level 3 signals from each port's PHY: TxReady, receive data, RxValid, RxActive, RxError, LineState, HostDisconnect, VbusValid and the serial-mode receive signals (D+, D- and the differential receiver).
+               One is not of UTMI+: tx_lost, a pulse when a ULPI PHY breaks off the packet that is sent, and otherwise 0.
+               ''',
+      type:    "uni",
+      act:     "rcv",
+      package: "usb_ehci_pkg",
+      struct:  "utmi_rsp",
+      width:   "NumPorts"
+    }
+    { name:    "utmi_rst_n",
+      desc:    '''
+               Reset of the logic on each port's PHY clock, active low, for the PHY adapter: active while the PHY is in reset or its clock has stopped, or with rst_usb_ni.
+               USBCMD.HCRESET does not activate it.
+               ''',
+      type:    "uni",
+      act:     "req",
+      struct:  "logic",
+      width:   "NumPorts"
+    }
+    { name:    "phy_reg_req",
+      desc:    "PHY_ACC_<n>'s accesses to each port's PHY registers, through the PHY adapter: a pulse with the direction, address and write data.",
+      type:    "uni",
+      act:     "req",
+      package: "usb_ehci_pkg",
+      struct:  "phy_reg_req",
+      width:   "NumPorts"
+    }
+    { name:    "phy_reg_rsp",
+      desc:    "The end of each access, a pulse, with the read data. Tie it to 0 if there is no register access: PHY_ACC_<n> then ends with ERR = TIMEOUT.",
+      type:    "uni",
+      act:     "rcv",
+      package: "usb_ehci_pkg",
+      struct:  "phy_reg_rsp",
+      width:   "NumPorts"
+    }
+    { name:    "usb_overcurrent",
+      desc:    "Port overcurrent, active high, asynchronous (synchronised inside).",
+      type:    "uni",
+      act:     "rcv",
+      struct:  "logic",
+      width:   "NumPorts"
+    }
+    // The companion controller's root-hub port signals, in the clk_usb_i domain, one bit per
+    // port, in the form of ULPI's 6-pin serial mode. Connect them to the companion's full-speed
+    // port signals: for SpinalHDL's UsbOhci, its PHY's tx_data, tx_se0, tx_enable, rx_dp and
+    // rx_dm, leaving companion_rx_d open. Tied off when Companion is 0.
+    { name:    "companion_tx_d",
+      desc:    "From the companion: the data to transmit, as ULPI's TX_DAT: 1 drives D+ high and D- low, 0 the reverse.",
+      type:    "uni",
+      act:     "rcv",
+      struct:  "logic",
+      width:   "NumPorts"
+    }
+    { name:    "companion_tx_se0",
+      desc:    "From the companion: transmit SE0 (both lines low) instead of companion_tx_d, as ULPI's TX_SE0.",
+      type:    "uni",
+      act:     "rcv",
+      struct:  "logic",
+      width:   "NumPorts"
+    }
+    { name:    "companion_tx_oe",
+      desc:    "From the companion: transmitting, as ULPI's TX_ENABLE.",
+      type:    "uni",
+      act:     "rcv",
+      struct:  "logic",
+      width:   "NumPorts"
+    }
+    { name:    "companion_rx_dp",
+      desc:    "To the companion: D+ received, while the companion owns the port (else idle, J).",
+      type:    "uni",
+      act:     "req",
+      struct:  "logic",
+      width:   "NumPorts"
+    }
+    { name:    "companion_rx_dn",
+      desc:    "To the companion: D- received, while the companion owns the port (else idle, J).",
+      type:    "uni",
+      act:     "req",
+      struct:  "logic",
+      width:   "NumPorts"
+    }
+    { name:    "companion_rx_d",
+      desc:    "To the companion: the differential receiver's output (ULPI's RX_RCV), while the companion owns the port (else 1, as D+ in the full-speed idle state, J). A companion that reads only D+ and D- leaves it open.",
+      type:    "uni",
+      act:     "req",
+      struct:  "logic",
+      width:   "NumPorts"
+    }
+    { name:    "companion_power",
+      desc:    "From the companion: its port power switch, which drives VBUS while it owns the port.",
+      type:    "uni",
+      act:     "rcv",
+      struct:  "logic",
+      width:   "NumPorts"
+    }
+    { name:    "companion_overcurrent",
+      desc:    "To the companion: the port's overcurrent input.",
+      type:    "uni",
+      act:     "req",
+      struct:  "logic",
+      width:   "NumPorts"
+    }
+  ],
+  regwidth: "32",
+  registers: [
+    { name: "STATUS",
+      desc: '''
+            Bring-up status, synchronised to clk_i: the PHY side, and each port's power, overcurrent and owner.
+            Bits for ports above NumPorts read 0.
+            ''',
+      swaccess: "ro",
+      hwaccess: "hwo",
+      hwext: "true",
+      fields: [
+        { bits: "0",
+          name: "usb_active",
+          desc: "The PHY side is out of reset (rst_usb_ni released) and clk_usb_i is running."
+        }
+        { bits: "8:1",
+          name: "power",
+          desc: "Port power switch on: bit n for port n, numbered from 1."
+        }
+        { bits: "16:9",
+          name: "overcurrent",
+          desc: "Overcurrent input: bit 8 + n for port n, numbered from 1."
+        }
+        { bits: "24:17",
+          name: "companion",
+          desc: "The companion controller owns the port (PORTSC.PO): bit 16 + n for port n, numbered from 1."
+        }
+      ]
+    }
+    { name: "BUILD_CONFIG",
+      desc: '''
+            The block's build configuration, for software: the parameters, which the top or the chip level sets per instance.
+            ''',
+      swaccess: "ro",
+      hwaccess: "hwo",
+      hwext: "true",
+      // Set by parameters: no fixed reset value.
+      tags: ["excl:CsrAllTests:CsrExclCheck"],
+      fields: [
+        { bits: "3:0",
+          name: "num_ports",
+          desc: "NumPorts: the root-hub ports (as HCSPARAMS.N_PORTS).",
+          resval: "x"
+        }
+        { bits: "4",
+          name: "companion",
+          desc: "Companion: the companion port interface is built.",
+          resval: "x"
+        }
+        { bits: "5",
+          name: "root_port_tt",
+          desc: "RootPortTt: the integrated root-port transaction translator is built.",
+          resval: "x"
+        }
+        { bits: "11:8",
+          name: "num_slots",
+          desc: "NumSlots: the 1024-byte packet buffer slots.",
+          resval: "x"
+        }
+      ]
+    }
+    { name: "DMA_ERR_ADDR",
+      desc: '''
+            The address of the first DMA access that received an error response since USBSTS.HSE was last cleared.
+            The access that set USBSTS.HSE (Host System Error) and halted the controller.
+            ''',
+      swaccess: "ro",
+      hwaccess: "hwo",
+      fields: [
+        { bits: "31:0",
+          name: "addr",
+          desc: "Byte address of the access. In the AXI4 variant, of the beat read or of the burst written.",
+          resval: "0"
+        }
+      ]
+    }
+
+    // PHY register access, one register per port (see ../doc/architecture.md, "PHY register
+    // access"). PHY_ACC keeps the bit positions of Synopsys DWC3's GUSB2PHYACC, except for one
+    // 8-bit address in place of DWC3's two, so that a driver for Linux's ULPI bus is a copy of
+    // dwc3/ulpi.c with a simpler address macro.
+    { name: "PHY_STATUS",
+      desc: '''
+            Each port's PHY, synchronised to clk_i.
+            Bits for ports above NumPorts read 0.
+            ''',
+      swaccess: "ro",
+      hwaccess: "hrw",
+      // Set by the PHYs: the value depends on what is attached.
+      tags: ["excl:CsrAllTests:CsrExclCheck"],
+      fields: [
+        { bits: "7:0",
+          name: "clk_running",
+          desc: "The PHY's clock runs, and PHY_ACC_<n> can be used: bit n - 1 for port n. 0 while the PHY is in reset or in low power mode, or has no power, or with rst_usb_ni.",
+          resval: "0"
+        }
+        { bits: "15:8",
+          name: "lost",
+          desc: '''
+                The PHY's clock stopped while it was neither held in reset (PHY_CTRL.RESET) nor put in low power mode by the controller: bit 7 + n for port n.
+                The PHY has lost its power or reset itself, and its registers, the tuning included, are back at their defaults.
+                Write 1 to clear.
+                ''',
+          swaccess: "rw1c",
+          resval: "0"
+        }
+      ]
+    }
+    { name: "PHY_CTRL",
+      desc: "Each port's PHY reset.",
+      swaccess: "rw",
+      hwaccess: "hro",
+      fields: [
+        { bits: "7:0",
+          name: "reset",
+          desc: '''
+                Hold the port's PHY in reset while 1: bit n - 1 for port n.
+                The chip level drives the PHY's reset pin from it.
+                Hold it for at least the PHY's minimum reset time, then wait for PHY_STATUS.CLK_RUNNING; the PHY's registers are then at their defaults.
+                ''',
+          resval: "0"
+        }
+      ]
+    }
+    { multireg: {
+        name: "PHY_ACC",
+        desc: '''
+              Access to the PHY's registers, one per port: PHY_ACC_0 for port 1, PHY_ACC_1 for port 2, and so on.
+              Write the address, the data (for a write), WRITE and GO = 1 in one write; poll until BUSY reads 0, then read DONE, ERR and (for a read) DATA.
+              Writes are allowed only to the scratch register (0x16 to 0x18) and to addresses 0x30 and above (vendor-specific 0x30 to 0x3F, reserved 0x40 to 0x7F, vendor-specific extended 0x80 to 0xFF); the controller owns the others.
+              The filter applies to the register reached, so an extended access to 0x00 to 0x3F is filtered as the immediate one is.
+              Registers for ports above NumPorts read 0 and ignore writes.
+              ''',
+        count: "MaxPorts",
+        cname: "PORT",
+        swaccess: "rw",
+        hwaccess: "hrw",
+        hwext: "true",
+        hwqe: "true",
+        // BUSY, DONE, ERR and DATA follow the access in the PHY.
+        tags: ["excl:CsrAllTests:CsrExclCheck"],
+        fields: [
+          { bits: "7:0",
+            name: "data",
+            desc: "For a write, the value to write. After a read, the value read.",
+            resval: "0"
+          }
+          { bits: "15:8",
+            name: "addr",
+            desc: '''
+                  The register address, 0x00 to 0xFF.
+                  The controller uses ULPI's immediate access for 0x00 to 0x3F and its extended access (the 0x2F escape) for 0x40 to 0xFF, so a PHY without extended registers works for the immediate range.
+                  ''',
+            resval: "0"
+          }
+          { bits: "22",
+            name: "write",
+            desc: "1: write DATA to the register. 0: read it.",
+            resval: "0"
+          }
+          { bits: "23",
+            name: "busy",
+            desc: "The access is in progress; the controller waits for the port to be idle between transactions, then runs it. Writes to this register are ignored while BUSY is 1.",
+            swaccess: "ro",
+            resval: "0"
+          }
+          { bits: "24",
+            name: "done",
+            desc: "The last access has ended, with the result in ERR. Cleared when an access starts.",
+            swaccess: "ro",
+            resval: "0"
+          }
+          { bits: "25",
+            name: "go",
+            desc: "Write 1 to start the access. Reads 0.",
+            swaccess: "r0w1c",
+            resval: "0"
+          }
+          { bits: "27:26",
+            name: "err",
+            desc: "The result of the last access.",
+            swaccess: "ro",
+            resval: "0",
+            enum: [
+              { value: "0", name: "ok", desc: "The access completed." }
+              { value: "1", name: "refused", desc: "A write to a register the controller owns; nothing was written." }
+              { value: "2", name: "no_clock", desc: "The PHY's clock is not running (reset, low power mode or no power); nothing was accessed." }
+              { value: "3", name: "timeout", desc: "The PHY did not complete the access within 50,000 cycles of clk_i." }
+            ]
+          }
+        ]
+      }
+    }
+
+    // EHCI 1.0 registers, at their EHCI offsets from 0x1000. Software (the EHCI driver) uses
+    // block base + 0x1000 as the controller's base: the capability registers, then the
+    // operational registers at base + CAPLENGTH.
+
+    { skipto: "0x1000" }
+    { name: "HCCAPBASE",
+      desc: '''
+            EHCI capability registers CAPLENGTH (offset 0x00) and HCIVERSION (offset 0x02), read as one word (EHCI 1.0 section 2.2.1 and 2.2.2).
+            ''',
+      swaccess: "ro",
+      hwaccess: "none",
+      fields: [
+        { bits: "7:0",
+          name: "caplength",
+          desc: "CAPLENGTH: offset of the operational registers from the controller's base.",
+          resval: "0x20"
+        }
+        { bits: "31:16",
+          name: "hciversion",
+          desc: "HCIVERSION: the EHCI revision, 1.00.",
+          resval: "0x0100"
+        }
+      ]
+    }
+    { name: "HCSPARAMS",
+      desc: "Structural parameters (EHCI 1.0 section 2.2.3).",
+      swaccess: "ro",
+      hwaccess: "hwo",
+      hwext: "true",
+      // Set by parameters: no fixed reset value.
+      tags: ["excl:CsrAllTests:CsrExclCheck"],
+      fields: [
+        { bits: "3:0",
+          name: "n_ports",
+          desc: "N_PORTS: the number of root-hub ports, NumPorts.",
+          resval: "x"
+        }
+        { bits: "4",
+          name: "ppc",
+          desc: "PPC: port power control. 1: each port has a power switch, controlled by PORTSC.PP.",
+          resval: "1"
+        }
+        { bits: "7",
+          name: "prr",
+          desc: "Port routing rules. 0: ports are routed to the companion in order, so HCSP-PORTROUTE is not implemented.",
+          resval: "0"
+        }
+        { bits: "11:8",
+          name: "n_pcc",
+          desc: "N_PCC: ports per companion controller. NumPorts with Companion, else 0.",
+          resval: "x"
+        }
+        { bits: "15:12",
+          name: "n_cc",
+          desc: "N_CC: companion controllers. 1 with Companion, else 0: the controller is then high-speed only, or has the root-port transaction translator.",
+          resval: "x"
+        }
+        { bits: "16",
+          name: "p_indicator",
+          desc: "Port indicators. 0: none.",
+          resval: "0"
+        }
+        { bits: "23:20",
+          name: "debug_port_number",
+          desc: "Debug port number. 0: no debug port.",
+          resval: "0"
+        }
+      ]
+    }
+    { name: "HCCPARAMS",
+      desc: "Capability parameters (EHCI 1.0 section 2.2.4).",
+      swaccess: "ro",
+      hwaccess: "hwo",
+      hwext: "true",
+      // IST is set by a parameter: no fixed reset value.
+      tags: ["excl:CsrAllTests:CsrExclCheck"],
+      fields: [
+        { bits: "0",
+          name: "addr64",
+          desc: "64-bit addressing capability. 0: data structures and buffers are in the low 4 GiB.",
+          resval: "0"
+        }
+        { bits: "1",
+          name: "prog_frame_list",
+          desc: "Programmable frame list flag. 0: the frame list is always 1024 entries.",
+          resval: "0"
+        }
+        { bits: "2",
+          name: "async_park",
+          desc: "Asynchronous schedule park capability. 0: not supported.",
+          resval: "0"
+        }
+        { bits: "7:4",
+          name: "ist",
+          desc: '''
+                Isochronous scheduling threshold: IsoLead, the microframes ahead the controller may hold isochronous schedule state (bit 7 is 0).
+                Software may change an iTD or siTD only for a microframe more than IST microframes ahead of FRINDEX.
+                ''',
+          resval: "x"
+        }
+        { bits: "15:8",
+          name: "eecp",
+          desc: "EHCI extended capabilities pointer. 0: none (no legacy BIOS hand-off capability).",
+          resval: "0"
+        }
+      ]
+    }
+
+    { skipto: "0x1020" }
+    { name: "USBCMD",
+      desc: "USB command (EHCI 1.0 section 2.3.1).",
+      swaccess: "rw",
+      hwaccess: "hrw",
+      hwext: "true",
+      hwqe: "true",
+      fields: [
+        { bits: "0",
+          name: "rs",
+          desc: "Run/Stop. 1: run the schedules. 0: stop at the end of the current transaction; USBSTS.HCHALTED then reads 1.",
+          resval: "0"
+        }
+        { bits: "1",
+          name: "hcreset",
+          desc: "Host controller reset. Writing 1 resets the controller's state and registers (not the PHY or the companion); it reads 1 until the reset is complete.",
+          resval: "0"
+        }
+        { bits: "3:2",
+          name: "frame_list_size",
+          desc: "Frame list size. 0: 1024 entries (the only size, since HCCPARAMS.PROG_FRAME_LIST is 0).",
+          swaccess: "ro",
+          resval: "0"
+        }
+        { bits: "4",
+          name: "pse",
+          desc: "Periodic schedule enable.",
+          resval: "0"
+        }
+        { bits: "5",
+          name: "ase",
+          desc: "Asynchronous schedule enable.",
+          resval: "0"
+        }
+        { bits: "6",
+          name: "iaad",
+          desc: "Interrupt on async advance doorbell. The controller clears it and sets USBSTS.IAA when the asynchronous schedule has advanced.",
+          resval: "0"
+        }
+        { bits: "23:16",
+          name: "itc",
+          desc: "Interrupt threshold control: the most microframes between interrupts. Valid values 0x01, 0x02, 0x04, 0x08 (the default, 1 ms), 0x10, 0x20, 0x40.",
+          resval: "0x08"
+        }
+      ]
+    }
+    { name: "USBSTS",
+      desc: "USB status (EHCI 1.0 section 2.3.2). Write 1 to clear the interrupt bits.",
+      swaccess: "rw1c",
+      hwaccess: "hrw",
+      fields: [
+        { bits: "0",
+          name: "usbint",
+          desc: "USB interrupt: a transfer descriptor with its interrupt-on-complete bit set has completed, or a short packet was received.",
+          resval: "0"
+        }
+        { bits: "1",
+          name: "usberrint",
+          desc: "USB error interrupt: a transaction ended in an error.",
+          resval: "0"
+        }
+        { bits: "2",
+          name: "pcd",
+          desc: "Port change detect: a port's connect, enable or overcurrent status changed, or a resume was detected.",
+          resval: "0"
+        }
+        { bits: "3",
+          name: "flr",
+          desc: "Frame list rollover: FRINDEX passed the end of the frame list.",
+          resval: "0"
+        }
+        { bits: "4",
+          name: "hse",
+          desc: "Host system error: a DMA access received an error response. The controller halts; DMA_ERR_ADDR holds the address.",
+          resval: "0"
+        }
+        { bits: "5",
+          name: "iaa",
+          desc: "Interrupt on async advance: set, at the interrupt threshold, when USBCMD.IAAD was set and the asynchronous schedule has advanced.",
+          resval: "0"
+        }
+        { bits: "12",
+          name: "hchalted",
+          desc: "HC halted: the controller has stopped (USBCMD.RS is 0, or an internal error).",
+          swaccess: "ro",
+          resval: "1"
+        }
+        { bits: "13",
+          name: "reclamation",
+          desc: "Reclamation: used by software to detect an empty asynchronous schedule.",
+          swaccess: "ro",
+          resval: "0"
+        }
+        { bits: "14",
+          name: "pss",
+          desc: "Periodic schedule status: the periodic schedule is running.",
+          swaccess: "ro",
+          resval: "0"
+        }
+        { bits: "15",
+          name: "ass",
+          desc: "Asynchronous schedule status: the asynchronous schedule is running.",
+          swaccess: "ro",
+          resval: "0"
+        }
+      ]
+    }
+    { name: "USBINTR",
+      desc: "USB interrupt enable (EHCI 1.0 section 2.3.3): one enable for each interrupt bit in USBSTS.",
+      swaccess: "rw",
+      hwaccess: "hrw",  // USBCMD.HCRESET sets it to its reset value
+      fields: [
+        { bits: "0", name: "usbint_en",    desc: "Enable USBSTS.USBINT.",    resval: "0" }
+        { bits: "1", name: "usberrint_en", desc: "Enable USBSTS.USBERRINT.", resval: "0" }
+        { bits: "2", name: "pcd_en",       desc: "Enable USBSTS.PCD.",       resval: "0" }
+        { bits: "3", name: "flr_en",       desc: "Enable USBSTS.FLR.",       resval: "0" }
+        { bits: "4", name: "hse_en",       desc: "Enable USBSTS.HSE.",       resval: "0" }
+        { bits: "5", name: "iaa_en",       desc: "Enable USBSTS.IAA.",       resval: "0" }
+      ]
+    }
+    { name: "FRINDEX",
+      desc: '''
+            Frame index (EHCI 1.0 section 2.3.4): the current microframe.
+            Bits 12:3 index the frame list; bits 2:0 count microframes.
+            Software may write it only while USBSTS.HCHALTED is 1.
+            ''',
+      swaccess: "rw",
+      hwaccess: "hrw",
+      hwext: "true",
+      hwqe: "true",
+      fields: [
+        { bits: "13:0",
+          name: "frindex",
+          desc: "Microframe index, advanced every 125 us while the controller runs.",
+          resval: "0"
+        }
+      ]
+    }
+    { name: "CTRLDSSEGMENT",
+      desc: "Control data structure segment (EHCI 1.0 section 2.3.5). Reads 0: HCCPARAMS.ADDR64 is 0.",
+      swaccess: "ro",
+      hwaccess: "none",
+      fields: [
+        { bits: "31:0",
+          name: "segment",
+          desc: "Upper 32 address bits of the data structures. Always 0.",
+          resval: "0"
+        }
+      ]
+    }
+    { name: "PERIODICLISTBASE",
+      desc: "Periodic frame list base address (EHCI 1.0 section 2.3.6), 4 KiB aligned.",
+      swaccess: "rw",
+      hwaccess: "hrw",  // USBCMD.HCRESET sets it to its reset value
+      fields: [
+        { bits: "31:12",
+          name: "base",
+          desc: "Bits 31:12 of the frame list's address.",
+          resval: "0"
+        }
+      ]
+    }
+    { name: "ASYNCLISTADDR",
+      desc: '''
+            Current asynchronous list address (EHCI 1.0 section 2.3.7): the next queue head the controller will run.
+            Software writes it while the asynchronous schedule is disabled; the controller updates it as it walks the list.
+            ''',
+      swaccess: "rw",
+      hwaccess: "hrw",
+      fields: [
+        { bits: "31:5",
+          name: "lpl",
+          desc: "Bits 31:5 of the queue head's address (queue heads are 32-byte aligned).",
+          resval: "0"
+        }
+      ]
+    }
+
+    { skipto: "0x1060" }
+    { name: "CONFIGFLAG",
+      desc: '''
+            Configure flag (EHCI 1.0 section 2.3.8).
+            While 0, every port is routed to the companion controller.
+            Software sets it after configuring the controller; ports are then routed to this controller until a port's PORTSC.PO hands the port over.
+            ''',
+      swaccess: "rw",
+      hwaccess: "hrw",  // USBCMD.HCRESET sets it to its reset value
+      fields: [
+        { bits: "0",
+          name: "cf",
+          desc: "Configure flag. 1: ports default to this controller.",
+          resval: "0"
+        }
+      ]
+    }
+    { multireg: {
+        name: "PORTSC",
+        desc: '''
+              Port status and control, one per port (EHCI 1.0 section 2.3.9): PORTSC_0 for port 1, PORTSC_1 for port 2, and so on.
+              Registers for ports above NumPorts read 0 and ignore writes.
+              ''',
+        count: "MaxPorts",
+        cname: "PORT",
+        swaccess: "rw",
+        hwaccess: "hrw",
+        hwext: "true",
+        hwqe: "true",
+        // Fields change with the port's state, and the value depends on the attached device.
+        tags: ["excl:CsrAllTests:CsrExclCheck"],
+        fields: [
+          { bits: "0",
+            name: "ccs",
+            desc: "Current connect status: a device is attached.",
+            swaccess: "ro",
+            resval: "0"
+          }
+          { bits: "1",
+            name: "csc",
+            desc: "Connect status change. Write 1 to clear.",
+            swaccess: "rw1c",
+            resval: "0"
+          }
+          { bits: "2",
+            name: "ped",
+            desc: '''
+                  Port enabled. Set by the controller when a port reset ends with a high-speed device attached, or, with RootPortTt, with a device of any speed.
+                  Software can clear it but not set it.
+                  ''',
+            resval: "0"
+          }
+          { bits: "3",
+            name: "pedc",
+            desc: "Port enable change: the port was disabled by an error. Write 1 to clear.",
+            swaccess: "rw1c",
+            resval: "0"
+          }
+          { bits: "4",
+            name: "oca",
+            desc: "Overcurrent active.",
+            swaccess: "ro",
+            resval: "0"
+          }
+          { bits: "5",
+            name: "occ",
+            desc: "Overcurrent change. Write 1 to clear.",
+            swaccess: "rw1c",
+            resval: "0"
+          }
+          { bits: "6",
+            name: "fpr",
+            desc: "Force port resume: drive resume (K) on a suspended port.",
+            resval: "0"
+          }
+          { bits: "7",
+            name: "suspend",
+            desc: "Suspend: the port is suspended.",
+            resval: "0"
+          }
+          { bits: "8",
+            name: "pr",
+            desc: "Port reset: 1 drives a bus reset, with the high-speed detection handshake; software writes 0 to end it after at least 10 ms.",
+            resval: "0"
+          }
+          { bits: "11:10",
+            name: "ls",
+            desc: "Line status: D+ (bit 11) and D- (bit 10) while the port is not enabled, so software can see a low-speed device (K) before reset.",
+            swaccess: "ro",
+            resval: "0"
+          }
+          { bits: "12",
+            name: "pp",
+            desc: "Port power: the port's power switch (HCSPARAMS.PPC is 1).",
+            resval: "0"
+          }
+          { bits: "13",
+            name: "po",
+            desc: '''
+                  Port owner. 1: the companion controller owns the port.
+                  Software sets it on a full- or low-speed device (a disconnect returns ownership to this controller), and it reads 1 while CONFIGFLAG is 0.
+                  Without a companion (Companion is 0) it reads 0 and ignores writes.
+                  ''',
+            resval: "1"
+          }
+          { bits: "15:14",
+            name: "pic",
+            desc: "Port indicator control. Not implemented (HCSPARAMS.P_INDICATOR is 0): reads 0.",
+            swaccess: "ro",
+            resval: "0"
+          }
+          { bits: "19:16",
+            name: "ptc",
+            desc: "Port test control: 0 normal; 1 J_STATE, 2 K_STATE, 3 SE0_NAK, 4 Packet, 5 FORCE_ENABLE.",
+            resval: "0"
+          }
+          { bits: "20",
+            name: "wkcnnt_e",
+            desc: "Wake on connect enable.",
+            resval: "0"
+          }
+          { bits: "21",
+            name: "wkdscnnt_e",
+            desc: "Wake on disconnect enable.",
+            resval: "0"
+          }
+          { bits: "22",
+            name: "wkoc_e",
+            desc: "Wake on overcurrent enable.",
+            resval: "0"
+          }
+          { bits: "27:26",
+            name: "pspd",
+            desc: '''
+                  Port speed, with the root-port transaction translator only (RootPortTt): 0 full speed, 1 low speed, 2 high speed.
+                  Not an EHCI 1.0 field: it is at the position the root-hub TT controllers use and Linux reads (ehci_port_speed()).
+                  Reads 0 without RootPortTt.
+                  ''',
+            swaccess: "ro",
+            resval: "0"
+          }
+        ]
+      }
+    }
+
+    { skipto: "0x1088" }
+    { name: "USBMODE",
+      desc: '''
+            Controller mode, with the root-port transaction translator only (RootPortTt).
+            Not an EHCI 1.0 register: it is at the offset (operational base + 0x68) and with the field the root-hub TT controllers use, which Linux's EHCI driver writes when the device tree has "has-transaction-translator" (tdi_reset()).
+            Without RootPortTt it reads 0 and ignores writes.
+            ''',
+      swaccess: "rw",
+      hwaccess: "hrw",  // USBCMD.HCRESET sets it to its reset value
+      fields: [
+        { bits: "1:0",
+          name: "cm",
+          desc: "Controller mode. 3: host. This controller is always a host; software writes 3, and other values are accepted and have no effect.",
+          resval: "0"
+        }
+      ]
+    }
+  ]
+}
