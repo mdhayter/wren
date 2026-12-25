@@ -1,13 +1,8 @@
 # Top Wren
 
-This is an experimental top for FPGA evaluation, intended for the Digilent Genesys 2 board. It has Ibex with PMP, an instruction cache and a debug module, flash, and a set of peripherals, but no OTP, life cycle controller, alert handler or cryptographic blocks.
+Wren with Ibex: PMP, an instruction cache and a debug module, with flash and a set of peripherals, but no OTP, life cycle controller, alert handler or cryptographic blocks.
+[Cactuswren](../top_cactuswren/README.md) is the same with another core; both are written from the templates in `hw/wren`.
+The [README](../../README.md) of this repository says how to build and test them.
 
-## Memory Map
-
-The base addresses of the memory and peripherals are defined in this [table](./doc/memory_map.md).
-
-The choice of memory, or lack thereof at location 0x0 confers two exclusive benefits:
-- If there are no memories at location 0x0, then null pointers will immediately error and be noticed by software (the crossbar will fail to decode and route).
-- If SRAM is placed at 0, accesses to data located within 2KB of 0x0 can be accomplished with a single instruction and thus reduce code size.
-
-For the purpose of `top_wren`, the first option has been chosen to benefit software development and testing.
+`util/regen.sh` writes a table of the memory and peripheral addresses, `doc/memory_map.md`.
+There is no memory at address 0, so that software's null pointers cause an error at once.

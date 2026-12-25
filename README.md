@@ -1,10 +1,10 @@
 # Wren: a Pavona top kept outside Pavona
 
-Wren is a small [Pavona](https://pavona.org) top (Ibex, 64 KiB flash, no OTP or lc_ctrl) for the
-Digilent Genesys 2 FPGA board and Verilator. This repository holds only that top and
-`cactuswren`, the same with Microsoft's CHERIoT-Kudu core in place of Ibex (see "Two tops"). It is a
-Bazel module (`pavona_wren`) that uses a Pavona checkout as a dependency, so Pavona needs no line
-naming Wren. It is also meant as the model for keeping any top out of tree: see "Making your own
+Wren is a small [Pavona](https://pavona.org) top (64 KiB flash, no OTP or lc_ctrl) for Verilator
+and two FPGA boards, the Digilent Genesys 2 and Nexys Video. It comes with a choice of two cores:
+`wren` has Ibex, and `cactuswren` has Microsoft's CHERIoT-Kudu (see "Two tops"). This repository
+holds only these tops. It is a Bazel module (`pavona_wren`) that uses a Pavona checkout as a
+dependency, so Pavona needs no line naming Wren. It is also meant as the model for keeping any top out of tree: see "Making your own
 out-of-tree top" below.
 
 Only sources are committed. Everything Pavona's generators make from them is listed in
@@ -58,8 +58,23 @@ clocks and software) and `//hw/ip/...` (its own blocks). For host options, see
 | `cactuswren` | [CHERIoT-Kudu](hw/top_cactuswren/README.md), as plain RV32IMC | `--config=kudu` |
 
 Both are written from the same templates, for the same boards. Only the core and, on the Nexys
-Video, the main clock differ. What this file says about Wren holds for both, with `top_cactuswren`
-for `top_wren`:
+Video, the main clock differ:
+
+| board | top | main | IO and flash | tested on the board |
+|---|---|---|---|---|
+| Genesys 2 | `wren` | 50 MHz | 50 MHz | earlier versions only, before flash ran on the IO clock |
+| Genesys 2 | `cactuswren` | 50 MHz | 50 MHz | no |
+| Nexys Video | `wren` | 35.3 MHz | 25 MHz | yes |
+| Nexys Video | `cactuswren` | 40 MHz | 25 MHz | yes |
+
+The peripherals run at IO / 4, except the SPI hosts (IO and IO / 2) and USB (48 MHz). The clocks are
+set in `util/wren_boards.py`.
+
+**Which one?** Kudu is faster: CoreMark gives 125.2 against 90.5 on the Nexys Video, 22% more per MHz
+and the rest from the clock. Ibex has PMP, sleep and vectored interrupts, which Kudu
+[doesn't](hw/ip/rv_core_kudu/doc/notes.md).
+
+What this file says about Wren holds for both, with `top_cactuswren` for `top_wren`:
 ```sh
 ../pavona/.bin/bazelisk test --config=kudu @pavona_pavona//sw/device/examples/hello_world:hello_world_sim_verilator
 ../pavona/.bin/bazelisk build --config=kudu //hw/top_cactuswren/bitstream:fpga_nexysvideo
@@ -144,6 +159,14 @@ bitstream before plugging in the PmodUSBUART; with JP1 on SYS, the module would 
 `/dev/nexysvideo-dut`, a file such as `/etc/udev/rules.d/99-nexysvideo.rules`). Only one Digilent
 FT2232H board may be attached at a time.
 
+With the board set up, `util/test-nexysvideo.sh` runs all of a top's board tests:
+```sh
+util/test-nexysvideo.sh wren             # build the bitstream (about 15 minutes) and test (2 minutes)
+util/test-nexysvideo.sh -m cactuswren    # and measure: CoreMark, perf_test and USB streaming
+```
+The USB host's tests need a flash drive directly on port 0, and on port 1 a hub with a flash drive and a
+low-speed keyboard. `util/coremark-sim.sh` runs CoreMark in Verilator.
+
 ## JTAG debug through rv_dm
 
 rv_dm's JTAG pads are on the Genesys 2's Pmod JD and the Nexys Video's Pmod JA, at the same pin
@@ -177,7 +200,8 @@ Committed (the sources):
   Kudu's ROM test, and links to shared files that its cores and topgen look for there;
 - `util/wren_boards.py`: the tops with their cores, and the boards with their clocks and USB
   connections. The chip level and the software both take their clocks from it;
-- `util/regen.sh`, `util/render-top.py` and `util/fix-labels.py`.
+- `util/regen.sh`, `util/render-top.py` and `util/fix-labels.py`;
+- `util/test-nexysvideo.sh` and `util/coremark-sim.sh`: board tests and measurements.
 
 After a change to any of these except software, run `util/regen.sh`: Bazel builds from its output.
 

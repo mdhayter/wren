@@ -16,13 +16,16 @@ dv/run.sh      # lint and unit tests; about 30 s
   After an integrity error the core never fetches again until reset.
 - **Integrity:** the control bits of every response are checked, not the data (as in `rv_core_ibex` without lockstep): the core reads ahead, also in memory that was never written.
 - **`PipeLine`** adds FIFOs on both buses, for timing.
-  The FPGA chip levels set it.
+  Wren leaves it off: its main crossbar has a register on the core's requests instead.
+- **The debug request** goes through a register, for timing.
 - **Sleep and crash dump:** Kudu has neither output.
   The signals to pwrmgr and rstmgr are constant, so there is no low-power entry and no crash information.
   Their types come from `rv_core_ibex_pkg`, because Pavona's templates use them.
 - **Early loads are off.**
   Kudu can start a load a cycle earlier in address ranges that have no read side effects.
   Its built-in range is 0x80xx_xxxx, which the Wren tops don't use.
+
+[Notes](doc/notes.md): what differs from Ibex, for the hardware around it and for software.
 
 ## Registers
 `data/rv_core_kudu.hjson` describes them.

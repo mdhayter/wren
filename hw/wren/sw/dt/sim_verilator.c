@@ -9,7 +9,7 @@
 
 #include "hw/top/dt/api.h"  // Generated
 
-// The frequencies in hw/top_wren/dv/verilator/chip_sim_tb.sv: it
+// The frequencies in hw/wren/top/dv/verilator/chip_sim_tb.sv.tpl: it
 // drives the main, IO and USB clocks from one 500 kHz clock, and divides that
 // by 4 for the AON clock.
 static const uint32_t clock_freqs[kDtClockCount] = {
