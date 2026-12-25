@@ -1,0 +1,221 @@
+// Copyright lowRISC contributors (OpenTitan project).
+// Copyright Mark Hayter.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+//
+// RV_CORE_VEXII register description: the VexiiRiscv core on TL-UL.
+//
+// Copied (and modified) from Pavona's hw/ip_templates/rv_core_ibex/data/rv_core_ibex.hjson.tpl.
+{
+  name:               "rv_core_vexii",
+  human_name:         "RISC-V Core Vexii",
+  one_line_desc:      "Dual-issue RV32IMC core (VexiiRiscv) with PMP and a 4 KiB instruction cache",
+  one_paragraph_desc: '''
+  VexiiRiscv is an open-source, in-order RISC-V core written in SpinalHDL. This block has it as
+  RV32IMC with Zba, Zbb, Zbc, Zbs, Zbkb and Zbkx, two instructions at a time, with an instruction
+  cache and branch prediction, and connects its fetch and data ports to TL-UL. It has machine and
+  user modes, physical memory protection, and direct and vectored interrupts. It has no debug
+  support, no non-maskable interrupt and no sleep output.
+  '''
+  // Top-only for now; take a number from Pavona's list when it goes upstream.
+  cip_id:             "48",
+  design_spec:        "../README.md",
+  version:            "0.1.0",
+
+  clocking: [{clock: "clk_i", reset: "rst_ni", primary: true}],
+  bus_interfaces: [
+    { protocol: "tlul", direction: "host",   name: "corei" }
+    { protocol: "tlul", direction: "host",   name: "cored" }
+    { protocol: "tlul", direction: "device", name: "cfg" }
+  ],
+  interrupt_list: [],
+  alert_list: [
+    { name: "fatal_sw_err",
+      desc: "Software triggered alert for fatal faults",
+    },
+    { name: "recov_sw_err",
+      desc: "Software triggered alert for recoverable faults",
+    },
+    { name: "fatal_hw_err",
+      desc: "A TL-UL integrity error: in a command to this block, or in a response to the core",
+    },
+  ],
+  countermeasures: [
+    { name: "BUS.INTEGRITY",
+      desc: '''
+        Bus integrity scheme. Checked are the commands to the device port, and the control bits of the
+        responses to both host ports; the data of those responses isn't.
+      '''
+    }
+  ]
+
+  inter_signal_list: [
+    { struct:  "logic",
+      type:    "uni",
+      name:    "hart_id",
+      act:     "rcv",
+      width:   "32",
+      desc:    "The value of mhartid",
+    },
+    { struct:  "logic",
+      type:    "uni",
+      name:    "boot_addr",
+      act:     "rcv",
+      width:   "32",
+      desc:    '''Only checked in simulation, to be 0x8000: the first fetch address, 0x8080, is an
+                  option of VexiiRiscv's generator and fixed in the netlist.
+               '''
+    },
+    { struct:  "logic",
+      type:    "uni",
+      name:    "irq_software",
+      act:     "rcv",
+      desc:    "Machine software interrupt, synchronous to clk_i",
+    },
+    { struct:  "logic",
+      type:    "uni",
+      name:    "irq_timer",
+      act:     "rcv",
+      desc:    "Machine timer interrupt (synchronised inside)",
+    },
+    { struct:  "logic",
+      type:    "uni",
+      name:    "irq_external",
+      act:     "rcv",
+      desc:    "Machine external interrupt, synchronous to clk_i",
+    },
+    { struct:  "logic",
+      type:    "uni",
+      name:    "debug_req",
+      act:     "rcv",
+      desc:    "Halt request from the debug module. Not used: the core has no debug support",
+    },
+    { struct:  "lc_tx",
+      type:    "uni",
+      name:    "pwrmgr_cpu_en",
+      act:     "rcv",
+      package: "lc_ctrl_pkg",
+      desc:    "Fetch enable from pwrmgr: no fetch leaves the core before it is On",
+    },
+    { struct:  "cpu_pwrmgr",
+      type:    "uni",
+      name:    "pwrmgr",
+      act:     "req",
+      package: "rv_core_ibex_pkg",
+      desc:    "Core sleeping. The core does not tell, so this is always 0: no low-power entry",
+    },
+    { struct:  "cpu_crash_dump",
+      type:    "uni",
+      name:    "crash_dump",
+      act:     "req",
+      package: "rv_core_ibex_pkg",
+      desc:    "Crash information for rstmgr. The core gives none, so this is always 0",
+    },
+    { struct:  "logic",
+      type:    "uni",
+      name:    "fpga_info",
+      act:     "rcv",
+      width:   "32",
+      desc:    "Value of FPGA_INFO",
+    },
+  ],
+
+  param_list: [
+    { name:    "NumScratchWords",
+      type:    "int",
+      default: "8",
+      desc:    "Number of words in the simulation window",
+      local:   "true",
+    },
+    { name:    "PipeLine",
+      type:    "bit",
+      default: "1'b0",
+      desc:    '''Add a pipeline stage to the fetch and data buses, for timing.
+                  Not needed if the crossbar has a register there.
+               '''
+      local:   "false",
+      expose:  "true",
+    },
+  ],
+
+  regwidth: "32",
+  registers: { cfg: [
+    { name: "SW_RECOV_ERR",
+      desc: "Software recoverable error",
+      swaccess: "rw",
+      hwaccess: "hrw",
+      fields: [
+        { bits: "3:0",
+          mubi: true,
+          name: "VAL",
+          resval: false,
+          desc: '''
+            Any value other than kMultiBitBool4False sends a recoverable alert. The field then returns to
+            kMultiBitBool4False.
+          '''
+        },
+      ],
+      // Clears itself when set.
+      tags: ["excl:CsrNonInitTests:CsrExclWriteCheck"],
+    },
+    { name: "SW_FATAL_ERR",
+      desc: "Software fatal error",
+      swaccess: "rw1s",
+      hwaccess: "hro",
+      fields: [
+        { bits: "3:0",
+          mubi: true,
+          name: "VAL",
+          resval: false,
+          desc: '''
+            Any value other than kMultiBitBool4False sends a fatal alert. Once set, it can't be cleared,
+            and the alert is sent until the next reset.
+          '''
+        },
+      ],
+      // Triggers fatal alerts.
+      tags: ["excl:CsrNonInitTests:CsrExclWrite"],
+    },
+    { name: "ERR_STATUS",
+      desc: "Hardware errors seen. The core stops fetching after any of them.",
+      swaccess: "rw1c",
+      hwaccess: "hwo",
+      fields: [
+        { bits: "0",
+          name: "REG_INTG_ERR",
+          desc: "Integrity error in an access to this block's registers",
+        },
+        { bits: "1",
+          name: "FATAL_INTG_ERR",
+          desc: "Integrity error in a response to the core's fetch or data port",
+        },
+      ]
+    },
+    { name: "FPGA_INFO",
+      desc: "FPGA build timestamp; 0 on anything but an FPGA",
+      swaccess: "ro",
+      hwaccess: "hwo",
+      hwext: "true",
+      fields: [
+        { bits: "31:0",
+          name: "VAL",
+          desc: "FPGA build timestamp information",
+        },
+      ]
+    },
+    { skipto: "0x80" },
+    { window: {
+        name: "DV_SIM_WINDOW",
+        items: "NumScratchWords",
+        validbits: "32",
+        byte-write: "true",
+        swaccess: "rw",
+        unusual: "true",
+        desc: '''
+          For simulation: the test bench connects here to see software's test status. Accesses return an
+          error otherwise.
+        '''
+      },
+    },
+  ]},
+}

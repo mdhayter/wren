@@ -1,0 +1,19 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+name: "lowrisc:dv:wren_tl_mem"
+description: "Test memory on TL-UL, for the unit tests of the core blocks"
+filesets:
+  files_dv:
+    depend:
+      - lowrisc:tlul:adapter_sram
+    files:
+      - tl_mem.sv
+    file_type: systemVerilogSource
+
+targets:
+  default:
+    filesets:
+      - files_dv

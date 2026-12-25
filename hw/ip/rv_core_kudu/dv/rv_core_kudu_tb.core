@@ -10,6 +10,7 @@ filesets:
     depend:
       - lowrisc:ip:rv_core_kudu
       - microsoft:ip:kudu_tracer
+      - lowrisc:dv:wren_tl_mem
       - lowrisc:tlul:adapter_host
       - lowrisc:tlul:adapter_sram
       - lowrisc:tlul:socket_1n
@@ -17,7 +18,6 @@ filesets:
       - lowrisc:prim:alert
       - lowrisc:prim_generic:all
     files:
-      - tl_mem.sv
       - rv_core_kudu_tb.sv
     file_type: systemVerilogSource
 

@@ -1,0 +1,404 @@
+// Copyright Mark Hayter.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Self-checking test of rv_core_vexii, in rv_core_vexii_tb (memory map there). Exit code 0 = pass,
+// otherwise the failing check.
+  .equ BENCH, 0x43800200         // +0x10 exit code, +0x20 levels, +0x30.. alert counts
+  .equ CFG,   0x411f0000         // the block's registers
+  .equ SLOW,  0x20000000
+  .section .text
+  .global _start
+  .option norvc
+  .option norelax                // so that .org below holds
+  .type _start, @function
+_start:
+  la   t0, trap
+  csrw mtvec, t0
+  li   s8, BENCH
+  li   s9, CFG
+  li   s11, 0                    // interrupts taken
+  li   s6, 0                     // expected exception, 0: none
+  li   sp, 0x10014000
+
+  // 1: hart_id and FPGA_INFO
+  li   a7, 1
+  csrr t0, mhartid
+  li   t1, 5
+  bne  t0, t1, fail
+  lw   t0, 0x10(s9)
+  li   t1, 0xcafe1234
+  bne  t0, t1, fail
+
+  // 2: each interrupt, 20 times: one vector, the right cause
+  li   a7, 2
+  li   t0, 0x888                 // MEIE, MTIE, MSIE
+  csrw mie, t0
+  csrsi mstatus, 8
+  li   s0, 20
+2:li   t0, 1
+  li   s7, 0x80000003
+  jal  one_irq
+  li   t0, 2
+  li   s7, 0x80000007
+  jal  one_irq
+  li   t0, 4
+  li   s7, 0x8000000b
+  jal  one_irq
+  addi s0, s0, -1
+  bnez s0, 2b
+  li   t0, 60
+  bne  s11, t0, fail
+
+  // 2b: the same with vectored interrupts (mtvec mode 1, base aligned to 256 bytes): each arrives
+  //     at its own vector, which adds a number of its own to s2, then goes to the common handler
+  li   a7, 20
+  la   t0, vectors
+  addi t0, t0, 0x7d              // mode 1; the low bits of the base are ignored
+  csrw mtvec, t0
+  csrr t1, mtvec
+  la   t0, vectors + 1
+  bne  t0, t1, fail
+  li   s0, 20
+  li   s2, 0
+2:li   t0, 1
+  li   s7, 0x80000003
+  jal  one_irq
+  li   t0, 2
+  li   s7, 0x80000007
+  jal  one_irq
+  li   t0, 4
+  li   s7, 0x8000000b
+  jal  one_irq
+  addi s0, s0, -1
+  bnez s0, 2b
+  li   a7, 21
+  li   t0, 20 * 0x10101
+  bne  s2, t0, fail
+  li   a7, 22                    // an exception still goes to the base
+  li   s6, 11
+  la   s10, 2f
+  ecall
+  j    fail
+2:li   s6, 0
+  la   t0, trap
+  csrw mtvec, t0
+  li   s11, 60
+
+  // 3: WFI wakes for an enabled interrupt, also with interrupts off in mstatus
+  li   a7, 3
+  csrci mstatus, 8
+  li   t0, 2
+  sw   t0, 0x20(s8)
+  wfi
+  sw   zero, 0x20(s8)
+  lw   t0, 0x20(s8)
+  li   t0, 60
+  bne  s11, t0, fail             // no trap
+
+  // 4: bus errors: load, store, fetch from an address with no device; the simulation window
+  li   a7, 4
+  li   s5, 0x30000000
+  li   s6, 5
+  la   s10, 4f
+  lw   t0, 0(s5)
+  j    fail
+4:li   s6, 7
+  la   s10, 5f
+  sw   t0, 0(s5)
+  lw   t0, 0(sp)
+  nop
+  nop
+  j    fail
+5:li   s6, 1
+  la   s10, 6f
+  jr   s5
+6:li   s6, 5
+  la   s10, 7f
+  lw   t0, 0x80(s9)
+  j    fail
+7:li   s6, 0
+
+  // 5: code in the slow memory, calling back into the fast one; responses must stay in order.
+  li   a7, 5
+  la   t0, slow_code
+  la   t1, slow_end
+  li   t2, SLOW
+2:lw   t3, 0(t0)
+  sw   t3, 0(t2)
+  addi t0, t0, 4
+  addi t2, t2, 4
+  bltu t0, t1, 2b
+  lw   t3, -4(t2)
+  fence.i
+  li   s0, 0
+  li   s1, 100
+  li   a0, 0
+  la   a1, back
+3:li   t0, SLOW
+  jalr ra, 0(t0)
+  addi s0, s0, 1
+  bne  s0, s1, 3b
+  li   t0, 1100
+  bne  a0, t0, fail
+
+  // 5b: stores of bytes and halfwords leave the rest of the word alone, in both memories
+  li   a7, 37
+  addi s2, sp, 16
+  li   s0, 2
+2:li   t0, 0x11223344
+  sw   t0, 0(s2)
+  li   t1, 0xaa
+  sb   t1, 1(s2)
+  lw   t2, 0(s2)
+  li   t0, 0x1122aa44
+  bne  t2, t0, fail
+  li   t1, 0xbbcc
+  sh   t1, 2(s2)
+  lw   t2, 0(s2)
+  li   t0, 0xbbccaa44
+  bne  t2, t0, fail
+  lbu  t2, 3(s2)
+  li   t0, 0xbb
+  bne  t2, t0, fail
+  li   s2, SLOW + 0x1000
+  addi s0, s0, -1
+  bnez s0, 2b
+
+  // 6: bit manipulation: Zbkb and Zbkx
+  li   a7, 30
+  li   t0, 0x12345678
+  brev8 t1, t0
+  li   t2, 0x482c6a1e
+  bne  t1, t2, fail
+  zip  t1, t0
+  unzip t1, t1
+  bne  t1, t0, fail
+  li   t1, 0x00010203            // byte 3 to 0, 2 to 1, 1 to 2, 0 to 3
+  xperm8 t1, t0, t1
+  rev8 t2, t0
+  bne  t1, t2, fail
+
+  // 6b: PMP. Entry 0: one word of 4 bytes, locked, no access, so for machine mode too. Entry 1: all
+  //     memory for user mode. User mode may not read the rest: entry 2 onwards is off.
+  li   a7, 31
+  la   s2, pmp_words
+  srli t0, s2, 2
+  addi t0, t0, 1                 // the second word
+  csrw pmpaddr0, t0
+  li   t1, 0x05ffffff            // NAPOT, 0x10000000 to 0x1fffffff
+  csrw pmpaddr1, t1
+  li   t0, 0x1f90                // entry 0: L, NA4; entry 1: NAPOT, RWX
+  csrw pmpcfg0, t0
+  csrr t1, pmpcfg0
+  bne  t0, t1, fail
+  lw   t0, 0(s2)
+  lw   t1, 8(s2)
+  li   t2, 0x11
+  bne  t0, t2, fail
+  li   t2, 0x33
+  bne  t1, t2, fail
+  li   a7, 32                    // machine mode: load, store, load of a byte in the word
+  li   s6, 5
+  la   s10, 2f
+  lw   t0, 4(s2)
+  j    fail
+2:la   s10, 2f
+  lbu  t0, 7(s2)
+  j    fail
+2:li   s6, 7
+  la   s10, 2f
+  sw   zero, 4(s2)
+  nop
+  nop
+  j    fail
+2:li   s6, 0
+  csrw pmpcfg0, zero             // locked: entry 0 stays, entry 1 goes
+  csrr t0, pmpcfg0
+  li   t1, 0x90
+  bne  t0, t1, fail
+  li   t0, 0x1f90
+  csrw pmpcfg0, t0
+  li   a7, 33                    // user mode: loads in entry 1, then a load and a fetch outside
+  la   t0, 2f
+  csrw mepc, t0
+  li   t0, 0x1800
+  csrc mstatus, t0
+  mret
+2:lw   t0, 0(s2)
+  li   t1, 0x11
+  bne  t0, t1, fail
+  li   s6, 5
+  la   s10, 2f
+  li   t0, SLOW
+  lw   t0, 0(t0)
+  j    fail
+2:li   a7, 34                    // (the trap handler returns to the mode that trapped)
+  li   s6, 1
+  la   s10, 2f
+  li   t0, SLOW
+  jr   t0
+2:li   a7, 35                    // a CSR of machine mode, from user mode
+  li   s6, 2
+  la   s10, 2f
+  csrr t0, mscratch
+  j    fail
+2:li   a7, 36                    // back to machine mode: ecall, whose handler sets MPP
+  li   s6, 8
+  la   s10, 2f
+  ecall
+  j    fail
+2:li   s6, 0
+  csrr t0, mscratch
+  j    pmp_done
+  .balign 4
+pmp_words: .word 0x11, 0x22, 0x33
+pmp_done:
+
+  // 7: software alerts and ALERT_TEST. Any value but kMultiBitBool4False sends an alert.
+  li   a7, 7
+  li   t0, 6                     // kMultiBitBool4True
+  sw   t0, 4(s9)
+  jal  settle
+  lw   t0, 0x34(s8)
+  li   t1, 1
+  bne  t0, t1, fail
+  lw   t0, 4(s9)                 // cleared itself
+  li   t1, 9
+  bne  t0, t1, fail
+  li   t0, 7
+  sw   t0, 0(s9)
+  jal  settle
+  li   t1, 1
+  lw   t0, 0x30(s8)
+  bne  t0, t1, fail
+  lw   t0, 0x38(s8)
+  bne  t0, t1, fail
+  lw   t0, 0x34(s8)
+  li   t1, 2
+  bne  t0, t1, fail
+  li   a7, 8
+  li   t0, 5
+  sw   t0, 4(s9)
+  jal  settle
+  lw   t0, 0x34(s8)
+  li   t1, 3
+  bne  t0, t1, fail
+  li   t0, 2                     // the field is set-only: this makes it 0xb
+  sw   t0, 8(s9)
+  jal  settle
+  lw   t0, 0x30(s8)              // sent again and again
+  li   t1, 2
+  bltu t0, t1, fail
+  li   a7, 9
+  lw   t0, 0xc(s9)               // and no hardware error
+  bnez t0, fail
+
+  li   a7, 0
+fail:
+  sw   a7, 0x10(s8)
+1:j    1b
+  .size _start, .-_start
+
+  .balign 256
+  .type vectors, @function
+vectors:
+  j    trap                      // exceptions
+  .rept 2
+  j    bad_vector
+  .endr
+  j    vector_software
+  .rept 3
+  j    bad_vector
+  .endr
+  j    vector_timer
+  .rept 3
+  j    bad_vector
+  .endr
+  j    vector_external
+  .rept 20
+  j    bad_vector
+  .endr
+  .size vectors, .-vectors
+vector_software:
+  addi s2, s2, 1
+  j    trap
+vector_timer:
+  addi s2, s2, 0x100
+  j    trap
+vector_external:
+  li   t5, 0x10000
+  add  s2, s2, t5
+  j    trap
+bad_vector:
+  li   a7, 23
+  j    fail
+
+  .type one_irq, @function
+one_irq:                         // t0: levels to raise, s7: the expected cause
+  addi s3, s11, 1
+  sw   t0, 0x20(s8)
+1:bne  s11, s3, 1b
+  ret
+  .size one_irq, .-one_irq
+
+  .type settle, @function
+settle:
+  li   t0, 100
+1:addi t0, t0, -1
+  bnez t0, 1b
+  ret
+  .size settle, .-settle
+
+  .type back, @function
+back:                            // a0 += 1
+  addi a0, a0, 1
+  ret
+  .size back, .-back
+
+  .type trap, @function
+trap:
+  csrr t5, mcause
+  bltz t5, 1f
+  beqz s6, 2f
+  bne  t5, s6, 2f                // an exception that the test expects
+  csrw mepc, s10
+  addi t5, t5, -8
+  bnez t5, 3f                    // ecall from user mode: return to machine mode
+  li   t5, 0x1800
+  csrs mstatus, t5
+3:
+  mret
+2:li   a7, 100                   // unexpected: exit code 100 + mcause
+  add  a7, a7, t5
+  j    fail
+1:bne  t5, s7, 2b
+  sw   zero, 0x20(s8)            // lower the level, wait until it is done
+  lw   t5, 0x20(s8)
+3:csrr t5, mip                   // the timer interrupt has a synchroniser
+  bnez t5, 3b
+  addi s11, s11, 1
+  mret
+  .size trap, .-trap
+
+  .balign 4
+  .type slow_code, @function
+slow_code:                       // a0 += 11, ten of it here and one in the fast memory
+  mv   s2, ra
+  addi a0, a0, 1
+  addi a0, a0, 2
+  jalr ra, 0(a1)
+  addi a0, a0, 3
+  addi a0, a0, 4
+  mv   ra, s2
+  ret
+  .size slow_code, .-slow_code
+slow_end:
+
+  .org 0x8080
+  .global boot
+  .type boot, @function
+boot:                            // the core's first instruction, at 0x8080
+  lui  t0, %hi(_start)
+  jr   %lo(_start)(t0)
+  .size boot, .-boot

@@ -2,7 +2,7 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Test memory on TL-UL for rv_core_kudu_tb: Lat cycles from request to response, random stalls
+// Test memory on TL-UL for the core blocks' unit tests: Lat cycles from request to response, random stalls
 // (stall_i, in percent), and an address range where instruction fetches fail.
 
 module tl_mem #(

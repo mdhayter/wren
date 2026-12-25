@@ -1,0 +1,34 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+name: "lowrisc:dv:rv_core_vexii_tb"
+description: "Unit test of rv_core_vexii: programs, interrupts, PMP, registers, alerts (run.sh)"
+filesets:
+  files_dv:
+    depend:
+      - lowrisc:ip:rv_core_vexii
+      - lowrisc:dv:wren_tl_mem
+      - lowrisc:tlul:adapter_host
+      - lowrisc:tlul:adapter_sram
+      - lowrisc:tlul:socket_1n
+      - lowrisc:tlul:socket_m1
+      - lowrisc:prim:alert
+      - lowrisc:prim_generic:all
+    files:
+      - rv_core_vexii_tb.sv
+    file_type: systemVerilogSource
+
+targets:
+  default: &default_target
+    filesets:
+      - files_dv
+    toplevel: rv_core_vexii_tb
+  # run.sh uses this target's file list (verilator --binary --timing).
+  sim:
+    <<: *default_target
+    default_tool: verilator
+    tools:
+      verilator:
+        mode: lint-only
