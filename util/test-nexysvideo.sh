@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Build a top's Nexys Video bitstream and run its board tests; see usage below.
+# The board's setup is in README.md. The bitstream takes about 15 minutes, the tests 2.
+set -uo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: util/test-nexysvideo.sh [-m] [-l dir] wren|cactuswren
+  -m      afterwards, measure: CoreMark, perf_test, and usbdev_stream_test three times
+  -l dir  where the logs go (default build/nexysvideo-<top>)
+Vivado must be on the PATH, and the top regenerated (util/regen.sh).
+Exit status: 0 if every test passes.
+EOF
+}
+
+measure=0
+logs=
+while getopts "ml:h" opt; do
+  case $opt in
+    m) measure=1 ;;
+    l) logs=$OPTARG ;;
+    h) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
+shift $((OPTIND - 1))
+[ $# = 1 ] || { usage >&2; exit 2; }
+top=$1
+
+D=@pavona_pavona//sw/device
+S=_fpga_nexysvideo_test_rom
+usbdev=$D/tests:usbdev
+smoke=(aon_timer clkmgr gpio pwm rstmgr rv_plic rv_timer spi_device_flash sram_ctrl uart)
+case $top in
+  wren) config=() smoke+=(pwrmgr) ;;
+  cactuswren) config=(--config=kudu) ;;  # Kudu can't sleep: no pwrmgr_smoketest
+  *) usage >&2; exit 2 ;;
+esac
+tests=("$D/examples/hello_world:hello_world$S")
+for t in "${smoke[@]}"; do tests+=("$D/tests:${t}_smoketest$S"); done
+for t in baud_rate loopback parity_break tx_rx; do tests+=("$D/tests:uart_${t}_test$S"); done
+for t in csr_test smoketest tinyusb_{enum,hid,hub,msc,two_port}_test; do
+  tests+=("//hw/wren/sw/tests:usb_ohci_$t$S")
+done
+for t in aon_pullup aon_wake_reset config_host iso mem mixed pincfg pullup setuprx stream \
+  toggle_restore vbus; do
+  tests+=("${usbdev}_${t}_test$S")
+done
+# By itself and last: the host's USB port has stopped answering after it.
+last=${usbdev}_test$S
+
+cd "$(dirname "$0")/.." || exit 1
+logs=${logs:-build/nexysvideo-$top}
+mkdir -p "$logs" && logs=$(cd "$logs" && pwd) || exit 1
+bazel=../pavona/.bin/bazelisk
+results() { grep -ahE '(PASSED|FAILED|TIMEOUT) in|NO STATUS|FAILED TO BUILD' "$@" | tr -s ' '; }
+
+echo "$top at $(git describe --always --dirty): building"
+"$bazel" build "${config[@]}" "${tests[@]}" "$last" > "$logs/build.log" 2>&1 || {
+  echo "Build failed: $logs/build.log"
+  grep -aE '^ERROR|Timing failed' "$logs/build.log" | head -5
+  exit 1
+}
+# shellcheck disable=SC2012  # the newest: Bazel has one for each configuration
+timing=$(ls -t bazel-out/*/bin/"hw/top_$top"/bitstream/build.fpga_nexysvideo/*/synth-vivado/*.runs/impl_1/*timing_summary_routed.rpt \
+  2> /dev/null | head -1)
+[ -z "$timing" ] || awk '/Design Timing Summary/ {f = 1}
+  f && $1 ~ /^-?[0-9]+\.[0-9]+$/ {print "slack " $1 " ns, hold " $5 " ns"; exit}' "$timing"
+
+run() {  # log, Bazel options and tests
+  local log=$1
+  shift
+  "$bazel" test "${config[@]}" --keep_going --nocache_test_results "$@" > "$log" 2>&1
+}
+run "$logs/tests.log" --test_timeout=120 "${tests[@]}"
+run "$logs/last.log" --test_timeout=60 "$last"
+bad=$(results "$logs"/{tests,last}.log | grep -v PASSED)
+echo "$(results "$logs"/{tests,last}.log | grep -c PASSED) of $((${#tests[@]} + 1)) tests pass"
+if [ -n "$bad" ]; then
+  echo "$bad"
+  # A repeat of the test overwrites Bazel's copy.
+  grep -ahoE '\(see [^)]*test\.log\)' "$logs"/{tests,last}.log | sort -u | tr -d '()' |
+    while read -r _ log; do cp "$log" "$logs/failed-$(basename "$(dirname "$log")").log"; done
+  echo "Logs: $logs/failed-*.log"
+fi
+
+if [ $measure = 1 ]; then
+  # Pavona's -Oz comes after any --copt, and it limits inlining; so switch that off and give the
+  # compiler proper its option.
+  run "$logs/measure.log" --test_timeout=120 --test_output=all --features=-minsize \
+    "--per_file_copt=.*(coremark|perf_test).*@-Xclang,-O3" \
+    "//hw/wren/sw/tests:perf_test$S" "@pavona_pavona//third_party/coremark/top_egret:coremark_test$S" ||
+    bad+=" measurement"
+  tr -d '\r' < "$logs/measure.log" | grep -aoE '(CLOCK|BENCH) .*=.*|Correct operation validated'
+  tr -d '\r' < "$logs/measure.log" | awk '
+    /CLOCK core=/ {sub(/.*built for /, ""); khz = $1}
+    /Total ticks/ {ticks = $NF}
+    /Iterations  / {n = $NF}
+    END {if (khz && ticks) printf "CoreMark %.1f (%.2f per MHz)\n", n * khz * 1e3 / ticks, n * 1e6 / ticks}'
+  for i in 1 2 3; do
+    run "$logs/stream$i.log" --test_timeout=60 "${usbdev}_stream_test$S" || bad+=" stream"
+    results "$logs/stream$i.log" | sed 's/.*:/USB streaming: /'
+  done
+fi
+[ -z "$bad" ]

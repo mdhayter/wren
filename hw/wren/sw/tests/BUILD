@@ -37,7 +37,10 @@ pavona_test(
     name = "usb_ohci_csr_test",
     srcs = ["usb_ohci_csr_test.c"],
     exec_env = pavona_test_envs(
-        ["fpga_test_rom", "sim_verilator"],
+        [
+            "fpga_test_rom",
+            "sim_verilator",
+        ],
         required_ips = ["usb_ohci"],
     ),
     deps = [
@@ -158,12 +161,34 @@ pavona_test(
         required_ips = ["usb_ohci"],
     ),
     fpga = fpga_params(
-        tags = ["manual"],
         timeout = "long",
+        tags = ["manual"],
     ),
     deps = [
         "//sw/device/lib/tinyusb:tinyusb_hub_hid",
         "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+# What limits the core: small kernels for the core alone, SRAM, flash and peripherals. It prints
+# cycles, and checks only the kernels' results. util/test-nexysvideo.sh -m runs it at -O3.
+pavona_test(
+    name = "perf_test",
+    srcs = ["perf_test.c"],
+    exec_env = pavona_test_envs([
+        "fpga_test_rom",
+        "sim_verilator",
+    ]),
+    deps = [
+        "@pavona_pavona//hw/top:rv_timer_c_regs",
+        "@pavona_pavona//hw/top/dt:rv_timer",
+        "@pavona_pavona//sw/device/lib/arch:device",
+        "@pavona_pavona//sw/device/lib/base:csr",
+        "@pavona_pavona//sw/device/lib/base:macros",
+        "@pavona_pavona//sw/device/lib/base:mmio",
         "@pavona_pavona//sw/device/lib/runtime:log",
         "@pavona_pavona//sw/device/lib/testing/test_framework:check",
         "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",

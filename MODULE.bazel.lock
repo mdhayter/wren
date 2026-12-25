@@ -311,6 +311,42 @@
         ]
       }
     },
+    "@@pavona_pavona+//third_party/coremark:extensions.bzl%coremark": {
+      "general": {
+        "bzlTransitiveDigest": "X+X4Vq0Os8oXPZOO7jUMQbxLb/plqmU2/tqgrM3I0PI=",
+        "usagesDigest": "XwuYg4tPLmuPsTE2A5zei+HDCu8iV26rdm1Qy4kzzCw=",
+        "recordedFileInputs": {},
+        "recordedDirentsInputs": {},
+        "envVariables": {},
+        "generatedRepoSpecs": {
+          "coremark": {
+            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
+            "attributes": {
+              "build_file": "@@pavona_pavona+//third_party/coremark:BUILD.coremark.bazel",
+              "sha256": "a5964bf215786d65d08941b6f9a9a4f4e50524f5391fa3826db2994c47d5e7f3",
+              "strip_prefix": "coremark-eefc986ebd3452d6adde22eafaff3e5c859f29e4",
+              "urls": [
+                "https://github.com/eembc/coremark/archive/eefc986ebd3452d6adde22eafaff3e5c859f29e4.tar.gz"
+              ],
+              "patches": [
+                "@@pavona_pavona+//third_party/coremark/patches:use_ottf_main.patch",
+                "@@pavona_pavona+//third_party/coremark/patches:print_coremark_per_mhz.patch"
+              ],
+              "patch_args": [
+                "-p1"
+              ]
+            }
+          }
+        },
+        "recordedRepoMappingEntries": [
+          [
+            "pavona_pavona+",
+            "bazel_tools",
+            "bazel_tools"
+          ]
+        ]
+      }
+    },
     "@@pavona_pavona+//third_party/freertos:extensions.bzl%freertos": {
       "general": {
         "bzlTransitiveDigest": "dcyR3f2/N8A1kC++ukkTcsSUWMPhglCNCfJlTrQ9trU=",
