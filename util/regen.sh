@@ -21,6 +21,12 @@ if [ $# = 0 ]; then
   set -- $tops
 fi
 
+# The Pavona commit that the tops were last checked against.
+tested=$(cat "$WREN/PAVONA_COMMIT")
+if [ "$(git -C "$PRJ" rev-parse HEAD)" != "$tested" ]; then
+  echo "Warning: ../pavona is not at ${tested:0:10}, which Wren was tested with (PAVONA_COMMIT)" >&2
+fi
+
 cd "$PRJ"
 # IPs with their own RTL here, in hw/ip: their register files, from their descriptions (as
 # hw/Makefile's regs target does for Pavona's hw/ip).

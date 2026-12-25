@@ -14,10 +14,9 @@ Only sources are committed. Everything Pavona's generators make from them is lis
 
 The Pavona checkout must be next to this one, as `../pavona`:
 ```
-<dir>/pavona   Pavona, with the out-of-tree fixes until they are upstream: the stack of
-               branches on github.com/mdhayter/pavona at its tip, newtop-tlgen-cdc-depth
-               (1f62b8e04f, on upstream main 416914ce83), and for cactuswren also
-               kudu-core on top of it (8082b0bd59, which both tops were checked against)
+<dir>/pavona   Pavona, with the out-of-tree fixes until they are upstream: branch kudu-core of
+               github.com/mdhayter/pavona. PAVONA_COMMIT has the commit both tops were last
+               tested with, and util/regen.sh warns if the checkout is at another one
 <dir>/wren     this repository
 ```
 `MODULE.bazel` points at it (`local_path_override(path = "../pavona")`), `.bazelrc` imports its
