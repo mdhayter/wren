@@ -1,0 +1,48 @@
+From 19f4e83a766ccb7efebbb1a2e9b56fd112c51ed4 Mon Sep 17 00:00:00 2001
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Fri, 25 Dec 2026 09:26:31 -0800
+Subject: [PATCH] Option for the line size of the instruction cache
+
+---
+ src/main/scala/vexiiriscv/Param.scala | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/scala/vexiiriscv/Param.scala b/src/main/scala/vexiiriscv/Param.scala
+index d20be8b7..5bea86d3 100644
+--- a/src/main/scala/vexiiriscv/Param.scala
++++ b/src/main/scala/vexiiriscv/Param.scala
+@@ -151,6 +151,7 @@ class ParamSimple() {
+   var fetchL1ReducedBank = false
+   var fetchMemDataWidthMin = 32
+   var fetchL1RefillCount = 1
++  var fetchL1LineSize = 64
+   var fetchL1Prefetch = "none"
+   var fetchL1TagsReadAsync = false
+   var fetchBus = FetchBusEnum.native
+@@ -819,6 +820,8 @@ class ParamSimple() {
+       .text("Set the Fetch L1 way count; default: 1.")
+     opt[Int]("fetch-l1-refill-count").unbounded().action { (v, c) => fetchL1RefillCount = v }
+       .text("Set the Fetch L1 refill count; default: 1.")
++    opt[Int]("fetch-l1-line-size").unbounded().action { (v, c) => fetchL1LineSize = v }
++      .text("Set the Fetch L1 line size in bytes, a power of two; default: 64.")
+     opt[Unit]("fetch-l1-tags-read-async").action { (v, c) =>  fetchL1TagsReadAsync = true }
+       .text("Use asynchronous Fetch L1 tag reads.")
+     opt[String]("fetch-l1-hardware-prefetch").action { (v, c) => fetchL1Prefetch = v }
+@@ -1053,7 +1056,7 @@ class ParamSimple() {
+ 
+     if(fetchL1Enable) {
+       plugins += new fetch.FetchL1Plugin(
+-        lineSize = 64,
++        lineSize = fetchL1LineSize,
+         setCount = fetchL1Sets,
+         wayCount = fetchL1Ways,
+         refillCount = fetchL1RefillCount,
+@@ -1078,7 +1081,7 @@ class ParamSimple() {
+       fetchL1Prefetch match {
+         case "none" =>
+         case "nl" => {
+-          plugins += new fetch.PrefetcherNextLinePlugin(64)
++          plugins += new fetch.PrefetcherNextLinePlugin(fetchL1LineSize)
+           assert(fetchL1RefillCount > 1, "Fetch prefetch require fetchL1RefillCount > 1")
+         }
+       }

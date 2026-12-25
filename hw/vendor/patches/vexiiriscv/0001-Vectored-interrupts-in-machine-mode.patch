@@ -1,0 +1,74 @@
+From fd2a93d3b19a5a21ddc60b5047930999f48cf8e4 Mon Sep 17 00:00:00 2001
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Thu, 24 Dec 2026 21:20:38 -0800
+Subject: [PATCH] Vectored interrupts in machine mode
+
+---
+ src/main/scala/vexiiriscv/execute/CsrAccessPlugin.scala | 1 +
+ src/main/scala/vexiiriscv/execute/CsrService.scala      | 1 +
+ src/main/scala/vexiiriscv/misc/PrivilegedPlugin.scala   | 7 ++++++-
+ src/main/scala/vexiiriscv/misc/TrapPlugin.scala         | 8 +++++++-
+ 4 files changed, 15 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/scala/vexiiriscv/execute/CsrAccessPlugin.scala b/src/main/scala/vexiiriscv/execute/CsrAccessPlugin.scala
+index 19135cd6..7df4b00b 100644
+--- a/src/main/scala/vexiiriscv/execute/CsrAccessPlugin.scala
++++ b/src/main/scala/vexiiriscv/execute/CsrAccessPlugin.scala
+@@ -342,6 +342,7 @@ class CsrAccessPlugin(val layer : LaneLayer,
+ 
+         interface.onWriteBits := alu.result
+         bus.write.bits := alu.result
++        bus.write.rawBits := alu.result
+         bus.write.maskBit := alu.mask
+         bus.write.clear := interface.doClear
+         bus.write.mask := interface.doMask
+diff --git a/src/main/scala/vexiiriscv/execute/CsrService.scala b/src/main/scala/vexiiriscv/execute/CsrService.scala
+index 52f1ea3f..d438c8ea 100644
+--- a/src/main/scala/vexiiriscv/execute/CsrService.scala
++++ b/src/main/scala/vexiiriscv/execute/CsrService.scala
+@@ -90,6 +90,7 @@ case class CsrWrite() extends Bundle {
+   val hartId = Global.HART_ID()
+   val clear, mask = Bool()
+   val maskBit = Bits(Riscv.XLEN bits)
++  val rawBits = Bits(Riscv.XLEN bits) // What software writes, before any onWrite changes bits
+ 
+   def doHalt(): Unit = halt := True
+ }
+diff --git a/src/main/scala/vexiiriscv/misc/PrivilegedPlugin.scala b/src/main/scala/vexiiriscv/misc/PrivilegedPlugin.scala
+index c37f31d6..862d75db 100644
+--- a/src/main/scala/vexiiriscv/misc/PrivilegedPlugin.scala
++++ b/src/main/scala/vexiiriscv/misc/PrivilegedPlugin.scala
+@@ -1396,8 +1396,13 @@ class PrivilegedPlugin(val p : PrivilegedParam, val hartIds : Seq[Int]) extends
+     val readAnyWriteLegal = new Area {
+       val tvecFilter = CsrListFilter(List(CSR.MTVEC) ++ p.withSupervisor.option(CSR.STVEC) ++ p.withHypervisor.option(CSR.VSTVEC))
+       val epcFilter = CsrListFilter(List(CSR.MEPC) ++ p.withSupervisor.option(CSR.SEPC) ++ p.withHypervisor.option(CSR.VSEPC))
++      // Machine mode has vectored interrupts too (mode 1). The mode is stored with the base, in the CSR RAM.
++      // The base of vectored interrupts is aligned to 256 bytes, so that no adder is needed.
+       cap.onWrite(tvecFilter, false) {
+-        cap.bus.write.bits(0, 2 bits) := 0
++        val vectored = cap.bus.write.address === CSR.MTVEC && cap.bus.write.rawBits(0)
++        cap.bus.write.bits(0) := vectored
++        cap.bus.write.bits(1) := False
++        when(vectored) { cap.bus.write.bits(2, 6 bits) := 0 }
+       }
+       cap.onWrite(epcFilter, false) {
+         cap.bus.write.bits(0, log2Up(Fetch.SLICE_BYTES) bits) := 0
+diff --git a/src/main/scala/vexiiriscv/misc/TrapPlugin.scala b/src/main/scala/vexiiriscv/misc/TrapPlugin.scala
+index 7f876297..32bf77a8 100644
+--- a/src/main/scala/vexiiriscv/misc/TrapPlugin.scala
++++ b/src/main/scala/vexiiriscv/misc/TrapPlugin.scala
+@@ -989,7 +989,13 @@ class TrapPlugin(val trapAt : Int, val recordHtinst : Boolean) extends FiberPlug
+           TRAP_APPLY.whenIsActive{
+             api.harts(hartId).rvTrap := True
+             pcPort.valid := True
+-            pcPort.pc := U(readed).resized //PC RESIZED
++            // Only mtvec can have bit 0 set: vectored interrupts, on a base aligned to 256 bytes
++            val tvecTarget = CombInit(readed)
++            tvecTarget(0) := False
++            when(readed(0) && buffer.trap.interrupt) {
++              tvecTarget(2, 6 bits) := buffer.trap.code.asBits.resize(6 bits)
++            }
++            pcPort.pc := U(tvecTarget).resized //PC RESIZED
+ 
+             csr.privilege := buffer.trap.targetPrivilege
+             switch(buffer.trap.targetPrivilege) {

@@ -9,7 +9,8 @@ package(default_visibility = ["//visibility:public"])
 # - spinal_usb_ohci/: the UsbOhciWren netlists, from github.com/mdhayter/spinal-usb-ohci (gen-wren/),
 #   with its core file and lint waivers here beside it (spinal_usb_ohci.core, lint/;
 # - microsoft_kudu/: the CHERIoT-Kudu core and its tracer, from github.com/microsoft/cheriot-kudu with
-#   the patches in patches/microsoft_kudu/, its core files and lint waivers beside it in the same way.
+#   the patches in patches/microsoft_kudu/, its core files and lint waivers beside it in the same way;
+# - vexiiriscv/: the VexiiRiscv core, a netlist that util/gen-vexiiriscv.sh makes.
 filegroup(
     name = "rtl_files",
     srcs = glob([
@@ -20,7 +21,7 @@ filegroup(
     ]),
 )
 
-# Apart, so that a change to Kudu rebuilds only the tops that have it.
+# Each core apart, so that a change to it rebuilds only the tops that have it.
 filegroup(
     name = "microsoft_kudu_files",
     srcs = glob(["microsoft_kudu/**"]),
@@ -31,4 +32,9 @@ filegroup(
 filegroup(
     name = "cores",
     srcs = ["spinal_usb_ohci.core"],
+)
+
+filegroup(
+    name = "vexiiriscv_files",
+    srcs = glob(["vexiiriscv/**"]),
 )

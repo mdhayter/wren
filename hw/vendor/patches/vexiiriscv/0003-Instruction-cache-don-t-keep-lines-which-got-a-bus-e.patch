@@ -1,0 +1,121 @@
+From e221a569209d2b9142004ba7a8f59caa76e91e73 Mon Sep 17 00:00:00 2001
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Fri, 25 Dec 2026 22:35:41 -0800
+Subject: [PATCH 3/3] Instruction cache: don't keep lines which got a bus error
+
+Such a line was stored as loaded, with an error flag, and every later fetch
+of it trapped until a FENCE.I. So did lines which were only fetched
+speculatively or by the prefetcher, for instance before software enabled the
+memory.
+
+Now the line isn't loaded. The address is kept in a register until the fetch
+which asked for it is redone and traps, or until something else is fetched.
+---
+ .../vexiiriscv/fetch/FetchL1Plugin.scala      | 42 +++++++++++++++++--
+ 1 file changed, 38 insertions(+), 4 deletions(-)
+
+diff --git a/src/main/scala/vexiiriscv/fetch/FetchL1Plugin.scala b/src/main/scala/vexiiriscv/fetch/FetchL1Plugin.scala
+index 97618031..f70c8fb5 100644
+--- a/src/main/scala/vexiiriscv/fetch/FetchL1Plugin.scala
++++ b/src/main/scala/vexiiriscv/fetch/FetchL1Plugin.scala
+@@ -136,7 +136,6 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+     // * Hardware generation *
+     case class Tag() extends Bundle {
+       val loaded = Bool()
+-      val error = Bool()
+       val address = UInt(tagWidth bits)
+     }
+ 
+@@ -235,6 +234,28 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+         val wayToAllocate = UInt(log2Up(wayCount) bits)
+         val isIo = Bool()
+         val hartId = HART_ID()
++        val demand = Bool() // For a fetch, not for the prefetcher
++      }
++
++      val lineAddressRange = PHYSICAL_WIDTH - 1 downto lineRange.low
++
++      // The last fetch which went through the ctrl stage, other than the ones which follow a trap request.
++      val seen = new Area {
++        val valid = RegInit(False)
++        val line, lineOfNextWord = Reg(UInt(lineAddressRange.size bits))
++        // A fetch which missed is redone from the start of its instruction, which may be in the word before the line.
++        def elsewhere(address: UInt) = valid && line =/= address(lineAddressRange) && lineOfNextWord =/= address(lineAddressRange)
++      }
++
++      // A refill which got a bus error leaves no line in the cache. Instead, its address is kept here until the fetch
++      // which asked for it is redone, and then traps. If something else is fetched instead (the fetch was
++      // speculative), then the error is forgotten, as the ones of prefetches are.
++      val failed = new Area {
++        val valid = RegInit(False)
++        val address = Reg(UInt(PHYSICAL_WIDTH bits))
++        when(seen.elsewhere(address) || !invalidate.done) {
++          valid := False
++        }
+       }
+ 
+       val slots = for(slotId <- 0 until refillCount) yield new Area{
+@@ -247,6 +268,9 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+         val wayToAllocate = Reg(UInt(log2Up(wayCount) bits))
+         val priority = Reg(Bits(refillCount bits))
+         val askCmd = valid && !cmdSent
++        val demand = Reg(Bool())
++        val stillDemand = demand && !seen.elsewhere(address)
++        demand := stillDemand
+       }
+ 
+       for(self <- slots; other <- slots; if self != other){
+@@ -265,6 +289,7 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+           s.address := start.address
+           s.hartId := start.hartId
+           s.isIo := start.isIo
++          s.demand := start.demand
+           s.wayToAllocate := start.wayToAllocate
+           s.cmdSent := False
+           s.priority := B(slots.map(_.valid))
+@@ -310,8 +335,7 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+         when(invalidate.done) {
+           waysWrite.mask(wayToAllocate) setWhen (bus.rsp.valid && (firstCycle || bus.rsp.error))
+           waysWrite.address := address(lineRange)
+-          waysWrite.tag.loaded := True
+-          waysWrite.tag.error := bus.rsp.valid && bus.rsp.error
++          waysWrite.tag.loaded := !bus.rsp.error
+           waysWrite.tag.address := address(tagRange)
+         }
+ 
+@@ -331,6 +355,11 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+           }
+         }
+ 
++        when(bus.rsp.valid && bus.rsp.error && reader(_.stillDemand)) {
++          failed.valid := True
++          failed.address := address
++        }
++
+         bus.rsp.ready := True
+         when(bus.rsp.valid) {
+           wordIndex := (wordIndex + 1).resized
+@@ -542,7 +571,7 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+ //          refill.start.wayToAllocate := refill.randomWay
+       }
+ 
+-      val dataAccessFault = this(WAYS_TAGS).reader(WAYS_HITS)(_.error) && !HAZARD
++      val dataAccessFault = !WAYS_HIT && !HAZARD && refill.failed.valid && refill.failed.address(refill.lineAddressRange) === stpk.TRANSLATED(refill.lineAddressRange)
+ 
+       //trapSent is required, as the CPU will continue to fetch stuff as long as the trap request do not reach decode stages
+       assert(Global.HART_COUNT.get == 1) //Would require proper clearWhen(up.isCancel) and trapSent per hart
+@@ -642,6 +671,11 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+       refill.start.address := stpk.TRANSLATED
+       refill.start.hartId := HART_ID
+       refill.start.isIo := pmaPort.rsp.io
++      refill.start.demand := isValid
++
++      refill.seen.valid := isValid && !trapSent
++      refill.seen.line := stpk.TRANSLATED(refill.lineAddressRange)
++      refill.seen.lineOfNextWord := (stpk.TRANSLATED + bytePerFetchWord)(refill.lineAddressRange)
+ 
+       TRAP := trapPort.valid || trapSent
+ 
+-- 
+2.53.0
+
