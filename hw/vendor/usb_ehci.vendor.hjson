@@ -1,0 +1,20 @@
+// Copyright Mark Hayter.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+{
+  name: "usb_ehci",
+  target_dir: "usb_ehci",
+
+  // The USB 2.0 EHCI host controller of github.com/mdhayter/usb_host (Apache-2.0), with its full-
+  // and low-speed PHY for two pins. A commit of a branch that is still in review.
+  upstream: {
+    url: "https://github.com/mdhayter/usb_host.git",
+    rev: "b4390903de335628f35c591cefda25f6747d9b0b",
+    only_subdir: "hw/ip/usb_ehci",
+  },
+
+  // Its tests need Pavona's usbdev and run in its own repository.
+  exclude_from_upstream: [
+    "dv",
+  ],
+}
