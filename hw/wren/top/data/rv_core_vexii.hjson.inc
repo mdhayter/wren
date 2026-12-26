@@ -10,7 +10,8 @@
       type: "rv_core_vexii",
       // No pipeline stage in the block: the main crossbar has a register on the core's requests
       // (xbar_main.hjson.tpl).
-      param_decl: {PipeLine: "0"}
+      param_decl: {PipeLine: "0",
+                   DmBaseAddr: "tl_main_pkg::ADDR_SPACE_RV_DM__MEM"}
       clock_srcs: {clk_i: "main"},
       clock_group: "infra",
       reset_connections: {rst_ni: "sys"},

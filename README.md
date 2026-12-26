@@ -82,7 +82,7 @@ tested on a board: its FPGA is faster than the Nexys Video's.
 | PMP | yes | no | yes |
 | vectored interrupts | yes | no | yes |
 | sleep, crash dump | yes | no | no |
-| a debugger can halt the core | yes | yes | **no** |
+| a debugger can halt the core | yes | yes | yes, but only simulated so far |
 
 [Kudu](hw/ip/rv_core_kudu/doc/notes.md) and [VexiiRiscv](hw/ip/rv_core_vexii/README.md) have notes on
 what differs from Ibex.
@@ -229,7 +229,7 @@ low-speed keyboard. `util/coremark-sim.sh` runs CoreMark in Verilator.
 
 ## JTAG debug through rv_dm
 
-This doesn't work on `giantwren`: rv_dm answers and can read memory, but can't halt the core.
+On `giantwren`, halting the core has only been simulated so far, not tried on a board.
 
 rv_dm's JTAG pads are on the Genesys 2's Pmod JD and the Nexys Video's Pmod JA, at the same pin
 positions: 1 TCK, 2 TMS, 3 TDI, 4 TRST_N, 5 ground, 7 TDO (6 is the Pmod's 3.3 V: leave it
