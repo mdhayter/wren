@@ -22,6 +22,8 @@ module vexii_fetch_bridge #(
 
   // Off: requests wait.
   input  logic        enable_i,
+  // Nothing on the bus: no read waits or is in flight. While enable_i is off it stays so.
+  output logic        idle_o,
 
   // From the cache: the address of a line
   input  logic           cmd_valid_i,
@@ -118,6 +120,22 @@ module vexii_fetch_bridge #(
   end
 
   assign rsp_id_o = id_q[id_rptr_q];
+
+  // Lines from the first grant to the last response
+  logic [IdW:0] lines_q;
+  logic         line_start, line_end;
+  assign line_start = cmd_valid_i && cmd_ready_o;
+  assign line_end   = rsp_valid_o && (&beat_q);
+
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      lines_q <= '0;
+    end else begin
+      lines_q <= lines_q + (IdW + 1)'(line_start) - (IdW + 1)'(line_end);
+    end
+  end
+
+  assign idle_o = lines_q == '0 && !waiting_q;
 
   logic unused_addr;
   assign unused_addr = ^cmd_addr_i[OffsetW-1:0];

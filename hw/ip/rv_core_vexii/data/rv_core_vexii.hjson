@@ -14,8 +14,8 @@
   VexiiRiscv is an open-source, in-order RISC-V core written in SpinalHDL. This block has it as
   RV32IMC with Zba, Zbb, Zbc, Zbs, Zbkb and Zbkx, two instructions at a time, with an instruction
   cache and branch prediction, and connects its fetch and data ports to TL-UL. It has machine and
-  user modes, physical memory protection, and direct and vectored interrupts. It has no debug
-  support, no non-maskable interrupt and no sleep output.
+  user modes, physical memory protection, direct and vectored interrupts, and debug support for a
+  debug module such as rv_dm. It has no non-maskable interrupt and no sleep output.
   '''
   // Top-only for now; take a number from Pavona's list when it goes upstream.
   cip_id:             "48",
@@ -88,7 +88,7 @@
       type:    "uni",
       name:    "debug_req",
       act:     "rcv",
-      desc:    "Halt request from the debug module. Not used: the core has no debug support",
+      desc:    "Halt request from the debug module",
     },
     { struct:  "lc_tx",
       type:    "uni",
@@ -133,6 +133,13 @@
       desc:    '''Add a pipeline stage to the fetch and data buses, for timing.
                   Not needed if the crossbar has a register there.
                '''
+      local:   "false",
+      expose:  "true",
+    },
+    { name:    "DmBaseAddr",
+      type:    "int unsigned",
+      default: "65536",  // 0x0001_0000
+      desc:    "Address of the debug module's memory (4 KiB, aligned to that)",
       local:   "false",
       expose:  "true",
     },

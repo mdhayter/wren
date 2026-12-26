@@ -11,12 +11,15 @@ filesets:
       - lowrisc:ip:rv_core_vexii
       - lowrisc:dv:wren_tl_mem
       - lowrisc:tlul:adapter_host
+      - lowrisc:tlul:adapter_reg
+      - pulp-platform:riscv-dbg:0.1
       - lowrisc:tlul:adapter_sram
       - lowrisc:tlul:socket_1n
       - lowrisc:tlul:socket_m1
       - lowrisc:prim:alert
       - lowrisc:prim_generic:all
     files:
+      - rv_core_vexii_tb_debug.svh: {is_include_file: true}
       - rv_core_vexii_tb.sv
     file_type: systemVerilogSource
 

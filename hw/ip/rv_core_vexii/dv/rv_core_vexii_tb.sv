@@ -18,9 +18,12 @@
 //   0x4380_0200  bench registers: 200 character out, 210 exit code, 220 interrupt request levels
 //                {external, timer, software}, 230/234/238 alerts seen, 240 the program's run (0, or
 //                1 after exit code 0x100, which asks for a reset). In run 1, fetches from the
-//                slow memory fail from 0x2000_0040, until a 1 is written to 240
+//                slow memory fail from 0x2000_0040, until a 1 is written to 240. 250 the program's
+//                phase, 254 the bench's
 //   0x411f_0000  the block's registers
-// Option: +stall=<percent>.
+//   0x0001_0000  4 KiB, the memory of a debug module as in Pavona's rv_dm
+// Options: +stall=<percent>. +debug: the program is test_debug.S, and the bench is a debugger, which
+// uses the debug module's registers as OpenOCD does (see "Debugger tests").
 
 `timescale 1ns / 1ps
 
@@ -33,12 +36,13 @@ module rv_core_vexii_tb;
   localparam logic [31:0] SlowBase = 32'h2000_0000;
   localparam logic [31:0] RegBase  = 32'h4380_0000;
   localparam logic [31:0] CfgBase  = 32'h411f_0000;
+  localparam logic [31:0] DmBase   = 32'h0001_0000;
   localparam logic [31:0] FpgaInfo = 32'hcafe_1234;
 
   logic clk = 1'b0, rst_n = 1'b0;
   always #10 clk = !clk;
 
-  int unsigned errors = 0, stall = 0;
+  int unsigned errors = 0, stall = 0, slow_stall = 0;
   task automatic check(input bit ok, input string what);
     if (ok) begin
       $display("ok: %s", what);
@@ -52,17 +56,19 @@ module rv_core_vexii_tb;
   // DUT //
   /////////
 
-  tl_h2d_t corei_h2d, cored_h2d, cored_h2d_xbar, cfg_h2d, cfg_h2d_raw;
+  tl_h2d_t corei_h2d, corei_h2d_xbar, cored_h2d, cored_h2d_xbar, cfg_h2d, cfg_h2d_raw;
   tl_d2h_t corei_d2h, corei_d2h_raw, cored_d2h, cored_d2h_xbar, cfg_d2h;
   prim_alert_pkg::alert_rx_t [NumAlerts-1:0] alert_rx;
   prim_alert_pkg::alert_tx_t [NumAlerts-1:0] alert_tx;
   logic [2:0]          levels = '0;
+  logic                debug_irq = 1'b0, raise_irq = 1'b0;
   lc_ctrl_pkg::lc_tx_t cpu_en = lc_ctrl_pkg::Off;
   logic                run = 1'b0, slow_enabled = 1'b1;
   logic                corrupt_fetch = 1'b0, corrupt_data = 1'b0, corrupt_reg = 1'b0;
 
   rv_core_vexii #(
-    .PipeLine(`PIPELINE)
+    .PipeLine  (`PIPELINE),
+    .DmBaseAddr(DmBase)
   ) dut (
     .clk_i          (clk),
     .rst_ni         (rst_n),
@@ -72,10 +78,10 @@ module rv_core_vexii_tb;
     .corei_tl_h_i   (corei_d2h),
     .cored_tl_h_o   (cored_h2d),
     .cored_tl_h_i   (cored_d2h),
-    .irq_software_i (levels[0]),
+    .irq_software_i (levels[0] || debug_irq),
     .irq_timer_i    (levels[1]),
     .irq_external_i (levels[2]),
-    .debug_req_i    (1'b0),
+    .debug_req_i    (debug_req),
     .pwrmgr_cpu_en_i(cpu_en),
     .crash_dump_o   (),
     .pwrmgr_o       (),
@@ -88,13 +94,19 @@ module rv_core_vexii_tb;
 
   // Break the integrity of fetch responses, data responses or register accesses, on request.
   always_comb begin
-    corei_d2h = corei_d2h_raw;
+    corei_h2d_xbar         = corei_h2d;
+    corei_h2d_xbar.a_valid = corei_h2d.a_valid && i_go;
+    corei_d2h              = corei_d2h_raw;
+    corei_d2h.a_ready      = corei_d2h_raw.a_ready && i_go;
     if (corrupt_fetch) corei_d2h.d_user.rsp_intg[0] = !corei_d2h_raw.d_user.rsp_intg[0];
   end
 
-  // Stall the data port here: the crossbar's FIFOs nearly always have room for its requests.
-  logic d_go = 1'b1;
-  always_ff @(posedge clk) d_go <= ($urandom() % 100) >= stall;
+  // Stall the ports here: the crossbar's FIFOs nearly always have room for their requests.
+  logic d_go = 1'b1, i_go = 1'b1;
+  always_ff @(posedge clk) begin
+    d_go <= ($urandom() % 100) >= stall;
+    i_go <= ($urandom() % 100) >= slow_stall;
+  end
   always_comb begin
     cored_h2d_xbar         = cored_h2d;
     cored_h2d_xbar.a_valid = cored_h2d.a_valid && d_go;
@@ -109,32 +121,34 @@ module rv_core_vexii_tb;
   // Crossbar //
   //////////////
 
-  tl_h2d_t i_h2d [2], d_h2d [4], fast_h2d [2], slow_h2d [2], cfgs_h2d [2], bench_h2d;
-  tl_d2h_t i_d2h [2], d_d2h [4], fast_d2h [2], slow_d2h [2], cfgs_d2h [2], bench_d2h;
-  tl_h2d_t fast_m_h2d, slow_m_h2d;
-  tl_d2h_t fast_m_d2h, slow_m_d2h;
+  tl_h2d_t i_h2d [3], d_h2d [5], dms_h2d [2], fast_h2d [2], slow_h2d [2], cfgs_h2d [2], bench_h2d;
+  tl_d2h_t i_d2h [3], d_d2h [5], dms_d2h [2], fast_d2h [2], slow_d2h [2], cfgs_d2h [2], bench_d2h;
+  tl_h2d_t fast_m_h2d, slow_m_h2d, dm_h2d;
+  tl_d2h_t fast_m_d2h, slow_m_d2h, dm_d2h;
   logic [1:0] i_sel;
   logic [2:0] d_sel;
 
   always_comb begin
-    i_sel = 2'd2;  // no such device: error response
+    i_sel = 2'd3;  // no such device: error response
     if (corei_h2d.a_address[31:17] == MemBase[31:17])  i_sel = 2'd0;
     if (corei_h2d.a_address[31:15] == BootBase[31:15]) i_sel = 2'd0;
     if (corei_h2d.a_address[31:16] == SlowBase[31:16] &&
         (slow_enabled || corei_h2d.a_address[15:6] == '0)) i_sel = 2'd1;
-    d_sel = 3'd4;
+    if (corei_h2d.a_address[31:12] == DmBase[31:12])   i_sel = 2'd2;
+    d_sel = 3'd5;
     if (cored_h2d.a_address[31:17] == MemBase[31:17])  d_sel = 3'd0;
     if (cored_h2d.a_address[31:15] == BootBase[31:15]) d_sel = 3'd0;
     if (cored_h2d.a_address[31:16] == SlowBase[31:16]) d_sel = 3'd1;
     if (cored_h2d.a_address[31:12] == RegBase[31:12])  d_sel = 3'd2;
     if (cored_h2d.a_address[31:8]  == CfgBase[31:8])   d_sel = 3'd3;
+    if (cored_h2d.a_address[31:12] == DmBase[31:12])   d_sel = 3'd4;
   end
 
-  tlul_socket_1n #(.N(2)) u_i_1n (
-    .clk_i(clk), .rst_ni(rst_n), .tl_h_i(corei_h2d), .tl_h_o(corei_d2h_raw),
+  tlul_socket_1n #(.N(3)) u_i_1n (
+    .clk_i(clk), .rst_ni(rst_n), .tl_h_i(corei_h2d_xbar), .tl_h_o(corei_d2h_raw),
     .tl_d_o(i_h2d), .tl_d_i(i_d2h), .dev_select_i(i_sel)
   );
-  tlul_socket_1n #(.N(4)) u_d_1n (
+  tlul_socket_1n #(.N(5)) u_d_1n (
     .clk_i(clk), .rst_ni(rst_n), .tl_h_i(cored_h2d_xbar), .tl_h_o(cored_d2h_xbar),
     .tl_d_o(d_h2d), .tl_d_i(d_d2h), .dev_select_i(d_sel)
   );
@@ -144,12 +158,16 @@ module rv_core_vexii_tb;
   assign slow_h2d[0] = i_h2d[1];
   assign slow_h2d[1] = d_h2d[1];
   assign cfgs_h2d[0] = d_h2d[3];
+  assign dms_h2d[0]  = i_h2d[2];
+  assign dms_h2d[1]  = d_h2d[4];
   assign cfgs_h2d[1] = bench_h2d;
   assign i_d2h[0]    = fast_d2h[0];
   assign i_d2h[1]    = slow_d2h[0];
   assign d_d2h[0]    = fast_d2h[1];
   assign d_d2h[1]    = slow_d2h[1];
   assign d_d2h[3]    = cfgs_d2h[0];
+  assign i_d2h[2]    = dms_d2h[0];
+  assign d_d2h[4]    = dms_d2h[1];
   assign bench_d2h   = cfgs_d2h[1];
 
   tlul_socket_m1 #(.M(2)) u_fast_m1 (
@@ -169,7 +187,55 @@ module rv_core_vexii_tb;
     .clk_i(clk), .rst_ni(rst_n), .stall_i(stall), .tl_i(fast_m_h2d), .tl_o(fast_m_d2h)
   );
   tl_mem #(.Aw(14), .Lat(5), .FetchErrBase(32'h2000_f004), .FetchErrMask(32'hfe0)) u_slow (
-    .clk_i(clk), .rst_ni(rst_n), .stall_i(stall), .tl_i(slow_m_h2d), .tl_o(slow_m_d2h)
+    .clk_i(clk), .rst_ni(rst_n), .stall_i(slow_stall), .tl_i(slow_m_h2d), .tl_o(slow_m_d2h)
+  );
+
+  //////////////////
+  // Debug module //
+  //////////////////
+
+  // The debug module inside Pavona's rv_dm and its connection to TL-UL, without JTAG, life cycle gating
+  // and its own access to the bus. The core's reset doesn't reach it. dm_deny: accesses fail, as they do
+  // when the life cycle state turns rv_dm off.
+  logic        dm_rst_n = 1'b0, dm_deny = 1'b0, dm_deny_q = 1'b0, debug_req, dm_re, dm_we, dm_err;
+  logic [11:0] dm_addr;
+  logic [3:0]  dm_be;
+  logic [31:0] dm_wdata, dm_rdata;
+
+  logic             dmi_req_valid = 1'b0, dmi_req_ready, dmi_resp_valid;
+  dm::dmi_req_t     dmi_req = '0;
+  dm::dmi_resp_t    dmi_resp;
+  dm::hartinfo_t    hartinfo;
+  assign hartinfo = '{zero1: '0, nscratch: 2, zero0: 0, dataaccess: 1'b1, datasize: dm::DataCount,
+                      dataaddr: dm::DataAddr};
+
+  always_ff @(posedge clk) dm_deny_q <= dm_deny;  // the error comes a cycle after the request
+
+  tlul_socket_m1 #(.M(2)) u_dm_m1 (
+    .clk_i(clk), .rst_ni(rst_n), .tl_h_i(dms_h2d), .tl_h_o(dms_d2h),
+    .tl_d_o(dm_h2d), .tl_d_i(dm_d2h)
+  );
+  tlul_adapter_reg #(
+    .CmdIntgCheck(1), .EnableRspIntgGen(1), .EnableDataIntgGen(1), .RegAw(12), .RegDw(32),
+    .AccessLatency(1)
+  ) u_dm_adapter (
+    .clk_i(clk), .rst_ni(rst_n), .tl_i(dm_h2d), .tl_o(dm_d2h),
+    .en_ifetch_i(prim_mubi_pkg::MuBi4True), .intg_error_o(), .re_o(dm_re), .we_o(dm_we),
+    .addr_o(dm_addr), .wdata_o(dm_wdata), .be_o(dm_be), .busy_i(1'b0), .rdata_i(dm_rdata),
+    .error_i(dm_err || dm_deny_q)
+  );
+  dm_top #(.NrHarts(1), .BusWidth(32), .DmBaseAddress(1)) u_dm (
+    .clk_i(clk), .rst_ni(dm_rst_n), .next_dm_addr_i('0), .testmode_i(1'b0), .ndmreset_o(),
+    .ndmreset_ack_i(1'b0), .dmactive_o(), .debug_req_o(debug_req), .unavailable_i(1'b0),
+    .hartinfo_i(hartinfo), .slave_req_i((dm_re || dm_we) && !dm_deny), .slave_we_i(dm_we),
+    .slave_addr_i(32'(dm_addr)), .slave_be_i(dm_be), .slave_wdata_i(dm_wdata),
+    .slave_rdata_o(dm_rdata), .slave_err_o(dm_err),
+    .master_req_o(), .master_add_o(), .master_we_o(), .master_wdata_o(), .master_be_o(),
+    .master_gnt_i(1'b0), .master_r_valid_i(1'b0), .master_r_err_i(1'b0),
+    .master_r_other_err_i(1'b0), .master_r_rdata_i('0),
+    .dmi_rst_ni(dm_rst_n), .dmi_req_valid_i(dmi_req_valid), .dmi_req_ready_o(dmi_req_ready),
+    .dmi_req_i(dmi_req), .dmi_resp_valid_o(dmi_resp_valid), .dmi_resp_ready_i(1'b1),
+    .dmi_resp_o(dmi_resp)
   );
 
   /////////////////////
@@ -179,7 +245,7 @@ module rv_core_vexii_tb;
   int unsigned alerts [NumAlerts];
   logic        r_req, r_we, r_rvalid = 1'b0, done = 1'b0;
   logic [9:0]  r_addr;
-  logic [31:0] r_wdata, r_rdata = '0, code = '1;
+  logic [31:0] r_wdata, r_rdata = '0, code = '1, phase = '0, bench_phase = '0;
 
   tlul_adapter_sram #(
     .SramAw(10), .SramDw(32), .Outstanding(1), .ByteAccess(1), .CmdIntgCheck(1),
@@ -201,6 +267,7 @@ module rv_core_vexii_tb;
       12'h234: r_rdata <= alerts[AlertRecovSwErrIdx];
       12'h238: r_rdata <= alerts[AlertFatalHwErrIdx];
       12'h240: r_rdata <= 32'(run);
+      12'h254: r_rdata <= bench_phase;
       default: r_rdata <= '0;
     endcase
     if (r_req && r_we) begin
@@ -210,13 +277,21 @@ module rv_core_vexii_tb;
           code <= r_wdata;
           done <= 1'b1;
         end
-        12'h220: levels <= r_wdata[2:0];
+        12'h220: begin
+          levels    <= r_wdata[2:0];
+          debug_irq <= debug_irq && r_wdata[0];
+        end
         12'h240: slow_enabled <= r_wdata[0];
+        12'h250: phase <= r_wdata;
         default: ;
       endcase
     end
+    if (raise_irq) debug_irq <= 1'b1;
     if (!rst_n) begin
       done         <= 1'b0;
+      phase        <= '0;
+      levels       <= '0;
+      debug_irq    <= 1'b0;
       slow_enabled <= !run;
     end
   end
@@ -329,18 +404,22 @@ module rv_core_vexii_tb;
     check(fetches == n, {"no fetch after a corrupted ", what});
   endtask
 
+`include "rv_core_vexii_tb_debug.svh"
+
   initial begin
     string prog;
     logic [31:0] v;
     int unsigned n, cycles = 0, limit = 2_000_000;
 
     void'($value$plusargs("stall=%d", stall));
+    slow_stall = stall;
     for (int i = 0; i < 2**15; i++) u_fast.mem[i] = '0;
     if (!$value$plusargs("prog=%s", prog)) $fatal(1, "no +prog");
     $readmemh(prog, u_fast.mem);
 
     repeat (5) @(posedge clk);
     rst_n = 1'b1;
+    dm_rst_n = 1'b1;
 
     // Not enabled: registers work, nothing is fetched.
     access(1'b0, RV_CORE_VEXII_FPGA_INFO_OFFSET, '0, v);
@@ -348,6 +427,13 @@ module rv_core_vexii_tb;
     repeat (StartCycles) @(posedge clk);
     check(fetches == 0 && !corei_h2d.a_valid, "no fetch before pwrmgr enables the core");
     cpu_en = lc_ctrl_pkg::On;
+
+    if ($test$plusargs("debug")) begin
+      debugger_tests();
+      if (errors == 0) $display("PASS");
+      else $display("FAIL: %0d errors", errors);
+      $finish;
+    end
 
     repeat (2) begin
       while (!done && cycles < limit) begin

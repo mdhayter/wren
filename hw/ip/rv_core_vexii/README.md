@@ -31,14 +31,18 @@ It is a netlist, `hw/vendor/vexiiriscv/VexiiRiscv.v`, made by `util/gen-vexiiris
 - **Integrity:** the control bits of every response are checked, but not the data. This matches `rv_core_ibex` without lockstep.
   The core reads ahead, so it can read memory that was never written. The check bits there aren't valid, and checking them would raise a fatal alert for data that the program never uses.
   So corrupted data isn't noticed.
+- **Debug:** `vexii_debug` connects the core to a debug module such as Pavona's `rv_dm`, for one hart.
+  The debug module expects a halted core to run the program in its ROM, but VexiiRiscv stops fetching and takes single instructions through a port.
+  So `vexii_debug` does what the program does: it reports halts, polls for work, and reads the debug module's instructions over the instruction bus and hands them over.
+  These reads don't use the instruction cache, because the debug module changes its memory without telling the core.
 - **`PipeLine`** adds FIFOs on both buses, for timing.
   Wren leaves it off: its main crossbar has a register on the core's requests instead.
 
 ## What Ibex has and this hasn't
-- **Debug.** On the TODO list. Currently a debugger can't halt the core. A top's `rv_dm` still answers on JTAG and can read memory, but the block ignores its debug request.
-  VexiiRiscv's own debug support works only with SpinalHDL's debug module, and isn't in the netlist.
 - **Sleep and crash dump.** On the TODO list. Currently the signals to pwrmgr and rstmgr are constant, so the chip can't enter low power, even when the core waits in WFI, and a reset leaves no crash information.
 - **Non-maskable interrupt.**
+- **Jumps in the program buffer.** Jumps, branches and compressed instructions there are reported as exceptions. OpenOCD doesn't use them.
+- **PMP in debug mode.** Ibex keeps a halted core to the PMP's locked entries, except in the debug module's memory. This core ignores the PMP then.
 - Smepmp, Zcb, Zcmp, and Ibex's bit manipulation instructions that were never ratified, such as `crc32.w`.
 
 ## Registers
@@ -53,6 +57,8 @@ The programs run with the pipeline off and on, and with 0 to 70% random stalls.
 - `dv/test_block.S`: hart ID, `FPGA_INFO`, 120 interrupts of the three kinds, direct and vectored, WFI, bus errors and access faults, code in both memories, stores of bytes and halfwords, Zbkb and Zbkx, PMP in both modes, user mode, alerts.
 - `dv/test_icache.S`: rewritten code, and fetch errors in either half of a 64-bit beat and in the second half of an instruction.
 - `dv/test_reset.S`: code that software enables before it runs it, after a reset and without one. Bus errors from before the enable are forgotten.
+- `dv/test_debug.S`, with the bench as the debugger on `rv_dm`'s debug module: halts at random times that must not change the program's results, also in user mode, in the trap handler, in WFI and right after a reset.
+  Registers, memory, single steps, four breakpoints, `EBREAK`, changed code, exceptions and bus errors in debug mode, and access with a locked PMP.
 - The bench checks: no fetch before the enable, waiting requests don't change, and a loop in the cache doesn't read the bus.
   After a corrupted fetch response, data response or register access it checks the alert, `ERR_STATUS` and that fetching stops.
-- Not tested: other bus hosts writing to code or data, the timer interrupt's synchroniser (everything here has one clock).
+- Not tested: JTAG and `rv_dm`'s own access to the bus, other bus hosts writing to code or data, the timer interrupt's synchroniser (everything here has one clock).

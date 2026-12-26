@@ -11,8 +11,8 @@
 // - Fetch: VexiiRiscv's own instruction cache asks for lines, which vexii_fetch_bridge reads over
 //   the 32-bit bus.
 // - Fetch is held back until pwrmgr enables the core, and stops for good after an integrity error.
-// - No debug support: VexiiRiscv can have it, but only with a debug module of its own kind. So
-//   debug_req_i does nothing.
+// - Debug: vexii_debug connects VexiiRiscv's debug port to rv_dm, whose memory it reads over the
+//   instruction bus.
 // - No non-maskable interrupt, and no outputs for sleep, crash dump or internal errors.
 // - The first fetch address and the memory map are fixed in the netlist.
 
@@ -24,7 +24,9 @@ module rv_core_vexii
   parameter logic [NumAlerts-1:0] AlertAsyncOn = {NumAlerts{1'b1}},
   // Number of cycles a differential skew is tolerated on the alert signal
   parameter int unsigned AlertSkewCycles = 1,
-  parameter bit PipeLine = 1'b0
+  parameter bit PipeLine = 1'b0,
+  // The debug module's memory. The memory map in the netlist has to have it, as data.
+  parameter logic [31:0] DmBaseAddr = 32'h0001_0000
 ) (
   input  logic clk_i,
   input  logic rst_ni,
@@ -152,6 +154,12 @@ module rv_core_vexii
   logic [3:0]  data_be;
   logic [31:0] data_addr, data_wdata, data_rdata;
   logic        data_id, data_rsp_id_q;
+  logic        halt_req, halted, resume, insn_valid, insn_commit, insn_exception, insn_redo;
+  logic [31:0] insn;
+
+  // dmToHart's operation: execute an instruction. The others are only for a debug module which transfers
+  // registers itself.
+  localparam logic [1:0] DmToHartExecute = 2'd1;
 
   VexiiRiscv u_core (
     .clk  (clk_i),
@@ -184,29 +192,28 @@ module rv_core_vexii
     .LsuCachelessPlugin_logic_bus_rsp_payload_error   (data_err),
     .LsuCachelessPlugin_logic_bus_rsp_payload_data    (data_rdata),
 
-    // The debug port isn't used yet.
-    .PrivilegedPlugin_logic_harts_0_debug_bus_halted                  (),
+    .PrivilegedPlugin_logic_harts_0_debug_bus_halted                  (halted),
     .PrivilegedPlugin_logic_harts_0_debug_bus_running                 (),
     .PrivilegedPlugin_logic_harts_0_debug_bus_unavailable             (),
-    .PrivilegedPlugin_logic_harts_0_debug_bus_exception               (),
-    .PrivilegedPlugin_logic_harts_0_debug_bus_commit                  (),
+    .PrivilegedPlugin_logic_harts_0_debug_bus_exception               (insn_exception),
+    .PrivilegedPlugin_logic_harts_0_debug_bus_commit                  (insn_commit),
     .PrivilegedPlugin_logic_harts_0_debug_bus_ebreak                  (),
-    .PrivilegedPlugin_logic_harts_0_debug_bus_redo                    (),
+    .PrivilegedPlugin_logic_harts_0_debug_bus_redo                    (insn_redo),
     .PrivilegedPlugin_logic_harts_0_debug_bus_regSuccess              (),
+    .PrivilegedPlugin_logic_harts_0_debug_bus_ackReset                (1'b0),
     .PrivilegedPlugin_logic_harts_0_debug_bus_haveReset               (),
+    .PrivilegedPlugin_logic_harts_0_debug_bus_resume_cmd_valid        (resume),
     .PrivilegedPlugin_logic_harts_0_debug_bus_resume_rsp_valid        (),
+    .PrivilegedPlugin_logic_harts_0_debug_bus_haltReq                 (halt_req),
+    .PrivilegedPlugin_logic_harts_0_debug_bus_dmToHart_valid          (insn_valid),
+    .PrivilegedPlugin_logic_harts_0_debug_bus_dmToHart_payload_op     (DmToHartExecute),
+    .PrivilegedPlugin_logic_harts_0_debug_bus_dmToHart_payload_address('0),
+    .PrivilegedPlugin_logic_harts_0_debug_bus_dmToHart_payload_data   (insn),
+    .PrivilegedPlugin_logic_harts_0_debug_bus_dmToHart_payload_size   ('0),
     .PrivilegedPlugin_logic_harts_0_debug_bus_hartToDm_valid          (),
     .PrivilegedPlugin_logic_harts_0_debug_bus_hartToDm_payload_address(),
     .PrivilegedPlugin_logic_harts_0_debug_bus_hartToDm_payload_data   (),
     .PrivilegedPlugin_logic_harts_0_debug_stoptime                    (),
-    .PrivilegedPlugin_logic_harts_0_debug_bus_ackReset                (1'b0),
-    .PrivilegedPlugin_logic_harts_0_debug_bus_resume_cmd_valid        (1'b0),
-    .PrivilegedPlugin_logic_harts_0_debug_bus_haltReq                 (1'b0),
-    .PrivilegedPlugin_logic_harts_0_debug_bus_dmToHart_valid          (1'b0),
-    .PrivilegedPlugin_logic_harts_0_debug_bus_dmToHart_payload_op     ('0),
-    .PrivilegedPlugin_logic_harts_0_debug_bus_dmToHart_payload_address('0),
-    .PrivilegedPlugin_logic_harts_0_debug_bus_dmToHart_payload_data   ('0),
-    .PrivilegedPlugin_logic_harts_0_debug_bus_dmToHart_payload_size   ('0),
 
     .PrivilegedPlugin_api_harts_0_hartId          (hart_id_i),
     .PrivilegedPlugin_logic_rdtime                ('0),
@@ -225,7 +232,7 @@ module rv_core_vexii
   end
 
   logic unused_core;
-  assign unused_core = ^{boot_addr_i, debug_req_i, data_id};
+  assign unused_core = ^{boot_addr_i, data_id};
 
   // The core does not say when it sleeps, and has no crash information.
   assign pwrmgr_o     = rv_core_ibex_pkg::CPU_PWRMGR_DEFAULT;
@@ -237,6 +244,12 @@ module rv_core_vexii
 
   logic        ibus_req, ibus_gnt, ibus_rvalid, ibus_err;
   logic [31:0] ibus_addr, ibus_rdata;
+  logic        line_req, line_idle, dbg_own, dbg_req;
+  logic [31:0] line_bus_addr, dbg_addr;
+
+  // The debug module's instructions and flag. The cache's reads wait meanwhile: one of the two is always idle.
+  assign ibus_req  = line_req || dbg_req;
+  assign ibus_addr = dbg_own && line_idle ? dbg_addr : line_bus_addr;
 
   vexii_fetch_bridge #(
     .MaxLines (MaxLines),
@@ -244,7 +257,8 @@ module rv_core_vexii
   ) u_fetch_bridge (
     .clk_i,
     .rst_ni,
-    .enable_i    (fetch_enable),
+    .enable_i    (fetch_enable && !dbg_own),
+    .idle_o      (line_idle),
     .cmd_valid_i (line_valid),
     .cmd_ready_o (line_ready),
     .cmd_addr_i  (line_addr),
@@ -253,9 +267,34 @@ module rv_core_vexii
     .rsp_data_o  (beat_data),
     .rsp_err_o   (beat_err),
     .rsp_id_o    (beat_id),
-    .bus_req_o   (ibus_req),
+    .bus_req_o   (line_req),
     .bus_gnt_i   (ibus_gnt),
-    .bus_addr_o  (ibus_addr),
+    .bus_addr_o  (line_bus_addr),
+    .bus_rvalid_i(ibus_rvalid && !(dbg_own && line_idle)),
+    .bus_rdata_i (ibus_rdata),
+    .bus_err_i   (ibus_err)
+  );
+
+  vexii_debug #(
+    .DmBaseAddr(DmBaseAddr)
+  ) u_debug (
+    .clk_i,
+    .rst_ni,
+    .enable_i    (fetch_enable),
+    .debug_req_i,
+    .halt_req_o  (halt_req),
+    .halted_i    (halted),
+    .resume_o    (resume),
+    .insn_valid_o(insn_valid),
+    .insn_o      (insn),
+    .commit_i    (insn_commit),
+    .exception_i (insn_exception),
+    .redo_i      (insn_redo),
+    .bus_own_o   (dbg_own),
+    .bus_idle_i  (line_idle),
+    .bus_req_o   (dbg_req),
+    .bus_gnt_i   (ibus_gnt),
+    .bus_addr_o  (dbg_addr),
     .bus_rvalid_i(ibus_rvalid),
     .bus_rdata_i (ibus_rdata),
     .bus_err_i   (ibus_err)

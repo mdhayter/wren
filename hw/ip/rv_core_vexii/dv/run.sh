@@ -3,8 +3,9 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 #
-# Lint rv_core_vexii and run its unit test with Verilator: three programs (test_block.S,
-# test_icache.S and test_reset.S), with the bus pipeline off and on, and with memory stalls.
+# Lint rv_core_vexii and run its unit test with Verilator: four programs (test_block.S,
+# test_icache.S, test_reset.S and test_debug.S), with the bus pipeline off and on, and with memory
+# stalls.
 #   [RISCV=<prefix>] hw/ip/rv_core_vexii/dv/run.sh [build-dir]
 # Needs the Pavona checkout next to this repository (../pavona), its Python venv, the Verilator that
 # Pavona's Bazel build makes (any Verilator simulation, once), and util/regen.sh run once.
@@ -44,7 +45,8 @@ program() { # source, name
 }
 fsoc setup --setup --target=sim lowrisc:dv:rv_core_vexii_tb || { tail setup.log; exit 1; }
 vc=$(ls "$build"/setup/*/sim-verilator/*.vc)
-program "$here/test_block.S" block && program "$here/test_icache.S" icache && program "$here/test_reset.S" reset || exit 1
+program "$here/test_block.S" block && program "$here/test_icache.S" icache && program "$here/test_reset.S" reset &&
+  program "$here/test_debug.S" debug || exit 1
 { fsoc lint --target=lint lowrisc:ip:rv_core_vexii && ! grep -q '%Warning' lint.log && touch lint.ok; } &
 model 0 & model 1 &
 wait
@@ -54,15 +56,16 @@ for p in 0 1; do [ -x obj$p/Vrv_core_vexii_tb ] || {
   echo "PipeLine $p: did not build"; grep -E '%Error|error:' build$p.log | head; exit 1; }; done
 
 run() { # PipeLine, program, stall
-  local d=run-$2-p$1-s$3; mkdir "$d"
-  (cd "$d" && timeout 100 "../obj$1/Vrv_core_vexii_tb" "+prog=../$2.hex" "+stall=$3" > log 2>&1
+  local d=run-$2-p$1-s$3 args=("+prog=../$2.hex" "+stall=$3"); mkdir "$d"
+  [ "$2" != debug ] || args+=(+debug)
+  (cd "$d" && timeout 100 "../obj$1/Vrv_core_vexii_tb" "${args[@]}" > log 2>&1
    grep -q '^PASS' log && ! grep -q 'ERROR\|%Error' log && r=PASS || r=FAIL
    echo "$r  $2 PipeLine=$1 stall=$3%: $(sed -n 's/^.*program exit/exit/p' log)"
    [ $r = PASS ] || grep 'ERROR\|%Error\|FAIL' log | head -5)
 }
-for p in 0 1; do for prog in block icache reset; do for s in 0 20 40 70; do
+for p in 0 1; do for prog in block icache reset debug; do for s in 0 20 40 70; do
   run $p $prog $s > "res-$prog-$p-$s" &
 done; done; done; wait
 cat res-*
-[ "$(cat res-* | grep -c '^PASS')" = 24 ] || bad=1
+[ "$(cat res-* | grep -c '^PASS')" = 32 ] || bad=1
 [ $bad = 0 ] && echo "ALL PASS" || { echo "SOMETHING FAILED"; exit 1; }
