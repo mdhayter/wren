@@ -1,3 +1,10 @@
+## Copyright lowRISC contributors (OpenTitan project).
+## Copyright zeroRISC Inc.
+## Copyright Mark Hayter.
+## Licensed under the Apache License, Version 2.0, see LICENSE for details.
+## SPDX-License-Identifier: Apache-2.0
+##
+## Copied (and modified) from the rv_core_ibex entry in Pavona's hw/top_egret/data/top_egret.hjson.
     { name: "rv_core_ibex",
       type: "rv_core_ibex",
       template_type: "rv_core_ibex",
@@ -31,6 +38,8 @@
                    DmAddrMask: "tl_main_pkg::ADDR_MASK_RV_DM__MEM",
                    DmHaltAddr: "tl_main_pkg::ADDR_SPACE_RV_DM__MEM + dm::HaltAddress[31:0]",
                    DmExceptionAddr: "tl_main_pkg::ADDR_SPACE_RV_DM__MEM + dm::ExceptionAddress[31:0]",
+                   // No pipeline stage here: the main crossbar has a register on the core's requests
+                   // (xbar_main.hjson.tpl).
                    PipeLine: "0"
                   }
       clock_srcs: {clk_i: "main",

@@ -171,7 +171,9 @@
     { name:    "PipeLine",
       type:    "bit",
       default: "1'b0",
-      desc:    "Add a pipeline stage to the fetch and data buses, for timing",
+      desc:    '''Add a pipeline stage to the fetch and data buses, for timing.
+                  Not needed if the crossbar has a register there.
+               '''
       local:   "false",
       expose:  "true",
     },

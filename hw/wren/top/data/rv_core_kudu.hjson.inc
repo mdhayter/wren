@@ -15,6 +15,8 @@
                    // From ROM to the end of flash.
                    RetPredictBase: "tl_main_pkg::ADDR_SPACE_ROM_CTRL__ROM",
                    RetPredictLimit: "tl_main_pkg::ADDR_SPACE_FLASH_CTRL__MEM + tl_main_pkg::ADDR_MASK_FLASH_CTRL__MEM + 1",
+                   // No pipeline stage here: the main crossbar has a register on the core's requests
+                   // (xbar_main.hjson.tpl).
                    PipeLine: "0"
                   }
       clock_srcs: {clk_i: "main"},

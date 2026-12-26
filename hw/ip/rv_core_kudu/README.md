@@ -14,7 +14,9 @@ dv/run.sh      # lint and unit tests; about 30 s
 - **Data:** a 32-bit TL-UL host, one access at a time.
 - **Start:** no fetch leaves the block until pwrmgr enables the core.
   After an integrity error the core never fetches again until reset.
-- **Integrity:** the control bits of every response are checked, not the data (as in `rv_core_ibex` without lockstep): the core reads ahead, also in memory that was never written.
+- **Integrity:** the control bits of every response are checked, but not the data. This matches `rv_core_ibex` without lockstep.
+  The core reads ahead, so it can read memory that was never written. The check bits there aren't valid, and checking them would raise a fatal alert for data that the program never uses.
+  So corrupted data isn't noticed.
 - **`PipeLine`** adds FIFOs on both buses, for timing.
   Wren leaves it off: its main crossbar has a register on the core's requests instead.
 - **The debug request** goes through a register, for timing.
