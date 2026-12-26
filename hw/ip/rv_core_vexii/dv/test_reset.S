@@ -7,6 +7,8 @@
 //
 // Before the enable, a predicted fetch and the prefetcher may read that code already, and get bus
 // errors. Those must not stay in the cache.
+// After an enable the program waits a little: a call during a read that began before the enable would get
+// that read's error. Without the wait it would need a FENCE.I, which would hide what this tests.
 // - First run: a call goes to a function in the slow memory many times. Then the bench resets.
 // - Second run: the slow memory is off. The same call goes to the fast memory now. After the enable
 //   the function in the slow memory runs. Then the same without a reset, and with an error that only
@@ -57,6 +59,7 @@ _start:
 
   sw   s4, 0x40(s8)              // enable, and wait until it is done
   lw   t0, 0x40(s8)
+  call wait
   jalr ra, 0(s2)
   li   a7, 2
   li   t0, 51
@@ -83,6 +86,7 @@ _start:
 7:beqz s5, 8f
   sw   s4, 0x40(s8)              // on
   lw   t0, 0x40(s8)
+  call wait
   mv   s3, s2
   j    5b
 8:li   t0, 201
@@ -99,6 +103,7 @@ _start:
   bnez t0, 9b
   sw   s4, 0x40(s8)
   lw   t0, 0x40(s8)
+  call wait
   jalr ra, 0(s2)
   li   t0, 203
   bne  a0, t0, fail
@@ -117,6 +122,14 @@ fail:
   sw   a7, 0x10(s8)
 1:j    1b
   .size _start, .-_start
+
+  .type wait, @function
+wait:
+  li   t0, 200
+1:addi t0, t0, -1
+  bnez t0, 1b
+  ret
+  .size wait, .-wait
 
   .type trap, @function
 trap:                            // unexpected: exit code 100 + mcause

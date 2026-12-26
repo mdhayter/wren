@@ -15,7 +15,8 @@ dv/run.sh      # lint and unit tests; about 20 s
 - Branch target buffer, GShare and return stack; a second ALU late in each lane, so that an instruction can use the result of a load without a stall.
 - Reset clears the predictors, which takes 4096 cycles before the first fetch.
 - Instruction cache: 4 KiB, 2 ways, 32-byte lines, always on, emptied by FENCE.I. It fetches the next line ahead. There is no data cache.
-  A line that came with a bus error isn't kept (our patch), so errors of fetches that were only predicted or read ahead do no harm.
+  A line that came with a bus error isn't kept (our patch), so errors of fetches that were only predicted or read ahead normally do no harm.
+  One case is left: software enables a memory and jumps there while the core is still reading that code from before the enable. A FENCE.I after the enable avoids it.
 
 It is a netlist, `hw/vendor/vexiiriscv/VexiiRiscv.v`, made by `util/gen-vexiiriscv.sh`.
 **These are fixed in the netlist**, for the Wren tops:
