@@ -24,6 +24,7 @@ filesets:
       - rtl/rv_core_vexii_reg_pkg.sv
       - rtl/rv_core_vexii_cfg_reg_top.sv
       - rtl/vexii_fetch_bridge.sv
+      - rtl/vexii_debug.sv
       - rtl/rv_core_vexii.sv
     file_type: systemVerilogSource
 
