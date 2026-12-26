@@ -62,6 +62,8 @@ args=(
   # RV32IMC with the ratified bit manipulation extensions, machine and user mode, PMP
   --xlen 32 --with-isa "m,c,zba,zbb,zbc,zbs,zbkb,zbkx,u" --performance-counters 2
   --pmp-size 16 --pmp-granularity 4 --with-hart-id-input
+  # The debug port, which rv_core_vexii connects to rv_dm, and four hardware breakpoints as on Ibex
+  --debug-privileged --debug-triggers 4
   # Two instructions at a time, with branch prediction and a second ALU in each lane
   --dual-issue --with-btb --with-gshare --with-ras --with-late-alu
   --allow-bypass-from 0 --lsu-fork-at 1
@@ -72,12 +74,13 @@ args=(
   # rv_core_vexii has the line size and the lines in flight too.
   --with-fetch-l1 --fetch-l1-sets 64 --fetch-l1-ways 2 --fetch-l1-line-size 32
   --fetch-l1-refill-count 2 --fetch-l1-hardware-prefetch nl
-  # The Wren tops' memory map: ROM, SRAM, flash, and everything that isn't memory. The first fetch is
-  # at 0x80 in ROM.
+  # The Wren tops' memory map: ROM, SRAM, flash, the debug module's memory (which the core never fetches
+  # from: rv_core_vexii does), and everything that isn't memory. The first fetch is at 0x80 in ROM.
   --reset-vector $((0x8080))
   --region "base=8000,size=8000,main=1,exe=1"
   --region "base=10000000,size=20000,main=1,exe=1"
   --region "base=20000000,size=10000,main=1,exe=1"
+  --region "base=10000,size=1000,main=0,exe=0"
   --region "base=40000000,size=10000000,main=0,exe=0"
   "$@"
 )

@@ -1,0 +1,80 @@
+From 0f39366d6ba87bc639a7141a044307acc31bd8c9 Mon Sep 17 00:00:00 2001
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Sat, 26 Dec 2026 13:26:34 -0800
+Subject: [PATCH 4/4] Debug mode: dscratch0/1, debug CSRs only in debug mode, PMP
+
+- Add dscratch0 and dscratch1, which debug modules like the PULP one use.
+- dcsr, dpc, dscratch0/1 and the CSR for the debug module's data (0x7B4) were
+  accessible to all machine mode software. So a program could for instance
+  set dcsr.ebreakm, and stop the hart with its next EBREAK. Now they are
+  illegal outside debug mode.
+- In debug mode the PMP lets everything through, as the debug module's memory
+  has to be reachable. It also ignores mstatus.MPRV there; dcsr.mprven says
+  so.
+---
+ src/main/scala/vexiiriscv/memory/PmpPlugin.scala      | 3 ++-
+ src/main/scala/vexiiriscv/misc/PrivilegedPlugin.scala | 9 ++++++++-
+ src/main/scala/vexiiriscv/riscv/Const.scala           | 2 ++
+ 3 files changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/scala/vexiiriscv/memory/PmpPlugin.scala b/src/main/scala/vexiiriscv/memory/PmpPlugin.scala
+index ef53f5e9..545b87f3 100644
+--- a/src/main/scala/vexiiriscv/memory/PmpPlugin.scala
++++ b/src/main/scala/vexiiriscv/memory/PmpPlugin.scala
+@@ -196,6 +196,7 @@ class PmpPlugin(val p : PmpParam) extends FiberPlugin with PmpService{
+ 
+     val isMachine = priv.isMachine(0)
+     val instructionShouldHit = !isMachine
++    val debugMode = priv.logic.harts(0).debugMode // The debugger has to reach the debug module, whatever the PMP says
+     val dataShouldHit = !isMachine || priv.logic.harts(0).m.status.mprv && priv.logic.harts(0).m.status.mpp =/= 3
+ 
+     val ports = for(ps <- portSpecs) yield new Composite(ps.rsp, "logic", false){
+@@ -231,7 +232,7 @@ class PmpPlugin(val p : PmpParam) extends FiberPlugin with PmpService{
+         val reader = onEntries.reader(oh)
+         val entriesReader = entries.reader(oh)
+ 
+-        rsp.ACCESS_FAULT := (NEED_HIT || entriesReader(e => e.isLocked)) && !(reader(e => ps.rspStage(e.PERM_OK)))
++        rsp.ACCESS_FAULT := (NEED_HIT || entriesReader(e => e.isLocked)) && !(reader(e => ps.rspStage(e.PERM_OK))) && !debugMode
+       }
+       if(p.pmpSize == 0) ps.rspStage(rsp.ACCESS_FAULT) := False
+     }
+diff --git a/src/main/scala/vexiiriscv/misc/PrivilegedPlugin.scala b/src/main/scala/vexiiriscv/misc/PrivilegedPlugin.scala
+index 862d75db..76af1ca4 100644
+--- a/src/main/scala/vexiiriscv/misc/PrivilegedPlugin.scala
++++ b/src/main/scala/vexiiriscv/misc/PrivilegedPlugin.scala
+@@ -328,6 +328,13 @@ class PrivilegedPlugin(val p : PrivilegedParam, val hartIds : Seq[Int]) extends
+           bus.commit := pending && commited && !tp.api.harts(hartId).fsmBusy
+         }
+ 
++        // The debug CSRs only exist in debug mode
++        for (csrId <- List(CSR.DCSR, CSR.DPC, CSR.DSCRATCH0, CSR.DSCRATCH1, DebugModule.CSR_DATA)) {
++          api.allowCsr(csrId, debugMode)
++        }
++
++        val dscratch0 = crs.readWriteRam(CSR.DSCRATCH0)
++        val dscratch1 = crs.readWriteRam(CSR.DSCRATCH1)
+         val dpc = crs.readWriteRam(CSR.DPC)
+         cap.onWrite(CSR.DPC, false) {
+           cap.bus.write.bits(0, log2Up(Fetch.SLICE_BYTES) bits) := 0
+@@ -337,7 +344,7 @@ class PrivilegedPlugin(val p : PrivilegedParam, val hartIds : Seq[Int]) extends
+           val prv       = Reg(PrivilegeMode.TYPE()) init(PrivilegeMode.M)
+           val step      = RegInit(False) //TODO
+           val nmip      = False
+-          val mprven    = True
++          val mprven    = False // The PMP ignores mstatus.MPRV in debug mode
+           val cause     = RegInit(U"000")
+           val stoptime  = RegInit(True)
+           val stopcount = RegInit(False)
+diff --git a/src/main/scala/vexiiriscv/riscv/Const.scala b/src/main/scala/vexiiriscv/riscv/Const.scala
+index 7288cfca..de0de0bf 100644
+--- a/src/main/scala/vexiiriscv/riscv/Const.scala
++++ b/src/main/scala/vexiiriscv/riscv/Const.scala
+@@ -143,6 +143,8 @@ object CSR {
+ 
+   val DCSR      = 0x7B0
+   val DPC       = 0x7B1
++  val DSCRATCH0 = 0x7B2
++  val DSCRATCH1 = 0x7B3
+   val TSELECT   = 0x7A0
+   val TDATA1    = 0x7A1
+   val TDATA2    = 0x7A2

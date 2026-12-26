@@ -13,3 +13,5 @@ The patches:
 - `0001`: vectored interrupts in machine mode.
 - `0002`: an option for the line size of the instruction cache.
 - `0003`: the instruction cache doesn't keep lines that came with a bus error.
+- `0004`: for the debug module: `dscratch0` and `dscratch1`, and in debug mode the PMP lets everything through.
+  The debug CSRs are illegal outside debug mode.
