@@ -52,6 +52,7 @@ for t in aon_pullup aon_wake_reset config_host iso mem mixed pincfg pullup setup
   toggle_restore vbus; do
   tests+=("${usbdev}_${t}_test$S")
 done
+tests+=("//hw/wren/sw/tests:rv_dm_debug_test$S")
 # By itself and last: the host's USB port has stopped answering after it.
 last=${usbdev}_test$S
 

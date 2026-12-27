@@ -94,7 +94,7 @@ Video, the main clock differ.
 | PMP after reset | user mode reaches nothing | | user mode reaches everything |
 | interrupts | vectored only | direct only | direct or vectored |
 | non-maskable interrupt | yes | no | no |
-| debug through `rv_dm` | yes, 4 hardware breakpoints | not working yet: the core halts, but its registers can't be read | yes, 4 hardware breakpoints |
+| debug through `rv_dm` | 4 hardware breakpoints | 2 hardware breakpoints | 4 hardware breakpoints |
 | performance counters, besides cycles and instructions | 2 | none | 2 |
 | lockstep, cache ECC and scrambling | off | don't exist | don't exist |
 
@@ -132,7 +132,7 @@ they can be tested on a board: its FPGA is faster than the Nexys Video's.
 | PMP | yes | no | yes |
 | vectored interrupts | yes | no | yes |
 | sleep, crash dump | yes | no | no |
-| debugger | yes | no: the core halts, but its registers can't be read | yes |
+| debugger | yes | yes | yes |
 
 [Kudu](hw/ip/rv_core_kudu/doc/notes.md) and [VexiiRiscv](hw/ip/rv_core_vexii/README.md) have notes on
 what differs from Ibex.
@@ -300,6 +300,8 @@ gdb-multiarch <elf> -ex 'target extended-remote :3333'    # in another shell
 After `monitor reset halt`, GDB shows the registers from before the reset until
 `maintenance flush register-cache`.
 With more than one FT232H attached, add `-c "adapter serial <serial>"` before the target file.
+
+`//hw/wren/sw/tests:rv_dm_debug_test` tests all this without GDB, and `util/test-nexysvideo.sh` runs it.
 
 ## Sources and generated files
 

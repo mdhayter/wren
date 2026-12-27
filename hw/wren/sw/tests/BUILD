@@ -173,6 +173,30 @@ pavona_test(
     ],
 )
 
+# A debugger on rv_dm: breakpoints, registers, memory, single steps, halts at any time, reset. Needs
+# a JTAG adapter on rv_dm's pads (README.md, "JTAG debug through rv_dm").
+pavona_test(
+    name = "rv_dm_debug_test",
+    srcs = ["rv_dm_debug_test.c"],
+    exec_env = pavona_test_envs(
+        ["fpga_test_rom"],
+        required_ips = ["rv_dm"],
+    ),
+    fpga = fpga_params(
+        needs_jtag = True,
+        test_cmd = """
+            --bootstrap="{firmware}"
+            --firmware-elf="{firmware:elf}"
+        """,
+        test_harness = "//hw/wren/sw/host:rv_dm_debug_test",
+    ),
+    deps = [
+        "@pavona_pavona//sw/device/lib/base:macros",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
 # What limits the core: small kernels for the core alone, SRAM, flash and peripherals. It prints
 # cycles, and checks only the kernels' results. util/test-nexysvideo.sh -m runs it at -O3.
 pavona_test(
