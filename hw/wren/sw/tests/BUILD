@@ -242,6 +242,29 @@ pavona_test(
     ],
 )
 
+# Manual: a digikbd (a small device that types known text when asked with the keyboard LEDs,
+# https://github.com/mdhayter/digikbd) on usb_ohci, directly on a root port or behind a hub there:
+# ask for each of its responses and check the text (board setup as for usb_ohci_smoketest).
+pavona_test(
+    name = "usb_ohci_tinyusb_keyboard_emu_test",
+    srcs = ["usb_ohci_tinyusb_keyboard_emu_test.c"],
+    exec_env = pavona_test_envs(
+        ["fpga_test_rom"],
+        required_ips = ["usb_ohci"],
+    ),
+    fpga = fpga_params(
+        timeout = "moderate",
+        tags = ["manual"],
+    ),
+    deps = [
+        "//sw/device/lib/tinyusb:tinyusb_hub_hid",
+        "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
 # A debugger on rv_dm: breakpoints, registers, memory, single steps, halts at any time, reset. Needs
 # a JTAG adapter on rv_dm's pads (README.md, "JTAG debug through rv_dm").
 pavona_test(

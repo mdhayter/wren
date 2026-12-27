@@ -258,6 +258,10 @@ util/test-nexysvideo.sh -m cactuswren    # and measure: CoreMark, perf_test and 
 The USB host's tests need a flash drive directly on port 0, and on port 1 a hub with a flash drive and a low-speed keyboard.
 `util/coremark-sim.sh` runs CoreMark in Verilator.
 
+`util/test-nexysvideo.sh` leaves out `//hw/wren/sw/tests:usb_ohci_tinyusb_keyboard_emu_test_fpga_nexysvideo_test_rom`, which needs a [digikbd](https://github.com/mdhayter/digikbd) on either port or behind the hub.
+That is a small device that types when the host asks it to with the keyboard LEDs.
+The test checks the text.
+
 ## JTAG debug through rv_dm
 
 rv_dm's JTAG pads are on the Genesys 2's Pmod JD and the Nexys Video's Pmod JA, at the same pin positions: 1 TCK, 2 TMS, 3 TDI, 4 TRST_N, 5 ground, 7 TDO (6 is the Pmod's 3.3 V: leave it unconnected).
