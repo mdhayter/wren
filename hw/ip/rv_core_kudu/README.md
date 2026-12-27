@@ -42,7 +42,7 @@ The core file is `microsoft:ip:kudu_tracer`; a test bench depends on it, the des
 ## Tests
 `dv/rv_core_kudu_tb.sv`: two memories (1 and 5 cycles), the block's registers and the bench as a second host on them.
 Both programs run with the pipeline and the cache off and on, without and with 40% random stalls.
-- `dv/test_block.S`: hart ID, `FPGA_INFO`, 60 interrupts of the three kinds, WFI, bus errors on load, store and fetch, 10 debug requests, code in both memories with the cache switched on and off, alerts, an exception in debug mode.
+- `dv/test_block.S`: hart ID, `FPGA_INFO`, 60 interrupts of the three kinds, WFI, bus errors on load, store and fetch, 10 debug requests (through a jump with nothing after it, as in `rv_dm`), code in both memories with the cache switched on and off, alerts, an exception in debug mode.
 - `../kudu_icache/dv/test_icache.S`: rewritten code, the uncached region, fetch errors.
 - The bench checks: no fetch before the enable, waiting requests don't change, and a loop in the cache doesn't read the bus.
   After a corrupted fetch response, data response or register access it checks the alert, `ERR_STATUS` and that fetching stops.

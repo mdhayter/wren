@@ -26,6 +26,9 @@ Both take their file lists from `dv/kudu_icache_tb.core`, so they build the vend
   The walk takes 256 cycles, and fetches during it go to the bus.
   Lines being read at the time are delivered but not stored.
 - **Never cached:** the `Uncached*` address range, and lines with a bus error.
+- **Bus errors:** one bad word makes a line an error, but not in the `Uncached*` range.
+  There a single bad word reads as 0, an illegal instruction, and only two make an error.
+  In `rv_dm`'s memory the word at `0x300` is the jump to each debug command, and reading the next one is an error.
 - **`enable_i` low** gives a plain 64-to-32-bit adapter.
 - **Kudu patch** (`hw/vendor/patches/microsoft_kudu/`): `fencei_o`, one cycle long, in the same cycle as Kudu's own refetch.
 
@@ -43,9 +46,9 @@ Both take their file lists from `dv/kudu_icache_tb.core`, so they build the vend
 Lint first (Verilator, all warnings), then:
 1. **Random, cache alone**, 6 seeds of 1.5 million cycles.
    Memory contents change at every invalidation, so stale data shows.
-   Random grants, latencies up to 700 cycles, bus errors in either word of a line, enable changes.
+   Random grants, latencies up to 700 cycles, bus errors in either word of a line (in the uncached range also in both), enable changes.
    Fails if any of these cases was never reached.
-2. **Nine deliberate bugs**, each of which test 1 must catch.
+2. **Eleven deliberate bugs**, each of which test 1 must catch.
 3. **Real Kudu core** running `test_icache.S` with ideal memory, the adapter and the cache, at several latencies and with random stalls.
    With the FENCE.I signal cut it must find stale code.
 4. **CoreMark**, CRC-checked, with and without the cache at several memory latencies.

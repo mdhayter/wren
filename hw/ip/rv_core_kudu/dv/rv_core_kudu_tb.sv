@@ -11,7 +11,8 @@
 //   ERR_STATUS and no more fetches.
 // Memory map:
 //   0x8000_0000  256 KiB memory, 1 cycle; 0x8003_0000 is the debug module's page; fetches from
-//                0x8003_8000 (4 KiB) fail
+//                0x8003_8000 (4 KiB) fail, and of the word 0x8003_0304, as in rv_dm: its jump at 0x300
+//                has nothing after it
 //   0xa000_0000  64 KiB memory, 5 cycles
 //   0x8380_0200  bench registers: 200 character out, 210 exit code, 220 interrupt and debug
 //                request levels {debug, external, timer, software}, 230/234/238 alerts seen
@@ -162,7 +163,7 @@ module rv_core_kudu_tb;
     .tl_d_o(cfg_h2d_raw), .tl_d_i(cfg_d2h)
   );
 
-  tl_mem #(.Aw(16), .Lat(1), .FetchErrBase(32'h8003_8000)) u_fast (
+  tl_mem #(.Aw(16), .Lat(1), .FetchErrBase(32'h8003_8000), .FetchErrWord(32'h8003_0304)) u_fast (
     .clk_i(clk), .rst_ni(rst_n), .stall_i(stall), .tl_i(fast_m_h2d), .tl_o(fast_m_d2h)
   );
   tl_mem #(.Aw(14), .Lat(5)) u_slow (

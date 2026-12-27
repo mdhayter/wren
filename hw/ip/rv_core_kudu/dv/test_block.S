@@ -86,7 +86,8 @@ _start:
 7:li   s6, 0
 
   // 5: debug request: halts at DmHaltAddr; an exception there goes to DmExceptionAddr, which returns
-  //    with dret; 10 times
+  //    with dret; 10 times. On the way it goes through the jump at 0x300, whose next word can't be
+  //    fetched, as rv_dm's commands do.
   li   a7, 5
   la   t0, dbg_code
   la   t1, dbg_end
@@ -96,8 +97,12 @@ _start:
   addi t0, t0, 4
   addi t2, t2, 4
   bltu t0, t1, 8b
-  lw   t3, -4(t2)
+  li   t2, 0x80030300
+  li   t3, 0x5140006f            // j to dbg_back, from 0x300 to 0x814
+  sw   t3, 0(t2)
+  lw   t3, 0(t2)
   li   s4, 0                     // debug entries
+  li   s3, 0                     // jumps at 0x300
   li   s2, 0                     // exceptions in debug mode
   li   s0, 0
 9:li   t0, 8
@@ -107,6 +112,7 @@ _start:
   li   t0, 10
   bne  s0, t0, 9b
   bne  s2, t0, fail
+  bne  s3, t0, fail
 
   // 6: code in the slow memory, calling back into the fast one; responses must stay in order.
   //    Cache on and off in turn.
@@ -223,12 +229,15 @@ dbg_code:                        // runs at DmHaltAddr
   addi s2, s2, 1                 // DmExceptionAddr, 8 bytes on
   csrr t0, dscratch0
   dret
+dbg_back:                        // 0x14
+  addi s3, s3, 1
+  ecall
 dbg_main:
   csrw dscratch0, t0
   sw   zero, 0x20(s8)
   lw   t0, 0x20(s8)
   addi s4, s4, 1
-  ecall
+  j    dbg_code - 0x500          // 0x300
   .size dbg_code, .-dbg_code
 dbg_end:
 

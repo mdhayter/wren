@@ -109,11 +109,14 @@ int main(int argc, char **argv) {
     exit(1);
   };
   // 0x3000-0x3fff is uncached. In the page at 0x50000, bus errors come from the
-  // second word of some lines and from the first word of others.
+  // second word of some lines and from the first word of others. In the
+  // uncached page also from both.
   auto is_unc = [](uint32_t a) { return (a & ~0xfffu) == 0x3000; };
   auto is_err = [](uint32_t a) {
     uint32_t word = a & 0xffff0f3cu;
-    return word == 0x00050014u || word == 0x00050020u;
+    uint32_t unc = a & 0xfffff03cu;
+    return word == 0x00050014u || word == 0x00050020u || unc == 0x3014u ||
+           unc == 0x3020u || unc == 0x3028u || unc == 0x302cu;
   };
 
   d.clk_i = 0;
@@ -203,15 +206,16 @@ int main(int argc, char **argv) {
       q.pop_front();
       uint32_t a = f.addr & ~7u;
       bool err_first = is_err(a), err_second = is_err(a + 4);
-      bool err = err_first || err_second;
+      // In the uncached page a single bad word isn't an error, but reads as 0.
+      bool err = is_unc(a) ? err_first && err_second : err_first || err_second;
       if (d.core_err_o != err) {
         fail("wrong error flag", c);
       }
       if (!err) {
         for (int w = 0; w < 2; w++) {
           uint32_t got = d.core_rdata_o >> (32 * w);
-          bool ok = false;
-          for (uint32_t v = f.ver; v <= ver && !ok; v++) {
+          bool ok = is_err(a + 4 * w) && got == 0;
+          for (uint32_t v = f.ver; v <= ver && !ok && !is_err(a + 4 * w); v++) {
             ok = got == hash32(a + 4 * w, v);
           }
           // f.ver is the version at the grant: older data is a stale hit or a

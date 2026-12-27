@@ -3,13 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Test memory on TL-UL for the core blocks' unit tests: Lat cycles from request to response, random stalls
-// (stall_i, in percent), and an address range where instruction fetches fail.
+// (stall_i, in percent), and an address range and one word where instruction fetches fail.
 
 module tl_mem #(
   parameter int unsigned Aw  = 16,  // words
   parameter int unsigned Lat = 1,
   parameter logic [31:0] FetchErrBase = 32'hFFFF_F000,
-  parameter logic [31:0] FetchErrMask = 32'h0000_0FFF
+  parameter logic [31:0] FetchErrMask = 32'h0000_0FFF,
+  parameter logic [31:0] FetchErrWord = 32'hFFFF_FFFC
 ) (
   input  logic clk_i,
   input  logic rst_ni,
@@ -67,7 +68,8 @@ module tl_mem #(
 
   logic fetch_err;
   assign fetch_err = mubi4_test_true_strict(req_type) &&
-                     (tl_i.a_address & ~FetchErrMask) == FetchErrBase;
+                     ((tl_i.a_address & ~FetchErrMask) == FetchErrBase ||
+                      tl_i.a_address == FetchErrWord);
 
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin

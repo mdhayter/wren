@@ -72,7 +72,7 @@ module kudu_icache #(
     logic        way;
     logic [1:0]  req_cnt;   // words requested, 2 = all
     logic [1:0]  rsp_cnt;   // words received, 2 = complete
-    logic        err;
+    logic [1:0]  err;       // for each word
     logic [63:0] data;
   } entry_t;
 
@@ -112,6 +112,13 @@ module kudu_icache #(
   logic       lookup_valid_q;
   logic       lookup_cacheable_q;
   line_addr_t lookup_addr_q;
+
+  // Each word of the uncached region is a device of its own: rv_dm has a jump at 0x300, and nothing
+  // at 0x304. There a line is an error only if both words are; a single one reads as 0, an illegal
+  // instruction. Elsewhere one bad word makes the line an error.
+  function automatic logic uncached_line(line_addr_t addr);
+    return UncachedEn & (({addr, LineW'(0)} & ~UncachedMask) == UncachedBase);
+  endfunction
 
   logic       fill_valid_q, fill_valid_d;    // a complete line waits for the RAM port
   logic       fill_write;
@@ -249,7 +256,8 @@ module kudu_icache #(
 
   assign core_rvalid_o = head_done | direct_rsp;
   assign core_rdata_o  = (count_q != '0) ? entry_q[head_q].data : hit_data;
-  assign core_err_o    = head_done & entry_q[head_q].err;
+  assign core_err_o    = head_done & (uncached_line(entry_q[head_q].addr) ? &entry_q[head_q].err :
+                                                                            |entry_q[head_q].err);
 
   /////////
   // Bus //
@@ -296,6 +304,9 @@ module kudu_icache #(
   logic [PtrW-1:0] tail;
   assign tail = head_q + count_q[PtrW-1:0];
 
+  logic [31:0] rsp_data;
+  assign rsp_data = (bus_err_i & uncached_line(entry_q[rsp_idx].addr)) ? '0 : bus_rdata_i;
+
   always_comb begin
     entry_d      = entry_q;
     head_d       = head_q;
@@ -311,13 +322,17 @@ module kudu_icache #(
 
     if (bus_rvalid_i & rsp_found) begin
       entry_d[rsp_idx].rsp_cnt = entry_q[rsp_idx].rsp_cnt + 1'b1;
-      entry_d[rsp_idx].err     = entry_q[rsp_idx].err | bus_err_i;
-      if (entry_q[rsp_idx].rsp_cnt[0]) entry_d[rsp_idx].data[63:32] = bus_rdata_i;
-      else                             entry_d[rsp_idx].data[31:0]  = bus_rdata_i;
+      if (entry_q[rsp_idx].rsp_cnt[0]) begin
+        entry_d[rsp_idx].err[1]      = bus_err_i;
+        entry_d[rsp_idx].data[63:32] = rsp_data;
+      end else begin
+        entry_d[rsp_idx].err[0]      = bus_err_i;
+        entry_d[rsp_idx].data[31:0]  = rsp_data;
+      end
 
       // Last word: store the line unless it had an error
       if (entry_q[rsp_idx].rsp_cnt[0]) begin
-        fill_valid_d = entry_q[rsp_idx].alloc & ~entry_d[rsp_idx].err & ~inval_i;
+        fill_valid_d = entry_q[rsp_idx].alloc & ~(|entry_d[rsp_idx].err) & ~inval_i;
         fill_addr_d  = entry_q[rsp_idx].addr;
         fill_way_d   = entry_q[rsp_idx].way;
         fill_data_d  = entry_d[rsp_idx].data;
@@ -330,7 +345,7 @@ module kudu_icache #(
       entry_d[tail].way     = victim_way;
       entry_d[tail].req_cnt = hit ? 2'd2 : 2'd0;
       entry_d[tail].rsp_cnt = hit ? 2'd2 : 2'd0;
-      entry_d[tail].err     = 1'b0;
+      entry_d[tail].err     = '0;
       entry_d[tail].data    = hit_data;
     end
 
