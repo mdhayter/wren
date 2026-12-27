@@ -58,9 +58,6 @@ filegroup(
             "*.core",
             "lint/**",
             "rtl/**",
-% if core == "rv_core_vexii":
-            "util/**",
-% endif
         ],
     ) + [
         ":egret_rtl_files",

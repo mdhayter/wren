@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Build a top's Nexys Video bitstream and run its board tests; see usage below.
-# The board's setup is in README.md. The bitstream takes about 15 minutes, the tests 2.
+# The board's setup is in README.md. The bitstream takes 15 minutes or more, the tests 2.
 set -uo pipefail
 
 usage() {

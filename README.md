@@ -59,30 +59,80 @@ clocks and software) and `//hw/ip/...` (its own blocks). For host options, see
 | `giantwren` | [VexiiRiscv](hw/top_giantwren/README.md), 32-bit | `--config=vexii` |
 
 All are written from the same templates, for the same boards. Only the core and, on the Nexys
-Video, the main clock differ:
+Video, the main clock differ.
 
-| board | top | main | IO and flash | tested on the board |
-|---|---|---|---|---|
-| Genesys 2 | `wren` | 50 MHz | 50 MHz | earlier versions only, before flash ran on the IO clock |
-| Genesys 2 | `cactuswren` | 50 MHz | 50 MHz | no |
-| Genesys 2 | `giantwren` | 50 MHz | 50 MHz | no |
-| Nexys Video | `wren` | 35.3 MHz | 25 MHz | yes |
-| Nexys Video | `cactuswren` | 40 MHz | 25 MHz | yes |
-| Nexys Video | `giantwren` | 50 MHz | 25 MHz | yes |
+| | `wren` (Ibex) | `cactuswren` (Kudu) | `giantwren` (VexiiRiscv) |
+|---|---|---|---|
+| **Build** | | | |
+| Genesys 2: clock; CoreMark | 50 MHz; not measured | 50 MHz; not measured | 50 MHz; not measured |
+| Nexys Video: clock; CoreMark | 38.7 MHz; 99.2 | 46.2 MHz; 144.5 | 50 MHz; 162.1 |
+| **Instruction set** | | | |
+| base | RV32IMC | RV32IMC | RV32IMC |
+| bit manipulation, ratified | Zba, Zbb, Zbc, Zbs, Zbkb, Zbkx | Zba, Zbb, Zbc, Zbs | Zba, Zbb, Zbc, Zbs, Zbkb, Zbkx |
+| bit manipulation, never ratified | most of the old draft (`OTEarlGrey`: all but Zbe) | none | none |
+| compressed | Zca, Zcb, Zcmp | Zca | Zca |
+| switched off or left out | | atomics, CHERIoT mode | |
+| privilege modes | machine, user | machine, user | machine, user |
+| **Pipeline** | | | |
+| instructions per cycle, at most | 1 | 2 | 2 |
+| stages | 3, with the writeback stage | 5 | 3 fetch, 2 decode, 6 execute |
+| ALUs | 1, and an adder for branch targets | 2, one per pipeline | 4: an early and a late one in each lane |
+| dependent multiplies, one each | 1 cycle | 2 cycles | 3 cycles |
+| **Branch prediction** | none | | |
+| direction | | 32 two-bit counters | GShare: 4 KiB of two-bit counters, 12 bits of history |
+| target | | worked out from the instruction | branch target buffer, 512 entries |
+| returns | | current value of `ra` | return stack, 4 deep |
+| other | | keeps the instructions after a branch predicted taken, in case it isn't | |
+| **Memory** | | | |
+| instruction cache | 4 KiB, 2 ways | 4 KiB, 2 ways (our `kudu_icache`, after Ibex's) | 4 KiB, 2 ways |
+| its lines | 8 bytes, 256 sets | 8 bytes, 256 sets | 32 bytes, 64 sets; reads the next line ahead |
+| its replacement | invalid way, then round robin | invalid way, then round robin | pseudo-LRU |
+| data cache | none, not an option | none: Kudu's own is switched off | none: left out of the netlist (`--with-lsu-l1` adds one) |
+| start of a load | | early loads don't apply to our addresses | one stage after the address |
+| **Protection, interrupts, debug** | | | |
+| PMP | 16 entries, 4 bytes and up, Smepmp | none | 16 entries, 4 bytes and up, no Smepmp |
+| PMP after reset | user mode reaches nothing | | user mode reaches everything |
+| interrupts | vectored only | direct only | direct or vectored |
+| non-maskable interrupt | yes | no | no |
+| debug through `rv_dm` | yes, 4 hardware breakpoints | not working yet: the core halts, but its registers can't be read | yes, 4 hardware breakpoints |
+| performance counters, besides cycles and instructions | 2 | none | 2 |
+| lockstep, cache ECC and scrambling | off | don't exist | don't exist |
 
-The peripherals run at IO / 4, except the SPI hosts (IO and IO / 2) and USB (48 MHz). The clocks are
-set in `util/wren_boards.py`. On the Genesys 2 the main clocks are expected to go up, once they can be
-tested on a board: its FPGA is faster than the Nexys Video's.
+All three are in order, and reach memory over 32-bit TL-UL buses, one for instructions and one for data.
+The late ALUs of VexiiRiscv are two stages after the early ones: an instruction that needs a load's result
+can use them instead of waiting. On the Genesys 2 only earlier versions of `wren` have run, before flash
+ran on the IO clock.
+
+Which clock each block is on:
+
+| block | clock of its registers | Genesys 2 | Nexys Video |
+|---|---|---|---|
+| core, main crossbar, SRAM, ROM, `rv_plic`, `rv_dm` | main | 50 MHz | 38.7, 46.2 or 50 MHz, as above |
+| `usb_ohci` (USB host), registers and memory access | main | 50 MHz | as the core |
+| flash | IO | 50 MHz | 25 MHz |
+| `usbdev` (USB device), with its packet buffer | USB | 48 MHz | 48 MHz |
+| peripheral crossbar | IO / 4 | 12.5 MHz | 6.25 MHz |
+| UARTs, `spi_device`, `i2c0`, GPIO, timers, `pwm_aon`, chip management (`pwrmgr`, `rstmgr`, `clkmgr`, `pinmux`) | IO / 4 | 12.5 MHz | 6.25 MHz |
+| `spi_host0` | IO | 50 MHz | 25 MHz |
+| `spi_host1` | IO / 2 | 25 MHz | 12.5 MHz |
+
+The main crossbar reaches flash, `usbdev` and the peripheral crossbar through asynchronous FIFOs.
+`spi_host0` and `spi_host1` cross again from the peripheral crossbar to their own clocks, so the core still
+reaches them through IO / 4. The USB side of `usb_ohci` is on the 60 MHz clock of the TUSB1210 on the
+Genesys 2, and on 48 MHz on the Nexys Video.
+
+The clocks are set in `util/wren_boards.py`. On the Genesys 2 the main clocks are expected to go up, once
+they can be tested on a board: its FPGA is faster than the Nexys Video's.
 
 **Which one?**
 
 | | `wren` | `cactuswren` | `giantwren` |
 |---|---|---|---|
-| CoreMark on the Nexys Video | 90.5 | 125.2 | 162.1 |
+| CoreMark on the Nexys Video | 99.2 | 144.5 | 162.1 |
 | PMP | yes | no | yes |
 | vectored interrupts | yes | no | yes |
 | sleep, crash dump | yes | no | no |
-| a debugger can halt the core | yes | yes | yes, but only simulated so far |
+| debugger | yes | no: the core halts, but its registers can't be read | yes |
 
 [Kudu](hw/ip/rv_core_kudu/doc/notes.md) and [VexiiRiscv](hw/ip/rv_core_vexii/README.md) have notes on
 what differs from Ibex.
@@ -94,41 +144,46 @@ every run.
 
 | | `wren` | `cactuswren` | `giantwren` |
 |---|---|---|---|
-| main clock | 35.3 MHz | 40 MHz | 50 MHz |
-| CoreMark | 90.5 | 125.2 | 162.1 |
+| main clock | 38.7 MHz | 46.2 MHz | 50 MHz |
+| CoreMark | 99.2 | 144.5 | 162.1 |
 | CoreMark/MHz | 2.56 | 3.13 | 3.24 |
-| LUTs, whole chip | 65,476 (49%) | 70,686 (53%) | 66,958 (50%) |
-| LUTs, core and its cache | 10,728 | 17,102 | 13,068 |
-| registers, core and its cache | 2,149 | 6,424 | 6,102 |
+| LUTs, whole chip | 65,777 (49%) | 70,685 (53%) | 66,834 (50%) |
 | block RAM tiles, whole chip | 125.5 (34%) | 125.5 (34%) | 132.5 (36%) |
-| block RAM tiles, core and its cache | 3 | 3 | 10 |
-| DSP blocks | 6 | 0 | 4 |
+| DSP blocks, whole chip | 6 (1%) | 0 | 4 (1%) |
+| LUTs, core, cache and wrapper | 11,905 | 16,879 | 13,195 |
+| registers, core, cache and wrapper | 2,803 | 6,597 | 6,422 |
+| block RAM tiles, core, cache and wrapper | 3 | 3 | 10 |
+| DSP blocks, core, cache and wrapper | 6 | 0 | 4 |
 
-- The sizes are from one Vivado 2026.2 build of each top, on 2026-12-24 and 2026-12-25. They change with
-  every build and with the design, so read them as a direction.
+- The sizes are from one Vivado 2026.2 build of each top, on 2026-12-27. They change with
+  every build and with the design, so read them as a direction. The wrapper (`rv_core_*`) connects
+  the core to the crossbar and to `rv_dm`, so these rows have all that differs between the tops.
 - The Genesys 2 hasn't been measured. CoreMark follows the main clock, so it should score higher there on
   `wren` and `cactuswren`, whose clocks are higher.
 - Ibex's and VexiiRiscv's LUTs include their PMP; Kudu has none. Kudu's multiplier is built from LUTs.
   VexiiRiscv's block RAM is also for the branch prediction and the registers.
-- The longest path is between the main crossbar and the SRAM controller on `cactuswren` (0.6 ns to spare)
-  and `giantwren` (0.16 ns). About 80% of its delay is routing.
-- `giantwren` needs more of Vivado's effort for its clock (`hw/top_giantwren/util/vivado_effort.tcl`). With
-  the other tops' settings an earlier version missed 50 MHz by 0.10 ns.
+- The clocks have little to spare: 0.03 ns on `wren`, 0.27 ns on `cactuswren` and 0.10 ns on `giantwren`.
+  A change to the design can make a build miss its clock. The next lower ones are 37.5, 44.4 and 48 MHz.
+- The longest path is between the main crossbar and the SRAM controller on `cactuswren` and `giantwren`,
+  and from the SRAM's scrambling to the core's instruction register on `wren`. About 80% of its delay is
+  routing.
+- So the Nexys Video builds use more of Vivado's effort (`hw/wren/util/vivado_effort.tcl`). `giantwren`
+  can take much longer than the others: routing it took 80 minutes, because of congestion.
 
 Core cycles for some of `perf_test`'s kernels, from the same runs:
 
 | kernel | `wren` | `cactuswren` | `giantwren` |
 |---|---|---|---|
-| independent ALU instructions, 32768 | 34,666 | 17,001 | 17,019 |
-| multiplications that depend on each other, 8192 | 8,972 | 16,417 | 24,663 |
+| independent ALU instructions, 32768 | 33,534 | 17,010 | 17,019 |
+| multiplications that depend on each other, 8192 | 8,974 | 16,393 | 24,663 |
 | SRAM loads that don't depend on each other, 4096 | 9,742 | 8,204 | 9,272 |
 | SRAM loads that depend on each other, 4096 | 12,812 | 16,393 | 16,436 |
-| flash loads in sequence, 4096 | 39,725 | 40,975 | 29,122 |
-| code that is never in the cache, 8192 instructions | 18,242 | 19,872 | 24,977 |
+| flash loads in sequence, 4096 | 42,982 | 49,164 | 29,122 |
+| code that is never in the cache, 8192 instructions | 19,355 | 21,330 | 24,977 |
 
-Kudu and VexiiRiscv gain from issuing two instructions at a time. Ibex needs fewer cycles where each step
-waits for a multiplication or an SRAM load. Flash runs on the IO clock, so the last two rows also depend on
-the ratio of the clocks.
+Kudu and VexiiRiscv gain from issuing two instructions at a time but suffer from the 2 and 3 cycle
+multiplier. Ibex needs fewer cycles where each step waits for a multiplication or an SRAM load. Flash runs
+on the IO clock, so the last two rows also depend on the ratio of the clocks.
 
 ### Using them
 
@@ -190,8 +245,8 @@ the link state (0 PHY reset, 1 setup, 2 status read, 3 synchronous, 4 entering s
 
 Wren also builds for the Digilent Nexys Video (Artix-7 XC7A200T; `nexysvideo` target,
 `data/pins_nexysvideo.xdc`), with the same pads and GPIOs as on the Genesys 2, but slower
-clocks, because the Artix-7 is slower: IO (with flash) at 25 MHz, and main at 35.3 MHz (`wren`),
-40 MHz (`cactuswren`) or 50 MHz (`giantwren`, with more of Vivado's effort):
+clocks, because the Artix-7 is slower: IO (with flash) at 25 MHz, and main at 38.7 MHz (`wren`),
+46.2 MHz (`cactuswren`) or 50 MHz (`giantwren`):
 ```sh
 ../pavona/.bin/bazelisk build //hw/top_wren/bitstream:fpga_nexysvideo    # needs Vivado
 ../pavona/.bin/bazelisk test @pavona_pavona//sw/device/examples/hello_world:hello_world_fpga_nexysvideo_test_rom
@@ -221,15 +276,13 @@ FT2232H board may be attached at a time.
 
 With the board set up, `util/test-nexysvideo.sh` runs all of a top's board tests:
 ```sh
-util/test-nexysvideo.sh wren             # build the bitstream (about 15 minutes) and test (2 minutes)
+util/test-nexysvideo.sh wren             # build the bitstream (15 minutes or more) and test (2 minutes)
 util/test-nexysvideo.sh -m cactuswren    # and measure: CoreMark, perf_test and USB streaming
 ```
 The USB host's tests need a flash drive directly on port 0, and on port 1 a hub with a flash drive and a
 low-speed keyboard. `util/coremark-sim.sh` runs CoreMark in Verilator.
 
 ## JTAG debug through rv_dm
-
-On `giantwren`, halting the core has only been simulated so far, not tried on a board.
 
 rv_dm's JTAG pads are on the Genesys 2's Pmod JD and the Nexys Video's Pmod JA, at the same pin
 positions: 1 TCK, 2 TMS, 3 TDI, 4 TRST_N, 5 ground, 7 TDO (6 is the Pmod's 3.3 V: leave it
@@ -244,6 +297,8 @@ test loads it):
     -f hw/wren/util/openocd/ft232h.cfg -f hw/wren/util/openocd/lowrisc-wren.cfg
 gdb-multiarch <elf> -ex 'target extended-remote :3333'    # in another shell
 ```
+After `monitor reset halt`, GDB shows the registers from before the reset until
+`maintenance flush register-cache`.
 With more than one FT232H attached, add `-c "adapter serial <serial>"` before the target file.
 
 ## Sources and generated files
