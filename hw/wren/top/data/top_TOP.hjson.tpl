@@ -166,13 +166,13 @@
       { name: "lc_io",       gen: true,  type: "top", parent: "lc_src",  clock: "io"      }
       { name: "lc_io_div2",  gen: true,  type: "top", parent: "lc_src",  clock: "io_div2" }
       { name: "lc_io_div4",  gen: true,  type: "top", parent: "lc_src",  clock: "io_div4" }
+      // A reset from the debugger (ndmreset) resets lc_src but not sys_src, so only rv_dm is on "sys".
+      // sys_io_div4 is for the pinmux's JTAG strap, as on Egret.
       { name: "sys",         gen: true,  type: "top", parent: "sys_src", clock: "main"    }
-      { name: "sys_io",      gen: true,  type: "top", parent: "sys_src", clock: "io"      }
       { name: "sys_io_div4", gen: true,  type: "top", parent: "sys_src", clock: "io_div4" }
-      { name: "sys_aon",     gen: true,  type: "top", parent: "sys_src", clock: "aon"     }
-      { name: "spi_device",  gen: true,  type: "top", parent: "sys_src", clock: "io_div2", sw: true }
-      { name: "spi_host0",   gen: true,  type: "top", parent: "sys_src", clock: "io",      sw: true }
-      { name: "usb",         gen: true,  type: "top", parent: "sys_src", clock: "usb",     sw: true }
+      { name: "spi_device",  gen: true,  type: "top", parent: "lc_src",  clock: "io_div2", sw: true }
+      { name: "spi_host0",   gen: true,  type: "top", parent: "lc_src",  clock: "io",      sw: true }
+      { name: "usb",         gen: true,  type: "top", parent: "lc_src",  clock: "usb",     sw: true }
       { name: "spi_host1",   gen: true,  type: "top", parent: "lc_src",  clock: "io_div2", sw: true }
       { name: "i2c0",        gen: true,  type: "top", parent: "lc_src",  clock: "io_div4", sw: true }
     ]
@@ -303,7 +303,7 @@
       template_type: "gpio",
       clock_srcs: {clk_i: "io_div4"},
       clock_group: "peri",
-      reset_connections: {rst_ni: "sys_io_div4"},
+      reset_connections: {rst_ni: "lc_io_div4"},
       base_addr: {
         hart: "0x40040000",
       },
@@ -347,7 +347,7 @@
       type: "rv_timer",
       clock_srcs: {clk_i: "io_div4"},
       clock_group: "timers",
-      reset_connections: {rst_ni: "sys_io_div4"},
+      reset_connections: {rst_ni: "lc_io_div4"},
       base_addr: {
         hart: "0x40100000",
       },
@@ -357,7 +357,7 @@
       type: "usbdev",
       clock_srcs: {clk_i: "usb", clk_aon_i: "aon"},
       clock_group: "peri",
-      reset_connections: {rst_ni: "usb", rst_aon_ni: "sys_aon"},
+      reset_connections: {rst_ni: "usb", rst_aon_ni: "lc_aon"},
       base_addr: {
         hart: "0x41310000",
       },
@@ -372,7 +372,7 @@
       type: "usb_ohci",
       clock_srcs: {clk_i: "main", clk_phy_i: "ohci_phy"},
       clock_group: "infra",
-      reset_connections: {rst_ni: "sys", rst_phy_ni: "ohci_phy"},
+      reset_connections: {rst_ni: "lc", rst_phy_ni: "ohci_phy"},
       param_decl: {
         NumPorts: "2",
         PhyClkMhz: "60"
@@ -493,7 +493,7 @@
       clock_srcs: {clk_i: "io_div4", clk_aon_i: "aon"},
       clock_group: "powerup",
       reset_connections: {rst_ni: "lc_io_div4",
-                          rst_aon_ni: "sys_aon",
+                          rst_aon_ni: "lc_aon",
                           rst_sys_ni: "sys_io_div4"
                          },
       domain: ["Aon"],
@@ -507,7 +507,7 @@
       type: "aon_timer",
       clock_srcs: {clk_i: "io_div4", clk_aon_i: "aon"},
       clock_group: "timers",
-      reset_connections: {rst_ni: "sys_io_div4", rst_aon_ni: "sys_aon"},
+      reset_connections: {rst_ni: "lc_io_div4", rst_aon_ni: "lc_aon"},
       domain: ["Aon"],
       base_addr: {
         hart: "0x40470000",
@@ -530,10 +530,10 @@
       clock_group: "secure",
       reset_connections: {
         rst_ast_tlul_ni: "lc_io_div4",
-        rst_ast_adc_ni: "sys_aon",
+        rst_ast_adc_ni: "lc_aon",
         rst_ast_alert_ni: "lc_io_div4",
-        rst_ast_es_ni: "sys",
-        rst_ast_rng_ni: "sys",
+        rst_ast_es_ni: "lc",
+        rst_ast_rng_ni: "lc",
         rst_ast_usb_ni: "usb"
       },
       base_addr: {
@@ -542,9 +542,7 @@
       attr: "reggen_only",
     },
     // The flash controller and its macro run on the IO clock: they are too slow for a faster main
-    // clock. They stay on the life cycle reset, as on Pavona's tops. Their ports of the main crossbar
-    // are on the system reset like the rest of it, because both sides of a crossing must be reset
-    // together.
+    // clock.
     { name: "flash_ctrl",
       type: "flash_ctrl",
       template_type: "flash_ctrl",
@@ -605,7 +603,7 @@
       template_type: "rv_plic",
       clock_srcs: {clk_i: "main"},
       clock_group: "secure",
-      reset_connections: {rst_ni: "sys"},
+      reset_connections: {rst_ni: "lc"},
       base_addr: {
         hart: "0x48000000",
       },
@@ -617,7 +615,7 @@
       type: "sram_ctrl",
       clock_srcs: {clk_i: "main", clk_otp_i: "io_div4"},
       clock_group: "secure",
-      reset_connections: {rst_ni: "sys", rst_otp_ni: "lc_io_div4"},
+      reset_connections: {rst_ni: "lc", rst_otp_ni: "lc_io_div4"},
       param_decl: {
         InstrExec: "1",
       }
@@ -642,7 +640,7 @@
       type: "rom_ctrl",
       clock_srcs: {clk_i: "main"},
       clock_group: "infra",
-      reset_connections: {rst_ni: "sys"},
+      reset_connections: {rst_ni: "lc"},
       base_addrs: {
         rom:  {hart: "0x00008000"},
         regs: {hart: "0x411e0000"},
@@ -842,6 +840,7 @@
         // There is no life cycle controller or OTP, so the toplevel template
         // ties these to leave debug enabled.
         'pinmux_aon.lc_hw_debug_en',
+        'pwrmgr_aon.lc_hw_debug_en',
         'rv_dm.lc_hw_debug_en',
         'rv_dm.otp_dis_rv_dm_late_debug',
     ],
@@ -905,15 +904,15 @@
     { name: "main",
       clock_srcs: {clk_main_i: "main", clk_fixed_i: "io_div4", clk_io_i: "io", clk_usb_i: "usb"},
       clock_group: "infra",
-      reset: "sys",
-      reset_connections: {rst_main_ni: "sys", rst_fixed_ni: "sys_io_div4",
-                          rst_io_ni: "sys_io", rst_usb_ni: "usb"}
+      reset: "lc",
+      reset_connections: {rst_main_ni: "lc", rst_fixed_ni: "lc_io_div4",
+                          rst_io_ni: "lc_io", rst_usb_ni: "usb"}
     },
     { name: "peri",
       clock_srcs: {clk_peri_i: "io_div4", clk_spi_host0_i: "io", clk_spi_host1_i: "io_div2"},
       clock_group: "infra",
-      reset: "sys_io_div4",
-      reset_connections: {rst_peri_ni: "sys_io_div4", rst_spi_host0_ni: "spi_host0", rst_spi_host1_ni: "lc_io_div2"},
+      reset: "lc_io_div4",
+      reset_connections: {rst_peri_ni: "lc_io_div4", rst_spi_host0_ni: "spi_host0", rst_spi_host1_ni: "lc_io_div2"},
     }
   ],
 

@@ -50,8 +50,8 @@
       },
       clock_group: "infra",
       reset_connections: {
-        rst_ni: "sys",
-        rst_edn_ni: "sys",
+        rst_ni: "lc",
+        rst_edn_ni: "lc",
         rst_esc_ni: "lc_io_div4",
         rst_otp_ni: "lc_io_div4",
       },

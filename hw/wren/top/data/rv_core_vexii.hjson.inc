@@ -16,7 +16,7 @@
       },
       clock_srcs: {clk_i: "main"},
       clock_group: "infra",
-      reset_connections: {rst_ni: "sys"},
+      reset_connections: {rst_ni: "lc"},
       base_addr: {
         hart: "0x411F0000",
       },
