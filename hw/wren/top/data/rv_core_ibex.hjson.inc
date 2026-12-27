@@ -42,15 +42,19 @@
                    // (xbar_main.hjson.tpl).
                    PipeLine: "0"
                   }
-      clock_srcs: {clk_i: "main",
-                   clk_edn_i: "main",
-                   clk_esc_i: "io_div4",
-                   clk_otp_i: "io_div4"},
+      clock_srcs: {
+        clk_i: "main",
+        clk_edn_i: "main",
+        clk_esc_i: "io_div4",
+        clk_otp_i: "io_div4",
+      },
       clock_group: "infra",
-      reset_connections: {rst_ni: "sys",
-                          rst_edn_ni: "sys",
-                          rst_esc_ni: "lc_io_div4",
-                          rst_otp_ni: "lc_io_div4"},
+      reset_connections: {
+        rst_ni: "sys",
+        rst_edn_ni: "sys",
+        rst_esc_ni: "lc_io_div4",
+        rst_otp_ni: "lc_io_div4",
+      },
       base_addr: {
         hart: "0x411F0000",
       },

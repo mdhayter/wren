@@ -252,7 +252,7 @@ _start:
   csrr t0, mscratch
   j    pmp_done
   .balign 4
-pmp_words: .word 0x11, 0x22, 0x33
+pmp_words: .4byte 0x11, 0x22, 0x33
 pmp_done:
 
   // 7: software alerts and ALERT_TEST. Any value but kMultiBitBool4False sends an alert.

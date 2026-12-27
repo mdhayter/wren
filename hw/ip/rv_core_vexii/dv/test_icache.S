@@ -112,11 +112,11 @@ trap:
   .balign 256
   .type buf, @object
 buf:
-  .fill 64, 4, 0
+  .zero 256
   .size buf, .-buf
   .type buf2, @object
 buf2:
-  .fill 4, 4, 0
+  .zero 16
   .size buf2, .-buf2
 
   .org 0x8080
