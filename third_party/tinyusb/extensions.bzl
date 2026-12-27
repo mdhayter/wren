@@ -21,6 +21,8 @@ def _tinyusb_repos():
     # answered the same SETUP; usbh resets each port after debounce when it enumerates it.
     # 0004 (ours, not yet in TinyUSB) lets hub_open() skip a hub's class descriptor placed between its
     # interface and its status endpoint (TI 0451:1446 does), as Linux does.
+    # 0005 (ours, not yet in TinyUSB) resumes an interrupt or bulk endpoint after a transfer error: the
+    # controller halts it, and the driver left it so, so a keyboard went silent after one failed poll.
     http_archive(
         name = "tinyusb",
         build_file = Label("//third_party/tinyusb:BUILD.tinyusb.bazel"),
@@ -34,6 +36,7 @@ def _tinyusb_repos():
             Label("//third_party/tinyusb/patches:0002-ohci-fix-double-allocation-of-dummy-TDs-in-gtd_find_free.patch"),
             Label("//third_party/tinyusb/patches:0003-ohci-don-t-reset-a-root-port-as-soon-as-a-device-connects.patch"),
             Label("//third_party/tinyusb/patches:0004-hub-skip-class-descriptors-before-the-status-endpoint.patch"),
+            Label("//third_party/tinyusb/patches:0005-ohci-resume-an-endpoint-after-a-transfer-error.patch"),
         ],
         patch_args = ["-p1"],
     )

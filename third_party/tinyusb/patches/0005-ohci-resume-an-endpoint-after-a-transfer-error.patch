@@ -1,0 +1,32 @@
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Sun, 27 Dec 2026 18:00:00 +0000
+Subject: [PATCH] ohci: resume an endpoint after a transfer error
+
+The controller halts an endpoint when a transfer on it fails, for
+example after three attempts with errors. Only hcd_edpt_clear_stall()
+cleared that, and nothing in the host stack or its class drivers calls it.
+So after one failed poll a keyboard's interrupt endpoint accepted transfers
+that never ran: no report arrived again, and nothing said so.
+
+Clear the halt when an interrupt or bulk transfer fails without a stall,
+and keep the data toggle.
+---
+--- a/src/portable/ohci/ohci.c
++++ b/src/portable/ohci/ohci.c
+@@ -655,8 +655,15 @@
+                                 (qtd->condition_code == OHCI_CCODE_STALL) ? XFER_RESULT_STALLED : XFER_RESULT_FAILED;
+     qtd->used = 0; // free TD
+     if ((qtd->delay_interrupt == OHCI_INT_ON_COMPLETE_YES) || (event != XFER_RESULT_SUCCESS)) {
+-      const ohci_ed_t* ed = gtd_get_ed(qtd);
++      ohci_ed_t* ed = gtd_get_ed(qtd);
+       const ohci_ed_word0_t ed_w0 = ed->w0;
++      if (event == XFER_RESULT_FAILED && ed_w0.ep_number != 0) {
++        // The controller halts the endpoint after an error. Only a stall needs hcd_edpt_clear_stall(): resume here,
++        // keeping the data toggle, or no later transfer on this endpoint would start.
++        ohci_ed_word2_t ed_head = ed->td_head;
++        ed_head.halted = 0;
++        ed->td_head = ed_head;
++      }
+       const uint32_t xferred_bytes = gtd_get_extra_data(qtd)->expected_bytes - gtd_xfer_byte_left((uint32_t)qtd->buffer_end, (uint32_t)qtd->current_buffer_pointer);
+       uint8_t dir = (ed_w0.ep_number == 0) ? (qtd->pid == PID_IN) : (ed_w0.pid == PID_IN);
+       const uint8_t ep_addr = tu_edpt_addr(ed_w0.ep_number, dir);
