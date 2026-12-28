@@ -101,7 +101,8 @@ module vexii_debug #(
   logic [11:0] pc_d, pc_q;          // the read's address
   logic [31:0] insn_d, insn_q;
   logic        err_d, err_q;
-  logic        req_waiting_q;
+  logic        req_waiting_d, req_waiting_q;
+  logic        halt_req_d, halt_req_q;
 
   logic insn_end;
   assign insn_end = commit_i || exception_i;
@@ -244,6 +245,9 @@ module vexii_debug #(
     endcase
   end
 
+  assign req_waiting_d = bus_req_o && !bus_gnt_i;
+  assign halt_req_d    = debug_req_i && enable_i;
+
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
       state_q       <= StRunning;
@@ -253,7 +257,7 @@ module vexii_debug #(
       insn_q        <= '0;
       err_q         <= 1'b0;
       req_waiting_q <= 1'b0;
-      halt_req_o    <= 1'b0;
+      halt_req_q    <= 1'b0;
     end else begin
       state_q       <= state_d;
       report_q      <= report_d;
@@ -261,11 +265,12 @@ module vexii_debug #(
       pc_q          <= pc_d;
       insn_q        <= insn_d;
       err_q         <= err_d;
-      req_waiting_q <= bus_req_o && !bus_gnt_i;
-      halt_req_o    <= debug_req_i && enable_i;
+      req_waiting_q <= req_waiting_d;
+      halt_req_q    <= halt_req_d;
     end
   end
 
+  assign halt_req_o = halt_req_q;
   assign bus_own_o  = state_q inside {StRead, StReadWait};
   assign bus_req_o  = state_q == StRead && bus_idle_i && (enable_i || req_waiting_q);
   assign bus_addr_o = {DmBaseAddr[31:12], pc_q};

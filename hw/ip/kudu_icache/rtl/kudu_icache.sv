@@ -88,19 +88,28 @@ module kudu_icache #(
   //////////////////
 
   // Walks the tags out of reset and after inval_i. Starts again if inval_i comes meanwhile.
-  logic              inval_busy_q;
-  logic [IndexW-1:0] inval_index_q;
+  logic              inval_busy_d, inval_busy_q;
+  logic [IndexW-1:0] inval_index_d, inval_index_q;
+
+  always_comb begin
+    inval_busy_d  = inval_busy_q;
+    inval_index_d = inval_index_q;
+    if (inval_i) begin
+      inval_busy_d  = 1'b1;
+      inval_index_d = '0;
+    end else if (inval_busy_q) begin
+      inval_busy_d  = ~&inval_index_q;
+      inval_index_d = inval_index_q + 1'b1;
+    end
+  end
 
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
       inval_busy_q  <= 1'b1;
       inval_index_q <= '0;
-    end else if (inval_i) begin
-      inval_busy_q  <= 1'b1;
-      inval_index_q <= '0;
-    end else if (inval_busy_q) begin
-      inval_busy_q  <= ~&inval_index_q;
-      inval_index_q <= inval_index_q + 1'b1;
+    end else begin
+      inval_busy_q  <= inval_busy_d;
+      inval_index_q <= inval_index_d;
     end
   end
 
@@ -220,7 +229,7 @@ module kudu_icache #(
   logic               hit;
   logic [63:0]        hit_data;
   logic               victim_way;
-  logic               rr_way_q;
+  logic               rr_way_d, rr_way_q;
 
   for (genvar w = 0; w < NumWays; w++) begin : gen_match
     assign way_valid[w] = tag_rdata[w][TagW];
@@ -235,11 +244,13 @@ module kudu_icache #(
   assign victim_way = ~way_valid[0] ? 1'b0 :
                       ~way_valid[1] ? 1'b1 : rr_way_q;
 
+  assign rr_way_d = lookup_valid_q ? ~rr_way_q : rr_way_q;
+
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
       rr_way_q <= 1'b0;
-    end else if (lookup_valid_q) begin
-      rr_way_q <= ~rr_way_q;
+    end else begin
+      rr_way_q <= rr_way_d;
     end
   end
 
@@ -383,7 +394,7 @@ module kudu_icache #(
     end
   end
 
-  // Not Pavona's assertion macros: they are empty in Verilator, which runs all of these tests.
+  // Not Pavona's assertion macros: outside the block tests they are empty in Verilator.
 `ifndef SYNTHESIS
   // The index and tag widths assume it
   initial begin

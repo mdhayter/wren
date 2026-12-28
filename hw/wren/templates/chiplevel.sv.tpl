@@ -1316,8 +1316,14 @@ ${tusb1210_clk(cfg)}\
     .scanmode_i  (prim_mubi_pkg::MuBi4False)
   );
 
-  logic [VadjCountW-1:0] vadj_count_q;
-  logic vadj_set_q, vadj_en_q, vadj_ready_q;
+  logic [VadjCountW-1:0] vadj_count_d, vadj_count_q;
+  logic vadj_set_d, vadj_set_q, vadj_en_d, vadj_en_q, vadj_ready_d, vadj_ready_q;
+
+  assign vadj_set_d   = vadj_count_q >= VadjCountW'(VadjSetCycles);
+  assign vadj_en_d    = vadj_count_q >= VadjCountW'(VadjEnableCycles);
+  assign vadj_ready_d = vadj_count_q == VadjCountW'(VadjReadyCycles);
+  assign vadj_count_d = vadj_ready_d ? vadj_count_q : vadj_count_q + 1'b1;
+
   always_ff @(posedge clk_main or negedge rst_vadj_n) begin
     if (!rst_vadj_n) begin
       vadj_count_q <= '0;
@@ -1325,12 +1331,10 @@ ${tusb1210_clk(cfg)}\
       vadj_en_q    <= 1'b0;
       vadj_ready_q <= 1'b0;
     end else begin
-      if (vadj_count_q != VadjCountW'(VadjReadyCycles)) begin
-        vadj_count_q <= vadj_count_q + 1'b1;
-      end
-      vadj_set_q   <= vadj_count_q >= VadjCountW'(VadjSetCycles);
-      vadj_en_q    <= vadj_count_q >= VadjCountW'(VadjEnableCycles);
-      vadj_ready_q <= vadj_count_q == VadjCountW'(VadjReadyCycles);
+      vadj_count_q <= vadj_count_d;
+      vadj_set_q   <= vadj_set_d;
+      vadj_en_q    <= vadj_en_d;
+      vadj_ready_q <= vadj_ready_d;
     end
   end
 

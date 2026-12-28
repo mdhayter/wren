@@ -154,7 +154,7 @@ module rv_core_vexii
   logic        data_req, data_gnt, data_rvalid, data_we, data_err;
   logic [3:0]  data_be;
   logic [31:0] data_addr, data_wdata, data_rdata;
-  logic        data_id, data_rsp_id_q;
+  logic        data_id, data_rsp_id_d, data_rsp_id_q;
   logic        halt_req, halted, resume, insn_valid, insn_commit, insn_exception, insn_redo;
   logic [31:0] insn;
   logic        core_sleep;
@@ -227,11 +227,13 @@ module rv_core_vexii
   );
 
   // The core numbers its requests 0, 1, 0, 1, ... and the bus answers them in order.
+  assign data_rsp_id_d = data_rvalid ? !data_rsp_id_q : data_rsp_id_q;
+
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
       data_rsp_id_q <= 1'b0;
-    end else if (data_rvalid) begin
-      data_rsp_id_q <= !data_rsp_id_q;
+    end else begin
+      data_rsp_id_q <= data_rsp_id_d;
     end
   end
 
