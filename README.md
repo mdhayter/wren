@@ -123,13 +123,13 @@ CoreMark validated every run.
 | | `wren` | `cactuswren` | `giantwren` |
 |---|---|---|---|
 | main clock | 38.7 MHz | 46.2 MHz | 50 MHz |
-| CoreMark | 99.2 | 144.4 | 162.1 |
+| CoreMark | 99.2 | 144.5 | 162.1 |
 | CoreMark/MHz | 2.56 | 3.13 | 3.24 |
-| LUTs, whole chip | 65,490 (49%) | 70,178 (52%) | 67,140 (50%) |
+| LUTs, whole chip | 65,572 (49%) | 70,207 (52%) | 67,259 (50%) |
 | block RAM tiles, whole chip | 125.5 (34%) | 125.5 (34%) | 132.5 (36%) |
 | DSP blocks, whole chip | 6 (1%) | 0 | 4 (1%) |
-| LUTs, core, cache and wrapper | 11,830 | 16,829 | 13,390 |
-| registers, core, cache and wrapper | 2,807 | 6,602 | 6,326 |
+| LUTs, core, cache and wrapper | 11,871 | 16,866 | 13,399 |
+| registers, core, cache and wrapper | 2,817 | 6,602 | 6,326 |
 | block RAM tiles, core, cache and wrapper | 3 | 3 | 10 |
 | DSP blocks, core, cache and wrapper | 6 | 0 | 4 |
 
@@ -141,25 +141,29 @@ CoreMark validated every run.
 - Ibex's and VexiiRiscv's LUTs include their PMP; Kudu has none.
   Kudu's multiplier is built from LUTs.
   VexiiRiscv's block RAM is also for the branch prediction and the registers.
-- The clocks have little to spare: 0.16 ns on `wren`, 0.26 ns on `cactuswren` and 0.03 ns on `giantwren`.
-  A change to the design can make a build miss its clock.
+- The clocks have little to spare: 0.23 ns on `wren`, 0.42 ns on `cactuswren` and 0.45 ns on `giantwren`.
+  A change to the design can still make a build miss its clock.
   The next lower ones are 37.5, 44.4 and 48 MHz.
 - About 80% of the longest path's delay is routing.
-  It runs from the SRAM's scrambling to the core's registers on `wren` and `giantwren`, and from the main crossbar to the SRAM on `cactuswren`.
+  It runs from the SRAM and its scrambling to the core: to its registers on `wren` and `giantwren`, and to the instruction cache on `cactuswren`.
 - So the Nexys Video builds use more of Vivado's effort (`hw/wren/util/vivado_effort.tcl`), with a step after routing that repairs paths that are too long.
   `giantwren` has needed it: in an earlier build its router missed the clock by 0.7 ns.
+- Vivado stops improving the timing once it is met, so these builds place and route for a main clock period that is 0.3 ns shorter.
+  The last repair and the timing check use the real clock.
+  Without this margin `giantwren` had only 0.03 ns to spare.
 
 Core cycles for some of `perf_test`'s kernels, from the same runs:
 
 | kernel | `wren` | `cactuswren` | `giantwren` |
 |---|---|---|---|
-| independent ALU instructions, 32768 | 33,511 | 17,013 | 17,019 |
-| multiplications that depend on each other, 8192 | 8,970 | 16,393 | 24,663 |
+| independent ALU instructions, 32768 | 33,534 | 17,010 or 20,645 | 17,019 |
+| multiplications that depend on each other, 8192 | 8,973 | 16,414 | 24,663 |
 | SRAM loads that don't depend on each other, 4096 | 9,742 | 8,204 | 9,272 |
 | SRAM loads that depend on each other, 4096 | 12,812 | 16,393 | 16,436 |
-| flash loads in sequence, 4096 | 42,995 | 49,164 | 29,123 |
-| code that is never in the cache, 8192 instructions | 19,353 | 21,335 | 24,977 |
+| flash loads in sequence, 4096 | 43,021 | 49,164 | 29,123 |
+| code that is never in the cache, 8192 instructions | 19,437 | 21,332 | 24,977 |
 
+On `cactuswren` the first row changes between those two figures from run to run, with the same bitstream.
 Kudu and VexiiRiscv gain from issuing two instructions at a time but suffer from the 2 and 3 cycle multiplier.
 Ibex needs fewer cycles where each step waits for a multiplication or an SRAM load.
 Flash runs on the IO clock, so the last two rows also depend on the ratio of the clocks.

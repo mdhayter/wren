@@ -18,3 +18,8 @@ set_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.ARGS.DIRECTIVE AggressiveExplore [
 set_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.TCL.POST \
   [get_property STEPS.ROUTE_DESIGN.TCL.POST [get_runs impl_1]] [get_runs impl_1]
 set_property STEPS.ROUTE_DESIGN.TCL.POST "" [get_runs impl_1]
+
+# A margin on the main clock during placement and routing; see the first of these two hooks.
+set_property STEPS.PLACE_DESIGN.TCL.PRE "[pwd]/vivado_hook_place_design_pre.tcl" [get_runs impl_1]
+set_property STEPS.POST_ROUTE_PHYS_OPT_DESIGN.TCL.PRE \
+  "[pwd]/vivado_hook_post_route_phys_opt_design_pre.tcl" [get_runs impl_1]

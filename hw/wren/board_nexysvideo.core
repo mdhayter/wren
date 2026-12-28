@@ -23,6 +23,9 @@ filesets:
       - util/vivado_hook_init_design_post.tcl: { file_type: user, copyto: vivado_hook_init_design_post.tcl }
       - util/vivado_hook_write_bitstream_pre.tcl: { file_type: user, copyto: vivado_hook_write_bitstream_pre.tcl }
       - util/vivado_hook_opt_design_post.tcl: { file_type: user, copyto: vivado_hook_opt_design_post.tcl }
+      # The same, referenced from vivado_effort.tcl
+      - util/vivado_hook_place_design_pre.tcl: { file_type: user, copyto: vivado_hook_place_design_pre.tcl }
+      - util/vivado_hook_post_route_phys_opt_design_pre.tcl: { file_type: user, copyto: vivado_hook_post_route_phys_opt_design_pre.tcl }
 
 targets:
   default:
