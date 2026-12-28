@@ -5,7 +5,7 @@
 package(default_visibility = ["//visibility:public"])
 
 # TinyUSB's headers. Its sources include tusb_config.h, which the application provides, so the
-# library itself is defined beside that configuration (//third_party/tinyusb:tinyusb), as Pavona's
+# library itself is defined beside that configuration (//sw/device/lib/tinyusb), as Pavona's
 # FreeRTOS does.
 cc_library(
     name = "hdrs",

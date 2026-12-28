@@ -11,7 +11,7 @@ TL-UL with Pavona's adapters.
 - **Registers** (TL-UL device): `INTR_STATE`/`INTR_ENABLE`/`INTR_TEST` for the controller's
   interrupt (a status interrupt: it follows the controller's, and is cleared there), `ALERT_TEST`,
   `STATUS` (the PHY side out of reset, each port's power and overcurrent, room for OHCI's 15 ports
-laid out as in `HcRhDescriptorB`) and `BUILD_CONFIG` (the
+  laid out as in `HcRhDescriptorB`) and `BUILD_CONFIG` (the
   parameters `NumPorts` and `PhyClkMhz`, for software). At 0x1000 a 4 KiB
   window onto the controller's operational registers at their OHCI offsets (`HcRevision` at
   0x1000), through `tlul_adapter_sram`.

@@ -41,8 +41,8 @@ the board synthesizes once more, for the test's configuration (the universal spl
 tests use).
 
 The second build is the bitstream with the test ROM spliced in (Vivado's `updatemem`, seconds once the
-bitstream is built). Source the host's `vivado-env-*.sh` before every Bazel command, also those
-that need no Vivado: the environment is part of the bitstream actions' keys, so a run without it
+bitstream is built). Set the same environment for Vivado (its `bin` folder in `PATH`, `XILINXD_LICENSE_FILE`)
+for every Bazel command, also those that need no Vivado: it is part of the bitstream actions' keys, so a run without it
 rebuilds them.
 Use the checkout's bazelisk (its `bazelisk.sh` changes to its own directory). `.bazelrc` makes
 Wren the top (`--@pavona_pavona//hw/top:top=wren`). Pavona's labels are
@@ -217,23 +217,35 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=tt
 The rule is needed even without the PmodUSBUART (the console is always opened by name). The user
 running the tests needs access to the FTDI devices (on Ubuntu, the `plugdev` group).
 
-### USB: two PHYs, one bitstream
+### USB: two PHYs
 
-usbdev runs on either of two USB PHYs, chosen at reset by `USB_PHY_SEL` (the FT2232H's ADBUS6):
-- **low** (the default; the FPGA pulls it down): the Dual USB PMOD on Pmod JB 7-10;
-- **high**: the board's TI TUSB1210 on the USB OTG connector J6, through
-  `hw/vendor/usb_ulpi_fs_serial/rtl/usb_ulpi_fs_serial.sv` (the PHY's 6-pin serial mode). Jumpers JP1 and JP2 open (device
-  role, no VBUS drive). A micro-USB cable from J6 to the host (J7A, the USB-A beside it, is for
-  host role and stays empty).
+The board has one USB PHY for the FPGA, a TI TUSB1210, which Wren uses in its 6-pin serial mode (`hw/vendor/usb_ulpi_fs_serial/rtl/usb_ulpi_fs_serial.sv`).
+Either the USB host (`usb_ohci`) or usbdev can have it.
+The Dual USB PMOD on Pmod JB 7-10 is a second PHY for usbdev.
+`BOARDS` in `util/wren_boards.py` says who uses what.
 
-Tests use the Pmod unless they add the second transport configuration, which sets the pin high
-before bootstrap (whose reset latches it):
+**Today the USB host has the TUSB1210** (`"usb_host": ["tusb1210", None]`), and usbdev is on the Pmod (`"usbdev": ["pmod"]`).
+The host's port 0 is the USB-A connector J7A; J6 stays empty.
+Jumpers JP1 and JP2 are closed (host role, VBUS drive).
+`USB_PHY_SEL` has no effect.
+
+**With the USB host off the TUSB1210** (`"usb_host": [None, None]` and `"usbdev": ["pmod", "tusb1210"]`, then `util/regen.sh` and a new bitstream), usbdev can use either PHY.
+`USB_PHY_SEL` (the FT2232H's ADBUS6) chooses at reset:
+- **low** (the default; the FPGA pulls it down): the Pmod;
+- **high**: the TUSB1210, on the USB OTG connector J6.
+  Jumpers JP1 and JP2 are open (device role, no VBUS drive).
+  A micro-USB cable goes from J6 to the host, and J7A stays empty.
+
+Change the jumpers and cables before loading a bitstream with the other choice.
+
+In such a build, tests use the Pmod unless they add the second transport configuration.
+It sets the pin high before bootstrap, whose reset latches it:
 ```sh
 ../pavona/.bin/bazelisk test <test> --test_arg=--conf=hw/wren/sw/ftdi_genesys2_tusb1210.json5 \
     --//hw/wren/sw:usbdev_diff_rcvr
 ```
-The flag tells the test software that the PHY has a differential receiver (the TUSB1210's RX_RCV;
-the Pmod has none, so leave it off there). It rebuilds the test software, not the bitstream.
+The flag tells the test software that the PHY has a differential receiver (the TUSB1210's RX_RCV; the Pmod has none, so leave it off there).
+It rebuilds the test software, not the bitstream.
 By hand: `opentitantool ... gpio write USB_PHY_SEL true`, then reset the chip.
 
 Switch SW6 on at reset shows the TUSB1210 bridge on LED0-7 instead of GPIO 0-7: LED7 blinks while
@@ -244,7 +256,7 @@ the link state (0 PHY reset, 1 setup, 2 status read, 3 synchronous, 4 entering s
 ## Nexys Video setup
 
 Wren also builds for the Digilent Nexys Video (Artix-7 XC7A200T; `nexysvideo` target,
-`data/pins_nexysvideo.xdc`), with the same pads and GPIOs as on the Genesys 2, but slower
+`hw/wren/data/pins_nexysvideo.xdc`), with the same pads and GPIOs as on the Genesys 2, but slower
 clocks, because the Artix-7 is slower: IO (with flash) at 25 MHz, and main at 38.7 MHz (`wren`),
 46.2 MHz (`cactuswren`) or 50 MHz (`giantwren`):
 ```sh
@@ -386,8 +398,9 @@ the checkout's build being present and up to date. Neither is worth doing for no
 3. **Start the top** from the in-tree top closest to yours (Wren started from Egret): copy
    `hw/top_<that>/` without its generated files, rename, and edit `data/top_<name>.hjson`.
    Symlink, rather than copy, files you keep unchanged.
-4. **Generate.** Copy `util/regen.sh` and `util/fix-labels.py`, set `TOP` and `OWN`, and list
-   your crossbars. `regen.sh` runs the `%_gen` steps of Pavona's `hw/Makefile` with the top
+4. **Generate.** Copy `util/regen.sh` and `util/fix-labels.py`. In `regen.sh`, put in your top's name, your own IPs and
+   your crossbars. Here the names come from `util/wren_boards.py`, and `util/render-top.py` writes the files that several
+   tops share: one top needs neither. `regen.sh` runs the `%_gen` steps of Pavona's `hw/Makefile` with the top
    directory here. `fix-labels.py` then makes the generated labels work from this repository:
    Pavona's as `@pavona_pavona//...`, and yours in `.bzl` strings as
    `str(Label("//hw/top_<name>/..."))`, since Pavona's rules resolve those strings in Pavona.

@@ -25,7 +25,7 @@
   // A register set, not a comportable block: it has no identifier of its own. reggen requires one,
   // so 0, which claims none.
   cip_id:             "0",
-  design_spec:        "../doc",
+  design_spec:        "../README.md",
   // This description's own revision; the standard is OHCI 1.0a (HcRevision 0x10).
   version:            "1.0.0",
 

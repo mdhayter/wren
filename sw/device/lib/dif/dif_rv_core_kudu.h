@@ -12,7 +12,7 @@
 
 /**
  * @file
- * @brief <a href="/hw/top_wren/ip/rv_core_kudu/README.md">RV_CORE_KUDU</a>
+ * @brief <a href="/hw/ip/rv_core_kudu/README.md">RV_CORE_KUDU</a>
  * Device Interface Functions
  *
  * The handle and `dif_rv_core_kudu_init()` or

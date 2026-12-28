@@ -4,7 +4,7 @@
 //
 // Copied (and modified) from Mocha's sw/device/lib/tinyusb/tusb_mocha.c.
 
-// TinyUSB's platform hooks for a Pavona top's Ibex: bare metal, no MMU, polled.
+// TinyUSB's platform hooks for a Pavona top: bare metal, no MMU, polled.
 
 #include <stdint.h>
 
@@ -13,7 +13,7 @@
 #include "sw/device/lib/runtime/ibex.h"
 #include "tusb.h"
 
-// Milliseconds from Ibex's cycle counter.
+// Milliseconds from the core's cycle counter.
 uint32_t tusb_time_millis_api(void) {
   return (uint32_t)udiv64_slow(ibex_mcycle_read(), kClockFreqCpuHz / 1000,
                                NULL);

@@ -42,8 +42,8 @@
 #define CFG_TUH_MAX_SPEED OPT_MODE_FULL_SPEED
 #define CFG_TUSB_RHPORT0_MODE (OPT_MODE_HOST | OPT_MODE_FULL_SPEED)
 
-// The controller reaches main SRAM only, where all data is; Ibex has no data
-// cache, so nothing needs a section of its own.
+// The controller reaches main SRAM only, where all data is. The cores have no
+// data cache, so nothing needs a section of its own.
 #define CFG_TUH_MEM_SECTION
 #define CFG_TUH_MEM_ALIGN __attribute__((aligned(4)))
 

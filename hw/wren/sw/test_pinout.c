@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-// Test pinout of top_wren: see sw/device/lib/testing/test_pinout.h.
+// Test pinout of the Wren tops: see sw/device/lib/testing/test_pinout.h.
 
 #include "sw/device/lib/testing/test_pinout.h"
 
@@ -22,7 +22,7 @@ const test_pinout_init_t kTestPinoutInit = {
     .straps = {kDtPadIoc0, kDtPadIoc1, kDtPadIoc2},
 };
 
-// VBUS sense on Pmod JB10 (the Dual USB PMOD's J1).
+// VBUS sense on Pmod JB10 (the Dual USB PMOD's J1), on both boards.
 const dt_pad_t kTestPinoutUsbdevSense = kDtPadIoc7;
 
 // The TUSB1210's RX_RCV reaches `usb_rx_d`; the Dual USB PMOD has no
@@ -30,7 +30,8 @@ const dt_pad_t kTestPinoutUsbdevSense = kDtPadIoc7;
 // //hw/wren/sw:usbdev_diff_rcvr flag, for runs on the TUSB1210.
 const bool kTestPinoutUsbdevHasDiffRcvr = WREN_USBDEV_DIFF_RCVR;
 
-// I2C0 on Pmod JA3 (SCL, IOB11) and JA4 (SDA, IOB12): the PmodHYGRO.
+// I2C0 on SCL IOB11 and SDA IOB12, for the PmodHYGRO: Pmod JA3 and JA4 on the
+// Genesys 2, JA9 and JA10 on the Nexys Video.
 const dt_i2c_t kTestPinoutPmodI2c = kDtI2c0;
 
 // The PWM test's pads are GPIO 29-30's: PWM out on IOR5 (FT2232H ADBUS4),

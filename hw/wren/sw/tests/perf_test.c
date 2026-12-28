@@ -28,7 +28,7 @@
 OTTF_DEFINE_TEST_CONFIG();
 
 enum {
-  kWords = 4096,       // 16 KiB, four times either core's instruction cache
+  kWords = 4096,       // 16 KiB, four times a core's instruction cache
   kFlashWords = 1024,  // the image must fit in one 32 KiB flash bank
   kSort = 256,
   kMat = 24,
@@ -212,6 +212,7 @@ static uint32_t k_ram_chase(void) {
   }
   return (uint32_t)(p - ram);
 }
+
 static void chase_setup(void) {
   // A full cycle through all the words: a linear congruential generator.
   for (uint32_t i = 0; i < kWords; ++i) {

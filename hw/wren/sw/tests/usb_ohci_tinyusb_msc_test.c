@@ -142,8 +142,7 @@ static uint32_t read_lba64(const uint8_t *p, const char *what) {
 }
 
 // Checks the MBR in `block` (block 0, with the boot signature) against a drive
-// of `block_count` blocks. Returns
-// whether it is a GPT's protective MBR.
+// of `block_count` blocks. Returns whether it is a GPT's protective MBR.
 static bool check_mbr(uint32_t block_count) {
   size_t partitions = 0;
   bool protective = false;

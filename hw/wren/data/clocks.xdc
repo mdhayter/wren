@@ -90,8 +90,8 @@ create_generated_clock -name clk_spi_in  -divide_by 1 -source [get_ports SPI_DEV
 create_generated_clock -name clk_spi_out -divide_by 1 -source [get_ports SPI_DEV_CLK] [get_pins top_*/u_spi_device/u_clk_spi_out_buf/gen_fpga_buf.gen_bufr.bufr_i/O] -invert
 
 ## JTAG clocks and I/O delays
-# rv_dm JTAG is on IOR0-4 (Pmod JD), as in Egret's CW310; this section is copied
-# from Egret's clocks.xdc. TCK is IOR3, TMS IOR0, TDI IOR2, TDO IOR1.
+# rv_dm JTAG is on IOR0-4 (Pmod JD on the Genesys 2, JA on the Nexys Video), as in
+# Egret's CW310; this section is copied from Egret's clocks.xdc. TCK is IOR3, TMS IOR0, TDI IOR2, TDO IOR1.
 create_clock -add -name jtag_tck -period 100.00 -waveform {0 50} [get_ports IOR3]
 create_generated_clock -name lc_jtag_tck -source [get_ports IOR3] -divide_by 1 [get_pins top_*/u_pinmux_aon/u_pinmux_strap_sampling/u_pinmux_jtag_buf_lc/prim_clock_buf_tck/gen_fpga_buf.gen_bufg.bufg_i/O]
 create_generated_clock -name rv_jtag_tck -source [get_ports IOR3] -divide_by 1 [get_pins top_*/u_pinmux_aon/u_pinmux_strap_sampling/u_pinmux_jtag_buf_rv/prim_clock_buf_tck/gen_fpga_buf.gen_bufg.bufg_i/O]

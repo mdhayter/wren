@@ -1,7 +1,7 @@
 # Top Giantwren
 
 Wren with [VexiiRiscv](https://github.com/SpinalHDL/VexiiRiscv) in place of Ibex: 32-bit, two instructions at a time, with branch prediction.
-Everything else is the same as in [Wren](../top_wren/README.md): both are written from the templates in `hw/wren`.
+Everything else is the same as in [Wren](../top_wren/README.md): all the tops are written from the templates in `hw/wren`.
 
 The giant wren (*Campylorhynchus chiapensis*) is the largest wren, and a relative of the cactus wren.
 

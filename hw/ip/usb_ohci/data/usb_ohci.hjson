@@ -18,7 +18,7 @@
   '''
   // Top-only for now; take a number from Pavona's list when it goes upstream.
   cip_id:             "46",
-  design_spec:        "../doc",
+  design_spec:        "../README.md",
   version:            "0.1.0",
 
   // clk_i: the bus side. clk_phy_i: the controller's PHY side (USB line timing), a multiple of

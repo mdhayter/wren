@@ -50,8 +50,8 @@ enum {
 static const size_t kHccaFrameNumberWord = 0x80 / sizeof(uint32_t);
 
 // The HCCA (256-byte aligned) in main SRAM, the one memory the controller's DMA
-// reaches. Ibex has no data cache, so the controller's writes are visible as
-// they land.
+// reaches. The cores have no data cache, so the controller's writes are visible
+// as they land.
 static volatile uint32_t hcca[64] __attribute__((aligned(256)));
 
 static dif_usb_ohci_t ohci;

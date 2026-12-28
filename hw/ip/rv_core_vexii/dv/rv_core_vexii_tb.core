@@ -4,7 +4,7 @@ CAPI=2:
 # SPDX-License-Identifier: Apache-2.0
 
 name: "lowrisc:dv:rv_core_vexii_tb"
-description: "Unit test of rv_core_vexii: programs, interrupts, PMP, registers, alerts (run.sh)"
+description: "Unit test of rv_core_vexii: programs, interrupts, PMP, debug, sleep, registers, alerts (run.sh)"
 filesets:
   files_dv:
     depend:
