@@ -60,12 +60,16 @@ module usb_ohci_tb #(
 
   int unsigned errors = 0;
 
+  task automatic fail(input string what);
+    $display("ERROR: %s", what);
+    errors++;
+  endtask
+
   task automatic check(input bit ok, input string what);
     if (ok) begin
       $display("ok: %s", what);
     end else begin
-      $display("ERROR: %s", what);
-      errors++;
+      fail(what);
     end
   endtask
 
@@ -151,8 +155,7 @@ module usb_ohci_tb #(
     while (!h_valid) @(negedge clk);
     rdata = h_rdata;
     if (h_err || h_intg_err) begin
-      $display("ERROR: %s %08x: TL-UL error", we ? "write" : "read", addr);
-      errors++;
+      fail($sformatf("%s %08x: TL-UL error", we ? "write" : "read", addr));
     end
   endtask
 
@@ -214,13 +217,13 @@ module usb_ohci_tb #(
   always_ff @(posedge clk) begin
     m_rvalid <= m_req && !m_we;
     if (m_req) begin
-      if (dma_h2d.a_address[31:MemAw+2] != MemBase[31:MemAw+2]) dma_outside++;
+      if (dma_h2d.a_address[31:MemAw+2] != MemBase[31:MemAw+2]) dma_outside <= dma_outside + 1;
       if (m_we) begin
         mem[m_addr] <= (mem[m_addr] & ~m_wmask) | (m_wdata & m_wmask);
-        dma_writes++;
+        dma_writes <= dma_writes + 1;
       end else begin
         m_rdata <= mem[m_addr];
-        dma_reads++;
+        dma_reads <= dma_reads + 1;
       end
     end
   end
@@ -246,7 +249,7 @@ module usb_ohci_tb #(
     .alert_tx_i  (alert_tx[0])
   );
 
-  always_ff @(posedge clk) if (rst_n && alert) alerts++;
+  always_ff @(posedge clk) if (rst_n && alert) alerts <= alerts + 1;
 
   //////////
   // Test //

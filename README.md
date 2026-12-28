@@ -295,6 +295,8 @@ Committed (the sources):
 - `util/wren_boards.py`: the tops with their cores, and the boards with their clocks and USB connections.
   The chip level and the software both take their clocks from it;
 - `util/regen.sh`, `util/render-top.py` and `util/fix-labels.py`;
+- `util/verilator-assert/`: turns Pavona's assertions on in the block tests (`hw/ip/*/dv/run.sh`);
+- `sw/device/lib/dif/`: the DIFs of Wren's own blocks, with unit tests that run on the host: `bazelisk test //sw/device/lib/dif:all`, with `--config=kudu` for `rv_core_kudu`'s;
 - `util/test-nexysvideo.sh` and `util/coremark-sim.sh`: board tests and measurements.
 
 After a change to any of these except software, run `util/regen.sh`: Bazel builds from its output.

@@ -76,6 +76,7 @@ The programs run with the pipeline off and on, and with 0 to 70% random stalls.
   Bus errors from before the enable are forgotten.
 - `dv/test_debug.S`, with the bench as the debugger on `rv_dm`'s debug module: halts at random times that must not change the program's results, also in user mode, in the trap handler, in WFI and right after a reset.
   Registers, memory, single steps, four breakpoints, `EBREAK`, changed code, exceptions and bus errors in debug mode, and access with a locked PMP.
+- Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).
 - The bench checks: no fetch before the enable, waiting requests don't change, and a loop in the cache doesn't read the bus.
   The core is never reported asleep with an access on a bus, before another one that nothing woke it for, or with a wake-up that has been there for more than a few cycles.
   After a corrupted fetch response, data response or register access it checks the alert, `ERR_STATUS` and that fetching stops.

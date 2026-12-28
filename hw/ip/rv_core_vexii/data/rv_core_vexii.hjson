@@ -64,8 +64,8 @@
       act:     "rcv",
       width:   "32",
       desc:    '''Must be 0x8000: the first fetch address, 0x8080, is an option of VexiiRiscv's
-                  generator and fixed in the netlist. An assertion checks it, but not in Verilator,
-                  which leaves Pavona's assertions out.
+                  generator and fixed in the netlist. An assertion checks it, but not in a
+                  simulation of the chip with Verilator, which leaves Pavona's assertions out.
                '''
     },
     { struct:  "logic",

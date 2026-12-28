@@ -106,10 +106,10 @@ _start:
   li   t0, 3
   sw   t0, 0x50(s8)
 1:
+  lw   t1, 0x54(s8)              // before the call: the bench can halt the program in between
   call patch
-  li   t1, 3
-  lw   t0, 0x54(s8)
-  bltu t0, t1, 1b
+  li   t0, 3
+  bltu t1, t0, 1b
   li   t0, 2
   bne  a0, t0, .L_fail
 

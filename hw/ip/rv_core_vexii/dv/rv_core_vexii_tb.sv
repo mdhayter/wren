@@ -46,12 +46,16 @@ module rv_core_vexii_tb;
   always #10 clk = !clk;
 
   int unsigned errors = 0, stall = 0, slow_stall = 0;
+  task automatic fail(input string what);
+    $display("ERROR: %s", what);
+    errors++;
+  endtask
+
   task automatic check(input bit ok, input string what);
     if (ok) begin
       $display("ok: %s", what);
     end else begin
-      $display("ERROR: %s", what);
-      errors++;
+      fail(what);
     end
   endtask
 
@@ -326,8 +330,7 @@ module rv_core_vexii_tb;
       if (!rst_n) alerts[i] <= 0;
       else if (alert) alerts[i] <= alerts[i] + 1;
       if (rst_n && integ_fail) begin
-        $display("ERROR: alert %0d integrity", i);
-        errors++;
+        fail($sformatf("alert %0d integrity", i));
       end
     end
   end
@@ -361,25 +364,25 @@ module rv_core_vexii_tb;
     check(h_err == err, $sformatf("bench access to register %02x%s", offset, err ? " fails" : ""));
   endtask
 
-  // TL-UL does not allow a request to be withdrawn or changed while it waits. (The block has these
-  // as assertions too, but Pavona's assertion macros are empty in Verilator.)
+  // TL-UL does not allow a request to be withdrawn or changed while it waits. This looks at
+  // the block's outputs, after the bus FIFOs; its assertions look before them.
   tl_h2d_t [1:0] host_q;
-  logic    [1:0] wait_q = '0;
+  logic    [1:0] wait_d, wait_q = '0;
   int unsigned   waits [2] = '{0, 0};
+  assign wait_d = {cored_h2d.a_valid && !cored_d2h.a_ready,
+                   corei_h2d.a_valid && !corei_d2h.a_ready} & {2{rst_n}};
   always_ff @(posedge clk) begin
     host_q <= {cored_h2d, corei_h2d};
-    wait_q <= {cored_h2d.a_valid && !cored_d2h.a_ready, corei_h2d.a_valid && !corei_d2h.a_ready} &
-              {2{rst_n}};
-    if (wait_q[0]) waits[0]++;
-    if (wait_q[1]) waits[1]++;
+    wait_q <= wait_d;
+    if (wait_q[0]) waits[0] <= waits[0] + 1;
+    if (wait_q[1]) waits[1] <= waits[1] + 1;
     if (rst_n && ((wait_q[0] && {corei_h2d.a_valid, corei_h2d.a_address} !=
                       {host_q[0].a_valid, host_q[0].a_address}) ||
         (wait_q[1] && {cored_h2d.a_valid, cored_h2d.a_opcode, cored_h2d.a_mask,
                        cored_h2d.a_address, cored_h2d.a_data} !=
                       {host_q[1].a_valid, host_q[1].a_opcode, host_q[1].a_mask,
                        host_q[1].a_address, host_q[1].a_data}))) begin
-      $display("ERROR: a waiting request changed at %0t", $time);
-      errors++;
+      fail($sformatf("a waiting request changed at %0t", $time));
     end
   end
 
@@ -409,16 +412,13 @@ module rv_core_vexii_tb;
       sleeping_q <= pwrmgr.core_sleeping;
       if (pwrmgr.core_sleeping && !sleeping_q) sleeps <= sleeps + 1;
       if (pwrmgr.core_sleeping && !idle_q) begin
-        $display("ERROR: asleep with an access on a bus at %0t", $time);
-        errors++;
+        fail($sformatf("asleep with an access on a bus at %0t", $time));
       end
       if (sleeping_q && (corei_h2d.a_valid || cored_h2d.a_valid) && wake_for == 0) begin
-        $display("ERROR: an access out of sleep, without a wake-up, at %0t", $time);
-        errors++;
+        fail($sformatf("an access out of sleep, without a wake-up, at %0t", $time));
       end
       if (pwrmgr.core_sleeping && wake_for > WakeCycles) begin
-        $display("ERROR: asleep with a wake-up pending at %0t", $time);
-        errors++;
+        fail($sformatf("asleep with a wake-up pending at %0t", $time));
       end
     end
     wake_for <= (levels != '0 || debug_irq || debug_req) ? wake_for + 1 : 0;
@@ -429,7 +429,9 @@ module rv_core_vexii_tb;
   //////////
 
   int unsigned fetches = 0;
-  always_ff @(posedge clk) if (rst_n && corei_h2d.a_valid && corei_d2h.a_ready) fetches++;
+  always_ff @(posedge clk) begin
+    if (rst_n && corei_h2d.a_valid && corei_d2h.a_ready) fetches <= fetches + 1;
+  end
 
   // The core clears its predictors before it starts: 4096 cycles.
   localparam int unsigned StartCycles = 5000;

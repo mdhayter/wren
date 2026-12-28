@@ -34,7 +34,8 @@ vc=$(ls "$build"/fusesoc/*/sim-verilator/*.vc)
 cd "$(dirname "$vc")"
 for cfg in ${CONFIGS:-1:60 2:60 1:48 2:48}; do
   ports=${cfg%:*}; mhz=${cfg#*:}; n=p${ports}f$mhz
-  verilator --binary --timing --assert -j 0 -f "$vc" -GNumPorts=$ports -GPhyClkMhz=$mhz \
+  verilator --binary --timing --assert -j 0 \
+    "+incdir+$repo/util/verilator-assert" -f "$vc" -GNumPorts=$ports -GPhyClkMhz=$mhz \
     -MAKEFLAGS "CXX=$cxx LINK=$cxx AR=$llvm/llvm-ar" -Wno-fatal --top-module usb_ohci_tb \
     -Mdir "$build/obj-$n" > "$build/build-$n.log" 2>&1 || {
     tail -40 "$build/build-$n.log"; exit 1; }

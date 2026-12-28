@@ -37,4 +37,6 @@ Add one by generating it in spinal-usb-ohci and re-vendoring.
 ## Test
 
 `dv/run.sh` runs a unit test with Verilator on each netlist (one and two ports, at 60 and 48 MHz): `STATUS`, registers through the window, the frame number DMA'd into an HCCA in a TL-UL memory, the interrupt and `INTR_TEST`, and `ALERT_TEST`.
+Pavona's assertions are on (`util/verilator-assert`).
+`sw/device/lib/dif/dif_usb_ohci_unittest.cc` tests the DIF on a register model, on the host.
 The controller itself is tested in spinal-usb-ohci (its random and power tests).

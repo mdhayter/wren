@@ -31,7 +31,7 @@ module tl_mem #(
     logic        err;
     logic [31:0] data;
   } rsp_t;
-  rsp_t [Lat-1:0] rsp_q;
+  rsp_t [Lat-1:0] rsp_d, rsp_q;
 
   tlul_adapter_sram #(
     .SramAw           (Aw),
@@ -71,16 +71,20 @@ module tl_mem #(
                      ((tl_i.a_address & ~FetchErrMask) == FetchErrBase ||
                       tl_i.a_address == FetchErrWord);
 
+  always_comb begin
+    for (int i = 1; i < int'(Lat); i++) rsp_d[i] = rsp_q[i-1];
+    rsp_d[0].valid = req && gnt && !we;
+    rsp_d[0].err   = fetch_err;
+    rsp_d[0].data  = mem[addr];
+  end
+
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
       gnt   <= 1'b0;
       rsp_q <= '0;
     end else begin
-      gnt <= ($urandom() % 100) >= stall_i;
-      for (int i = 1; i < int'(Lat); i++) rsp_q[i] <= rsp_q[i-1];
-      rsp_q[0].valid <= req && gnt && !we;
-      rsp_q[0].err   <= fetch_err;
-      rsp_q[0].data  <= mem[addr];
+      gnt   <= ($urandom() % 100) >= stall_i;
+      rsp_q <= rsp_d;
       if (req && gnt && we) mem[addr] <= (mem[addr] & ~wmask) | (wdata & wmask);
     end
   end

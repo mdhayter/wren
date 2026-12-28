@@ -47,7 +47,8 @@ cache_vc=$(ls "$build"/setup/*/cache-verilator/*.vc); sys_vc=$(ls "$build"/setup
 # Build a model from a FuseSoC file list: file list, build folder, options...
 model() {
   local vc=$1 out=$2; shift 2
-  (cd "$(dirname "$vc")" && verilator --cc --exe --build --no-timing --assert -O3 -f "$vc" "$@" \
+  (cd "$(dirname "$vc")" && verilator --cc --exe --build --no-timing --assert -O3 \
+    "+incdir+$repo/util/verilator-assert" -f "$vc" "$@" \
     -MAKEFLAGS "CXX=$llvm/clang++ LINK=$llvm/clang++ AR=$llvm/llvm-ar" -Mdir "$build/$out") > "$out.log" 2>&1
 }
 UNCACHED="-GUncachedEn=1 -GUncachedBase=32'h3000"

@@ -47,8 +47,10 @@ The core file is `microsoft:ip:kudu_tracer`; a test bench depends on it, the des
 Both programs run with the pipeline and the cache off and on, without and with 40% random stalls.
 - `dv/test_block.S`: hart ID, `FPGA_INFO`, 60 interrupts of the three kinds, WFI, sleep with the wake-up 1 to 200 cycles later, bus errors on load, store and fetch, 11 debug requests, one of them out of sleep (through a jump with nothing after it, as in `rv_dm`), code in both memories with the cache switched on and off, alerts, an exception in debug mode.
 - `../kudu_icache/dv/test_icache.S`: rewritten code, the uncached region, fetch errors.
+- Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).
 - The bench checks: no fetch before the enable, waiting requests don't change, and a loop in the cache doesn't read the bus.
   The core is never reported asleep with an access on a bus, before another one that nothing woke it for, or with a wake-up that has been there for more than a few cycles.
   After a corrupted fetch response, data response or register access it checks the alert, `ERR_STATUS` and that fetching stops.
 - `dv/check_trace.py` follows the program through each trace: addresses, instruction words (the program's, or stored by it earlier), register values, traps, interrupts and debug entries.
+- `sw/device/lib/dif/dif_rv_core_kudu_unittest.cc` tests the DIF on a register model, on the host.
 - Not tested: user mode, a debugger, other bus hosts writing to code or data, the timer interrupt's synchroniser (everything here has one clock), the range of return prediction (it only changes the speed).

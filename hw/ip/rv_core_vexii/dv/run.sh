@@ -34,7 +34,8 @@ fsoc() { # build folder, FuseSoC options...
     run --build-root "$build/$b" "$@") > "$b.log" 2>&1
 }
 model() { # PipeLine
-  (cd "$(dirname "$vc")" && verilator --binary --timing --assert -j 6 -O3 -f "$vc" -Wno-fatal --top-module rv_core_vexii_tb \
+  (cd "$(dirname "$vc")" && verilator --binary --timing --assert -j 6 -O3 \
+    "+incdir+$repo/util/verilator-assert" -f "$vc" -Wno-fatal --top-module rv_core_vexii_tb \
     "+define+PIPELINE=$1" \
     -MAKEFLAGS "CXX=$llvm/clang++ LINK=$llvm/clang++ AR=$llvm/llvm-ar" -Mdir "$build/obj$1") > "build$1.log" 2>&1
 }
