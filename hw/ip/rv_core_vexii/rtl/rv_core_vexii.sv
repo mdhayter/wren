@@ -72,8 +72,12 @@ module rv_core_vexii
 
   import prim_mubi_pkg::*;
 
-  // Fetches in flight on the bus, at most.
-  localparam int unsigned MaxFetchReqs = 4;
+  // As the generator's --fetch-l1-refill-count and --fetch-l1-line-size
+  localparam int unsigned MaxLines  = 2;
+  localparam int unsigned LineBytes = 32;
+  // Fetches in flight on the bus, at most: every word of every line. The debug module's fetches
+  // are never mixed with them.
+  localparam int unsigned MaxFetchReqs = MaxLines * LineBytes / 4;
   // With PipeLine, break every path through the bus FIFOs; without, pass straight through them.
   localparam bit FifoPass = PipeLine ? 1'b0 : 1'b1;
   localparam int unsigned FifoDepth = PipeLine ? 2 : 0;
@@ -142,10 +146,6 @@ module rv_core_vexii
     .d_i(irq_timer_i),
     .q_o(irq_timer)
   );
-
-  // As the generator's --fetch-l1-refill-count and --fetch-l1-line-size
-  localparam int unsigned MaxLines  = 2;
-  localparam int unsigned LineBytes = 32;
 
   logic        line_valid, line_ready, beat_valid, beat_err;
   logic [31:0] line_addr;
