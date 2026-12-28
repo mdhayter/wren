@@ -56,6 +56,39 @@ pavona_test(
     ],
 )
 
+# The reset manager's crash dump with this top's core, after one fault and after a double fault, which
+# must stop the core.
+pavona_test(
+    name = "crash_dump_test",
+    srcs = ["crash_dump_test.c"],
+    exec_env = pavona_test_envs(
+        [
+            "fpga_test_rom",
+            "sim_verilator",
+        ],
+        required_ips = [
+            "aon_timer",
+            "pwrmgr",
+            "rstmgr",
+        ],
+    ),
+    verilator = verilator_params(timeout = "long"),
+    deps = [
+        "@pavona_pavona//hw/top/dt",
+        "@pavona_pavona//sw/device/lib/arch:device",
+        "@pavona_pavona//sw/device/lib/base:macros",
+        "@pavona_pavona//sw/device/lib/dif:aon_timer",
+        "@pavona_pavona//sw/device/lib/dif:pwrmgr",
+        "@pavona_pavona//sw/device/lib/dif:rstmgr",
+        "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing:aon_timer_testutils",
+        "@pavona_pavona//sw/device/lib/testing:rstmgr_testutils",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
 # Normal sleep on this top's core: the clocks stop at the WFI, and the program goes on after the
 # wake-up. Pavona's pwrmgr_smoketest covers deep sleep.
 pavona_test(
