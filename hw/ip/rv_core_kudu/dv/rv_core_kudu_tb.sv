@@ -7,6 +7,8 @@
 // software can't:
 // - no fetch leaves the block before pwrmgr enables it;
 // - a loop in the cache doesn't read the bus;
+// - the core is never reported asleep with an access on a bus, or for long after something wakes
+//   it;
 // - an integrity error in a fetch response, a data response or a register access: alert,
 //   ERR_STATUS and no more fetches.
 // Memory map:
@@ -15,7 +17,8 @@
 //                has nothing after it
 //   0xa000_0000  64 KiB memory, 5 cycles
 //   0x8380_0200  bench registers: 200 character out, 210 exit code, 220 interrupt and debug
-//                request levels {debug, external, timer, software}, 230/234/238 alerts seen
+//                request levels {debug, external, timer, software}, 224 the same levels, but after
+//                bits 31:4 cycles, 228 how often the core fell asleep, 230/234/238 alerts seen
 //   0x411f_0000  the block's registers
 // Options: +icache=0/1 (ICACHE_CTRL before the start), +stall=<percent>.
 
@@ -53,6 +56,7 @@ module rv_core_kudu_tb;
   prim_alert_pkg::alert_rx_t [NumAlerts-1:0] alert_rx;
   prim_alert_pkg::alert_tx_t [NumAlerts-1:0] alert_tx;
   logic [3:0]          levels = '0;
+  rv_core_ibex_pkg::cpu_pwrmgr_t pwrmgr;
   lc_ctrl_pkg::lc_tx_t cpu_en = lc_ctrl_pkg::Off;
   logic                corrupt_fetch = 1'b0, corrupt_data = 1'b0, corrupt_reg = 1'b0;
 
@@ -79,7 +83,7 @@ module rv_core_kudu_tb;
     .debug_req_i    (levels[3]),
     .pwrmgr_cpu_en_i(cpu_en),
     .crash_dump_o   (),
-    .pwrmgr_o       (),
+    .pwrmgr_o       (pwrmgr),
     .cfg_tl_d_i     (cfg_h2d),
     .cfg_tl_d_o     (cfg_d2h),
     .fpga_info_i    (FpgaInfo),
@@ -175,6 +179,9 @@ module rv_core_kudu_tb;
   /////////////////////
 
   int unsigned alerts [NumAlerts];
+  int unsigned sleeps = 0;
+  logic [3:0]  later_levels = '0;
+  logic [27:0] later = '0;
   logic        r_req, r_we, r_rvalid = 1'b0, done = 1'b0;
   logic [9:0]  r_addr;
   logic [31:0] r_wdata, r_rdata = '0, code = '1;
@@ -195,11 +202,14 @@ module rv_core_kudu_tb;
     r_rvalid <= r_req && !r_we;
     unique case ({r_addr, 2'b00})
       12'h220: r_rdata <= 32'(levels);
+      12'h228: r_rdata <= sleeps;
       12'h230: r_rdata <= alerts[AlertFatalSwErrIdx];
       12'h234: r_rdata <= alerts[AlertRecovSwErrIdx];
       12'h238: r_rdata <= alerts[AlertFatalHwErrIdx];
       default: r_rdata <= '0;
     endcase
+    if (later != '0) later <= later - 1'b1;
+    if (later == 28'd1) levels <= later_levels;
     if (r_req && r_we) begin
       unique case ({r_addr, 2'b00})
         12'h200: $write("%c", r_wdata[7:0]);
@@ -208,6 +218,7 @@ module rv_core_kudu_tb;
           done <= 1'b1;
         end
         12'h220: levels <= r_wdata[3:0];
+        12'h224: {later, later_levels} <= r_wdata;
         default: ;
       endcase
     end
@@ -283,6 +294,47 @@ module rv_core_kudu_tb;
       $display("ERROR: a waiting request changed at %0t", $time);
       errors++;
     end
+  end
+
+  ///////////
+  // Sleep //
+  ///////////
+
+  // Counted on the block's buses, whatever the block believes. core_sleeping is a register, so it
+  // is about the cycle before. The programs enable all interrupts before they use WFI, and a
+  // wake-up has up to WakeCycles to get through the synchronizer.
+  localparam int unsigned WakeCycles = 4;
+  int          open_acc = 0;
+  int unsigned wake_for = 0;
+  logic        idle_d, idle_q = 1'b0, sleeping_q = 1'b0;
+  assign idle_d = open_acc == 0 && !corei_h2d.a_valid && !cored_h2d.a_valid;
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      open_acc   <= 0;
+      idle_q     <= 1'b0;
+      sleeping_q <= 1'b0;
+    end else begin
+      open_acc   <= open_acc + int'(corei_h2d.a_valid && corei_d2h.a_ready)
+                             + int'(cored_h2d.a_valid && cored_d2h.a_ready)
+                             - int'(corei_d2h.d_valid && corei_h2d.d_ready)
+                             - int'(cored_d2h.d_valid && cored_h2d.d_ready);
+      idle_q     <= idle_d;
+      sleeping_q <= pwrmgr.core_sleeping;
+      if (pwrmgr.core_sleeping && !sleeping_q) sleeps <= sleeps + 1;
+      if (pwrmgr.core_sleeping && !idle_q) begin
+        $display("ERROR: asleep with an access on a bus at %0t", $time);
+        errors++;
+      end
+      if (sleeping_q && (corei_h2d.a_valid || cored_h2d.a_valid) && wake_for == 0) begin
+        $display("ERROR: an access out of sleep, without a wake-up, at %0t", $time);
+        errors++;
+      end
+      if (pwrmgr.core_sleeping && wake_for > WakeCycles) begin
+        $display("ERROR: asleep with a wake-up pending at %0t", $time);
+        errors++;
+      end
+    end
+    wake_for <= (levels != '0) ? wake_for + 1 : 0;
   end
 
   //////////

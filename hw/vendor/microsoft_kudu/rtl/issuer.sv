@@ -105,6 +105,7 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
   output logic             csr_restore_mret_o,
   output logic             csr_restore_dret_o,
   output logic             fencei_o,          // FENCE.I refetch, in the cycle of its pc_set_o
+  output logic             core_sleep_o,      // waits in WFI, and nothing wakes it
   output logic             csr_mispredict_o,
 
   // Debug signals
@@ -610,6 +611,9 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
       end
     endcase
   end
+
+  assign core_sleep_o = ctrl_fsm_cs[CSM_SLEEP] &
+                        ~(irq_pending_i | debug_req_i | debug_mode_q | debug_step_i);
 
   //
   // IF/IR control logic

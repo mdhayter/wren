@@ -51,16 +51,81 @@ _start:
   li   t0, 60
   bne  s11, t0, fail
 
-  // 3: WFI wakes for an enabled interrupt, also with interrupts off in mstatus
+  // 3: WFI wakes for an enabled interrupt, also with interrupts off in mstatus. It is there already, so
+  //    this isn't a sleep.
   li   a7, 3
   csrci mstatus, 8
   li   t0, 2
   sw   t0, 0x20(s8)
+1:csrr t0, mip                   // through the synchronizer
+  beqz t0, 1b
   wfi
+  lw   t0, 0x28(s8)
+  bnez t0, fail
   sw   zero, 0x20(s8)
   lw   t0, 0x20(s8)
   li   t0, 60
   bne  s11, t0, fail             // no trap
+
+  // 8: sleep. The wake-up comes 1 to 200 cycles after a store to the slow memory and a load from it,
+  //    every other time also after a FENCE.I, so that the fetches after the WFI go to the bus.
+  li   a7, 8
+  li   s0, 1
+  li   s1, 200
+  li   s2, SLOW
+2:slli s3, s0, 4
+  ori  s3, s3, 2                 // timer interrupt
+  andi t0, s0, 1
+  beqz t0, 1f
+  fence.i
+1:lw   s4, 0x28(s8)
+  sw   s0, 0(s2)
+  lw   t1, 0(s2)
+  sw   s3, 0x24(s8)
+  sw   s0, 4(s2)                 // still on its way at the WFI?
+  wfi
+  lw   t0, 0x20(s8)              // not before the wake-up
+  li   t2, 2
+  bne  t0, t2, fail
+  sw   zero, 0x20(s8)
+  lw   t0, 0x28(s8)              // one sleep at most: not a second one between two fetches
+  sub  t0, t0, s4
+  bgeu t0, t2, fail
+  bne  t1, s0, fail
+1:csrr t0, mip                   // through the synchronizer
+  bnez t0, 1b
+  addi s0, s0, 1
+  bleu s0, s1, 2b
+  li   t0, 60
+  bne  s11, t0, fail             // no trap
+
+  // 9: with time enough, it sleeps exactly once; also with interrupts on, and then it takes the trap
+  li   a7, 9
+  li   s0, 3
+2:lw   s1, 0x28(s8)
+  li   t0, 0x2004                // external interrupt in 512 cycles
+  sw   t0, 0x24(s8)
+  wfi
+  lw   t0, 0x28(s8)
+  sub  t0, t0, s1
+  li   t1, 1
+  bne  t0, t1, fail
+  sw   zero, 0x20(s8)
+  lw   t0, 0x20(s8)
+  addi s0, s0, -1
+  bnez s0, 2b
+  csrsi mstatus, 8
+  li   s7, 0x8000000b
+  li   t0, 0x2004
+  sw   t0, 0x24(s8)
+  wfi
+  li   t0, 61
+  bne  s11, t0, fail
+  lw   t0, 0x28(s8)
+  sub  t0, t0, s1
+  li   t1, 2
+  bne  t0, t1, fail
+  csrci mstatus, 8
 
   // 4: bus errors: load, store, fetch from an address with no device; the simulation window
   li   a7, 4
@@ -113,6 +178,16 @@ _start:
   bne  s0, t0, 9b
   bne  s2, t0, fail
   bne  s3, t0, fail
+  lw   s1, 0x28(s8)              // and once out of its sleep
+  li   t0, 0x2008
+  sw   t0, 0x24(s8)
+  wfi
+  li   t0, 11
+  bne  s4, t0, fail
+  lw   t0, 0x28(s8)
+  sub  t0, t0, s1
+  li   t1, 1
+  bne  t0, t1, fail
 
   // 6: code in the slow memory, calling back into the fast one; responses must stay in order.
   //    Cache on and off in turn.

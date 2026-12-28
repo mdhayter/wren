@@ -106,12 +106,13 @@ mutant uncached_err    '? &entry_q[head_q].err' '? |entry_q[head_q].err' &
 mutant bad_word_data   "? '0 : bus_rdata_i" '? bus_rdata_i : bus_rdata_i' &
 mutant reorder         "hit & (count_q == '0)" 'hit' &
 mutant wrong_way       'way_match[0] ? data_rdata[0]' 'way_match[1] ? data_rdata[0]' &
+mutant busy_late       "busy_o     = in_flight != '0" "busy_o     = count_q != '0" &
 mutant bus_overrun     '(bus_cnt_q < BusCntW'"'"'(MaxBusReqs))' "(bus_cnt_q != '1)" &
 wait
 for s in 1 2 3 4 5 6; do ( timeout 90 unit/Vkudu_icache $s 1500000 > out/unit$s 2>&1; echo "unit seed $s: $(tail -1 out/unit$s)" ) & done; wait
 } | sort | tee out/summary
 grep -qE "NOT CAUGHT|did not|not in the|FAIL|unit seed.*[^S]$" <(grep -v ^caught out/summary) && bad=1
-[ "$(grep -c ^caught out/summary)" = 11 ] || bad=1
+[ "$(grep -c ^caught out/summary)" = 12 ] || bad=1
 
 t() { local o=out/r$BASHPID; MAXCYC=2000000 timeout 100 "$@" > $o 2>&1; echo "$? $(tail -1 $o)"; }
 echo "-- fetch test (exit code first, 0 = pass)"

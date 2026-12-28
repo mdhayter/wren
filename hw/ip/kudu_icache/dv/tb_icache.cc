@@ -195,6 +195,9 @@ int main(int argc, char **argv) {
     d.bus_gnt_i = d.bus_req_o && pct(gnt_p);
     d.eval();
 
+    if (d.busy_o != !q.empty()) {  // before this cycle's response and grant
+      fail("wrong busy_o", c);
+    }
     if (d.core_gnt_o && !d.core_req_i) {
       fail("grant without request", c);
     }

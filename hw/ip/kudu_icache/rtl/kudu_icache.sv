@@ -40,6 +40,8 @@ module kudu_icache #(
   output logic        core_rvalid_o,
   output logic [63:0] core_rdata_o,
   output logic        core_err_o,
+  // Fetches were granted that have no answer yet; without them nothing is in flight on the bus.
+  output logic        busy_o,
 
   // Bus side
   output logic        bus_req_o,
@@ -132,6 +134,7 @@ module kudu_icache #(
   assign in_flight  = count_q + {{PtrW{1'b0}}, lookup_valid_q};
   assign lookup_gnt = core_req_i & (in_flight < (PtrW+1)'(Depth)) & ~fill_valid_q;
   assign core_gnt_o = lookup_gnt;
+  assign busy_o     = in_flight != '0;
 
   assign uncached_addr    = UncachedEn & ((core_addr_i & ~UncachedMask) == UncachedBase);
   assign lookup_cacheable = enable_i & ~inval_busy_q & ~inval_i & ~uncached_addr;

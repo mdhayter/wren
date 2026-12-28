@@ -15,8 +15,8 @@
   CHERIoT-Kudu is Microsoft's open-source, in-order, dual-issue 32-bit RISC-V core. This block runs it
   as plain RV32IMC with Zba, Zbb, Zbc and Zbs, adds an instruction cache (kudu_icache), and connects
   its fetch and data ports to TL-UL. It has machine and user modes, debug support through the RISC-V
-  debug module, and direct-mode traps only. It has no PMP, no non-maskable interrupt and no sleep
-  output.
+  debug module, and direct-mode traps only. It tells pwrmgr when the core sleeps. It has no PMP and
+  no non-maskable interrupt.
   '''
   // Top-only for now; take a number from Pavona's list when it goes upstream.
   cip_id:             "47",
@@ -101,7 +101,7 @@
       name:    "pwrmgr",
       act:     "req",
       package: "rv_core_ibex_pkg",
-      desc:    "Core sleeping. Kudu does not tell, so this is always 0: no low-power entry",
+      desc:    "Core sleeping: it waits in WFI and no fetch is in flight",
     },
     { struct:  "cpu_crash_dump",
       type:    "uni",

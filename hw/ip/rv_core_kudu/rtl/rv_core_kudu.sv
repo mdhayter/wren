@@ -12,7 +12,8 @@
 // - Fetch: Kudu's 64-bit port goes through kudu_icache, which reads the 32-bit bus. FENCE.I empties
 //   the cache. The debug module's memory is never cached: a debugger changes it without FENCE.I.
 // - Fetch is held back until pwrmgr enables the core, and stops for good after an integrity error.
-// - Kudu has no non-maskable interrupt, and no outputs for sleep, crash dump or internal errors.
+// - pwrmgr sees the core asleep when it waits in WFI and has no fetch in flight.
+// - Kudu has no non-maskable interrupt, and no outputs for a crash dump or internal errors.
 // - With RVFI defined, kudu_top writes an instruction trace, trace_kudu_core.log (core file
 //   microsoft:ip:kudu_tracer).
 
@@ -161,7 +162,7 @@ module rv_core_kudu
   logic        data_req, data_gnt, data_rvalid, data_we, data_err;
   logic [3:0]  data_be;
   logic [31:0] data_addr, data_wdata, data_rdata;
-  logic        fencei;
+  logic        fencei, core_sleep;
   logic        debug_req;
 
   kudu_top #(
@@ -200,6 +201,7 @@ module rv_core_kudu
     .cheri_fatal_err_o(),
 
     .fencei_o         (fencei),
+    .core_sleep_o     (core_sleep),
 
     .irq_software_i,
     .irq_timer_i      (irq_timer),
@@ -217,8 +219,20 @@ module rv_core_kudu
     .q_o (debug_req)
   );
 
-  // The core does not say when it sleeps, and has no crash information.
-  assign pwrmgr_o     = rv_core_ibex_pkg::CPU_PWRMGR_DEFAULT;
+  // Asleep: the core waits, and no fetch is in flight or about to be. (Its loads and stores are
+  // done before it waits.) A register, because pwrmgr is on another clock: no glitches.
+  logic icache_busy, core_sleeping_d, core_sleeping_q;
+  assign core_sleeping_d = core_sleep && !icache_busy && !(instr_req && fetch_enable);
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      core_sleeping_q <= 1'b0;
+    end else begin
+      core_sleeping_q <= core_sleeping_d;
+    end
+  end
+  assign pwrmgr_o.core_sleeping = core_sleeping_q;
+
+  // The core has no crash information.
   assign crash_dump_o = '0;
 
   ///////////
@@ -248,6 +262,7 @@ module rv_core_kudu
     .core_rvalid_o(instr_rvalid),
     .core_rdata_o (instr_rdata),
     .core_err_o   (instr_err),
+    .busy_o       (icache_busy),
     .bus_req_o    (ibus_req),
     .bus_gnt_i    (ibus_gnt),
     .bus_addr_o   (ibus_addr),

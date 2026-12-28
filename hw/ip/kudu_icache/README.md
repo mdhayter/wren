@@ -48,7 +48,7 @@ Lint first (Verilator, all warnings), then:
    Memory contents change at every invalidation, so stale data shows.
    Random grants, latencies up to 700 cycles, bus errors in either word of a line (in the uncached range also in both), enable changes.
    Fails if any of these cases was never reached.
-2. **Eleven deliberate bugs**, each of which test 1 must catch.
+2. **Twelve deliberate bugs**, each of which test 1 must catch.
 3. **Real Kudu core** running `test_icache.S` with ideal memory, the adapter and the cache, at several latencies and with random stalls.
    With the FENCE.I signal cut it must find stale code.
 4. **CoreMark**, CRC-checked, with and without the cache at several memory latencies.

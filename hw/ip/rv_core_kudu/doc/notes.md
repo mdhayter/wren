@@ -7,7 +7,7 @@ The block itself is described in the [README](../README.md).
 ## Kudu in short
 - 32-bit, in order, dual issue, 5 stages in the configuration used here.
 - RV32IMC with Zba, Zbb, Zbc and Zbs, M and U modes. It can also have the A extension and CHERIoT, both off here.
-- No PMP, no NMI, no output that says it sleeps, no crash dump.
+- No PMP, no NMI, no crash dump.
 
 ## The core's signals, against `rv_core_ibex`
 | Ibex | Kudu |
@@ -17,7 +17,7 @@ The block itself is described in the [README](../README.md).
 | `boot_addr_i` | the same rule: the first fetch is at the boot address + 0x80 |
 | `irq_nm_i` | none |
 | `irq_software_i`, `irq_timer_i`, `irq_external_i` | the same. Each line must stay up until software acknowledges it |
-| `core_sleep_o` | none. The core has a sleep state inside (`CSM_SLEEP` in `issuer.sv`) |
+| `core_sleep_o` | the same name, added by our patch. It doesn't cover fetches that are still in flight; the block does |
 | `crash_dump_o`, `double_fault_seen_o`, alerts | none |
 | `debug_req_i` | the same kind of debug module, with its addresses as parameters |
 | address translation on both buses | none |

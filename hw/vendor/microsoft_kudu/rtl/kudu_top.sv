@@ -47,6 +47,10 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
   // fetches granted in this cycle or later belong to the code after the FENCE.I.
   output logic                         fencei_o,
 
+  // The core waits in WFI, and no interrupt or debug request wakes it. All earlier instructions are
+  // complete; fetches can still be in flight. Combinational from the interrupt and debug inputs.
+  output logic                         core_sleep_o,
+
   // Interrupt inputs
   input  logic                         irq_software_i,
   input  logic                         irq_timer_i,
@@ -387,6 +391,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
     .csr_restore_mret_o        (csr_restore_mret        ),
     .csr_restore_dret_o        (csr_restore_dret        ),
     .fencei_o                  (fencei_o                ),
+    .core_sleep_o              (core_sleep_o            ),
     .csr_mispredict_o          (ex1_mispredict          ),
     .debug_req_i               (debug_req_i             ),
     .csr_depc_i                (csr_depc                ),
