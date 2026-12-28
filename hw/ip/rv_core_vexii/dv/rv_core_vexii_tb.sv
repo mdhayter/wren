@@ -25,8 +25,8 @@
 //                250 the program's phase, 254 the bench's
 //   0x411f_0000  the block's registers
 //   0x0001_0000  4 KiB, the memory of a debug module as in Pavona's rv_dm
-// Options: +stall=<percent>. +debug=1: the program is test_debug.S, and the bench is a debugger, which
-// uses the debug module's registers as OpenOCD does (see "Debugger tests").
+// Options: +stall=<percent>. +debug=1: the program is test_debug.S, and the bench is a debugger,
+// which uses the debug module's registers as OpenOCD does (see "Debugger tests").
 
 `timescale 1ns / 1ps
 
@@ -199,9 +199,9 @@ module rv_core_vexii_tb;
   // Debug module //
   //////////////////
 
-  // The debug module inside Pavona's rv_dm and its connection to TL-UL, without JTAG, life cycle gating
-  // and its own access to the bus. The core's reset doesn't reach it. dm_deny: accesses fail, as they do
-  // when the life cycle state turns rv_dm off.
+  // The debug module inside Pavona's rv_dm and its connection to TL-UL, without JTAG, life cycle
+  // gating and its own access to the bus. The core's reset doesn't reach it. dm_deny: accesses
+  // fail, as they do when the life cycle state turns rv_dm off.
   logic        dm_rst_n = 1'b0, dm_deny = 1'b0, dm_deny_q = 1'b0, dm_re, dm_we, dm_err;
   logic [11:0] dm_addr;
   logic [3:0]  dm_be;

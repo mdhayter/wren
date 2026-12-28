@@ -2,6 +2,8 @@ CAPI=2:
 # Copyright lowRISC contributors (OpenTitan project).
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
+#
+# Copied (and modified) from Pavona's hw/top_scafi_deprecated/ip/ast/ast.core.
 name: "lowrisc:systems:top_${top}_ast:0.1"
 description: "Analog Sensor Top generic views"
 

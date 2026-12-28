@@ -2,6 +2,8 @@
 // Copyright Mark Hayter.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
+//
+// Copied (and modified) from Pavona's hw/top_egret/sw/test_pinout.c.
 
 // Test pinout of the Wren tops: see sw/device/lib/testing/test_pinout.h.
 

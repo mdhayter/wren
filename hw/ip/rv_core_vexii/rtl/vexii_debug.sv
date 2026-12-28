@@ -5,9 +5,9 @@
 // Connects VexiiRiscv's debug port to a debug module such as Pavona's rv_dm.
 //
 // The debug module (hw/vendor/pulp_riscv_dbg in Pavona) expects a core which, when halted, runs the
-// program in the debug module's ROM: it reports with stores to the debug module's memory, polls a flag
-// there, and runs the instructions that the debug module and the debugger leave in that memory.
-// VexiiRiscv stops fetching instead, and executes what it gets through its debug port, one
+// program in the debug module's ROM: it reports with stores to the debug module's memory, polls a
+// flag there, and runs the instructions that the debug module and the debugger leave in that
+// memory. VexiiRiscv stops fetching instead, and executes what it gets through its debug port, one
 // instruction at a time. This does the ROM program's work and hands over the instructions.
 //
 // - Reads (the flag and the instructions) go to the bus from here, past the instruction cache: the
@@ -16,8 +16,9 @@
 //   dscratch0 as the ROM program does.
 // - The debug module has one hart, so the reports' data (the hart's number there) is 0.
 // - AUIPC gives the address that it would give in the debug module's memory.
-// - Jumps, branches, MRET and compressed instructions count as exceptions, except the debug module's
-//   own jump to the start of the command. So does running past the end of the program buffer.
+// - Jumps, branches, MRET and compressed instructions count as exceptions, except the debug
+//   module's own jump to the start of the command. So does running past the end of the program
+//   buffer.
 
 `include "prim_assert.sv"
 
@@ -44,8 +45,8 @@ module vexii_debug #(
   input  logic        exception_i,
   input  logic        redo_i,
 
-  // To the bus. bus_own_o: from before the request to the response. The request waits for bus_idle_i,
-  // which must then stay until bus_own_o goes low.
+  // To the bus. bus_own_o: from before the request to the response. The request waits for
+  // bus_idle_i, which must then stay until bus_own_o goes low.
   output logic        bus_own_o,
   input  logic        bus_idle_i,
   output logic        bus_req_o,
@@ -206,7 +207,8 @@ module vexii_debug #(
       StExec: begin
         insn_valid_o = 1'b1;
         if (insn_q[6:0] == OpAuipc) begin
-          // The low 12 bits are pc_q, less than 0x800, so ADDI does not sign-extend them to a borrow.
+          // The low 12 bits are pc_q, less than 0x800, so ADDI does not sign-extend them to a
+          // borrow.
           insn_o = !step_q[0] ? {auipc_value[31:12], insn_q[11:7], OpLui} :
                                 {auipc_value[11:0], insn_q[11:7], 3'b000, insn_q[11:7], OpImm};
         end

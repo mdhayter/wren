@@ -2,6 +2,8 @@
 // Copyright Mark Hayter.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
+//
+// Copied (and modified) from Pavona's hw/top_egret/rtl/clkgen_xil7series.sv.
 
 module clkgen_xil7series # (
   // Add BUFG if not done by downstream logic

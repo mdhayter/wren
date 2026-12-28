@@ -2,6 +2,9 @@ CAPI=2:
 # Copyright lowRISC contributors (OpenTitan project).
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
+#
+# Copied (and modified) from Pavona's
+# hw/top_scafi_deprecated/dv/verilator/chip_sim.core.
 name: "lowrisc:dv:top_${top}_chip_verilator_sim:0.1"
 description: "Wren chip DV sim target"
 

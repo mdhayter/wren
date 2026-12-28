@@ -2,6 +2,9 @@
 // Copyright Mark Hayter.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
+//
+// Copied (and modified) from Pavona's
+// hw/top_scafi_deprecated/dv/verilator/chip_sim_tb.cc.
 
 #include <algorithm>
 #include <cstdint>

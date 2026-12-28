@@ -20,8 +20,8 @@ enough for them), so "//hw/top_<name>/ip/<ip>:..." becomes "//hw/ip/<ip>:..." fo
 "//visibility:..." and select()'s "//conditions:default" stay as they are. Idempotent; symlinks
 (files shared with the Pavona checkout) are left alone.
 """
+import argparse
 import re
-import sys
 from pathlib import Path
 
 PAVONA = "@pavona_pavona//"
@@ -39,7 +39,8 @@ def defined_here(path: str) -> bool:
     name = name or pkg.rsplit("/", 1)[-1]
     for build in ("BUILD", "BUILD.bazel"):
         f = REPO / pkg / build
-        if f.is_file() and re.search(rf'\bname\s*=\s*"{re.escape(name)}"', f.read_text()):
+        if f.is_file() and re.search(rf'\bname\s*=\s*"{re.escape(name)}"',
+                                     f.read_text()):
             return True
     return False
 
@@ -56,8 +57,11 @@ def own(path: str) -> bool:
 
 def shared_ip(text: str) -> str:
     """Point labels of a block in hw/ip here, written as the top's own, at the block."""
+
     def sub(m):
-        return f"//hw/ip/{m.group(1)}" if (REPO / "hw/ip" / m.group(1)).is_dir() else m.group(0)
+        return f"//hw/ip/{m.group(1)}" if (REPO / "hw/ip" /
+                                           m.group(1)).is_dir() else m.group(0)
+
     return re.sub(r"//hw/top_\w+/ip/(\w+)(?=:)", sub, text)
 
 
@@ -66,9 +70,11 @@ def fix_build(text: str) -> str:
 
     def sub(m):
         path = m.group(1)
-        if own(path) or path.startswith("visibility:") or path == "conditions:default":
+        if own(path) or path.startswith(
+                "visibility:") or path == "conditions:default":
             return m.group(0)
         return f'"{PAVONA}{path}"'
+
     return LABEL.sub(sub, text)
 
 
@@ -78,6 +84,7 @@ def fix_bzl(text: str) -> str:
     def load(m):
         path = m.group(2)
         return m.group(0) if own(path) else f'{m.group(1)}"{PAVONA}{path}"'
+
     text = LOAD.sub(load, text)
     out = []
     for line in text.splitlines(keepends=True):
@@ -92,12 +99,17 @@ def fix_bzl(text: str) -> str:
             if path.startswith("visibility:") or path == "conditions:default":
                 return m.group(0)
             return f'"{PAVONA}{path}"'
+
         out.append(STR_LABEL.sub(sub, line))
     return "".join(out)
 
 
 def main():
-    root = Path(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("root", type=Path, help="the directory of the top")
+    root = parser.parse_args().root
+    if not root.is_dir():
+        parser.error(f"{root} is not a directory")
     changed = 0
     for p in sorted(root.rglob("*")):
         if p.is_symlink() or not p.is_file():

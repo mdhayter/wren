@@ -8,17 +8,18 @@
     // CHERIoT-Kudu as plain RV32, with an instruction cache (hw/ip/rv_core_kudu).
     { name: "rv_core_kudu",
       type: "rv_core_kudu",
-      param_decl: {DmBaseAddr: "tl_main_pkg::ADDR_SPACE_RV_DM__MEM",
-                   DmAddrMask: "tl_main_pkg::ADDR_MASK_RV_DM__MEM",
-                   DmHaltAddr: "tl_main_pkg::ADDR_SPACE_RV_DM__MEM + dm::HaltAddress[31:0]",
-                   DmExceptionAddr: "tl_main_pkg::ADDR_SPACE_RV_DM__MEM + dm::ExceptionAddress[31:0]",
-                   // From ROM to the end of flash.
-                   RetPredictBase: "tl_main_pkg::ADDR_SPACE_ROM_CTRL__ROM",
-                   RetPredictLimit: "tl_main_pkg::ADDR_SPACE_FLASH_CTRL__MEM + tl_main_pkg::ADDR_MASK_FLASH_CTRL__MEM + 1",
-                   // No pipeline stage here: the main crossbar has a register on the core's requests
-                   // (xbar_main.hjson.tpl).
-                   PipeLine: "0"
-                  }
+      param_decl: {
+        DmBaseAddr: "tl_main_pkg::ADDR_SPACE_RV_DM__MEM",
+        DmAddrMask: "tl_main_pkg::ADDR_MASK_RV_DM__MEM",
+        DmHaltAddr: "tl_main_pkg::ADDR_SPACE_RV_DM__MEM + dm::HaltAddress[31:0]",
+        DmExceptionAddr: "tl_main_pkg::ADDR_SPACE_RV_DM__MEM + dm::ExceptionAddress[31:0]",
+        // From ROM to the end of flash.
+        RetPredictBase: "tl_main_pkg::ADDR_SPACE_ROM_CTRL__ROM",
+        RetPredictLimit: "tl_main_pkg::ADDR_SPACE_FLASH_CTRL__MEM + tl_main_pkg::ADDR_MASK_FLASH_CTRL__MEM + 1",
+        // No pipeline stage here: the main crossbar has a register on the core's requests
+        // (xbar_main.hjson.tpl).
+        PipeLine: "0",
+      },
       clock_srcs: {clk_i: "main"},
       clock_group: "infra",
       reset_connections: {rst_ni: "lc"},

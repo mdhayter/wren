@@ -25,10 +25,10 @@ _start:
   li   a7, 1
   csrr t0, mhartid
   li   t1, 5
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   lw   t0, 0x10(s9)
   li   t1, 0xcafe1234
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
 
   // 2: each interrupt, 20 times: one vector, the right cause
   li   a7, 2
@@ -36,7 +36,8 @@ _start:
   csrw mie, t0
   csrsi mstatus, 8
   li   s0, 20
-2:li   t0, 1
+2:
+  li   t0, 1
   li   s7, 0x80000003
   jal  one_irq
   li   t0, 2
@@ -48,7 +49,7 @@ _start:
   addi s0, s0, -1
   bnez s0, 2b
   li   t0, 60
-  bne  s11, t0, fail
+  bne  s11, t0, .L_fail
 
   // 2b: the same with vectored interrupts (mtvec mode 1, base aligned to 256 bytes): each arrives
   //     at its own vector, which adds a number of its own to s2, then goes to the common handler
@@ -58,10 +59,11 @@ _start:
   csrw mtvec, t0
   csrr t1, mtvec
   la   t0, vectors + 1
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   li   s0, 20
   li   s2, 0
-2:li   t0, 1
+2:
+  li   t0, 1
   li   s7, 0x80000003
   jal  one_irq
   li   t0, 2
@@ -74,45 +76,49 @@ _start:
   bnez s0, 2b
   li   a7, 21
   li   t0, 20 * 0x10101
-  bne  s2, t0, fail
+  bne  s2, t0, .L_fail
   li   a7, 22                    // an exception still goes to the base
   li   s6, 11
   la   s10, 2f
   ecall
-  j    fail
-2:li   s6, 0
+  j    .L_fail
+2:
+  li   s6, 0
   la   t0, trap
   csrw mtvec, t0
   li   s11, 60
 
-  // 3: WFI wakes for an enabled interrupt, also with interrupts off in mstatus. It is there already, so
-  //    this isn't a sleep.
+  // 3: WFI wakes for an enabled interrupt, also with interrupts off in mstatus. It is there
+  //    already, so this isn't a sleep.
   li   a7, 3
   csrci mstatus, 8
   li   t0, 2
   sw   t0, 0x20(s8)
-1:csrr t0, mip                   // through the synchronizer
+1:
+  csrr t0, mip                   // through the synchronizer
   beqz t0, 1b
   wfi
   lw   t0, 0x28(s8)
-  bnez t0, fail
+  bnez t0, .L_fail
   sw   zero, 0x20(s8)
   lw   t0, 0x20(s8)
   li   t0, 60
-  bne  s11, t0, fail             // no trap
+  bne  s11, t0, .L_fail             // no trap
 
-  // 3b: sleep. The wake-up comes 1 to 200 cycles after a store to the slow memory and a load from it,
-  //    every other time also after a FENCE.I, so that the fetches after the WFI go to the bus.
+  // 3b: sleep. The wake-up comes 1 to 200 cycles after a store to the slow memory and a load from
+  //    it, every other time also after a FENCE.I, so that the fetches after the WFI go to the bus.
   li   a7, 40
   li   s0, 1
   li   s1, 200
   li   s2, SLOW
-2:slli s3, s0, 4
+2:
+  slli s3, s0, 4
   ori  s3, s3, 2                 // timer interrupt
   andi t0, s0, 1
   beqz t0, 1f
   fence.i
-1:lw   s4, 0x28(s8)
+1:
+  lw   s4, 0x28(s8)
   sw   s0, 0(s2)
   lw   t1, 0(s2)
   sw   s3, 0x24(s8)
@@ -120,30 +126,33 @@ _start:
   wfi
   lw   t0, 0x20(s8)              // not before the wake-up
   li   t2, 2
-  bne  t0, t2, fail
+  bne  t0, t2, .L_fail
   sw   zero, 0x20(s8)
   lw   t0, 0x28(s8)              // one sleep at most: not a second one between two fetches
   sub  t0, t0, s4
-  bgeu t0, t2, fail
-  bne  t1, s0, fail
-1:csrr t0, mip                   // through the synchronizer
+  bgeu t0, t2, .L_fail
+  bne  t1, s0, .L_fail
+1:
+  csrr t0, mip                   // through the synchronizer
   bnez t0, 1b
   addi s0, s0, 1
   bleu s0, s1, 2b
   li   t0, 60
-  bne  s11, t0, fail             // no trap
+  bne  s11, t0, .L_fail             // no trap
 
-  // 3c: with time enough, it sleeps exactly once; also with interrupts on, and then it takes the trap
+  // 3c: with time enough, it sleeps exactly once; also with interrupts on, and then it takes the
+  //     trap
   li   a7, 41
   li   s0, 3
-2:lw   s1, 0x28(s8)
+2:
+  lw   s1, 0x28(s8)
   li   t0, 0x2004                // external interrupt in 512 cycles
   sw   t0, 0x24(s8)
   wfi
   lw   t0, 0x28(s8)
   sub  t0, t0, s1
   li   t1, 1
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   sw   zero, 0x20(s8)
   lw   t0, 0x20(s8)
   addi s0, s0, -1
@@ -154,11 +163,11 @@ _start:
   sw   t0, 0x24(s8)
   wfi
   li   t0, 61
-  bne  s11, t0, fail
+  bne  s11, t0, .L_fail
   lw   t0, 0x28(s8)
   sub  t0, t0, s1
   li   t1, 2
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   csrci mstatus, 8
 
   // 3d: the same in user mode, where machine mode's interrupts are always on
@@ -169,34 +178,38 @@ _start:
   li   t0, 0x1800
   csrc mstatus, t0
   mret
-2:li   t0, 0x2004
+2:
+  li   t0, 0x2004
   sw   t0, 0x24(s8)
   wfi
   li   s6, 8                     // back to machine mode
   la   s10, 2f
   ecall
-  j    fail
-2:li   s6, 0
+  j    .L_fail
+2:
+  li   s6, 0
   csrci mstatus, 8
   li   t0, 62
-  bne  s11, t0, fail
+  bne  s11, t0, .L_fail
   lw   t0, 0x28(s8)
   sub  t0, t0, s1
   li   t1, 1
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
 
-  // 3e: WFI in each place of a cache line, with the lines after it in the cache or not. Reading ahead
-  //     has gaps, which must not look like sleep.
+  // 3e: WFI in each place of a cache line, with the lines after it in the cache or not. Reading
+  //     ahead has gaps, which must not look like sleep.
   li   a7, 43
   li   s0, 0
-2:la   t0, wfi_places
+2:
+  la   t0, wfi_places
   slli t1, s0, 6
   andi t1, t1, 0x3c0             // the place
   add  t0, t0, t1
   andi t1, s0, 0x10
   bnez t1, 1f
   fence.i
-1:lw   s1, 0x28(s8)
+1:
+  lw   s1, 0x28(s8)
   li   t1, 0x2004
   sw   t1, 0x24(s8)
   jalr t0
@@ -204,7 +217,7 @@ _start:
   lw   t0, 0x28(s8)
   sub  t0, t0, s1
   li   t1, 1
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   addi s0, s0, 1
   li   t0, 64
   bne  s0, t0, 2b
@@ -215,29 +228,34 @@ _start:
   li   s6, 5
   la   s10, 4f
   lw   t0, 0(s5)
-  j    fail
-4:li   s6, 7
+  j    .L_fail
+4:
+  li   s6, 7
   la   s10, 5f
   sw   t0, 0(s5)
   lw   t0, 0(sp)
   nop
   nop
-  j    fail
-5:li   s6, 1
+  j    .L_fail
+5:
+  li   s6, 1
   la   s10, 6f
   jr   s5
-6:li   s6, 5
+6:
+  li   s6, 5
   la   s10, 7f
   lw   t0, 0x80(s9)
-  j    fail
-7:li   s6, 0
+  j    .L_fail
+7:
+  li   s6, 0
 
   // 5: code in the slow memory, calling back into the fast one; responses must stay in order.
   li   a7, 5
   la   t0, slow_code
-  la   t1, slow_end
+  la   t1, .L_slow_end
   li   t2, SLOW
-2:lw   t3, 0(t0)
+2:
+  lw   t3, 0(t0)
   sw   t3, 0(t2)
   addi t0, t0, 4
   addi t2, t2, 4
@@ -248,32 +266,34 @@ _start:
   li   s1, 100
   li   a0, 0
   la   a1, back
-3:li   t0, SLOW
-  jalr ra, 0(t0)
+3:
+  li   t0, SLOW
+  jalr t0
   addi s0, s0, 1
   bne  s0, s1, 3b
   li   t0, 1100
-  bne  a0, t0, fail
+  bne  a0, t0, .L_fail
 
   // 5b: stores of bytes and halfwords leave the rest of the word alone, in both memories
   li   a7, 37
   addi s2, sp, 16
   li   s0, 2
-2:li   t0, 0x11223344
+2:
+  li   t0, 0x11223344
   sw   t0, 0(s2)
   li   t1, 0xaa
   sb   t1, 1(s2)
   lw   t2, 0(s2)
   li   t0, 0x1122aa44
-  bne  t2, t0, fail
+  bne  t2, t0, .L_fail
   li   t1, 0xbbcc
   sh   t1, 2(s2)
   lw   t2, 0(s2)
   li   t0, 0xbbccaa44
-  bne  t2, t0, fail
+  bne  t2, t0, .L_fail
   lbu  t2, 3(s2)
   li   t0, 0xbb
-  bne  t2, t0, fail
+  bne  t2, t0, .L_fail
   li   s2, SLOW + 0x1000
   addi s0, s0, -1
   bnez s0, 2b
@@ -283,14 +303,14 @@ _start:
   li   t0, 0x12345678
   brev8 t1, t0
   li   t2, 0x482c6a1e
-  bne  t1, t2, fail
+  bne  t1, t2, .L_fail
   zip  t1, t0
   unzip t1, t1
-  bne  t1, t0, fail
+  bne  t1, t0, .L_fail
   li   t1, 0x00010203            // byte 3 to 0, 2 to 1, 1 to 2, 0 to 3
   xperm8 t1, t0, t1
   rev8 t2, t0
-  bne  t1, t2, fail
+  bne  t1, t2, .L_fail
 
   // 6b: PMP. Entry 0: one word of 4 bytes, locked, no access, so for machine mode too. Entry 1: all
   //     memory for user mode. User mode may not read the rest: entry 2 onwards is off.
@@ -304,32 +324,35 @@ _start:
   li   t0, 0x1f90                // entry 0: L, NA4; entry 1: NAPOT, RWX
   csrw pmpcfg0, t0
   csrr t1, pmpcfg0
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   lw   t0, 0(s2)
   lw   t1, 8(s2)
   li   t2, 0x11
-  bne  t0, t2, fail
+  bne  t0, t2, .L_fail
   li   t2, 0x33
-  bne  t1, t2, fail
+  bne  t1, t2, .L_fail
   li   a7, 32                    // machine mode: load, store, load of a byte in the word
   li   s6, 5
   la   s10, 2f
   lw   t0, 4(s2)
-  j    fail
-2:la   s10, 2f
+  j    .L_fail
+2:
+  la   s10, 2f
   lbu  t0, 7(s2)
-  j    fail
-2:li   s6, 7
+  j    .L_fail
+2:
+  li   s6, 7
   la   s10, 2f
   sw   zero, 4(s2)
   nop
   nop
-  j    fail
-2:li   s6, 0
+  j    .L_fail
+2:
+  li   s6, 0
   csrw pmpcfg0, zero             // locked: entry 0 stays, entry 1 goes
   csrr t0, pmpcfg0
   li   t1, 0x90
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   li   t0, 0x1f90
   csrw pmpcfg0, t0
   li   a7, 33                    // user mode: loads in entry 1, then a load and a fetch outside
@@ -338,35 +361,40 @@ _start:
   li   t0, 0x1800
   csrc mstatus, t0
   mret
-2:lw   t0, 0(s2)
+2:
+  lw   t0, 0(s2)
   li   t1, 0x11
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   li   s6, 5
   la   s10, 2f
   li   t0, SLOW
   lw   t0, 0(t0)
-  j    fail
-2:li   a7, 34                    // (the trap handler returns to the mode that trapped)
+  j    .L_fail
+2:
+  li   a7, 34                    // (the trap handler returns to the mode that trapped)
   li   s6, 1
   la   s10, 2f
   li   t0, SLOW
   jr   t0
-2:li   a7, 35                    // a CSR of machine mode, from user mode
+2:
+  li   a7, 35                    // a CSR of machine mode, from user mode
   li   s6, 2
   la   s10, 2f
   csrr t0, mscratch
-  j    fail
-2:li   a7, 36                    // back to machine mode: ecall, whose handler sets MPP
+  j    .L_fail
+2:
+  li   a7, 36                    // back to machine mode: ecall, whose handler sets MPP
   li   s6, 8
   la   s10, 2f
   ecall
-  j    fail
-2:li   s6, 0
+  j    .L_fail
+2:
+  li   s6, 0
   csrr t0, mscratch
-  j    pmp_done
+  j    .L_pmp_done
   .balign 4
 pmp_words: .4byte 0x11, 0x22, 0x33
-pmp_done:
+.L_pmp_done:
 
   // 7: software alerts and ALERT_TEST. Any value but kMultiBitBool4False sends an alert.
   li   a7, 7
@@ -375,44 +403,48 @@ pmp_done:
   jal  settle
   lw   t0, 0x34(s8)
   li   t1, 1
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   lw   t0, 4(s9)                 // cleared itself
   li   t1, 9
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   li   t0, 7
   sw   t0, 0(s9)
   jal  settle
   li   t1, 1
   lw   t0, 0x30(s8)
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   lw   t0, 0x38(s8)
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   lw   t0, 0x34(s8)
   li   t1, 2
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   li   a7, 8
   li   t0, 5
   sw   t0, 4(s9)
   jal  settle
   lw   t0, 0x34(s8)
   li   t1, 3
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   li   t0, 2                     // the field is set-only: this makes it 0xb
   sw   t0, 8(s9)
   jal  settle
   lw   t0, 0x30(s8)              // sent again and again
   li   t1, 2
-  bltu t0, t1, fail
+  bltu t0, t1, .L_fail
   li   a7, 9
   lw   t0, 0xc(s9)               // and no hardware error
-  bnez t0, fail
+  bnez t0, .L_fail
 
   li   a7, 0
-fail:
+.L_fail:
   sw   a7, 0x10(s8)
-1:j    1b
+1:
+  j    1b
   .size _start, .-_start
 
+  /**
+   * The vector table: the low bits of its address would be ignored.
+   */
   .balign 256
   .type vectors, @function
 vectors:
@@ -433,42 +465,98 @@ vectors:
   j    bad_vector
   .endr
   .size vectors, .-vectors
+
+  /**
+   * Software interrupt. @param[in,out] s2 goes up by 1.
+   */
+  .balign 4
+  .type vector_software, @function
 vector_software:
   addi s2, s2, 1
   j    trap
+  .size vector_software, .-vector_software
+
+  /**
+   * Timer interrupt. @param[in,out] s2 goes up by 0x100.
+   */
+  .balign 4
+  .type vector_timer, @function
 vector_timer:
   addi s2, s2, 0x100
   j    trap
+  .size vector_timer, .-vector_timer
+
+  /**
+   * External interrupt. @param[in,out] s2 goes up by 0x10000. Clobbers t5.
+   */
+  .balign 4
+  .type vector_external, @function
 vector_external:
   li   t5, 0x10000
   add  s2, s2, t5
   j    trap
+  .size vector_external, .-vector_external
+
+  /**
+   * Every other vector ends the program, with exit code 23.
+   */
+  .balign 4
+  .type bad_vector, @function
 bad_vector:
   li   a7, 23
-  j    fail
+  j    .L_fail
+  .size bad_vector, .-bad_vector
 
+  /**
+   * Raise an interrupt and wait until it has been taken.
+   * @param[in] t0 levels to raise.
+   * @param[in] s7 the expected cause.
+   * Clobbers s3.
+   */
+  .balign 4
   .type one_irq, @function
-one_irq:                         // t0: levels to raise, s7: the expected cause
+one_irq:
   addi s3, s11, 1
   sw   t0, 0x20(s8)
-1:bne  s11, s3, 1b
+1:
+  bne  s11, s3, 1b
   ret
   .size one_irq, .-one_irq
 
+  /**
+   * Wait until alerts have arrived at the bench. Clobbers t0.
+   */
+  .balign 4
   .type settle, @function
 settle:
   li   t0, 100
-1:addi t0, t0, -1
+1:
+  addi t0, t0, -1
   bnez t0, 1b
   ret
   .size settle, .-settle
 
+  /**
+   * Called from slow_code. @param[in,out] a0 goes up by 1.
+   */
+  .balign 4
   .type back, @function
-back:                            // a0 += 1
+back:
   addi a0, a0, 1
   ret
   .size back, .-back
 
+  /**
+   * Trap handler: the interrupt in s7, or the exception in s6. Any other ends the program with exit
+   * code 100 + mcause.
+   * @param[in] s6 the expected exception, 0: none.
+   * @param[in] s7 the expected interrupt.
+   * @param[in] s10 where to go on after the exception; after an ECALL from user mode, in machine
+   * mode.
+   * @param[in,out] s11 interrupts taken.
+   * Clobbers t5, and a7 if it ends the program.
+   */
+  .balign 4
   .type trap, @function
 trap:
   csrr t5, mcause
@@ -482,13 +570,16 @@ trap:
   csrs mstatus, t5
 3:
   mret
-2:li   a7, 100                   // unexpected: exit code 100 + mcause
+2:
+  li   a7, 100                   // unexpected: exit code 100 + mcause
   add  a7, a7, t5
-  j    fail
-1:bne  t5, s7, 2b
+  j    .L_fail
+1:
+  bne  t5, s7, 2b
   sw   zero, 0x20(s8)            // lower the level, wait until it is done
   lw   t5, 0x20(s8)
-3:csrr t5, mip                   // the timer interrupt has a synchroniser
+3:
+  csrr t5, mip                   // the timer interrupt has a synchroniser
   bnez t5, 3b
   addi s11, s11, 1
   mret
@@ -513,24 +604,34 @@ wfi_places:
   .endr
   .size wfi_places, .-wfi_places
 
+  /**
+   * Copied to the slow memory. Ten of the 11 are added here, one in the fast memory.
+   * @param[in,out] a0 goes up by 11.
+   * @param[in] a1 the function to call.
+   * Clobbers s2.
+   */
   .balign 4
   .type slow_code, @function
-slow_code:                       // a0 += 11, ten of it here and one in the fast memory
+slow_code:
   mv   s2, ra
   addi a0, a0, 1
   addi a0, a0, 2
-  jalr ra, 0(a1)
+  jalr a1
   addi a0, a0, 3
   addi a0, a0, 4
   mv   ra, s2
   ret
   .size slow_code, .-slow_code
-slow_end:
+.L_slow_end:
 
   .org 0x8080
+  /**
+   * The core's first instruction, at 0x8080.
+   */
+  .balign 4
   .global boot
   .type boot, @function
-boot:                            // the core's first instruction, at 0x8080
+boot:
   lui  t0, %hi(_start)
   jr   %lo(_start)(t0)
   .size boot, .-boot

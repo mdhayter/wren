@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Copyright Mark Hayter.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
@@ -17,7 +17,8 @@ build=${1:-$repo/build/usb-ohci-tb}
 # PAVONA_OUTPUT_BASE skips asking Bazel (which waits while another Bazel command runs).
 ob=${PAVONA_OUTPUT_BASE:-$(cd "$pavona" && ./bazelisk.sh info output_base 2>/dev/null)}
 vdir=third_party/verilator/copy_build_verilator/build_verilator
-V=$(ls -d "$ob"/execroot/_main/bazel-out/k8-opt-exec-*/bin/$vdir | head -1)
+V=$(ls -d "$ob"/execroot/_main/bazel-out/k8-opt-exec-*/bin/$vdir | head -1) || true
+[ -x "$V/bin/verilator" ] || { echo "No Verilator in Pavona's Bazel output: run a Verilator test there"; exit 1; }
 # That Verilator names Bazel's compiler wrapper by a path relative to Bazel's execroot; use the
 # same toolchain's clang++ and llvm-ar directly.
 llvm=$ob/external/+pavona_llvm+llvm_toolchain_llvm/bin

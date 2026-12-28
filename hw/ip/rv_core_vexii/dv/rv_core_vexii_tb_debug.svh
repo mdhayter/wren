@@ -198,7 +198,8 @@
     int unsigned user = 0, handler = 0, busy = 0;
     // At least n, and until every kind has come up
     for (int unsigned i = 0; i < n || (i < 10 * n && (user == 0 || handler == 0)); i++) begin
-      // Every other time the slow memory and the fetch port are so slow that the cache still reads a line after the halt.
+      // Every other time the slow memory and the fetch port are so slow that the cache still reads
+      // a line after the halt.
       slow_stall = i % 2 == 0 ? 97 : stall;
       wait_random(i % 2 == 0 ? 6000 : 1500);
       dm_write(dm::DMControl, 32'h8000_0001);
@@ -385,8 +386,8 @@
     for (int i = 0; i < 20000 && debug_irq; i++) @(posedge clk);
     check(!debug_irq, "the interrupt after the steps");
     bench_phase = 2;
-    // More than one: an interrupt just before the WFI doesn't end it. Far apart: the trap handler waits
-    // until the interrupt is low.
+    // More than one: an interrupt just before the WFI doesn't end it. Far apart: the trap handler
+    // waits until the interrupt is low.
     for (int i = 0; i < 10 && phase != 3; i++) begin
       repeat (2000) @(posedge clk);
       @(negedge clk) raise_irq = 1'b1;
@@ -435,8 +436,8 @@
     for (int i = 0; i < 20000 && !done; i++) @(posedge clk);
     check(done && code == 0, $sformatf("program exit code %0d", $signed(code)));
 
-    // A reset while halted, and a halt request from before the core is enabled: nothing happens on the
-    // bus until then, and the first instruction is still to come.
+    // A reset while halted, and a halt request from before the core is enabled: nothing happens on
+    // the bus until then, and the first instruction is still to come.
     halt();
     @(negedge clk);
     rst_n  = 1'b0;
@@ -467,8 +468,8 @@
     corrupt_fetch = 1'b0;
     check_stopped("read for the debugger", 32'h2);
 
-    // An error from elsewhere at random times: a read for the debugger that waits has to stay (the check
-    // for waiting requests in the bench).
+    // An error from elsewhere at random times: a read for the debugger that waits has to stay (the
+    // check for waiting requests in the bench).
     repeat (15) begin
       dm_write(dm::DMControl, 32'h8000_0001);
       restart();

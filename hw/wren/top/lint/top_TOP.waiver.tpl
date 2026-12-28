@@ -2,6 +2,9 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 #
+# Copied (and modified) from Pavona's
+# hw/top_scafi_deprecated/lint/top_scafi_deprecated.waiver.
+#
 # waiver file for top_${top}
 
 # dedicated reset drivers / muxes

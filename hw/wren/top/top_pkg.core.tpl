@@ -2,6 +2,8 @@ CAPI=2:
 # Copyright lowRISC contributors (OpenTitan project).
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
+#
+# Copied (and modified) from Pavona's hw/top_scafi_deprecated/top_pkg.core.
 
 name: "lowrisc:${top}_constants:top_pkg"
 description: "Toplevel-wide constants for Wren"

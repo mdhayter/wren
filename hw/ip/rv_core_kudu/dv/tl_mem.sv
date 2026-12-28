@@ -2,8 +2,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Test memory on TL-UL for the core blocks' unit tests: Lat cycles from request to response, random stalls
-// (stall_i, in percent), and an address range and one word where instruction fetches fail.
+// Test memory on TL-UL for the core blocks' unit tests: Lat cycles from request to response, random
+// stalls (stall_i, in percent), and an address range and one word where instruction fetches fail.
 
 module tl_mem #(
   parameter int unsigned Aw  = 16,  // words

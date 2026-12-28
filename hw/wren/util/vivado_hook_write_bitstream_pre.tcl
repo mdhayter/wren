@@ -2,6 +2,9 @@
 # Copyright Mark Hayter.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
+#
+# Copied (and modified) from Pavona's
+# hw/top_scafi_deprecated/util/vivado_hook_write_bitstream_pre.tcl.
 
 send_msg "Designcheck 1-1" INFO "Checking design"
 

@@ -4,6 +4,9 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
+// Copied (and modified) from Pavona's
+// hw/top_scafi_deprecated/data/top_scafi_deprecated.hjson.
+//
 // TOP Wren configuration
 { name: "${top}",
   type: "top",
@@ -905,8 +908,12 @@
       clock_srcs: {clk_main_i: "main", clk_fixed_i: "io_div4", clk_io_i: "io", clk_usb_i: "usb"},
       clock_group: "infra",
       reset: "lc",
-      reset_connections: {rst_main_ni: "lc", rst_fixed_ni: "lc_io_div4",
-                          rst_io_ni: "lc_io", rst_usb_ni: "usb"}
+      reset_connections: {
+        rst_main_ni: "lc",
+        rst_fixed_ni: "lc_io_div4",
+        rst_io_ni: "lc_io",
+        rst_usb_ni: "usb",
+      },
     },
     { name: "peri",
       clock_srcs: {clk_peri_i: "io_div4", clk_spi_host0_i: "io", clk_spi_host1_i: "io_div2"},

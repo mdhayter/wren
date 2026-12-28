@@ -3,6 +3,9 @@ CAPI=2:
 # Copyright Mark Hayter.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
+#
+# Copied (and modified) from Pavona's
+# hw/top_scafi_deprecated/top_scafi_deprecated.core.
 name: "lowrisc:systems:top_${top}:0.1"
 description: "Technology-independent Wren toplevel"
 filesets:

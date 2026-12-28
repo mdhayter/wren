@@ -2,6 +2,8 @@
 ## Copyright Mark Hayter.
 ## Licensed under the Apache License, Version 2.0, see LICENSE for details.
 ## SPDX-License-Identifier: Apache-2.0
+##
+## Copied (and modified) from Pavona's hw/top_scafi_deprecated/data/clocks.xdc.
 
 ## Shared by every board. The board's pins file defines its clock input
 ## (sys_clk_pin) before this file; clocks_<board>.xdc follows it with the

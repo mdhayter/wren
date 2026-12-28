@@ -3,6 +3,8 @@ CAPI=2:
 # Copyright Mark Hayter.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
+#
+# Copied (and modified) from Pavona's hw/top_egret/chip_egret_cw310.core.
 name: "lowrisc:systems:chip_${top}_${board}:0.1"
 description: "${top.capitalize()} toplevel for the Digilent ${boards.BOARDS[board]["title"]} board"
 

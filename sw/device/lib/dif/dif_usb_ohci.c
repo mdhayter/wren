@@ -6,8 +6,8 @@
 
 #include "sw/device/lib/base/bitfield.h"
 
-#include "hw/top/usb_ohci_regs.h"                    // Generated.
 #include "hw/ip/usb_ohci/data/ohci_regs.h"  // Generated.
+#include "hw/top/usb_ohci_regs.h"           // Generated.
 
 // 1 ms frames: 12000 full-speed bit times, minus 1.
 static const uint32_t kFrameInterval = 11999;

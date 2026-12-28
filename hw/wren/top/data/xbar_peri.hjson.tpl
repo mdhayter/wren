@@ -2,6 +2,9 @@
 // Copyright Mark Hayter.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
+//
+// Copied (and modified) from Pavona's
+// hw/top_scafi_deprecated/data/xbar_peri.hjson.
 { name: "peri",
   type: "xbar",
   clock_primary: "clk_peri_i", // Main clock, used in sockets

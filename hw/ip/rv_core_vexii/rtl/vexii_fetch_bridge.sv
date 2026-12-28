@@ -8,7 +8,8 @@
 // - The first read goes out in the cycle of the request.
 // - The cache always takes a beat. An error in either half marks the beat.
 // - The next line may be asked for while the last reads of this one are in flight: the beats come
-//   in order. Each line has an ID, which its beats carry back; at most MaxLines lines are in flight.
+//   in order. Each line has an ID, which its beats carry back; at most MaxLines lines are in
+//   flight.
 
 `include "prim_assert.sv"
 

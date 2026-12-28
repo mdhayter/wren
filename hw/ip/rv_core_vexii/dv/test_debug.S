@@ -3,9 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Program for the debugger tests in rv_core_vexii_tb_debug.svh. Exit code 0 = pass, otherwise the
-// failing check. The bench halts it, changes things and lets it go on. It says where it is by writing
-// a phase number, and stays in a phase until the bench asks for the next one.
-  .equ BENCH, 0x43800200         // +0x10 exit code, +0x20 interrupts, +0x50 phase, +0x54 the bench's
+// failing check. The bench halts it, changes things and lets it go on. It says where it is by
+// writing a phase number, and stays in a phase until the bench asks for the next one.
+  // The bench's registers: +0x10 exit code, +0x20 interrupts, +0x50 phase, +0x54 the bench's phase
+  .equ BENCH, 0x43800200
   .equ DM,    0x00010000         // the debug module's memory
   .equ SLOW,  0x20000000
   .section .text
@@ -39,13 +40,13 @@ _start:
   // 1: debug registers are illegal outside debug mode, to read and to write
   li   a7, 1
   sw   zero, illegal_count, t0
-  .irp csr, 0x7b0, 0x7b1, 0x7b2, 0x7b3, 0x7b4
+  .irp csr, dcsr, dpc, dscratch0, dscratch1, 0x7b4
   csrr t1, \csr
   csrw \csr, zero
   .endr
   lw   t0, illegal_count
   li   t1, 10
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
 
   // 2: without a debugger EBREAK is an exception
   li   a7, 2
@@ -53,14 +54,15 @@ _start:
   ebreak
   lw   t0, break_count
   li   t1, 1
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
 
   // 3: the same work gives the same result, however often the program is halted
   li   a7, 3
   la   t0, slow_code             // five copies which don't fit into the cache together
   li   t2, SLOW
   li   t1, 5
-1:lw   t3, 0(t0)
+1:
+  lw   t3, 0(t0)
   sw   t3, 0(t2)
   lw   t3, 4(t0)
   sw   t3, 4(t2)
@@ -78,9 +80,10 @@ _start:
   mv   s2, a0
   li   t0, 1
   sw   t0, 0x50(s8)
-1:li   a0, 1234
+1:
+  li   a0, 1234
   call work
-  bne  a0, s2, fail
+  bne  a0, s2, .L_fail
   lw   t0, 0x54(s8)
   beqz t0, 1b
 
@@ -88,7 +91,8 @@ _start:
   li   a7, 4
   li   t0, 2
   sw   t0, 0x50(s8)
-1:wfi
+1:
+  wfi
   li   s8, BENCH
   lw   t0, 0x54(s8)
   li   t1, 2
@@ -98,33 +102,36 @@ _start:
   li   a7, 5
   call patch
   li   t0, 1
-  bne  a0, t0, fail
+  bne  a0, t0, .L_fail
   li   t0, 3
   sw   t0, 0x50(s8)
-1:call patch
+1:
+  call patch
   li   t1, 3
   lw   t0, 0x54(s8)
   bltu t0, t1, 1b
   li   t0, 2
-  bne  a0, t0, fail
+  bne  a0, t0, .L_fail
 
   // 6: EBREAK halts, the debugger goes on after it
   li   a7, 6
   sw   zero, break_count, t0
   li   t0, 4
   sw   t0, 0x50(s8)
-1:li   t0, 77
+1:
+  li   t0, 77
 break_here:
   ebreak
   li   t1, 78                    // the debugger adds 1
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   li   t1, 4
   lw   t0, 0x54(s8)
   bltu t0, t1, 1b
   lw   t0, break_count
-  bnez t0, fail
+  bnez t0, .L_fail
 
-  // 7: PMP entries that keep even machine mode from the debug module, and loads with user mode's rights
+  // 7: PMP entries that keep even machine mode from the debug module, and loads with user mode's
+  //    rights
   li   a7, 7
   li   t0, -1
   csrw pmpaddr1, t0
@@ -138,7 +145,7 @@ break_here:
   sw   zero, 0(t1)
   lw   t0, fault_count
   li   t1, 2
-  bne  t0, t1, fail
+  bne  t0, t1, .L_fail
   csrci mstatus, 8
   li   t0, 0x1800                // MPP: user
   csrc mstatus, t0
@@ -146,23 +153,30 @@ break_here:
   csrs mstatus, t0
   li   t0, 5
   sw   t0, 0x50(s8)
-1:lw   t0, 0x54(s8)
+1:
+  lw   t0, 0x54(s8)
   li   t1, 5
   bltu t0, t1, 1b
   li   t0, 0x20000
   csrr t1, mstatus
   and  t1, t1, t0
-  beqz t1, fail
+  beqz t1, .L_fail
 
   li   a7, 0
-fail:
+.L_fail:
   li   s8, BENCH
   sw   a7, 0x10(s8)
-1:j    1b
+1:
+  j    1b
   .option pop
   .size _start, .-_start
 
-  // a0 = a function of a0: arithmetic, loads and stores of all sizes, branches, calls, an interrupt, user mode
+  /**
+   * A function of a0: arithmetic, loads and stores of all sizes, branches, calls, an interrupt,
+   * user mode.
+   * @param[in,out] a0 the value.
+   */
+  .balign 4
   .type work, @function
 work:
   addi sp, sp, -16
@@ -171,7 +185,8 @@ work:
   sw   s1, 8(sp)
   li   s0, 12
   la   s1, data
-1:slli t0, a0, 13
+1:
+  slli t0, a0, 13
   xor  a0, a0, t0
 break_a:
   srli t0, a0, 17
@@ -192,12 +207,14 @@ break_a:
   divu t6, t2, t5
   xor  a0, a0, t6
   call leaf
-2:addi s0, s0, -1
+2:
+  addi s0, s0, -1
   bnez s0, 1b
 
   li   s0, SLOW                  // code from the slow memory, never in the cache
   li   s1, SLOW + 5 * 0x800
-5:jalr ra, 0(s0)
+5:
+  jalr s0
   li   t0, 0x800
   add  s0, s0, t0
   bne  s0, s1, 5b
@@ -207,17 +224,19 @@ break_a:
   li   t1, 1
 break_b:
   sw   t1, 0x20(t0)
-3:lw   t2, soft_count
+3:
+  lw   t2, soft_count
   beq  t2, s1, 3b
 
-  la   t0, user                  // user mode, until its ECALL
+  la   t0, .L_user                  // user mode, until its ECALL
   csrw mepc, t0
   li   t0, 0x1800
   csrc mstatus, t0
   mret
-user:
+.L_user:
   li   t0, 10
-4:addi a0, a0, 7
+4:
+  addi a0, a0, 7
 break_c:
   rol  a0, a0, t0
   addi t0, t0, -1
@@ -234,6 +253,10 @@ break_d:
   ret
   .size work, .-work
 
+  /**
+   * @param[in,out] a0 is inverted.
+   */
+  .balign 4
   .type leaf, @function
 leaf:
   not  a0, a0
@@ -241,6 +264,9 @@ leaf:
   .size leaf, .-leaf
 
   .option norvc
+  /**
+   * Copied to the slow memory. @param[in,out] a0 goes up by 3.
+   */
   .balign 4
   .type slow_code, @function
 slow_code:
@@ -248,14 +274,22 @@ slow_code:
   ret
   .size slow_code, .-slow_code
 
+  /**
+   * The debugger changes its result to 2. @param[out] a0 1.
+   */
+  .balign 4
   .type patch, @function
 patch:
   li   a0, 1
   ret
   .size patch, .-patch
 
+  /**
+   * Only runs in single steps, from the debugger.
+   */
+  .balign 4
   .type step_seq, @function
-step_seq:                        // only runs in single steps
+step_seq:
   li   t1, 5
 step_1:
   beqz zero, step_3
@@ -286,6 +320,10 @@ step_end:
   j    step_end
   .size step_seq, .-step_seq
 
+  /**
+   * Trap handler. Counts what it takes in memory and changes no register. An unexpected trap ends
+   * the program with exit code 100 + mcause.
+   */
   .balign 4
   .type trap, @function
 trap:
@@ -312,17 +350,21 @@ trap:
   bne  t0, t1, 4f
   li   t1, 0x1800
   csrs mstatus, t1
-2:csrr t1, mepc
+2:
+  csrr t1, mepc
   addi t1, t1, 4
   csrw mepc, t1
   j    5f
-3:li   t1, BENCH                 // lower the interrupt, and wait until it is low
+3:
+  li   t1, BENCH                 // lower the interrupt, and wait until it is low
   sw   zero, 0x20(t1)
   lw   t0, 0x20(t1)
-6:csrr t0, mip
+6:
+  csrr t0, mip
   andi t0, t0, 8
   bnez t0, 6b
-5:lw   t0, 0(t2)
+5:
+  lw   t0, 0(t2)
   addi t0, t0, 1
   sw   t0, 0(t2)
   lw   t0, 0(sp)
@@ -330,8 +372,9 @@ trap:
   lw   t2, 8(sp)
   addi sp, sp, 16
   mret
-4:addi a7, t0, 100               // unexpected: exit code 100 + mcause
-  j    fail
+4:
+  addi a7, t0, 100               // unexpected: exit code 100 + mcause
+  j    .L_fail
   .size trap, .-trap
 
   .balign 4
@@ -345,9 +388,13 @@ data:          .zero 68
 stack:
 
   .org 0x8080
+  /**
+   * The core's first instruction, at 0x8080.
+   */
+  .balign 4
   .global boot
   .type boot, @function
-boot:                            // the core's first instruction, at 0x8080
+boot:
   lui  t0, %hi(_start)
   jr   %lo(_start)(t0)
   .size boot, .-boot

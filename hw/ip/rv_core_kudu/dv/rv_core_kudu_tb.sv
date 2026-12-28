@@ -13,8 +13,8 @@
 //   ERR_STATUS and no more fetches.
 // Memory map:
 //   0x8000_0000  256 KiB memory, 1 cycle; 0x8003_0000 is the debug module's page; fetches from
-//                0x8003_8000 (4 KiB) fail, and of the word 0x8003_0304, as in rv_dm: its jump at 0x300
-//                has nothing after it
+//                0x8003_8000 (4 KiB) fail, and of the word 0x8003_0304, as in rv_dm: its jump at
+//                0x300 has nothing after it
 //   0xa000_0000  64 KiB memory, 5 cycles
 //   0x8380_0200  bench registers: 200 character out, 210 exit code, 220 interrupt and debug
 //                request levels {debug, external, timer, software}, 224 the same levels, but after

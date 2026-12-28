@@ -159,8 +159,8 @@ module rv_core_vexii
   logic [31:0] insn;
   logic        core_sleep;
 
-  // dmToHart's operation: execute an instruction. The others are only for a debug module which transfers
-  // registers itself.
+  // dmToHart's operation: execute an instruction. The others are only for a debug module which
+  // transfers registers itself.
   localparam logic [1:0] DmToHartExecute = 2'd1;
 
   VexiiRiscv u_core (
@@ -277,7 +277,8 @@ module rv_core_vexii
   logic        line_req, dbg_own, dbg_req;
   logic [31:0] line_bus_addr, dbg_addr;
 
-  // The debug module's instructions and flag. The cache's reads wait meanwhile: one of the two is always idle.
+  // The debug module's instructions and flag. The cache's reads wait meanwhile: one of the two is
+  // always idle.
   assign ibus_req  = line_req || dbg_req;
   assign ibus_addr = dbg_own && line_idle ? dbg_addr : line_bus_addr;
 

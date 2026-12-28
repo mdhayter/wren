@@ -1,6 +1,9 @@
 # Copyright lowRISC contributors (OpenTitan project).
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
+#
+# Copied (and modified) from Pavona's
+# hw/top_scafi_deprecated/util/vivado_hook_opt_design_post.tcl.
 
 # Hook to check BRAM implementation for Boot ROM. This is required for Boot ROM splicing.
 send_msg "Designcheck 2-1" INFO "Checking if Boot ROM is mapped to BRAM."

@@ -48,7 +48,8 @@ if cfg.vadj_mv is not None:
 ohci = next(m for m in top["module"] if m["type"] == "usb_ohci")
 cfg.host_ports = int(ohci["param_decl"]["NumPorts"])
 assert board["usbdev"] in (["pmod"], ["pmod", "tusb1210"]), "no such choice of PHYs for usbdev"
-assert len(board["usb_host"]) == cfg.host_ports, "usb_host needs an entry for each of usb_ohci's ports"
+assert len(board["usb_host"]) == cfg.host_ports, \
+  "usb_host needs an entry for each of usb_ohci's ports"
 assert set(board["usb_host"]) <= {"tusb1210", "pmod", None}, "no such PHY for a USB host port"
 assert "tusb1210" not in board["usb_host"][1:], "only the USB host's port 0 can be on the TUSB1210"
 cfg.host_tusb = board["usb_host"][0] == "tusb1210"
@@ -56,7 +57,8 @@ cfg.host_tusb = board["usb_host"][0] == "tusb1210"
 cfg.phy_sel = "tusb1210" in board["usbdev"]
 assert not (cfg.host_tusb and cfg.phy_sel), "the TUSB1210 is the USB host's or usbdev's, not both"
 cfg.tusb = cfg.host_tusb or cfg.phy_sel
-assert cfg.tusb == board["tusb1210"], "a USB role on the TUSB1210 needs one on the board, and one there needs a user"
+assert cfg.tusb == board["tusb1210"], \
+  "a USB role on the TUSB1210 needs one on the board, and one there needs a user"
 
 # The USB host's ports of a kind, as a range of its port vectors.
 def host_range(kind):
@@ -64,7 +66,8 @@ def host_range(kind):
   if not ports:
     return None
   lo, hi = ports[0], ports[-1]
-  assert ports == list(range(lo, hi + 1)), "all USB host ports of the same kind must be on neighbouring ports"
+  assert ports == list(range(lo, hi + 1)), \
+    "all USB host ports of the same kind must be on neighbouring ports"
   # sel: the part select on a vector of all the ports ("" for the whole of it)
   return SimpleNamespace(lo=lo, hi=hi, sel="" if len(ports) == cfg.host_ports else f"[{hi}:{lo}]")
 
@@ -145,8 +148,8 @@ ${host_pmod_ports(cfg)}\
 % endif
 % if cfg.vadj_mv is not None:
 
-  // The board's VADJ regulator, set to ${"%.1f" % (cfg.vadj_mv / 1000)} V here: it supplies banks 15 and 16
-  // (switches, buttons, Pmod JXADC). Not pads: the chip level owns them.
+  // The board's VADJ regulator, set to ${"%.1f" % (cfg.vadj_mv / 1000)} V here: it supplies banks
+  // 15 and 16 (switches, buttons, Pmod JXADC). Not pads: the chip level owns them.
   output       VADJ_EN,
   output [1:0] SET_VADJ,
 % endif
@@ -659,7 +662,10 @@ ${usbdev_pmod(cfg)}\
 % if cfg.vadj_mv is not None:
   // The reset also waits for VADJ (below).
 % endif
-  logic clk_main, clk_io, clk_usb_48mhz, clk_aon, ${"rst_clkgen_n, rst_n, mmcm_locked" if cfg.vadj_mv else "rst_n"};
+  logic clk_main, clk_io, clk_usb_48mhz, clk_aon, rst_n;
+% if cfg.vadj_mv is not None:
+  logic rst_clkgen_n, mmcm_locked;
+% endif
   clkgen_xil7series # (
     .AddClkBuf(0),
     .ClkInPeriodNs(${"%.3f" % (1000 / board["clk_in_mhz"])}),
