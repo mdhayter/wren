@@ -51,6 +51,17 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
   // complete; fetches can still be in flight. Combinational from the interrupt and debug inputs.
   output logic                         core_sleep_o,
 
+  // For a crash dump: the first instruction that hasn't been issued and the one after it, the address
+  // of the last data access, mepc and mtval. In the cycle of crash_exc_o the core takes a synchronous
+  // exception, and mepc and mtval still have their old values. crash_mret_o: it executes an MRET.
+  output logic [31:0]                  crash_pc_o,
+  output logic [31:0]                  crash_pc_nxt_o,
+  output logic [31:0]                  crash_data_addr_o,
+  output logic [31:0]                  crash_mepc_o,
+  output logic [31:0]                  crash_mtval_o,
+  output logic                         crash_exc_o,
+  output logic                         crash_mret_o,
+
   // Interrupt inputs
   input  logic                         irq_software_i,
   input  logic                         irq_timer_i,
@@ -392,6 +403,8 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
     .csr_restore_dret_o        (csr_restore_dret        ),
     .fencei_o                  (fencei_o                ),
     .core_sleep_o              (core_sleep_o            ),
+    .crash_pc_o                (crash_pc_o              ),
+    .crash_pc_nxt_o            (crash_pc_nxt_o          ),
     .csr_mispredict_o          (ex1_mispredict          ),
     .debug_req_i               (debug_req_i             ),
     .csr_depc_i                (csr_depc                ),
@@ -520,6 +533,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
     .data_is_cap_o         (data_is_cap_o     ),
     .data_amo_flag_o       (data_amo_flag_o   ),
     .data_addr_o           (data_addr_o       ),
+    .addr_last_o           (crash_data_addr_o ),
     .data_wdata_o          (data_wdata_o      ),
     .data_gnt_i            (data_gnt_i        ),
     .data_rvalid_i         (data_rvalid_i     ),
@@ -620,6 +634,10 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
     .rf_we2_o           (rf_we2             )
   );                  
   
+  assign crash_mepc_o = csr_mepc;
+  assign crash_exc_o  = csr_save_cause & ~debug_csr_save & ~debug_mode & ~csr_exc_info.mcause[5];
+  assign crash_mret_o = csr_restore_mret;
+
   // Select which pipeline handles CSR/SCR read/write
   cs_registers #(
     .CHERIoTEn (CHERIoTEn),
@@ -656,6 +674,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
     .csr_mstatus_mie_o            (csr_mstatus_mie),
     .csr_mstatus_tw_o             (csr_mstatus_tw),
     .csr_mepc_o                   (csr_mepc),
+    .csr_mtval_o                  (crash_mtval_o),
                                   
     .csr_pmp_cfg_o                (),
     .csr_pmp_addr_o               (),

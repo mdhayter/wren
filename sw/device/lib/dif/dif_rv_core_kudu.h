@@ -40,6 +40,11 @@ typedef enum dif_rv_core_kudu_error_status {
   kDifRvCoreKuduErrorStatusRegisterTransmissionIntegrity = 1 << 0,
   /** Integrity error in a response on the instruction or data bus. */
   kDifRvCoreKuduErrorStatusFatalResponseIntegrity = 1 << 1,
+  /**
+   * A double fault: an exception in the handler of another one. The core stops
+   * then, so only another bus host such as a debugger can read this.
+   */
+  kDifRvCoreKuduErrorStatusDoubleFault = 1 << 2,
 } dif_rv_core_kudu_error_status_t;
 
 /**

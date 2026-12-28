@@ -38,7 +38,10 @@
       desc: "Software triggered alert for recoverable faults",
     },
     { name: "fatal_hw_err",
-      desc: "A TL-UL integrity error: in a command to this block, or in a response to the core",
+      desc: '''
+        A TL-UL integrity error, in a command to this block or in a response to the core, or a
+        double fault of the core
+      ''',
     },
   ],
   countermeasures: [
@@ -108,7 +111,7 @@
       name:    "crash_dump",
       act:     "req",
       package: "rv_core_ibex_pkg",
-      desc:    "Crash information for rstmgr. Kudu gives none, so this is always 0",
+      desc:    "Crash information for rstmgr. Without CrashDump it is 0",
     },
     { struct:  "logic",
       type:    "uni",
@@ -177,6 +180,20 @@
       local:   "false",
       expose:  "true",
     },
+    { name:    "CrashDump",
+      type:    "bit",
+      default: "1'b1",
+      desc:    "Give rstmgr the crash dump; without, it stores zeros",
+      local:   "false",
+      expose:  "true",
+    },
+    { name:    "HaltDoubleFault",
+      type:    "bit",
+      default: "1'b1",
+      desc:    "Stop the core after a double fault, until a reset; without, it goes on",
+      local:   "false",
+      expose:  "true",
+    },
   ],
 
   regwidth: "32",
@@ -229,6 +246,12 @@
         { bits: "1",
           name: "FATAL_INTG_ERR",
           desc: "Integrity error in a response to the core's fetch or data port",
+        },
+        { bits: "2",
+          name: "DOUBLE_FAULT",
+          desc: '''
+            The core had an exception before the MRET of an earlier one. Only with HaltDoubleFault
+          '''
         },
       ]
     },

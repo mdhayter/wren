@@ -49,6 +49,7 @@ module ls_pipeline import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; 
   output logic             data_is_cap_o,
   output logic [3:0]       data_amo_flag_o,
   output logic [31:0]      data_addr_o,
+  output logic [31:0]      addr_last_o,       // of the last access
   output logic [MemW-1:0]  data_wdata_o,
   input  logic             data_gnt_i,
   input  logic             data_rvalid_i,
@@ -301,7 +302,7 @@ module ls_pipeline import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; 
     .lsu_req_i             (lsu_req           ),      
     .lsu_req_done_o        (lsu_req_done      ),
     .lsu_req_info_i        (lsu_req_info      ),
-    .addr_last_o           (),
+    .addr_last_o           (addr_last_o),
     .ds_rdy_i              (wb_rdy            ),      
     .lsu_resp_valid_o      (lsu_resp_valid    ),
     .lsu_resp_err_o        (lsu_resp_err      ),

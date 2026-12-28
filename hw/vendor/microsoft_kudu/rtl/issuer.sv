@@ -106,6 +106,8 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
   output logic             csr_restore_dret_o,
   output logic             fencei_o,          // FENCE.I refetch, in the cycle of its pc_set_o
   output logic             core_sleep_o,      // waits in WFI, and nothing wakes it
+  output logic [31:0]      crash_pc_o,        // first instruction that hasn't been issued
+  output logic [31:0]      crash_pc_nxt_o,    // and the one after it, as predicted
   output logic             csr_mispredict_o,
 
   // Debug signals
@@ -936,6 +938,10 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
     end
   end
   
+  // For a crash dump. Without a valid IR0, both are the PC that it waits for.
+  assign crash_pc_o     = ir_valid_i[0] ? ir0_dec.pc : ir0_nxt_pc_q;
+  assign crash_pc_nxt_o = ir_valid_i[0] ? resolve_nxt_pc(ir0_dec) : ir0_nxt_pc_q;
+
   // debug mode & single-stepping control
 
   always_ff @(posedge clk_i or negedge rst_ni) begin

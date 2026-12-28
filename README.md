@@ -86,7 +86,7 @@ Only the core and, on the Nexys Video, the main clock differ.
 | interrupts | vectored only | direct only | direct or vectored |
 | non-maskable interrupt | yes | no | no |
 | debug through `rv_dm` | 4 hardware breakpoints | 2 hardware breakpoints | 4 hardware breakpoints |
-| crash dump for `rstmgr` | yes | no | no |
+| crash dump for `rstmgr` | yes | yes | no |
 | performance counters, besides cycles and instructions | 2 | none | 2 |
 | lockstep, cache ECC and scrambling | off | don't exist | don't exist |
 

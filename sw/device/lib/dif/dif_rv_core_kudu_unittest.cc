@@ -91,6 +91,11 @@ TEST_F(ErrorStatusTest, Read) {
                 {{RV_CORE_KUDU_ERR_STATUS_FATAL_INTG_ERR_BIT, true}});
   EXPECT_DIF_OK(dif_rv_core_kudu_get_error_status(&kudu_, &status));
   EXPECT_EQ(status, kDifRvCoreKuduErrorStatusFatalResponseIntegrity);
+
+  EXPECT_READ32(RV_CORE_KUDU_ERR_STATUS_REG_OFFSET,
+                {{RV_CORE_KUDU_ERR_STATUS_DOUBLE_FAULT_BIT, true}});
+  EXPECT_DIF_OK(dif_rv_core_kudu_get_error_status(&kudu_, &status));
+  EXPECT_EQ(status, kDifRvCoreKuduErrorStatusDoubleFault);
 }
 
 TEST_F(ErrorStatusTest, BadArgs) {

@@ -47,6 +47,10 @@ def main():
                         default=0x80000000,
                         metavar="BASE",
                         help="load address, in hex (default 80000000)")
+    parser.add_argument("--min",
+                        type=int,
+                        default=1000,
+                        help="fail with fewer instructions (default 1000)")
     args = parser.parse_args()
     base, start = args.base, args.base + 0x80
 
@@ -143,7 +147,7 @@ def main():
         for a, v in re.findall(r"\bPA:0x([0-9a-f]{8}) store:0x([0-9a-f]{8})\b",
                                text):
             stored[int(a, 16)].add(int(v, 16))
-    if count["instructions"] < 1000:
+    if count["instructions"] < args.min:
         sys.exit(f"only {count['instructions']} instructions")
     print(", ".join(f"{v} {k}" for k, v in count.items() if v))
 

@@ -233,6 +233,166 @@ _start:
   li   t0, 1100
   bne  a0, t0, .L_fail
 
+  // 10: the crash dump. So far no exception came before the MRET of an earlier one: the interrupts
+  //     and the exceptions in debug mode don't count.
+  li   a7, 10
+  lw   t0, 0x3c(s8)              // built without it?
+  beqz t0, .L_no_crash_dump
+  li   s5, 0x90000000
+  la   t0, crash_trap
+  csrw mtvec, t0
+  la   s0, .L_crash1             // one exception
+  la   s1, .L_crash1_next
+  li   s2, 0                     // the handler just returns
+.L_crash1:
+  lw   t0, 0x14(s5)
+.L_crash1_next:
+  jal  dump_words
+  li   t0, 0x90000014
+  bne  a0, t0, .L_fail
+  bne  a1, s0, .L_fail
+  bnez a5, .L_fail
+  bnez a6, .L_fail
+  bnez s4, .L_fail
+
+  la   s0, .L_crash2             // another one after the MRET of the first: an illegal
+  la   s1, .L_crash2_next        // instruction, whose value is the instruction itself
+.L_crash2:
+  .4byte 0xffffffff
+.L_crash2_next:
+  jal  dump_words
+  li   t0, 0xffffffff
+  bne  a0, t0, .L_fail
+  bne  a1, s0, .L_fail
+  bnez s4, .L_fail
+
+  li   a7, 11                    // asleep: the PCs after the WFI, the last access before it
+  li   t1, 400 << 4 | 2
+  li   t2, 300
+  sw   t2, 0x3c(s8)
+  sw   t1, 0x24(s8)
+  wfi
+.L_slept:
+  nop
+  nop
+  sw   zero, 0x20(s8)
+1:
+  csrr t0, mip
+  bnez t0, 1b
+  jal  dump_words
+  la   t0, .L_slept
+  bne  a4, t0, .L_fail
+  addi t0, t0, 4
+  bne  a3, t0, .L_fail
+  addi t0, s8, 0x24
+  bne  a2, t0, .L_fail
+
+  li   a7, 12                    // while it runs, also while it waits for instructions
+  li   s0, 1
+2:
+  fence.i
+.L_run:
+  sw   s0, 0x3c(s8)
+  .rept 8
+  nop
+  .endr
+  li   t0, 60
+1:
+  addi t0, t0, -1
+  bnez t0, 1b
+  jal  dump_words
+.L_run_end:
+  la   t0, .L_run
+  sub  a4, a4, t0
+  sub  a3, a3, t0
+  la   t1, .L_run_end
+  sub  t1, t1, t0
+  bgeu a4, t1, .L_fail
+  bgeu a3, t1, .L_fail
+  addi s0, s0, 1
+  li   t1, 60
+  bleu s0, t1, 2b
+
+  li   a7, 16                    // stuck in a load whose response doesn't come
+  li   s2, SLOW
+  li   t0, 400
+  sw   t0, 0x60(s8)
+.L_stuck:
+  lw   t1, 0x24(s2)
+  add  t2, t1, t1
+  addi t0, t0, -1
+  bnez t0, .L_stuck
+  jal  dump_words
+  addi t0, s2, 0x24
+  bne  a2, t0, .L_fail
+  la   t0, .L_stuck
+  sub  a4, a4, t0
+  li   t1, 4                     // the load is issued, the instruction that needs it is not
+  bne  a4, t1, .L_fail
+
+  li   a7, 13                    // an interrupt in an exception handler, and then an exception in
+  la   s0, .L_crash3             // an interrupt handler: neither is a double fault
+  la   s1, .L_crash3_next
+  li   s2, 1
+.L_crash3:
+  lw   t0, 0x20(s5)
+.L_crash3_next:
+  bnez s2, .L_fail
+  jal  read_dump
+  bnez s4, .L_fail
+  li   s2, 4
+  la   s1, .L_crash_irq_back
+  li   t0, 4
+  sw   t0, 0x20(s8)
+  csrsi mstatus, 8
+1:
+  bnez s2, 1b
+  csrci mstatus, 8
+  jal  dump_words
+  li   t0, 0x90000024
+  bne  a0, t0, .L_fail
+  bnez s4, .L_fail
+
+  lw   t0, 0x64(s8)              // the core would stop: test_halt.S
+  bnez t0, .L_no_double_fault
+  li   a7, 14                    // a double fault: a store in the handler of a load
+  la   s0, .L_crash4
+  la   s1, .L_crash4_next
+  li   s2, 2
+.L_crash4:
+  lw   t0, 0x30(s5)
+.L_crash4_next:
+  bnez s2, .L_fail
+  jal  dump_words
+  li   t0, 0x90000044
+  bne  a0, t0, .L_fail
+  la   t0, .L_crash_in_trap
+  bne  a1, t0, .L_fail
+  li   t0, 0x90000030
+  bne  a5, t0, .L_fail
+  bne  a6, s0, .L_fail
+  li   t0, 1
+  bne  s4, t0, .L_fail
+
+  li   a7, 15                    // a single one after it leaves the pair of the double fault
+  la   s0, .L_crash5
+  la   s1, .L_crash5_next
+.L_crash5:
+  lw   t0, 0x50(s5)
+.L_crash5_next:
+  jal  dump_words
+  li   t0, 0x90000050
+  bne  a0, t0, .L_fail
+  bne  a1, s0, .L_fail
+  li   t0, 0x90000030
+  bne  a5, t0, .L_fail
+  la   t0, .L_crash4
+  bne  a6, t0, .L_fail
+.L_no_double_fault:
+  la   t0, trap
+  csrw mtvec, t0
+.L_no_crash_dump:
+
   // 7: software alerts and ALERT_TEST; the fatal one last, since it is sent again and again
   li   a7, 7
   li   t0, 6                     // kMultiBitBool4True
@@ -342,6 +502,98 @@ trap:
   addi s11, s11, 1
   mret
   .size trap, .-trap
+
+  /**
+   * Store the crash dump now, and read it. Results as dump_words.
+   */
+  .balign 4
+  .type read_dump, @function
+read_dump:
+  li   t0, 1
+  sw   t0, 0x3c(s8)
+  lw   t0, 0x20(s8)
+  j    dump_words
+  .size read_dump, .-read_dump
+
+  /**
+   * Read the crash dump that the bench stored.
+   * @param[out] a0 exception address, a1 exception PC, a2 last data address, a3 next PC, a4 current
+   *                PC, a5 previous exception address, a6 previous exception PC, s4 whether these
+   *                two are valid.
+   */
+  .balign 4
+  .type dump_words, @function
+dump_words:
+  lw   a0, 0x40(s8)
+  lw   a1, 0x44(s8)
+  lw   a2, 0x48(s8)
+  lw   a3, 0x4c(s8)
+  lw   a4, 0x50(s8)
+  lw   a5, 0x54(s8)
+  lw   a6, 0x58(s8)
+  lw   s4, 0x5c(s8)
+  ret
+  .size dump_words, .-dump_words
+
+  /**
+   * Trap handler of the crash dump's tests. If it returns from an exception, it stores the dump.
+   * @param[in] s1 where to go on after an exception.
+   * @param[in,out] s2 0: return. 1: take an interrupt in the exception's handler. 2: have an
+   *                   exception in the exception's handler. 4: have one in the interrupt's handler.
+   *                   0 afterwards.
+   * @param[in] s5 an address with no device.
+   * Clobbers t3 to t6.
+   */
+  .balign 4
+  .type crash_trap, @function
+crash_trap:
+  csrr t5, mcause
+  bltz t5, .L_crash_irq
+  li   t6, 1
+  beq  s2, t6, 1f
+  li   t6, 2
+  beq  s2, t6, 2f
+  li   s2, 0
+  li   t6, 1                     // before mepc changes
+  sw   t6, 0x3c(s8)
+  lw   t6, 0x20(s8)
+  csrw mepc, s1
+  mret
+1:
+  li   s2, 0
+  csrr t4, mstatus
+  li   t6, 4
+  sw   t6, 0x20(s8)
+  csrsi mstatus, 8
+3:
+  lw   t6, 0x20(s8)              // until the interrupt's handler has lowered it
+  bnez t6, 3b
+  csrw mstatus, t4
+  csrw mepc, s1
+  mret
+2:
+  li   s2, 3
+.L_crash_in_trap:
+  sw   t5, 0x44(s5)
+  nop
+  nop
+  j    .L_fail
+.L_crash_irq:
+  sw   zero, 0x20(s8)
+3:
+  csrr t5, mip
+  bnez t5, 3b
+  li   t6, 4
+  bne  s2, t6, 4f
+  csrr t3, mepc
+  csrr t4, mstatus
+  lw   t5, 0x24(s5)
+.L_crash_irq_back:
+  csrw mstatus, t4
+  csrw mepc, t3
+4:
+  mret
+  .size crash_trap, .-crash_trap
 
   /**
    * Copied to DmHaltAddr, where the core starts in debug mode. DmExceptionAddr is 8 bytes on.

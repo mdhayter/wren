@@ -9,7 +9,6 @@ The [main README](../../README.md#measurements) has the measurements.
 
 Differences that software sees:
 - Kudu has no physical memory protection (PMP) and takes all interrupts and exceptions at one address.
-- There is no crash dump.
 - The test ROM switches the instruction cache on, through a register of the core's block.
 
 `dv/rom_test/run.sh` runs a small program from ROM in the Verilator model, without Pavona's software.

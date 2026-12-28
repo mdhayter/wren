@@ -11,9 +11,10 @@
 //
 // - Fetch: Kudu's 64-bit port goes through kudu_icache, which reads the 32-bit bus. FENCE.I empties
 //   the cache. The debug module's memory is never cached: a debugger changes it without FENCE.I.
-// - Fetch is held back until pwrmgr enables the core, and stops for good after an integrity error.
+// - Fetch is held back until pwrmgr enables the core, and stops for good after an integrity error
+//   or a double fault.
 // - pwrmgr sees the core asleep when it waits in WFI and has no fetch in flight.
-// - Kudu has no non-maskable interrupt, and no outputs for a crash dump or internal errors.
+// - Kudu has no non-maskable interrupt, and no outputs for internal errors.
 // - With RVFI defined, kudu_top writes an instruction trace, trace_kudu_core.log (core file
 //   microsoft:ip:kudu_tracer).
 
@@ -31,7 +32,11 @@ module rv_core_kudu
   parameter int unsigned DmExceptionAddr = 32'h0001_0808,
   parameter int unsigned RetPredictBase  = 32'h0000_0000,
   parameter int unsigned RetPredictLimit = 32'hFFFF_F000,
-  parameter bit          PipeLine        = 1'b0
+  parameter bit          PipeLine        = 1'b0,
+  // Give rstmgr the crash dump; without, zeros.
+  parameter bit          CrashDump       = 1'b1,
+  // Stop the core after a double fault, until a reset; without, it goes on.
+  parameter bit          HaltDoubleFault = 1'b1
 ) (
   input  logic clk_i,
   input  logic rst_ni,
@@ -120,7 +125,9 @@ module rv_core_kudu
   // Fetch enable //
   //////////////////
 
-  logic ibus_intg_err, dbus_intg_err, fatal_err_q;
+  logic ibus_intg_err, dbus_intg_err, double_fault, double_fault_err, fatal_err_q;
+  assign double_fault_err = HaltDoubleFault && double_fault;
+
   lc_ctrl_pkg::lc_tx_t [0:0] pwrmgr_cpu_en;
 
   prim_lc_sync u_pwrmgr_sync (
@@ -133,7 +140,7 @@ module rv_core_kudu
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
       fatal_err_q <= 1'b0;
-    end else if (reg_intg_err || ibus_intg_err || dbus_intg_err) begin
+    end else if (reg_intg_err || ibus_intg_err || dbus_intg_err || double_fault_err) begin
       fatal_err_q <= 1'b1;
     end
   end
@@ -164,6 +171,8 @@ module rv_core_kudu
   logic [31:0] data_addr, data_wdata, data_rdata;
   logic        fencei, core_sleep;
   logic        debug_req;
+  logic        exc_taken, mret;
+  ibex_pkg::crash_dump_t crash_dump;
 
   kudu_top #(
     .CHERIoTEn(1'b0),
@@ -203,11 +212,19 @@ module rv_core_kudu
     .fencei_o         (fencei),
     .core_sleep_o     (core_sleep),
 
+    .crash_pc_o       (crash_dump.current_pc),
+    .crash_pc_nxt_o   (crash_dump.next_pc),
+    .crash_data_addr_o(crash_dump.last_data_addr),
+    .crash_mepc_o     (crash_dump.exception_pc),
+    .crash_mtval_o    (crash_dump.exception_addr),
+    .crash_exc_o      (exc_taken),
+    .crash_mret_o     (mret),
+
     .irq_software_i,
     .irq_timer_i      (irq_timer),
     .irq_external_i,
     .irq_fast_i       ('0),
-    .debug_req_i      (debug_req)
+    .debug_req_i      (debug_req && !fatal_err_q)
   );
 
   // The debug module makes its request in logic, and the core's next fetch address depends on it: a
@@ -232,8 +249,46 @@ module rv_core_kudu
   end
   assign pwrmgr_o.core_sleeping = core_sleeping_q;
 
-  // The core has no crash information.
-  assign crash_dump_o = '0;
+  // As in rv_core_ibex, an exception before the MRET of an earlier one is a double fault.
+  // Interrupts don't count.
+  logic exc_seen_d, exc_seen_q;
+  assign double_fault = exc_taken && exc_seen_q;
+  assign exc_seen_d   = (exc_seen_q || exc_taken) && !mret;
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      exc_seen_q <= 1'b0;
+    end else begin
+      exc_seen_q <= exc_seen_d;
+    end
+  end
+
+  if (CrashDump) begin : gen_crash_dump
+    // At a double fault, the program counter and address of the earlier exception are kept too.
+    logic        prev_valid_d, prev_valid_q;
+    logic [31:0] prev_exc_pc_d, prev_exc_pc_q, prev_exc_addr_d, prev_exc_addr_q;
+    assign prev_valid_d    = prev_valid_q || double_fault;
+    assign prev_exc_pc_d   = double_fault ? crash_dump.exception_pc : prev_exc_pc_q;
+    assign prev_exc_addr_d = double_fault ? crash_dump.exception_addr : prev_exc_addr_q;
+    always_ff @(posedge clk_i or negedge rst_ni) begin
+      if (!rst_ni) begin
+        prev_valid_q    <= 1'b0;
+        prev_exc_pc_q   <= '0;
+        prev_exc_addr_q <= '0;
+      end else begin
+        prev_valid_q    <= prev_valid_d;
+        prev_exc_pc_q   <= prev_exc_pc_d;
+        prev_exc_addr_q <= prev_exc_addr_d;
+      end
+    end
+    assign crash_dump_o.current             = crash_dump;
+    assign crash_dump_o.prev_valid          = prev_valid_q;
+    assign crash_dump_o.prev_exception_pc   = prev_exc_pc_q;
+    assign crash_dump_o.prev_exception_addr = prev_exc_addr_q;
+  end else begin : gen_no_crash_dump
+    logic unused_crash_dump;
+    assign unused_crash_dump = ^crash_dump;
+    assign crash_dump_o      = '0;
+  end
 
   ///////////
   // Fetch //
@@ -243,8 +298,11 @@ module rv_core_kudu
   logic        ibus_req, ibus_gnt, ibus_rvalid, ibus_err;
   logic [31:0] ibus_addr, ibus_rdata;
 
-  // While fetch is disabled a request from the core waits here.
-  assign instr_gnt = cache_gnt && fetch_enable;
+  // While fetch is disabled a request from the core waits here. After an error that stops the core,
+  // it doesn't get the responses of earlier requests either.
+  logic cache_rvalid;
+  assign instr_gnt    = cache_gnt && fetch_enable;
+  assign instr_rvalid = cache_rvalid && !fatal_err_q;
 
   kudu_icache #(
     .MaxBusReqs  (MaxFetchReqs),
@@ -259,7 +317,7 @@ module rv_core_kudu
     .core_req_i   (instr_req && fetch_enable),
     .core_gnt_o   (cache_gnt),
     .core_addr_i  (instr_addr),
-    .core_rvalid_o(instr_rvalid),
+    .core_rvalid_o(cache_rvalid),
     .core_rdata_o (instr_rdata),
     .core_err_o   (instr_err),
     .busy_o       (icache_busy),
@@ -377,6 +435,8 @@ module rv_core_kudu
   assign hw2reg.err_status.reg_intg_err.de   = reg_intg_err;
   assign hw2reg.err_status.fatal_intg_err.d  = 1'b1;
   assign hw2reg.err_status.fatal_intg_err.de = ibus_intg_err | dbus_intg_err;
+  assign hw2reg.err_status.double_fault.d    = 1'b1;
+  assign hw2reg.err_status.double_fault.de   = double_fault_err;
 
   logic [NumAlerts-1:0] alert_test, alert_events, alert_acks;
 

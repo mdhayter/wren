@@ -19,6 +19,8 @@
         // No pipeline stage here: the main crossbar has a register on the core's requests
         // (xbar_main.hjson.tpl).
         PipeLine: "0",
+        CrashDump: "1",
+        HaltDoubleFault: "1",
       },
       clock_srcs: {clk_i: "main"},
       clock_group: "infra",

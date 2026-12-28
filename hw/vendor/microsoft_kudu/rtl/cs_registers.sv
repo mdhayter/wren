@@ -69,6 +69,7 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
   output irqs_t                irqs_o,                 // interrupt requests qualified with mie
   output logic                 csr_mstatus_mie_o,
   output logic [31:0]          csr_mepc_o,
+  output logic [31:0]          csr_mtval_o,
 
   // PMP
   output pmp_cfg_t             csr_pmp_cfg_o  [PMPNumRegions],
@@ -956,6 +957,7 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
     .rd_data_o (mtval_q),
     .rd_error_o()
   );
+  assign csr_mtval_o = mtval_q;
 
   // DCSR
   localparam dcsr_t DCSR_RESET_VAL = '{

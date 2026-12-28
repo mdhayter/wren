@@ -1,0 +1,130 @@
+Add outputs for a crash dump
+
+The PCs of the first two instructions that haven't been issued, the address
+of the last data access, mepc and mtval, and when the core takes a synchronous
+exception or executes an MRET. A reset manager outside the core can store them
+at a reset. There are no new registers.
+
+diff --git a/cs_registers.sv b/cs_registers.sv
+index 50c1353..8de083d 100644
+--- a/cs_registers.sv
++++ b/cs_registers.sv
+@@ -69,6 +69,7 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+   output irqs_t                irqs_o,                 // interrupt requests qualified with mie
+   output logic                 csr_mstatus_mie_o,
+   output logic [31:0]          csr_mepc_o,
++  output logic [31:0]          csr_mtval_o,
+ 
+   // PMP
+   output pmp_cfg_t             csr_pmp_cfg_o  [PMPNumRegions],
+@@ -956,6 +957,7 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+     .rd_data_o (mtval_q),
+     .rd_error_o()
+   );
++  assign csr_mtval_o = mtval_q;
+ 
+   // DCSR
+   localparam dcsr_t DCSR_RESET_VAL = '{
+diff --git a/issuer.sv b/issuer.sv
+index a45fb3d..9762adb 100644
+--- a/issuer.sv
++++ b/issuer.sv
+@@ -106,6 +106,8 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
+   output logic             csr_restore_dret_o,
+   output logic             fencei_o,          // FENCE.I refetch, in the cycle of its pc_set_o
+   output logic             core_sleep_o,      // waits in WFI, and nothing wakes it
++  output logic [31:0]      crash_pc_o,        // first instruction that hasn't been issued
++  output logic [31:0]      crash_pc_nxt_o,    // and the one after it, as predicted
+   output logic             csr_mispredict_o,
+ 
+   // Debug signals
+@@ -936,6 +938,10 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
+     end
+   end
+   
++  // For a crash dump. Without a valid IR0, both are the PC that it waits for.
++  assign crash_pc_o     = ir_valid_i[0] ? ir0_dec.pc : ir0_nxt_pc_q;
++  assign crash_pc_nxt_o = ir_valid_i[0] ? resolve_nxt_pc(ir0_dec) : ir0_nxt_pc_q;
++
+   // debug mode & single-stepping control
+ 
+   always_ff @(posedge clk_i or negedge rst_ni) begin
+diff --git a/kudu_top.sv b/kudu_top.sv
+index d4fe8c2..395612e 100644
+--- a/kudu_top.sv
++++ b/kudu_top.sv
+@@ -51,6 +51,17 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+   // complete; fetches can still be in flight. Combinational from the interrupt and debug inputs.
+   output logic                         core_sleep_o,
+ 
++  // For a crash dump: the first instruction that hasn't been issued and the one after it, the address
++  // of the last data access, mepc and mtval. In the cycle of crash_exc_o the core takes a synchronous
++  // exception, and mepc and mtval still have their old values. crash_mret_o: it executes an MRET.
++  output logic [31:0]                  crash_pc_o,
++  output logic [31:0]                  crash_pc_nxt_o,
++  output logic [31:0]                  crash_data_addr_o,
++  output logic [31:0]                  crash_mepc_o,
++  output logic [31:0]                  crash_mtval_o,
++  output logic                         crash_exc_o,
++  output logic                         crash_mret_o,
++
+   // Interrupt inputs
+   input  logic                         irq_software_i,
+   input  logic                         irq_timer_i,
+@@ -392,6 +403,8 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+     .csr_restore_dret_o        (csr_restore_dret        ),
+     .fencei_o                  (fencei_o                ),
+     .core_sleep_o              (core_sleep_o            ),
++    .crash_pc_o                (crash_pc_o              ),
++    .crash_pc_nxt_o            (crash_pc_nxt_o          ),
+     .csr_mispredict_o          (ex1_mispredict          ),
+     .debug_req_i               (debug_req_i             ),
+     .csr_depc_i                (csr_depc                ),
+@@ -520,6 +533,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+     .data_is_cap_o         (data_is_cap_o     ),
+     .data_amo_flag_o       (data_amo_flag_o   ),
+     .data_addr_o           (data_addr_o       ),
++    .addr_last_o           (crash_data_addr_o ),
+     .data_wdata_o          (data_wdata_o      ),
+     .data_gnt_i            (data_gnt_i        ),
+     .data_rvalid_i         (data_rvalid_i     ),
+@@ -620,6 +634,10 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+     .rf_we2_o           (rf_we2             )
+   );                  
+   
++  assign crash_mepc_o = csr_mepc;
++  assign crash_exc_o  = csr_save_cause & ~debug_csr_save & ~debug_mode & ~csr_exc_info.mcause[5];
++  assign crash_mret_o = csr_restore_mret;
++
+   // Select which pipeline handles CSR/SCR read/write
+   cs_registers #(
+     .CHERIoTEn (CHERIoTEn),
+@@ -656,6 +674,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+     .csr_mstatus_mie_o            (csr_mstatus_mie),
+     .csr_mstatus_tw_o             (csr_mstatus_tw),
+     .csr_mepc_o                   (csr_mepc),
++    .csr_mtval_o                  (crash_mtval_o),
+                                   
+     .csr_pmp_cfg_o                (),
+     .csr_pmp_addr_o               (),
+diff --git a/ls_pipeline.sv b/ls_pipeline.sv
+index 4e281db..c1e94b5 100644
+--- a/ls_pipeline.sv
++++ b/ls_pipeline.sv
+@@ -49,6 +49,7 @@ module ls_pipeline import super_pkg::*; import cheri_pkg::*; import csr_pkg::*;
+   output logic             data_is_cap_o,
+   output logic [3:0]       data_amo_flag_o,
+   output logic [31:0]      data_addr_o,
++  output logic [31:0]      addr_last_o,       // of the last access
+   output logic [MemW-1:0]  data_wdata_o,
+   input  logic             data_gnt_i,
+   input  logic             data_rvalid_i,
+@@ -301,7 +302,7 @@ module ls_pipeline import super_pkg::*; import cheri_pkg::*; import csr_pkg::*;
+     .lsu_req_i             (lsu_req           ),      
+     .lsu_req_done_o        (lsu_req_done      ),
+     .lsu_req_info_i        (lsu_req_info      ),
+-    .addr_last_o           (),
++    .addr_last_o           (addr_last_o),
+     .ds_rdy_i              (wb_rdy            ),      
+     .lsu_resp_valid_o      (lsu_resp_valid    ),
+     .lsu_resp_err_o        (lsu_resp_err      ),

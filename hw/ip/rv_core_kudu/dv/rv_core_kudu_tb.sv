@@ -18,9 +18,17 @@
 //   0xa000_0000  64 KiB memory, 5 cycles
 //   0x8380_0200  bench registers: 200 character out, 210 exit code, 220 interrupt and debug
 //                request levels {debug, external, timer, software}, 224 the same levels, but after
-//                bits 31:4 cycles, 228 how often the core fell asleep, 230/234/238 alerts seen
+//                bits 31:4 cycles, 228 how often the core fell asleep, 230/234/238 alerts seen,
+//                23c store the crash dump after so many cycles, 240 to 25c its words, in rstmgr's
+//                order; reading 23c: is there a crash dump (CrashDump).
+//                260 after 100 cycles, hold the data port's responses back for 300, and store the
+//                crash dump meanwhile
+//                264 does a double fault stop the core (HaltDoubleFault). For test_halt.S: 268
+//                which scenario, 26c counts writes, 270 to 27c address and PC of the first and the
+//                second exception
 //   0x411f_0000  the block's registers
-// Options: +icache=0/1 (ICACHE_CTRL before the start), +stall=<percent>.
+// Options: +icache=0/1 (ICACHE_CTRL before the start), +stall=<percent>. +halt=1: the program is
+// test_halt.S.
 
 `timescale 1ns / 1ps
 
@@ -59,8 +67,9 @@ module rv_core_kudu_tb;
   tl_d2h_t corei_d2h, corei_d2h_raw, cored_d2h, cored_d2h_xbar, cfg_d2h;
   prim_alert_pkg::alert_rx_t [NumAlerts-1:0] alert_rx;
   prim_alert_pkg::alert_tx_t [NumAlerts-1:0] alert_tx;
-  logic [3:0]          levels = '0;
+  logic [3:0]          levels = '0, poke = '0;  // poke: also raised, by the bench
   rv_core_ibex_pkg::cpu_pwrmgr_t pwrmgr;
+  rv_core_ibex_pkg::cpu_crash_dump_t crash_dump;
   lc_ctrl_pkg::lc_tx_t cpu_en = lc_ctrl_pkg::Off;
   logic                corrupt_fetch = 1'b0, corrupt_data = 1'b0, corrupt_reg = 1'b0;
 
@@ -71,7 +80,9 @@ module rv_core_kudu_tb;
     .DmExceptionAddr(32'h8003_0808),
     .RetPredictBase (MemBase),
     .RetPredictLimit(32'ha001_0000),
-    .PipeLine       (`PIPELINE)
+    .PipeLine       (`PIPELINE),
+    .CrashDump      (`CRASH_DUMP),
+    .HaltDoubleFault(`HALT)
   ) dut (
     .clk_i          (clk),
     .rst_ni         (rst_n),
@@ -81,12 +92,12 @@ module rv_core_kudu_tb;
     .corei_tl_h_i   (corei_d2h),
     .cored_tl_h_o   (cored_h2d),
     .cored_tl_h_i   (cored_d2h),
-    .irq_software_i (levels[0]),
-    .irq_timer_i    (levels[1]),
-    .irq_external_i (levels[2]),
-    .debug_req_i    (levels[3]),
+    .irq_software_i (levels[0] || poke[0]),
+    .irq_timer_i    (levels[1] || poke[1]),
+    .irq_external_i (levels[2] || poke[2]),
+    .debug_req_i    (levels[3] || poke[3]),
     .pwrmgr_cpu_en_i(cpu_en),
-    .crash_dump_o   (),
+    .crash_dump_o   (crash_dump),
     .pwrmgr_o       (pwrmgr),
     .cfg_tl_d_i     (cfg_h2d),
     .cfg_tl_d_o     (cfg_d2h),
@@ -103,12 +114,19 @@ module rv_core_kudu_tb;
 
   // Stall the data port here: the crossbar's FIFOs always have room for its one request.
   logic d_go = 1'b1;
+  logic [8:0] hold_cnt = '0;  // for the last 300 cycles, no response gets through
+  logic hold;
+  assign hold = hold_cnt inside {[9'd1:9'd300]};
   always_ff @(posedge clk) d_go <= ($urandom() % 100) >= stall;
   always_comb begin
     cored_h2d_xbar         = cored_h2d;
     cored_h2d_xbar.a_valid = cored_h2d.a_valid && d_go;
     cored_d2h              = cored_d2h_xbar;
     cored_d2h.a_ready      = cored_d2h_xbar.a_ready && d_go;
+    if (hold) begin
+      cored_h2d_xbar.d_ready = 1'b0;
+      cored_d2h.d_valid      = 1'b0;
+    end
     if (corrupt_data) cored_d2h.d_user.rsp_intg[0] = !cored_d2h_xbar.d_user.rsp_intg[0];
     cfg_h2d                = cfg_h2d_raw;
     if (corrupt_reg) cfg_h2d.a_user.cmd_intg[0] = !cfg_h2d_raw.a_user.cmd_intg[0];
@@ -186,6 +204,10 @@ module rv_core_kudu_tb;
   int unsigned sleeps = 0;
   logic [3:0]  later_levels = '0;
   logic [27:0] later = '0;
+  logic [31:0] dump_later = '0;
+  logic [7:0][31:0] dump = '0;
+  logic [3:0][31:0] expected = '0;
+  int unsigned scenario = 0, marks = 0;
   logic        r_req, r_we, r_rvalid = 1'b0, done = 1'b0;
   logic [9:0]  r_addr;
   logic [31:0] r_wdata, r_rdata = '0, code = '1;
@@ -210,8 +232,17 @@ module rv_core_kudu_tb;
       12'h230: r_rdata <= alerts[AlertFatalSwErrIdx];
       12'h234: r_rdata <= alerts[AlertRecovSwErrIdx];
       12'h238: r_rdata <= alerts[AlertFatalHwErrIdx];
+      12'h23c: r_rdata <= 32'(`CRASH_DUMP);
+      12'h240, 12'h244, 12'h248, 12'h24c, 12'h250, 12'h254, 12'h258, 12'h25c: begin
+        r_rdata <= dump[r_addr[2:0]];
+      end
+      12'h264: r_rdata <= 32'(`HALT);
+      12'h268: r_rdata <= scenario;
       default: r_rdata <= '0;
     endcase
+    if (dump_later != '0) dump_later <= dump_later - 1'b1;
+    if (hold_cnt != '0) hold_cnt <= hold_cnt - 1'b1;
+    if (dump_later == 32'd1 || hold_cnt == 9'd100) dump <= 256'(crash_dump);
     if (later != '0) later <= later - 1'b1;
     if (later == 28'd1) levels <= later_levels;
     if (r_req && r_we) begin
@@ -223,6 +254,10 @@ module rv_core_kudu_tb;
         end
         12'h220: levels <= r_wdata[3:0];
         12'h224: {later, later_levels} <= r_wdata;
+        12'h23c: dump_later <= r_wdata;
+        12'h260: hold_cnt <= 9'd400;
+        12'h26c: marks <= marks + 1;
+        12'h270, 12'h274, 12'h278, 12'h27c: expected[r_addr[1:0]] <= r_wdata;
         default: ;
       endcase
     end
@@ -337,13 +372,21 @@ module rv_core_kudu_tb;
     wake_for <= (levels != '0) ? wake_for + 1 : 0;
   end
 
+  // Without CrashDump there is nothing in it.
+  always_ff @(posedge clk) begin
+    if (rst_n && !`CRASH_DUMP && crash_dump != '0) begin
+      fail($sformatf("a crash dump at %0t", $time));
+    end
+  end
+
   //////////
   // Test //
   //////////
 
-  int unsigned fetches = 0;
+  int unsigned fetches = 0, accesses = 0;
   always_ff @(posedge clk) begin
     if (rst_n && corei_h2d.a_valid && corei_d2h.a_ready) fetches <= fetches + 1;
+    if (rst_n && cored_h2d.a_valid && cored_d2h.a_ready) accesses <= accesses + 1;
   end
 
   // Reset, then start the program again, with the cache off.
@@ -368,10 +411,70 @@ module rv_core_kudu_tb;
     check(fetches == n, {"no fetch after a corrupted ", what});
   endtask
 
+  // The core must not do anything any more: no bus accesses, and no instruction that gets as far as
+  // the crash dump's PC. An interrupt or a debug request doesn't change that.
+  task automatic check_halted(input string what);
+    int unsigned n, m;
+    ibex_pkg::crash_dump_t state;
+    n     = fetches;
+    m     = accesses;
+    state = dut.crash_dump;
+    for (int i = 0; i < 8; i++) begin
+      @(negedge clk) poke = 4'(1 << (i / 2)) & {4{!i[0]}};
+      repeat (200) @(posedge clk);
+    end
+    check(fetches == n && accesses == m, {"no bus access after ", what});
+    check(dut.crash_dump == state, {"no instruction after ", what});
+    check(!pwrmgr.core_sleeping, {"not asleep after ", what});
+  endtask
+
+  // Each scenario of test_halt.S. 4 has no double fault.
+  task automatic halt_tests(input int unsigned icache);
+    logic [31:0] v;
+    int unsigned n;
+    for (int unsigned i = 0; i < 4; i++) begin
+      string what;
+      what     = $sformatf("double fault %0d", i);
+      scenario = i;
+      marks    = 0;
+      expected = '0;
+      restart();
+      access(1'b1, RV_CORE_KUDU_ICACHE_CTRL_OFFSET, icache, v);
+      for (int j = 0; j < 5000 && alerts[AlertFatalHwErrIdx] == 0; j++) @(posedge clk);
+      check(alerts[AlertFatalHwErrIdx] > 0, {"fatal_hw_err after ", what});
+      repeat (50) @(posedge clk);
+      check_halted(what);
+      check(marks == (i == 1 ? 1 : 0), $sformatf("%0d marks after %s", marks, what));
+      if (`CRASH_DUMP) begin
+        check(crash_dump.prev_valid &&
+              {crash_dump.current.exception_pc, crash_dump.current.exception_addr,
+               crash_dump.prev_exception_pc, crash_dump.prev_exception_addr} == expected,
+              $sformatf("crash dump after %s: %h, expected %h", what, crash_dump, expected));
+      end
+      access(1'b0, RV_CORE_KUDU_ERR_STATUS_OFFSET, '0, v);
+      check(v == 32'h4, $sformatf("ERR_STATUS %08x after %s", v, what));
+    end
+
+    // Not a double fault but an integrity error, during a loop of loads.
+    scenario = 4;
+    restart();
+    access(1'b1, RV_CORE_KUDU_ICACHE_CTRL_OFFSET, icache, v);
+    repeat (500) @(posedge clk);
+    n = accesses;
+    repeat (200) @(posedge clk);
+    check(accesses > n, "the loop runs");
+    corrupt_reg = 1'b1;
+    access(1'b0, RV_CORE_KUDU_ICACHE_CTRL_OFFSET, '0, v, 1'b1);
+    corrupt_reg = 1'b0;
+    repeat (50) @(posedge clk);
+    check_halted("an integrity error");
+  endtask
+
   initial begin
     string prog;
     logic [31:0] v;
     int unsigned n, icache = 1, cycles = 0, limit = 2_000_000;
+    bit halt = 1'b0;
 
     void'($value$plusargs("stall=%d", stall));
     void'($value$plusargs("icache=%d", icache));
@@ -389,6 +492,14 @@ module rv_core_kudu_tb;
     repeat (300) @(posedge clk);
     check(fetches == 0 && !corei_h2d.a_valid, "no fetch before pwrmgr enables the core");
     cpu_en = lc_ctrl_pkg::On;
+
+    void'($value$plusargs("halt=%d", halt));
+    if (halt) begin
+      halt_tests(icache);
+      if (errors == 0) $display("PASS");
+      else $display("FAIL: %0d errors", errors);
+      $finish;
+    end
 
     while (!done && cycles < limit) begin
       @(posedge clk);

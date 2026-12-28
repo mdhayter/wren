@@ -16,7 +16,9 @@
 static_assert((int)kDifRvCoreKuduErrorStatusRegisterTransmissionIntegrity ==
                       1 << RV_CORE_KUDU_ERR_STATUS_REG_INTG_ERR_BIT &&
                   (int)kDifRvCoreKuduErrorStatusFatalResponseIntegrity ==
-                      1 << RV_CORE_KUDU_ERR_STATUS_FATAL_INTG_ERR_BIT,
+                      1 << RV_CORE_KUDU_ERR_STATUS_FATAL_INTG_ERR_BIT &&
+                  (int)kDifRvCoreKuduErrorStatusDoubleFault ==
+                      1 << RV_CORE_KUDU_ERR_STATUS_DOUBLE_FAULT_BIT,
               "ERR_STATUS changed");
 
 dif_result_t dif_rv_core_kudu_icache_set_enabled(const dif_rv_core_kudu_t *kudu,
