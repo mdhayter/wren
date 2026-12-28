@@ -6,7 +6,8 @@ The block itself is described in the [README](../README.md).
 
 ## Kudu in short
 - 32-bit, in order, dual issue, 5 stages in the configuration used here.
-- RV32IMC with Zba, Zbb, Zbc and Zbs, M and U modes. It can also have the A extension and CHERIoT, both off here.
+- RV32IMC with Zba, Zbb, Zbc and Zbs, M and U modes.
+  It can also have the A extension and CHERIoT, both off here.
 - No PMP, no NMI, no crash dump.
 
 ## The core's signals, against `rv_core_ibex`
@@ -38,7 +39,8 @@ Bus errors on words that are never executed do no harm.
 The debug module's memory is never cached: a debugger changes that code without a FENCE.I, and Kudu doesn't say when it is in debug mode.
 
 ## Software
-- **Traps:** every interrupt and exception enters at the `mtvec` base. Ibex has a vector table.
+- **Traps:** every interrupt and exception enters at the `mtvec` base.
+  Ibex has a vector table.
 - **`cpuctrl` (CSR 0x7C0)** has the same address as Ibex's and other bits.
   Code for Ibex that sets only bit 0, for the cache, would switch Kudu's branch prediction off.
   Leave it at its reset value.

@@ -1,8 +1,7 @@
 # kudu_icache
 
 Used in `rv_core_kudu`.
-Instruction cache for Kudu's 64-bit fetch port, on a 32-bit bus.
-4 KiB, 2 ways, 64-bit lines, single-port RAMs.
+Instruction cache for Kudu's 64-bit fetch port, on a 32-bit bus. 4 KiB, 2 ways, 64-bit lines, single-port RAMs.
 
 ```sh
 dv/run.sh      # lint and all tests; about 20 s

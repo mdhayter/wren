@@ -9,7 +9,8 @@ The core is in the block [`rv_core_vexii`](../ip/rv_core_vexii/README.md), which
 
 Differences that software sees:
 - There is no crash dump.
-- It has PMP and vectored interrupts, as Ibex. Pavona's test framework uses vectored interrupts only on Ibex, so on this top it takes all of them at one address (to change that is on the TODO list).
+- It has PMP and vectored interrupts, as Ibex.
+  Pavona's test framework uses vectored interrupts only on Ibex, so on this top it takes all of them at one address (to change that is on the TODO list).
 
 The core's memory map is fixed in its netlist: after a change of the top's memory map, run `util/gen-vexiiriscv.sh`.
 
