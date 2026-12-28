@@ -128,7 +128,7 @@ they can be tested on a board: its FPGA is faster than the Nexys Video's.
 
 | | `wren` | `cactuswren` | `giantwren` |
 |---|---|---|---|
-| CoreMark on the Nexys Video | 99.2 | 144.5 | 162.1 |
+| CoreMark on the Nexys Video | 99.2 | 144.4 | 162.1 |
 | PMP | yes | no | yes |
 | vectored interrupts | yes | no | yes |
 | sleep, crash dump | yes | no | no |
@@ -145,13 +145,13 @@ every run.
 | | `wren` | `cactuswren` | `giantwren` |
 |---|---|---|---|
 | main clock | 38.7 MHz | 46.2 MHz | 50 MHz |
-| CoreMark | 99.2 | 144.5 | 162.1 |
+| CoreMark | 99.2 | 144.4 | 162.1 |
 | CoreMark/MHz | 2.56 | 3.13 | 3.24 |
-| LUTs, whole chip | 65,777 (49%) | 70,685 (53%) | 66,834 (50%) |
+| LUTs, whole chip | 65,531 (49%) | 70,523 (53%) | 66,549 (50%) |
 | block RAM tiles, whole chip | 125.5 (34%) | 125.5 (34%) | 132.5 (36%) |
 | DSP blocks, whole chip | 6 (1%) | 0 | 4 (1%) |
-| LUTs, core, cache and wrapper | 11,905 | 16,879 | 13,195 |
-| registers, core, cache and wrapper | 2,803 | 6,597 | 6,422 |
+| LUTs, core, cache and wrapper | 11,880 | 17,175 | 13,170 |
+| registers, core, cache and wrapper | 2,832 | 6,601 | 6,422 |
 | block RAM tiles, core, cache and wrapper | 3 | 3 | 10 |
 | DSP blocks, core, cache and wrapper | 6 | 0 | 4 |
 
@@ -162,24 +162,25 @@ every run.
   `wren` and `cactuswren`, whose clocks are higher.
 - Ibex's and VexiiRiscv's LUTs include their PMP; Kudu has none. Kudu's multiplier is built from LUTs.
   VexiiRiscv's block RAM is also for the branch prediction and the registers.
-- The clocks have little to spare: 0.03 ns on `wren`, 0.27 ns on `cactuswren` and 0.10 ns on `giantwren`.
+- The clocks have little to spare: 0.02 ns on `wren`, 0.16 ns on `cactuswren` and 0.01 ns on `giantwren`.
   A change to the design can make a build miss its clock. The next lower ones are 37.5, 44.4 and 48 MHz.
-- The longest path is between the main crossbar and the SRAM controller on `cactuswren` and `giantwren`,
-  and from the SRAM's scrambling to the core's instruction register on `wren`. About 80% of its delay is
-  routing.
-- So the Nexys Video builds use more of Vivado's effort (`hw/wren/util/vivado_effort.tcl`). `giantwren`
-  can take much longer than the others: routing it took 80 minutes, because of congestion.
+- About 80% of the longest path's delay is routing. It runs from the core's instruction register to the
+  main crossbar on `wren`, from the SRAM's scrambling to the instruction cache on `cactuswren`, and from
+  the main crossbar to the SRAM on `giantwren`.
+- So the Nexys Video builds use more of Vivado's effort (`hw/wren/util/vivado_effort.tcl`), with a step
+  after routing that repairs paths that are too long. `giantwren` depends on it: its router missed the clock
+  by 0.7 ns.
 
 Core cycles for some of `perf_test`'s kernels, from the same runs:
 
 | kernel | `wren` | `cactuswren` | `giantwren` |
 |---|---|---|---|
-| independent ALU instructions, 32768 | 33,534 | 17,010 | 17,019 |
-| multiplications that depend on each other, 8192 | 8,974 | 16,393 | 24,663 |
+| independent ALU instructions, 32768 | 33,533 | 17,011 | 17,019 |
+| multiplications that depend on each other, 8192 | 8,973 | 16,414 | 24,663 |
 | SRAM loads that don't depend on each other, 4096 | 9,742 | 8,204 | 9,272 |
 | SRAM loads that depend on each other, 4096 | 12,812 | 16,393 | 16,436 |
-| flash loads in sequence, 4096 | 42,982 | 49,164 | 29,122 |
-| code that is never in the cache, 8192 instructions | 19,355 | 21,330 | 24,977 |
+| flash loads in sequence, 4096 | 43,007 | 49,162 | 29,122 |
+| code that is never in the cache, 8192 instructions | 19,334 | 21,339 | 24,977 |
 
 Kudu and VexiiRiscv gain from issuing two instructions at a time but suffer from the 2 and 3 cycle
 multiplier. Ibex needs fewer cycles where each step waits for a multiplication or an SRAM load. Flash runs

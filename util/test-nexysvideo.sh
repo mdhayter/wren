@@ -69,7 +69,7 @@ echo "$top at $(git describe --always --dirty): building"
   exit 1
 }
 # shellcheck disable=SC2012  # the newest: Bazel has one for each configuration
-timing=$(ls -t bazel-out/*/bin/"hw/top_$top"/bitstream/build.fpga_nexysvideo/*/synth-vivado/*.runs/impl_1/*timing_summary_routed.rpt \
+timing=$(ls -t bazel-out/*/bin/"hw/top_$top"/bitstream/build.fpga_nexysvideo/*/synth-vivado/*.runs/impl_1/*timing_summary_*route*.rpt \
   2> /dev/null | head -1)
 [ -z "$timing" ] || awk '/Design Timing Summary/ {f = 1}
   f && $1 ~ /^-?[0-9]+\.[0-9]+$/ {print "slack " $1 " ns, hold " $5 " ns"; exit}' "$timing"
