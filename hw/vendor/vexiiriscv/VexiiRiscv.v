@@ -56,6 +56,7 @@ module VexiiRiscv (
   output wire [3:0]    PrivilegedPlugin_logic_harts_0_debug_bus_hartToDm_payload_address,
   output wire [31:0]   PrivilegedPlugin_logic_harts_0_debug_bus_hartToDm_payload_data,
   output reg           PrivilegedPlugin_logic_harts_0_debug_stoptime,
+  output wire          TrapPlugin_logic_harts_0_trap_fsm_sleep,
   input  wire          clk,
   input  wire          reset
 );
@@ -14309,7 +14310,7 @@ module VexiiRiscv (
   wire                TrapPlugin_logic_harts_0_trap_fsm_triggerEbreak;
   reg                 TrapPlugin_logic_harts_0_trap_fsm_triggerEbreakReg;
   wire                TrapPlugin_logic_harts_0_trap_fsm_isGuestTarget;
-  wire                when_TrapPlugin_l968;
+  wire                when_TrapPlugin_l970;
   reg        [31:0]   TrapPlugin_logic_harts_0_trap_fsm_readed;
   wire       [2:0]    TrapPlugin_logic_harts_0_trap_fsm_xretPrivilege;
   wire                PcPlugin_logic_forcedSpawn;
@@ -15316,35 +15317,35 @@ module VexiiRiscv (
   wire                when_PerformanceCounterPlugin_l322;
   reg        [4:0]    TrapPlugin_logic_harts_0_trap_fsm_stateReg;
   reg        [4:0]    TrapPlugin_logic_harts_0_trap_fsm_stateNext;
-  wire                when_TrapPlugin_l579;
-  wire                when_TrapPlugin_l626;
+  wire                when_TrapPlugin_l581;
   wire                when_TrapPlugin_l628;
-  wire                when_TrapPlugin_l628_1;
-  wire                when_TrapPlugin_l628_2;
-  wire                when_TrapPlugin_l628_3;
-  wire                when_TrapPlugin_l637;
-  wire                when_TrapPlugin_l640;
-  reg                 when_TrapPlugin_l649;
+  wire                when_TrapPlugin_l630;
+  wire                when_TrapPlugin_l630_1;
+  wire                when_TrapPlugin_l630_2;
+  wire                when_TrapPlugin_l630_3;
+  wire                when_TrapPlugin_l639;
   wire                when_TrapPlugin_l642;
-  wire                when_TrapPlugin_l643;
+  reg                 when_TrapPlugin_l651;
   wire                when_TrapPlugin_l644;
-  wire                when_TrapPlugin_l648;
-  wire                when_TrapPlugin_l717;
+  wire                when_TrapPlugin_l645;
+  wire                when_TrapPlugin_l646;
+  wire                when_TrapPlugin_l650;
+  wire                when_TrapPlugin_l719;
   reg        [3:0]    _zz_TrapPlugin_logic_harts_0_crsPorts_write_address;
   reg        [3:0]    _zz_TrapPlugin_logic_harts_0_crsPorts_write_address_1;
   reg        [3:0]    _zz_TrapPlugin_logic_harts_0_crsPorts_read_address;
-  wire                when_TrapPlugin_l984;
+  wire                when_TrapPlugin_l986;
   reg        [31:0]   _zz_TrapPlugin_logic_harts_0_trap_pcPort_payload_pc;
-  wire                when_TrapPlugin_l995;
+  wire                when_TrapPlugin_l997;
   reg        [3:0]    _zz_TrapPlugin_logic_harts_0_crsPorts_read_address_1;
-  wire                when_TrapPlugin_l1104;
-  wire       [2:0]    switch_TrapPlugin_l1105;
-  wire                when_TrapPlugin_l1043;
-  wire                when_TrapPlugin_l1052;
-  wire                when_TrapPlugin_l1056;
-  wire                when_TrapPlugin_l1057;
-  wire                when_TrapPlugin_l1078;
-  wire                when_TrapPlugin_l563;
+  wire                when_TrapPlugin_l1106;
+  wire       [2:0]    switch_TrapPlugin_l1107;
+  wire                when_TrapPlugin_l1045;
+  wire                when_TrapPlugin_l1054;
+  wire                when_TrapPlugin_l1058;
+  wire                when_TrapPlugin_l1059;
+  wire                when_TrapPlugin_l1080;
+  wire                when_TrapPlugin_l565;
   reg        [1:0]    CsrAccessPlugin_logic_fsm_stateReg;
   reg        [1:0]    CsrAccessPlugin_logic_fsm_stateNext;
   wire                when_CsrAccessPlugin_l325;
@@ -25227,7 +25228,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_RUNNING : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_COMPUTE : begin
-        if(!when_TrapPlugin_l637) begin
+        if(!when_TrapPlugin_l639) begin
           case(TrapPlugin_logic_harts_0_trap_pending_state_code)
             5'h0 : begin
             end
@@ -29612,7 +29613,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_XRET_EPC : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_XRET_APPLY : begin
-        if(when_TrapPlugin_l1104) begin
+        if(when_TrapPlugin_l1106) begin
           PrivilegedPlugin_logic_harts_0_xretAwayFromMachine = 1'b1;
         end
       end
@@ -29627,7 +29628,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_DPC_READ : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_RESUME : begin
-        if(when_TrapPlugin_l1078) begin
+        if(when_TrapPlugin_l1080) begin
           PrivilegedPlugin_logic_harts_0_xretAwayFromMachine = 1'b1;
         end
       end
@@ -34679,7 +34680,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_RUNNING : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_COMPUTE : begin
-        if(!when_TrapPlugin_l637) begin
+        if(!when_TrapPlugin_l639) begin
           case(TrapPlugin_logic_harts_0_trap_pending_state_code)
             5'h0 : begin
               TrapPlugin_logic_harts_0_trap_pcPort_valid = 1'b1;
@@ -34751,7 +34752,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_RUNNING : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_COMPUTE : begin
-        if(!when_TrapPlugin_l637) begin
+        if(!when_TrapPlugin_l639) begin
           case(TrapPlugin_logic_harts_0_trap_pending_state_code)
             5'h0 : begin
               TrapPlugin_logic_harts_0_trap_pcPort_payload_pc = TrapPlugin_logic_harts_0_trap_pending_pc;
@@ -34870,7 +34871,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_RUNNING : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_COMPUTE : begin
-        if(!when_TrapPlugin_l637) begin
+        if(!when_TrapPlugin_l639) begin
           case(TrapPlugin_logic_harts_0_trap_pending_state_code)
             5'h0 : begin
             end
@@ -34931,6 +34932,7 @@ end
     endcase
   end
 
+  assign TrapPlugin_logic_harts_0_trap_fsm_sleep = (TrapPlugin_logic_harts_0_trap_fsm_wfi && (! TrapPlugin_api_harts_0_askWake));
   always @(*) begin
     TrapPlugin_logic_harts_0_trap_fsm_buffer_sampleIt = 1'b0;
     case(TrapPlugin_logic_harts_0_trap_fsm_stateReg)
@@ -35029,7 +35031,7 @@ end
 
   assign TrapPlugin_logic_harts_0_trap_fsm_triggerEbreak = (((! TrapPlugin_logic_harts_0_trap_pending_state_exception) && (TrapPlugin_logic_harts_0_trap_pending_state_code == 5'h03)) && (! (|{(TrapPlugin_logic_harts_0_trap_pending_state_tval[3] && (! PrivilegedPlugin_logic_harts_0_trigger_slots_3_tdata1_doEbreak)),(TrapPlugin_logic_harts_0_trap_pending_state_tval[2] && (! PrivilegedPlugin_logic_harts_0_trigger_slots_2_tdata1_doEbreak)),(TrapPlugin_logic_harts_0_trap_pending_state_tval[1] && (! PrivilegedPlugin_logic_harts_0_trigger_slots_1_tdata1_doEbreak)),(TrapPlugin_logic_harts_0_trap_pending_state_tval[0] && (! PrivilegedPlugin_logic_harts_0_trigger_slots_0_tdata1_doEbreak))})));
   assign TrapPlugin_logic_harts_0_trap_fsm_isGuestTarget = TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_targetPrivilege[2];
-  assign when_TrapPlugin_l968 = (TrapPlugin_logic_harts_0_crsPorts_read_valid && TrapPlugin_logic_harts_0_crsPorts_read_ready);
+  assign when_TrapPlugin_l970 = (TrapPlugin_logic_harts_0_crsPorts_read_valid && TrapPlugin_logic_harts_0_crsPorts_read_ready);
   always @(*) begin
     PrivilegedPlugin_logic_harts_0_debug_bus_exception = 1'b0;
     case(TrapPlugin_logic_harts_0_trap_fsm_stateReg)
@@ -35062,7 +35064,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG_WAIT : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG : begin
-        if(!when_TrapPlugin_l1052) begin
+        if(!when_TrapPlugin_l1054) begin
           PrivilegedPlugin_logic_harts_0_debug_bus_exception = (TrapPlugin_logic_harts_0_trap_pending_state_exception && (TrapPlugin_logic_harts_0_trap_exception_code != 5'h03));
         end
       end
@@ -35107,7 +35109,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG_WAIT : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG : begin
-        if(!when_TrapPlugin_l1052) begin
+        if(!when_TrapPlugin_l1054) begin
           PrivilegedPlugin_logic_harts_0_debug_bus_ebreak = (TrapPlugin_logic_harts_0_trap_pending_state_exception && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03));
         end
       end
@@ -38244,15 +38246,15 @@ end
         if(TrapPlugin_logic_harts_0_trap_trigger_valid) begin
           TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_COMPUTE;
         end
-        if(when_TrapPlugin_l579) begin
+        if(when_TrapPlugin_l581) begin
           TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_DPC_READ;
         end
       end
       TrapPlugin_logic_harts_0_trap_fsm_COMPUTE : begin
-        if(when_TrapPlugin_l637) begin
+        if(when_TrapPlugin_l639) begin
           TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_TRAP_TVAL;
-          if(when_TrapPlugin_l640) begin
-            if(when_TrapPlugin_l649) begin
+          if(when_TrapPlugin_l642) begin
+            if(when_TrapPlugin_l651) begin
               TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_TRAP_EPC;
             end
           end else begin
@@ -38264,7 +38266,7 @@ end
               TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_RUNNING;
             end
             5'h01 : begin
-              if(when_TrapPlugin_l717) begin
+              if(when_TrapPlugin_l719) begin
                 TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_XRET_EPC;
               end
             end
@@ -38319,7 +38321,7 @@ end
         end
       end
       TrapPlugin_logic_harts_0_trap_fsm_TRAP_WAIT : begin
-        if(when_TrapPlugin_l984) begin
+        if(when_TrapPlugin_l986) begin
           TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_TRAP_APPLY;
         end
       end
@@ -38343,7 +38345,7 @@ end
         end
       end
       TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG_WAIT : begin
-        if(when_TrapPlugin_l1043) begin
+        if(when_TrapPlugin_l1045) begin
           TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG;
         end
       end
@@ -38359,7 +38361,7 @@ end
         TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_RUNNING;
       end
       default : begin
-        if(when_TrapPlugin_l563) begin
+        if(when_TrapPlugin_l565) begin
           TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_RUNNING;
         end
       end
@@ -38369,34 +38371,34 @@ end
     end
   end
 
-  assign when_TrapPlugin_l579 = ((! PrivilegedPlugin_logic_harts_0_hartRunning) && PrivilegedPlugin_logic_harts_0_debug_doResume);
-  assign when_TrapPlugin_l626 = ((! TrapPlugin_logic_harts_0_trap_pending_state_exception) && (TrapPlugin_logic_harts_0_trap_pending_state_code == 5'h03));
-  assign when_TrapPlugin_l628 = TrapPlugin_logic_harts_0_trap_pending_state_tval[0];
-  assign when_TrapPlugin_l628_1 = TrapPlugin_logic_harts_0_trap_pending_state_tval[1];
-  assign when_TrapPlugin_l628_2 = TrapPlugin_logic_harts_0_trap_pending_state_tval[2];
-  assign when_TrapPlugin_l628_3 = TrapPlugin_logic_harts_0_trap_pending_state_tval[3];
-  assign when_TrapPlugin_l637 = ((TrapPlugin_logic_harts_0_trap_pending_state_exception || TrapPlugin_logic_harts_0_trap_fsm_triggerEbreak) || TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_interrupt);
-  assign when_TrapPlugin_l640 = (! PrivilegedPlugin_logic_harts_0_debugMode);
+  assign when_TrapPlugin_l581 = ((! PrivilegedPlugin_logic_harts_0_hartRunning) && PrivilegedPlugin_logic_harts_0_debug_doResume);
+  assign when_TrapPlugin_l628 = ((! TrapPlugin_logic_harts_0_trap_pending_state_exception) && (TrapPlugin_logic_harts_0_trap_pending_state_code == 5'h03));
+  assign when_TrapPlugin_l630 = TrapPlugin_logic_harts_0_trap_pending_state_tval[0];
+  assign when_TrapPlugin_l630_1 = TrapPlugin_logic_harts_0_trap_pending_state_tval[1];
+  assign when_TrapPlugin_l630_2 = TrapPlugin_logic_harts_0_trap_pending_state_tval[2];
+  assign when_TrapPlugin_l630_3 = TrapPlugin_logic_harts_0_trap_pending_state_tval[3];
+  assign when_TrapPlugin_l639 = ((TrapPlugin_logic_harts_0_trap_pending_state_exception || TrapPlugin_logic_harts_0_trap_fsm_triggerEbreak) || TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_interrupt);
+  assign when_TrapPlugin_l642 = (! PrivilegedPlugin_logic_harts_0_debugMode);
   always @(*) begin
-    when_TrapPlugin_l649 = 1'b0;
-    if(when_TrapPlugin_l642) begin
-      if(when_TrapPlugin_l643) begin
-        when_TrapPlugin_l649 = 1'b1;
+    when_TrapPlugin_l651 = 1'b0;
+    if(when_TrapPlugin_l644) begin
+      if(when_TrapPlugin_l645) begin
+        when_TrapPlugin_l651 = 1'b1;
       end
-      if(when_TrapPlugin_l644) begin
-        when_TrapPlugin_l649 = 1'b1;
+      if(when_TrapPlugin_l646) begin
+        when_TrapPlugin_l651 = 1'b1;
       end
     end
-    if(when_TrapPlugin_l648) begin
-      when_TrapPlugin_l649 = 1'b1;
+    if(when_TrapPlugin_l650) begin
+      when_TrapPlugin_l651 = 1'b1;
     end
   end
 
-  assign when_TrapPlugin_l642 = ((TrapPlugin_logic_harts_0_trap_pending_state_exception && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03)) || TrapPlugin_logic_harts_0_trap_fsm_triggerEbreak);
-  assign when_TrapPlugin_l643 = (($signed(PrivilegedPlugin_logic_harts_0_privilege) == $signed(3'b011)) && PrivilegedPlugin_logic_harts_0_debug_dcsr_ebreakm);
-  assign when_TrapPlugin_l644 = (($signed(PrivilegedPlugin_logic_harts_0_privilege) == $signed(3'b000)) && PrivilegedPlugin_logic_harts_0_debug_dcsr_ebreaku);
-  assign when_TrapPlugin_l648 = (TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_interrupt && PrivilegedPlugin_logic_harts_0_debug_doHalt);
-  assign when_TrapPlugin_l717 = (! TrapPlugin_api_harts_0_holdPrivChange);
+  assign when_TrapPlugin_l644 = ((TrapPlugin_logic_harts_0_trap_pending_state_exception && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03)) || TrapPlugin_logic_harts_0_trap_fsm_triggerEbreak);
+  assign when_TrapPlugin_l645 = (($signed(PrivilegedPlugin_logic_harts_0_privilege) == $signed(3'b011)) && PrivilegedPlugin_logic_harts_0_debug_dcsr_ebreakm);
+  assign when_TrapPlugin_l646 = (($signed(PrivilegedPlugin_logic_harts_0_privilege) == $signed(3'b000)) && PrivilegedPlugin_logic_harts_0_debug_dcsr_ebreaku);
+  assign when_TrapPlugin_l650 = (TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_interrupt && PrivilegedPlugin_logic_harts_0_debug_doHalt);
+  assign when_TrapPlugin_l719 = (! TrapPlugin_api_harts_0_holdPrivChange);
   always @(*) begin
     _zz_TrapPlugin_logic_harts_0_crsPorts_write_address = 4'b1001;
     case(TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_targetPrivilege)
@@ -38430,16 +38432,16 @@ end
     endcase
   end
 
-  assign when_TrapPlugin_l984 = (! TrapPlugin_api_harts_0_holdPrivChange);
+  assign when_TrapPlugin_l986 = (! TrapPlugin_api_harts_0_holdPrivChange);
   always @(*) begin
     _zz_TrapPlugin_logic_harts_0_trap_pcPort_payload_pc = TrapPlugin_logic_harts_0_trap_fsm_readed;
     _zz_TrapPlugin_logic_harts_0_trap_pcPort_payload_pc[0] = 1'b0;
-    if(when_TrapPlugin_l995) begin
+    if(when_TrapPlugin_l997) begin
       _zz_TrapPlugin_logic_harts_0_trap_pcPort_payload_pc[7 : 2] = {1'd0, TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_code};
     end
   end
 
-  assign when_TrapPlugin_l995 = (TrapPlugin_logic_harts_0_trap_fsm_readed[0] && TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_interrupt);
+  assign when_TrapPlugin_l997 = (TrapPlugin_logic_harts_0_trap_fsm_readed[0] && TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_interrupt);
   always @(*) begin
     _zz_TrapPlugin_logic_harts_0_crsPorts_read_address_1 = 4'b1001;
     case(TrapPlugin_logic_harts_0_trap_fsm_xretPrivilege)
@@ -38451,14 +38453,14 @@ end
     endcase
   end
 
-  assign when_TrapPlugin_l1104 = ($signed(TrapPlugin_logic_harts_0_trap_pending_xret_targetPrivilege) != $signed(3'b011));
-  assign switch_TrapPlugin_l1105 = TrapPlugin_logic_harts_0_trap_pending_state_arg[2 : 0];
-  assign when_TrapPlugin_l1043 = (! TrapPlugin_api_harts_0_holdPrivChange);
-  assign when_TrapPlugin_l1052 = (! PrivilegedPlugin_logic_harts_0_debugMode);
-  assign when_TrapPlugin_l1056 = (TrapPlugin_logic_harts_0_trap_pending_state_exception && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03));
-  assign when_TrapPlugin_l1057 = ((! TrapPlugin_logic_harts_0_trap_pending_state_exception) && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03));
-  assign when_TrapPlugin_l1078 = ($signed(PrivilegedPlugin_logic_harts_0_debug_dcsr_prv) != $signed(3'b011));
-  assign when_TrapPlugin_l563 = (&TrapPlugin_logic_harts_0_trap_fsm_resetToRunConditions_0);
+  assign when_TrapPlugin_l1106 = ($signed(TrapPlugin_logic_harts_0_trap_pending_xret_targetPrivilege) != $signed(3'b011));
+  assign switch_TrapPlugin_l1107 = TrapPlugin_logic_harts_0_trap_pending_state_arg[2 : 0];
+  assign when_TrapPlugin_l1045 = (! TrapPlugin_api_harts_0_holdPrivChange);
+  assign when_TrapPlugin_l1054 = (! PrivilegedPlugin_logic_harts_0_debugMode);
+  assign when_TrapPlugin_l1058 = (TrapPlugin_logic_harts_0_trap_pending_state_exception && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03));
+  assign when_TrapPlugin_l1059 = ((! TrapPlugin_logic_harts_0_trap_pending_state_exception) && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03));
+  assign when_TrapPlugin_l1080 = ($signed(PrivilegedPlugin_logic_harts_0_debug_dcsr_prv) != $signed(3'b011));
+  assign when_TrapPlugin_l565 = (&TrapPlugin_logic_harts_0_trap_fsm_resetToRunConditions_0);
   always @(*) begin
     CsrAccessPlugin_logic_fsm_stateNext = CsrAccessPlugin_logic_fsm_stateReg;
     case(CsrAccessPlugin_logic_fsm_stateReg)
@@ -39810,24 +39812,24 @@ end
         TrapPlugin_logic_harts_0_trap_fsm_RUNNING : begin
         end
         TrapPlugin_logic_harts_0_trap_fsm_COMPUTE : begin
-          if(when_TrapPlugin_l626) begin
-            if(when_TrapPlugin_l628) begin
+          if(when_TrapPlugin_l628) begin
+            if(when_TrapPlugin_l630) begin
               PrivilegedPlugin_logic_harts_0_trigger_slots_0_tdata1_hit <= 1'b1;
             end
-            if(when_TrapPlugin_l628_1) begin
+            if(when_TrapPlugin_l630_1) begin
               PrivilegedPlugin_logic_harts_0_trigger_slots_1_tdata1_hit <= 1'b1;
             end
-            if(when_TrapPlugin_l628_2) begin
+            if(when_TrapPlugin_l630_2) begin
               PrivilegedPlugin_logic_harts_0_trigger_slots_2_tdata1_hit <= 1'b1;
             end
-            if(when_TrapPlugin_l628_3) begin
+            if(when_TrapPlugin_l630_3) begin
               PrivilegedPlugin_logic_harts_0_trigger_slots_3_tdata1_hit <= 1'b1;
             end
           end
           TrapPlugin_logic_harts_0_trap_fsm_trapEnterDebug <= 1'b0;
-          if(when_TrapPlugin_l637) begin
-            if(when_TrapPlugin_l640) begin
-              if(when_TrapPlugin_l649) begin
+          if(when_TrapPlugin_l639) begin
+            if(when_TrapPlugin_l642) begin
+              if(when_TrapPlugin_l651) begin
                 TrapPlugin_logic_harts_0_trap_fsm_trapEnterDebug <= 1'b1;
               end
             end
@@ -39836,10 +39838,10 @@ end
               5'h0 : begin
                 `ifndef SYNTHESIS
                   `ifdef FORMAL
-                    assert((! TrapPlugin_logic_harts_0_trap_fsm_buffer_i_valid)); // TrapPlugin.scala:L711
+                    assert((! TrapPlugin_logic_harts_0_trap_fsm_buffer_i_valid)); // TrapPlugin.scala:L713
                   `else
                     if(!(! TrapPlugin_logic_harts_0_trap_fsm_buffer_i_valid)) begin
-                      $display("FAILURE "); // TrapPlugin.scala:L711
+                      $display("FAILURE "); // TrapPlugin.scala:L713
                       $finish;
                     end
                   `endif
@@ -39865,10 +39867,10 @@ end
               default : begin
                 `ifndef SYNTHESIS
                   `ifdef FORMAL
-                    assert(1'b0); // TrapPlugin.scala:L780
+                    assert(1'b0); // TrapPlugin.scala:L782
                   `else
                     if(!1'b0) begin
-                      $display("FAILURE Unexpected trap reason"); // TrapPlugin.scala:L780
+                      $display("FAILURE Unexpected trap reason"); // TrapPlugin.scala:L782
                       $finish;
                     end
                   `endif
@@ -39907,7 +39909,7 @@ end
         end
         TrapPlugin_logic_harts_0_trap_fsm_XRET_APPLY : begin
           PrivilegedPlugin_logic_harts_0_privilege <= TrapPlugin_logic_harts_0_trap_pending_xret_targetPrivilege;
-          case(switch_TrapPlugin_l1105)
+          case(switch_TrapPlugin_l1107)
             3'b011 : begin
               PrivilegedPlugin_logic_harts_0_m_status_mpp <= 2'b00;
               PrivilegedPlugin_logic_harts_0_m_status_mie <= PrivilegedPlugin_logic_harts_0_m_status_mpie;
@@ -39924,7 +39926,7 @@ end
         TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG_WAIT : begin
         end
         TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG : begin
-          if(when_TrapPlugin_l1052) begin
+          if(when_TrapPlugin_l1054) begin
             PrivilegedPlugin_logic_harts_0_debug_dcsr_cause <= 3'b000;
             if(PrivilegedPlugin_logic_harts_0_debug_dcsr_step) begin
               PrivilegedPlugin_logic_harts_0_debug_dcsr_cause <= 3'b100;
@@ -39932,10 +39934,10 @@ end
             if(PrivilegedPlugin_logic_harts_0_debug_bus_haltReq) begin
               PrivilegedPlugin_logic_harts_0_debug_dcsr_cause <= 3'b011;
             end
-            if(when_TrapPlugin_l1056) begin
+            if(when_TrapPlugin_l1058) begin
               PrivilegedPlugin_logic_harts_0_debug_dcsr_cause <= 3'b001;
             end
-            if(when_TrapPlugin_l1057) begin
+            if(when_TrapPlugin_l1059) begin
               PrivilegedPlugin_logic_harts_0_debug_dcsr_cause <= 3'b010;
             end
             PrivilegedPlugin_logic_harts_0_debug_dcsr_prv <= PrivilegedPlugin_logic_harts_0_privilege;
@@ -40234,7 +40236,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_buffer_i_targetPrivilege <= TrapPlugin_logic_harts_0_interrupt_targetPrivilege;
     end
     TrapPlugin_logic_harts_0_trap_fsm_jumpTarget <= (TrapPlugin_logic_harts_0_trap_pending_pc + _zz_TrapPlugin_logic_harts_0_trap_fsm_jumpTarget);
-    if(when_TrapPlugin_l968) begin
+    if(when_TrapPlugin_l970) begin
       TrapPlugin_logic_harts_0_trap_fsm_readed <= TrapPlugin_logic_harts_0_crsPorts_read_data;
     end
     CsrAccessPlugin_logic_fsm_interface_read <= ((execute_ctrl2_down_CsrAccessPlugin_SEL_lane0 && (! CsrAccessPlugin_logic_fsm_inject_trap)) && CsrAccessPlugin_logic_fsm_inject_csrRead);

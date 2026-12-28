@@ -6,6 +6,8 @@
 // (+prog=<hex>) from TL-UL memories; the bench, a second host on the block's registers, checks what
 // software can't:
 // - no fetch leaves the block before pwrmgr enables it;
+// - the core is never reported asleep with an access on a bus, or for long after something wakes
+//   it;
 // - a loop in the cache doesn't read the bus;
 // - an integrity error in a fetch response, a data response or a register access: alert,
 //   ERR_STATUS and no more fetches.
@@ -16,10 +18,11 @@
 //   0x2000_0000  64 KiB memory, 5 cycles. From 0x2000_f000 (4 KiB) fetches of the second word of
 //                each 32 bytes fail: the upper half of a beat
 //   0x4380_0200  bench registers: 200 character out, 210 exit code, 220 interrupt request levels
-//                {external, timer, software}, 230/234/238 alerts seen, 240 the program's run (0, or
-//                1 after exit code 0x100, which asks for a reset). In run 1, fetches from the
-//                slow memory fail from 0x2000_0040, until a 1 is written to 240. 250 the program's
-//                phase, 254 the bench's
+//                {external, timer, software}, 224 the same levels, but after bits 31:4 cycles,
+//                228 how often the core fell asleep, 230/234/238 alerts seen, 240 the program's run
+//                (0, or 1 after exit code 0x100, which asks for a reset). In run 1, fetches from
+//                the slow memory fail from 0x2000_0040, until a 1 is written to 240.
+//                250 the program's phase, 254 the bench's
 //   0x411f_0000  the block's registers
 //   0x0001_0000  4 KiB, the memory of a debug module as in Pavona's rv_dm
 // Options: +stall=<percent>. +debug=1: the program is test_debug.S, and the bench is a debugger, which
@@ -61,6 +64,7 @@ module rv_core_vexii_tb;
   prim_alert_pkg::alert_rx_t [NumAlerts-1:0] alert_rx;
   prim_alert_pkg::alert_tx_t [NumAlerts-1:0] alert_tx;
   logic [2:0]          levels = '0;
+  rv_core_ibex_pkg::cpu_pwrmgr_t pwrmgr;
   logic                debug_irq = 1'b0, raise_irq = 1'b0, debug_req;
   lc_ctrl_pkg::lc_tx_t cpu_en = lc_ctrl_pkg::Off;
   logic                run = 1'b0, slow_enabled = 1'b1;
@@ -84,7 +88,7 @@ module rv_core_vexii_tb;
     .debug_req_i    (debug_req),
     .pwrmgr_cpu_en_i(cpu_en),
     .crash_dump_o   (),
-    .pwrmgr_o       (),
+    .pwrmgr_o       (pwrmgr),
     .cfg_tl_d_i     (cfg_h2d),
     .cfg_tl_d_o     (cfg_d2h),
     .fpga_info_i    (FpgaInfo),
@@ -244,6 +248,9 @@ module rv_core_vexii_tb;
   /////////////////////
 
   int unsigned alerts [NumAlerts];
+  int unsigned sleeps = 0;
+  logic [2:0]  later_levels = '0;
+  logic [27:0] later = '0;
   logic        r_req, r_we, r_rvalid = 1'b0, done = 1'b0;
   logic [9:0]  r_addr;
   logic [31:0] r_wdata, r_rdata = '0, code = '1, phase = '0, bench_phase = '0;
@@ -264,6 +271,7 @@ module rv_core_vexii_tb;
     r_rvalid <= r_req && !r_we;
     unique case ({r_addr, 2'b00})
       12'h220: r_rdata <= 32'(levels);
+      12'h228: r_rdata <= sleeps;
       12'h230: r_rdata <= alerts[AlertFatalSwErrIdx];
       12'h234: r_rdata <= alerts[AlertRecovSwErrIdx];
       12'h238: r_rdata <= alerts[AlertFatalHwErrIdx];
@@ -271,6 +279,8 @@ module rv_core_vexii_tb;
       12'h254: r_rdata <= bench_phase;
       default: r_rdata <= '0;
     endcase
+    if (later != '0) later <= later - 1'b1;
+    if (later == 28'd1) levels <= later_levels;
     if (r_req && r_we) begin
       unique case ({r_addr, 2'b00})
         12'h200: $write("%c", r_wdata[7:0]);
@@ -281,6 +291,10 @@ module rv_core_vexii_tb;
         12'h220: begin
           levels    <= r_wdata[2:0];
           debug_irq <= debug_irq && r_wdata[0];
+        end
+        12'h224: begin
+          later        <= r_wdata[31:4];
+          later_levels <= r_wdata[2:0];
         end
         12'h240: slow_enabled <= r_wdata[0];
         12'h250: phase <= r_wdata;
@@ -367,6 +381,47 @@ module rv_core_vexii_tb;
       $display("ERROR: a waiting request changed at %0t", $time);
       errors++;
     end
+  end
+
+  ///////////
+  // Sleep //
+  ///////////
+
+  // Counted on the block's buses, whatever the block believes. core_sleeping is a register, so it
+  // is about the cycle before. The programs enable all interrupts before they use WFI, and a
+  // wake-up has up to WakeCycles to get through the synchronizer.
+  localparam int unsigned WakeCycles = 4;
+  int          open_acc = 0;
+  int unsigned wake_for = 0;
+  logic        idle_d, idle_q = 1'b0, sleeping_q = 1'b0;
+  assign idle_d = open_acc == 0 && !corei_h2d.a_valid && !cored_h2d.a_valid;
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      open_acc   <= 0;
+      idle_q     <= 1'b0;
+      sleeping_q <= 1'b0;
+    end else begin
+      open_acc   <= open_acc + int'(corei_h2d.a_valid && corei_d2h.a_ready)
+                             + int'(cored_h2d.a_valid && cored_d2h.a_ready)
+                             - int'(corei_d2h.d_valid && corei_h2d.d_ready)
+                             - int'(cored_d2h.d_valid && cored_h2d.d_ready);
+      idle_q     <= idle_d;
+      sleeping_q <= pwrmgr.core_sleeping;
+      if (pwrmgr.core_sleeping && !sleeping_q) sleeps <= sleeps + 1;
+      if (pwrmgr.core_sleeping && !idle_q) begin
+        $display("ERROR: asleep with an access on a bus at %0t", $time);
+        errors++;
+      end
+      if (sleeping_q && (corei_h2d.a_valid || cored_h2d.a_valid) && wake_for == 0) begin
+        $display("ERROR: an access out of sleep, without a wake-up, at %0t", $time);
+        errors++;
+      end
+      if (pwrmgr.core_sleeping && wake_for > WakeCycles) begin
+        $display("ERROR: asleep with a wake-up pending at %0t", $time);
+        errors++;
+      end
+    end
+    wake_for <= (levels != '0 || debug_irq || debug_req) ? wake_for + 1 : 0;
   end
 
   //////////

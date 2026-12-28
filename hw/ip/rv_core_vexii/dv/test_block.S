@@ -85,16 +85,129 @@ _start:
   csrw mtvec, t0
   li   s11, 60
 
-  // 3: WFI wakes for an enabled interrupt, also with interrupts off in mstatus
+  // 3: WFI wakes for an enabled interrupt, also with interrupts off in mstatus. It is there already, so
+  //    this isn't a sleep.
   li   a7, 3
   csrci mstatus, 8
   li   t0, 2
   sw   t0, 0x20(s8)
+1:csrr t0, mip                   // through the synchronizer
+  beqz t0, 1b
   wfi
+  lw   t0, 0x28(s8)
+  bnez t0, fail
   sw   zero, 0x20(s8)
   lw   t0, 0x20(s8)
   li   t0, 60
   bne  s11, t0, fail             // no trap
+
+  // 3b: sleep. The wake-up comes 1 to 200 cycles after a store to the slow memory and a load from it,
+  //    every other time also after a FENCE.I, so that the fetches after the WFI go to the bus.
+  li   a7, 40
+  li   s0, 1
+  li   s1, 200
+  li   s2, SLOW
+2:slli s3, s0, 4
+  ori  s3, s3, 2                 // timer interrupt
+  andi t0, s0, 1
+  beqz t0, 1f
+  fence.i
+1:lw   s4, 0x28(s8)
+  sw   s0, 0(s2)
+  lw   t1, 0(s2)
+  sw   s3, 0x24(s8)
+  sw   s0, 4(s2)                 // still on its way at the WFI?
+  wfi
+  lw   t0, 0x20(s8)              // not before the wake-up
+  li   t2, 2
+  bne  t0, t2, fail
+  sw   zero, 0x20(s8)
+  lw   t0, 0x28(s8)              // one sleep at most: not a second one between two fetches
+  sub  t0, t0, s4
+  bgeu t0, t2, fail
+  bne  t1, s0, fail
+1:csrr t0, mip                   // through the synchronizer
+  bnez t0, 1b
+  addi s0, s0, 1
+  bleu s0, s1, 2b
+  li   t0, 60
+  bne  s11, t0, fail             // no trap
+
+  // 3c: with time enough, it sleeps exactly once; also with interrupts on, and then it takes the trap
+  li   a7, 41
+  li   s0, 3
+2:lw   s1, 0x28(s8)
+  li   t0, 0x2004                // external interrupt in 512 cycles
+  sw   t0, 0x24(s8)
+  wfi
+  lw   t0, 0x28(s8)
+  sub  t0, t0, s1
+  li   t1, 1
+  bne  t0, t1, fail
+  sw   zero, 0x20(s8)
+  lw   t0, 0x20(s8)
+  addi s0, s0, -1
+  bnez s0, 2b
+  csrsi mstatus, 8
+  li   s7, 0x8000000b
+  li   t0, 0x2004
+  sw   t0, 0x24(s8)
+  wfi
+  li   t0, 61
+  bne  s11, t0, fail
+  lw   t0, 0x28(s8)
+  sub  t0, t0, s1
+  li   t1, 2
+  bne  t0, t1, fail
+  csrci mstatus, 8
+
+  // 3d: the same in user mode, where machine mode's interrupts are always on
+  li   a7, 42
+  lw   s1, 0x28(s8)
+  la   t0, 2f
+  csrw mepc, t0
+  li   t0, 0x1800
+  csrc mstatus, t0
+  mret
+2:li   t0, 0x2004
+  sw   t0, 0x24(s8)
+  wfi
+  li   s6, 8                     // back to machine mode
+  la   s10, 2f
+  ecall
+  j    fail
+2:li   s6, 0
+  csrci mstatus, 8
+  li   t0, 62
+  bne  s11, t0, fail
+  lw   t0, 0x28(s8)
+  sub  t0, t0, s1
+  li   t1, 1
+  bne  t0, t1, fail
+
+  // 3e: WFI in each place of a cache line, with the lines after it in the cache or not. Reading ahead
+  //     has gaps, which must not look like sleep.
+  li   a7, 43
+  li   s0, 0
+2:la   t0, wfi_places
+  slli t1, s0, 6
+  andi t1, t1, 0x3c0             // the place
+  add  t0, t0, t1
+  andi t1, s0, 0x10
+  bnez t1, 1f
+  fence.i
+1:lw   s1, 0x28(s8)
+  li   t1, 0x2004
+  sw   t1, 0x24(s8)
+  jalr t0
+  sw   zero, 0x20(s8)
+  lw   t0, 0x28(s8)
+  sub  t0, t0, s1
+  li   t1, 1
+  bne  t0, t1, fail
+  addi s0, s0, 1
+  li   t0, 64
+  bne  s0, t0, 2b
 
   // 4: bus errors: load, store, fetch from an address with no device; the simulation window
   li   a7, 4
@@ -380,6 +493,25 @@ trap:
   addi s11, s11, 1
   mret
   .size trap, .-trap
+
+  /**
+   * 16 functions of 64 bytes, one for each place of a WFI in a cache line: 0 to 15 instructions,
+   * WFI, return. They change only t2.
+   */
+  .balign 64
+  .type wfi_places, @function
+wfi_places:
+  .set n, 0
+  .rept 16
+  .rept n
+  addi t2, t2, 1
+  .endr
+  wfi
+  ret
+  .balign 64
+  .set n, n + 1
+  .endr
+  .size wfi_places, .-wfi_places
 
   .balign 4
   .type slow_code, @function

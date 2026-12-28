@@ -13,7 +13,8 @@
 // - Fetch is held back until pwrmgr enables the core, and stops for good after an integrity error.
 // - Debug: vexii_debug connects VexiiRiscv's debug port to rv_dm, whose memory it reads over the
 //   instruction bus.
-// - No non-maskable interrupt, and no outputs for sleep, crash dump or internal errors.
+// - pwrmgr sees the core asleep when it waits in WFI and has no fetch in flight.
+// - No non-maskable interrupt, and no outputs for a crash dump or internal errors.
 // - The first fetch address and the memory map are fixed in the netlist.
 
 `include "prim_assert.sv"
@@ -156,6 +157,7 @@ module rv_core_vexii
   logic        data_id, data_rsp_id_q;
   logic        halt_req, halted, resume, insn_valid, insn_commit, insn_exception, insn_redo;
   logic [31:0] insn;
+  logic        core_sleep;
 
   // dmToHart's operation: execute an instruction. The others are only for a debug module which transfers
   // registers itself.
@@ -215,6 +217,8 @@ module rv_core_vexii
     .PrivilegedPlugin_logic_harts_0_debug_bus_hartToDm_payload_data   (),
     .PrivilegedPlugin_logic_harts_0_debug_stoptime                    (),
 
+    .TrapPlugin_logic_harts_0_trap_fsm_sleep(core_sleep),
+
     .PrivilegedPlugin_api_harts_0_hartId          (hart_id_i),
     .PrivilegedPlugin_logic_rdtime                ('0),
     .PrivilegedPlugin_logic_harts_0_int_m_timer   (irq_timer),
@@ -234,8 +238,34 @@ module rv_core_vexii
   logic unused_core;
   assign unused_core = ^{boot_addr_i, data_id};
 
-  // The core does not say when it sleeps, and has no crash information.
-  assign pwrmgr_o     = rv_core_ibex_pkg::CPU_PWRMGR_DEFAULT;
+  // Asleep: the core waits, and for the last 8 cycles no fetch was in flight. The cycles are
+  // because it still reads ahead when it waits already, and between two fetches there can be a gap
+  // (1 cycle in the unit test). Its loads and stores are done before it waits.
+  // A register, because pwrmgr is on another clock: no glitches.
+  logic       line_idle, quiet, core_sleeping_d, core_sleeping_q;
+  logic [2:0] quiet_cnt_d, quiet_cnt_q;  // Quiet cycles before this one; stops at 7.
+  assign quiet = core_sleep && line_idle && !(line_valid && fetch_enable);
+  assign core_sleeping_d = quiet && quiet_cnt_q == 3'd7;
+  always_comb begin
+    quiet_cnt_d = quiet_cnt_q;
+    if (!quiet) begin
+      quiet_cnt_d = 3'd0;
+    end else if (quiet_cnt_q != 3'd7) begin
+      quiet_cnt_d = quiet_cnt_q + 3'd1;
+    end
+  end
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      quiet_cnt_q     <= 3'd0;
+      core_sleeping_q <= 1'b0;
+    end else begin
+      quiet_cnt_q     <= quiet_cnt_d;
+      core_sleeping_q <= core_sleeping_d;
+    end
+  end
+  assign pwrmgr_o.core_sleeping = core_sleeping_q;
+
+  // The core has no crash information.
   assign crash_dump_o = '0;
 
   ///////////
@@ -244,7 +274,7 @@ module rv_core_vexii
 
   logic        ibus_req, ibus_gnt, ibus_rvalid, ibus_err;
   logic [31:0] ibus_addr, ibus_rdata;
-  logic        line_req, line_idle, dbg_own, dbg_req;
+  logic        line_req, dbg_own, dbg_req;
   logic [31:0] line_bus_addr, dbg_addr;
 
   // The debug module's instructions and flag. The cache's reads wait meanwhile: one of the two is always idle.

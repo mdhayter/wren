@@ -15,7 +15,8 @@
   RV32IMC with Zba, Zbb, Zbc, Zbs, Zbkb and Zbkx, two instructions at a time, with an instruction
   cache and branch prediction, and connects its fetch and data ports to TL-UL. It has machine and
   user modes, physical memory protection, direct and vectored interrupts, and debug support for a
-  debug module such as rv_dm. It has no non-maskable interrupt and no sleep output.
+  debug module such as rv_dm. It tells pwrmgr when the core sleeps. It has no non-maskable
+  interrupt.
   '''
   // Top-only for now; take a number from Pavona's list when it goes upstream.
   cip_id:             "48",
@@ -102,7 +103,7 @@
       name:    "pwrmgr",
       act:     "req",
       package: "rv_core_ibex_pkg",
-      desc:    "Core sleeping. The core does not tell, so this is always 0: no low-power entry",
+      desc:    "Core sleeping: it waits in WFI and has been quiet for 8 cycles, with no fetch in flight",
     },
     { struct:  "cpu_crash_dump",
       type:    "uni",

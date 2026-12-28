@@ -4,7 +4,7 @@ The [VexiiRiscv](https://github.com/SpinalHDL/VexiiRiscv) core on TL-UL.
 It takes the place of `rv_core_ibex` in a top; it is a block of its own, with its own registers.
 
 ```sh
-dv/run.sh      # lint and unit tests; about 20 s
+dv/run.sh      # lint and unit tests; about 1 minute
 ```
 
 ## The core
@@ -37,9 +37,11 @@ It is a netlist, `hw/vendor/vexiiriscv/VexiiRiscv.v`, made by `util/gen-vexiiris
   These reads don't use the instruction cache, because the debug module changes its memory without telling the core.
 - **`PipeLine`** adds FIFOs on both buses, for timing.
   Wren leaves it off: its main crossbar has a register on the core's requests instead.
+- **Sleep:** pwrmgr sees the core asleep while it waits in WFI with nothing to wake it.
+  The block also waits until there has been no fetch for 8 cycles, so that stopping the clocks doesn't cut an access in half: the core still reads ahead for a while.
 
 ## What Ibex has and this hasn't
-- **Sleep and crash dump.** On the TODO list. Currently the signals to pwrmgr and rstmgr are constant, so the chip can't enter low power, even when the core waits in WFI, and a reset leaves no crash information.
+- **Crash dump.** On the TODO list. Currently the signal to rstmgr is constant, so a reset leaves no crash information.
 - **Non-maskable interrupt.**
 - **Jumps in the program buffer.** Jumps, branches and compressed instructions there are reported as exceptions. OpenOCD doesn't use them.
 - **PMP in debug mode.** Ibex keeps a halted core to the PMP's locked entries, except in the debug module's memory. This core ignores the PMP then.
@@ -54,11 +56,12 @@ The block's speed and size are with those of the other cores in the [main README
 ## Tests
 `dv/rv_core_vexii_tb.sv`: two memories (1 and 5 cycles), the block's registers and the bench as a second host on them.
 The programs run with the pipeline off and on, and with 0 to 70% random stalls.
-- `dv/test_block.S`: hart ID, `FPGA_INFO`, 120 interrupts of the three kinds, direct and vectored, WFI, bus errors and access faults, code in both memories, stores of bytes and halfwords, Zbkb and Zbkx, PMP in both modes, user mode, alerts.
+- `dv/test_block.S`: hart ID, `FPGA_INFO`, 120 interrupts of the three kinds, direct and vectored, WFI, sleep with the wake-up 1 to 200 cycles later and from each place in a cache line, bus errors and access faults, code in both memories, stores of bytes and halfwords, Zbkb and Zbkx, PMP in both modes, user mode, alerts.
 - `dv/test_icache.S`: rewritten code, and fetch errors in either half of a 64-bit beat and in the second half of an instruction.
 - `dv/test_reset.S`: code that software enables before it runs it, after a reset and without one. Bus errors from before the enable are forgotten.
 - `dv/test_debug.S`, with the bench as the debugger on `rv_dm`'s debug module: halts at random times that must not change the program's results, also in user mode, in the trap handler, in WFI and right after a reset.
   Registers, memory, single steps, four breakpoints, `EBREAK`, changed code, exceptions and bus errors in debug mode, and access with a locked PMP.
 - The bench checks: no fetch before the enable, waiting requests don't change, and a loop in the cache doesn't read the bus.
+  The core is never reported asleep with an access on a bus, before another one that nothing woke it for, or with a wake-up that has been there for more than a few cycles.
   After a corrupted fetch response, data response or register access it checks the alert, `ERR_STATUS` and that fetching stops.
 - Not tested: JTAG and `rv_dm`'s own access to the bus, other bus hosts writing to code or data, the timer interrupt's synchroniser (everything here has one clock).
