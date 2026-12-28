@@ -87,16 +87,24 @@ module chip_sim_tb (
   assign cio_uart_tx_d2p    = mio_out[26];
   assign cio_uart_tx_en_d2p = mio_oe[26];
 
+  logic clk_aon;
+
   // dummy ast connections
+  pwrmgr_pkg::pwr_ast_req_t ast_pwr_req;
   pwrmgr_pkg::pwr_ast_rsp_t ast_base_pwr;
   ast_pkg::ast_alert_req_t ast_base_alerts;
   ast_pkg::ast_status_t ast_base_status;
 
-  assign ast_base_pwr.slow_clk_val = 1'b1;
-  assign ast_base_pwr.core_clk_val = 1'b1;
-  assign ast_base_pwr.io_clk_val   = 1'b1;
-  assign ast_base_pwr.usb_clk_val  = 1'b1;
-  assign ast_base_pwr.main_pok     = 1'b1;
+  // The clocks and the power are always there in simulation, but pwrmgr waits for each to go off
+  // and come back when the chip sleeps. So the answers follow its requests, one clk_aon cycle
+  // later.
+  always_ff @(posedge clk_aon) begin
+    ast_base_pwr.slow_clk_val <= ast_pwr_req.slow_clk_en;
+    ast_base_pwr.core_clk_val <= ast_pwr_req.core_clk_en;
+    ast_base_pwr.io_clk_val   <= ast_pwr_req.io_clk_en;
+    ast_base_pwr.usb_clk_val  <= ast_pwr_req.usb_clk_en;
+    ast_base_pwr.main_pok     <= ast_pwr_req.main_pd_n;
+  end
 
   ast_pkg::ast_dif_t silent_alert = '{
                                        p: 1'b0,
@@ -110,7 +118,6 @@ module chip_sim_tb (
   // the rest of the logic generates reset based on the 'pok' signal.
   // for verilator purposes, make these two the same.
 
-  logic clk_aon;
   // reset is not used below because verilator uses only sync resets
   // and also does not under 'x'.
   // if we allow the divider below to reset, clk_aon will be silenced,
@@ -171,7 +178,7 @@ module chip_sim_tb (
     .clk_usb_i                    (clk_i             ),
     .clk_aon_i                    (clk_aon           ),
     .clk_main_jitter_en_o         (                  ),
-    .pwrmgr_ast_req_o             (                  ),
+    .pwrmgr_ast_req_o             ( ast_pwr_req      ),
     .pwrmgr_ast_rsp_i             ( ast_base_pwr     ),
     .usbdev_usb_ref_val_o         (                  ),
     .usbdev_usb_ref_pulse_o       (                  ),
