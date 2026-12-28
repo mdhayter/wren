@@ -8,7 +8,7 @@ The core is in the block [`rv_core_kudu`](../ip/rv_core_kudu/README.md), and its
 
 Differences that software sees:
 - Kudu has no physical memory protection (PMP) and takes all interrupts and exceptions at one address.
-- It has no sleep signal, so the chip doesn't enter low power, and there is no crash dump.
+- There is no crash dump.
 - The test ROM switches the instruction cache on, through a register of the core's block.
 
 `dv/rom_test/run.sh` runs a small program from ROM in the Verilator model, without Pavona's software.

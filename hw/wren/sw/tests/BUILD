@@ -5,7 +5,7 @@
 # Tests of Wren's own blocks, which Pavona's tests don't cover.
 
 load("@pavona_pavona//hw/top:defs.bzl", "pavona_test_envs")
-load("@pavona_pavona//rules/pavona:defs.bzl", "fpga_params", "pavona_test")
+load("@pavona_pavona//rules/pavona:defs.bzl", "fpga_params", "pavona_test", "verilator_params")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -51,6 +51,42 @@ pavona_test(
         "@pavona_pavona//sw/device/lib/base:macros",
         "@pavona_pavona//sw/device/lib/base:mmio",
         "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+# Normal sleep on this top's core: the clocks stop at the WFI, and the program goes on after the
+# wake-up. Pavona's pwrmgr_smoketest covers deep sleep.
+pavona_test(
+    name = "normal_sleep_test",
+    srcs = ["normal_sleep_test.c"],
+    exec_env = pavona_test_envs(
+        [
+            "fpga_test_rom",
+            "sim_verilator",
+        ],
+        required_ips = [
+            "aon_timer",
+            "pwrmgr",
+            "rv_plic",
+            "rv_timer",
+        ],
+    ),
+    verilator = verilator_params(timeout = "long"),
+    deps = [
+        "@pavona_pavona//hw/top/dt",
+        "@pavona_pavona//sw/device/lib/arch:device",
+        "@pavona_pavona//sw/device/lib/base:macros",
+        "@pavona_pavona//sw/device/lib/dif:aon_timer",
+        "@pavona_pavona//sw/device/lib/dif:pwrmgr",
+        "@pavona_pavona//sw/device/lib/dif:rv_plic",
+        "@pavona_pavona//sw/device/lib/dif:rv_timer",
+        "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:irq",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing:aon_timer_testutils",
+        "@pavona_pavona//sw/device/lib/testing:pwrmgr_testutils",
         "@pavona_pavona//sw/device/lib/testing/test_framework:check",
         "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
     ],

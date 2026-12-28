@@ -131,7 +131,7 @@ they can be tested on a board: its FPGA is faster than the Nexys Video's.
 | CoreMark on the Nexys Video | 99.2 | 144.4 | 162.1 |
 | PMP | yes | no | yes |
 | vectored interrupts | yes | no | yes |
-| sleep, crash dump | yes | no | no |
+| crash dump | yes | no | no |
 | debugger | yes | yes | yes |
 
 [Kudu](hw/ip/rv_core_kudu/doc/notes.md) and [VexiiRiscv](hw/ip/rv_core_vexii/README.md) have notes on
@@ -195,8 +195,7 @@ What this file says about Wren holds for all three, with `top_cactuswren` or `to
 ../pavona/.bin/bazelisk build --config=kudu //hw/top_cactuswren/bitstream:fpga_nexysvideo
 ```
 `cactuswren` and `giantwren` need Pavona's test ROM and test framework to run on another core than
-Ibex, which is what the branch `kudu-core` adds. `pwrmgr_smoketest` can't pass on them, because their
-cores don't tell the chip that they sleep.
+Ibex, which is what the branch `kudu-core` adds.
 
 ## Genesys 2 setup
 

@@ -34,10 +34,9 @@ top=$1
 D=@pavona_pavona//sw/device
 S=_fpga_nexysvideo_test_rom
 usbdev=$D/tests:usbdev
-smoke=(aon_timer clkmgr gpio pwm rstmgr rv_plic rv_timer spi_device_flash sram_ctrl uart)
+smoke=(aon_timer clkmgr gpio pwm pwrmgr rstmgr rv_plic rv_timer spi_device_flash sram_ctrl uart)
 case $top in
-  wren) config=() smoke+=(pwrmgr) ;;
-  # These cores can't sleep: no pwrmgr_smoketest.
+  wren) config=() ;;
   cactuswren) config=(--config=kudu) ;;
   giantwren) config=(--config=vexii) ;;
   *) usage >&2; exit 2 ;;
@@ -52,7 +51,7 @@ for t in aon_pullup aon_wake_reset config_host iso mem mixed pincfg pullup setup
   toggle_restore vbus; do
   tests+=("${usbdev}_${t}_test$S")
 done
-tests+=("//hw/wren/sw/tests:rv_dm_debug_test$S")
+tests+=("//hw/wren/sw/tests:normal_sleep_test$S" "//hw/wren/sw/tests:rv_dm_debug_test$S")
 # By itself and last: the host's USB port has stopped answering after it.
 last=${usbdev}_test$S
 

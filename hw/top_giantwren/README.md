@@ -8,7 +8,7 @@ The giant wren (*Campylorhynchus chiapensis*) is the largest wren, and a relativ
 The core is in the block [`rv_core_vexii`](../ip/rv_core_vexii/README.md), which says what it has and what Ibex has that it doesn't.
 
 Differences that software sees:
-- The core has no sleep signal, so the chip doesn't enter low power, and there is no crash dump.
+- There is no crash dump.
 - It has PMP and vectored interrupts, as Ibex. Pavona's test framework uses vectored interrupts only on Ibex, so on this top it takes all of them at one address (to change that is on the TODO list).
 
 The core's memory map is fixed in its netlist: after a change of the top's memory map, run `util/gen-vexiiriscv.sh`.
