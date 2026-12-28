@@ -12,6 +12,7 @@ local_path_override(
 )
 
 # Repositories named by flags in ../pavona/.bazelrc must be visible from the root module.
+bazel_dep(name = "googletest", version = "1.14.0.bcr.1")
 bazel_dep(name = "rules_fuzzing", version = "0.8.0")
 bazel_dep(name = "rules_rust", version = "0.59.2")
 bazel_dep(name = "platforms", version = "1.0.0")

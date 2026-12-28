@@ -19,10 +19,16 @@ static const uint32_t kResetPolls = 10000;
 // Root-hub port registers: one word per port from HcRhPortStatus[1].
 static const uint32_t kMaxPorts = OHCI_PARAM_MAX_PORTS;
 
-// The controller's operational registers: the block's `ohci` window.
-static mmio_region_t hc_regs(const dif_usb_ohci_t *ohci) {
-  return mmio_region_from_addr((uintptr_t)ohci->base_addr.base +
-                               USB_OHCI_OHCI_REG_OFFSET);
+// Reads or writes one of the controller's operational registers, which are in
+// the block's `ohci` window.
+static uint32_t hc_read32(const dif_usb_ohci_t *ohci, ptrdiff_t offset) {
+  return mmio_region_read32(ohci->base_addr, USB_OHCI_OHCI_REG_OFFSET + offset);
+}
+
+static void hc_write32(const dif_usb_ohci_t *ohci, ptrdiff_t offset,
+                       uint32_t value) {
+  mmio_region_write32(ohci->base_addr, USB_OHCI_OHCI_REG_OFFSET + offset,
+                      value);
 }
 
 static ptrdiff_t port_offset(uint32_t port) {
@@ -34,8 +40,7 @@ static bool port_valid(const dif_usb_ohci_t *ohci, uint32_t port) {
   if (port >= kMaxPorts) {
     return false;
   }
-  uint32_t desc_a =
-      mmio_region_read32(hc_regs(ohci), OHCI_RH_DESCRIPTOR_A_REG_OFFSET);
+  uint32_t desc_a = hc_read32(ohci, OHCI_RH_DESCRIPTOR_A_REG_OFFSET);
   return port < bitfield_field32_read(desc_a, OHCI_RH_DESCRIPTOR_A_NDP_FIELD);
 }
 
@@ -73,7 +78,7 @@ dif_result_t dif_usb_ohci_hc_read32(const dif_usb_ohci_t *ohci,
       offset >= USB_OHCI_OHCI_SIZE_BYTES || (offset & 0x3) != 0) {
     return kDifBadArg;
   }
-  *value = mmio_region_read32(hc_regs(ohci), offset);
+  *value = hc_read32(ohci, offset);
   return kDifOk;
 }
 
@@ -83,7 +88,7 @@ dif_result_t dif_usb_ohci_hc_write32(const dif_usb_ohci_t *ohci,
       (offset & 0x3) != 0) {
     return kDifBadArg;
   }
-  mmio_region_write32(hc_regs(ohci), offset, value);
+  hc_write32(ohci, offset, value);
   return kDifOk;
 }
 
@@ -91,12 +96,10 @@ dif_result_t dif_usb_ohci_reset(const dif_usb_ohci_t *ohci) {
   if (ohci == NULL) {
     return kDifBadArg;
   }
-  mmio_region_write32(
-      hc_regs(ohci), OHCI_COMMAND_STATUS_REG_OFFSET,
-      bitfield_bit32_write(0, OHCI_COMMAND_STATUS_HCR_BIT, true));
+  hc_write32(ohci, OHCI_COMMAND_STATUS_REG_OFFSET,
+             bitfield_bit32_write(0, OHCI_COMMAND_STATUS_HCR_BIT, true));
   for (uint32_t i = 0; i < kResetPolls; ++i) {
-    uint32_t reg =
-        mmio_region_read32(hc_regs(ohci), OHCI_COMMAND_STATUS_REG_OFFSET);
+    uint32_t reg = hc_read32(ohci, OHCI_COMMAND_STATUS_REG_OFFSET);
     if (!bitfield_bit32_read(reg, OHCI_COMMAND_STATUS_HCR_BIT)) {
       return kDifOk;
     }
@@ -109,7 +112,7 @@ dif_result_t dif_usb_ohci_get_state(const dif_usb_ohci_t *ohci,
   if (ohci == NULL || state == NULL) {
     return kDifBadArg;
   }
-  uint32_t reg = mmio_region_read32(hc_regs(ohci), OHCI_CONTROL_REG_OFFSET);
+  uint32_t reg = hc_read32(ohci, OHCI_CONTROL_REG_OFFSET);
   *state =
       (dif_usb_ohci_state_t)bitfield_field32_read(reg, OHCI_CONTROL_HCFS_FIELD);
   return kDifOk;
@@ -121,22 +124,22 @@ dif_result_t dif_usb_ohci_start(const dif_usb_ohci_t *ohci,
     return kDifBadArg;
   }
   // FIT toggles with each change to FI.
-  uint32_t fm = mmio_region_read32(hc_regs(ohci), OHCI_FM_INTERVAL_REG_OFFSET);
+  uint32_t fm = hc_read32(ohci, OHCI_FM_INTERVAL_REG_OFFSET);
   bool fit = !bitfield_bit32_read(fm, OHCI_FM_INTERVAL_FIT_BIT);
   fm = bitfield_field32_write(0, OHCI_FM_INTERVAL_FI_FIELD, kFrameInterval);
   fm = bitfield_field32_write(fm, OHCI_FM_INTERVAL_FSMPS_FIELD,
                               (kFrameInterval - kMaxOverhead) * 6 / 7);
   fm = bitfield_bit32_write(fm, OHCI_FM_INTERVAL_FIT_BIT, fit);
-  mmio_region_write32(hc_regs(ohci), OHCI_FM_INTERVAL_REG_OFFSET, fm);
-  mmio_region_write32(hc_regs(ohci), OHCI_PERIODIC_START_REG_OFFSET,
-                      bitfield_field32_write(0, OHCI_PERIODIC_START_PS_FIELD,
-                                             kFrameInterval * 9 / 10));
-  mmio_region_write32(hc_regs(ohci), OHCI_HCCA_REG_OFFSET, hcca_addr);
+  hc_write32(ohci, OHCI_FM_INTERVAL_REG_OFFSET, fm);
+  hc_write32(ohci, OHCI_PERIODIC_START_REG_OFFSET,
+             bitfield_field32_write(0, OHCI_PERIODIC_START_PS_FIELD,
+                                    kFrameInterval * 9 / 10));
+  hc_write32(ohci, OHCI_HCCA_REG_OFFSET, hcca_addr);
 
-  uint32_t ctrl = mmio_region_read32(hc_regs(ohci), OHCI_CONTROL_REG_OFFSET);
+  uint32_t ctrl = hc_read32(ohci, OHCI_CONTROL_REG_OFFSET);
   ctrl = bitfield_field32_write(ctrl, OHCI_CONTROL_HCFS_FIELD,
                                 kDifUsbOhciStateOperational);
-  mmio_region_write32(hc_regs(ohci), OHCI_CONTROL_REG_OFFSET, ctrl);
+  hc_write32(ohci, OHCI_CONTROL_REG_OFFSET, ctrl);
   return kDifOk;
 }
 
@@ -145,7 +148,7 @@ dif_result_t dif_usb_ohci_get_frame_number(const dif_usb_ohci_t *ohci,
   if (ohci == NULL || frame_number == NULL) {
     return kDifBadArg;
   }
-  uint32_t reg = mmio_region_read32(hc_regs(ohci), OHCI_FM_NUMBER_REG_OFFSET);
+  uint32_t reg = hc_read32(ohci, OHCI_FM_NUMBER_REG_OFFSET);
   *frame_number = (uint16_t)bitfield_field32_read(reg, OHCI_FM_NUMBER_FN_FIELD);
   return kDifOk;
 }
@@ -155,8 +158,7 @@ dif_result_t dif_usb_ohci_get_num_ports(const dif_usb_ohci_t *ohci,
   if (ohci == NULL || num_ports == NULL) {
     return kDifBadArg;
   }
-  uint32_t reg =
-      mmio_region_read32(hc_regs(ohci), OHCI_RH_DESCRIPTOR_A_REG_OFFSET);
+  uint32_t reg = hc_read32(ohci, OHCI_RH_DESCRIPTOR_A_REG_OFFSET);
   *num_ports = bitfield_field32_read(reg, OHCI_RH_DESCRIPTOR_A_NDP_FIELD);
   return kDifOk;
 }
@@ -168,18 +170,16 @@ dif_result_t dif_usb_ohci_set_port_power(const dif_usb_ohci_t *ohci,
   }
   if (enable == kDifToggleEnabled) {
     // SetGlobalPower (LPSC), then SetPortPower (PPS).
-    mmio_region_write32(hc_regs(ohci), OHCI_RH_STATUS_REG_OFFSET,
-                        bitfield_bit32_write(0, OHCI_RH_STATUS_LPSC_BIT, true));
-    mmio_region_write32(
-        hc_regs(ohci), port_offset(port),
-        bitfield_bit32_write(0, OHCI_RH_PORT_STATUS_0_PPS_0_BIT, true));
+    hc_write32(ohci, OHCI_RH_STATUS_REG_OFFSET,
+               bitfield_bit32_write(0, OHCI_RH_STATUS_LPSC_BIT, true));
+    hc_write32(ohci, port_offset(port),
+               bitfield_bit32_write(0, OHCI_RH_PORT_STATUS_0_PPS_0_BIT, true));
   } else {
     // ClearPortPower (LSDA), then ClearGlobalPower (LPS).
-    mmio_region_write32(
-        hc_regs(ohci), port_offset(port),
-        bitfield_bit32_write(0, OHCI_RH_PORT_STATUS_0_LSDA_0_BIT, true));
-    mmio_region_write32(hc_regs(ohci), OHCI_RH_STATUS_REG_OFFSET,
-                        bitfield_bit32_write(0, OHCI_RH_STATUS_LPS_BIT, true));
+    hc_write32(ohci, port_offset(port),
+               bitfield_bit32_write(0, OHCI_RH_PORT_STATUS_0_LSDA_0_BIT, true));
+    hc_write32(ohci, OHCI_RH_STATUS_REG_OFFSET,
+               bitfield_bit32_write(0, OHCI_RH_STATUS_LPS_BIT, true));
   }
   return kDifOk;
 }
@@ -189,7 +189,7 @@ dif_result_t dif_usb_ohci_get_port_status(const dif_usb_ohci_t *ohci,
   if (ohci == NULL || status == NULL || !port_valid(ohci, port)) {
     return kDifBadArg;
   }
-  *status = mmio_region_read32(hc_regs(ohci), port_offset(port));
+  *status = hc_read32(ohci, port_offset(port));
   return kDifOk;
 }
 
@@ -209,7 +209,7 @@ dif_result_t dif_usb_ohci_clear_port_changes(const dif_usb_ohci_t *ohci,
       bitfield_bit32_write(changes, OHCI_RH_PORT_STATUS_0_OCIC_0_BIT, true);
   changes =
       bitfield_bit32_write(changes, OHCI_RH_PORT_STATUS_0_PRSC_0_BIT, true);
-  mmio_region_write32(hc_regs(ohci), port_offset(port), changes);
+  hc_write32(ohci, port_offset(port), changes);
   return kDifOk;
 }
 
@@ -218,8 +218,7 @@ dif_result_t dif_usb_ohci_reset_port(const dif_usb_ohci_t *ohci,
   if (ohci == NULL || !port_valid(ohci, port)) {
     return kDifBadArg;
   }
-  mmio_region_write32(
-      hc_regs(ohci), port_offset(port),
-      bitfield_bit32_write(0, OHCI_RH_PORT_STATUS_0_PRS_0_BIT, true));
+  hc_write32(ohci, port_offset(port),
+             bitfield_bit32_write(0, OHCI_RH_PORT_STATUS_0_PRS_0_BIT, true));
   return kDifOk;
 }
