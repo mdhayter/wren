@@ -12,6 +12,8 @@
       // (xbar_main.hjson.tpl).
       param_decl: {
         PipeLine: "0",
+        CrashDump: "1",
+        HaltDoubleFault: "1",
         DmBaseAddr: "tl_main_pkg::ADDR_SPACE_RV_DM__MEM",
       },
       clock_srcs: {clk_i: "main"},

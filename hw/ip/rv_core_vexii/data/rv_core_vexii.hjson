@@ -38,7 +38,10 @@
       desc: "Software triggered alert for recoverable faults",
     },
     { name: "fatal_hw_err",
-      desc: "A TL-UL integrity error: in a command to this block, or in a response to the core",
+      desc: '''
+        A TL-UL integrity error, in a command to this block or in a response to the core, or a
+        double fault of the core
+      ''',
     },
   ],
   countermeasures: [
@@ -111,7 +114,7 @@
       name:    "crash_dump",
       act:     "req",
       package: "rv_core_ibex_pkg",
-      desc:    "Crash information for rstmgr. The core gives none, so this is always 0",
+      desc:    "Crash information for rstmgr. Without CrashDump it is 0",
     },
     { struct:  "logic",
       type:    "uni",
@@ -142,6 +145,20 @@
       type:    "int unsigned",
       default: "0x10000",
       desc:    "Address of the debug module's memory (4 KiB, aligned to that)",
+      local:   "false",
+      expose:  "true",
+    },
+    { name:    "CrashDump",
+      type:    "bit",
+      default: "1'b1",
+      desc:    "Give rstmgr the crash dump; without, it stores zeros",
+      local:   "false",
+      expose:  "true",
+    },
+    { name:    "HaltDoubleFault",
+      type:    "bit",
+      default: "1'b1",
+      desc:    "Stop the core after a double fault, until a reset; without, it goes on",
       local:   "false",
       expose:  "true",
     },
@@ -186,7 +203,7 @@
       tags: ["excl:CsrNonInitTests:CsrExclWrite"],
     },
     { name: "ERR_STATUS",
-      desc: "Hardware errors seen. The core stops fetching after any of them.",
+      desc: "Hardware errors seen. The core stops after any of them.",
       swaccess: "rw1c",
       hwaccess: "hwo",
       fields: [
@@ -197,6 +214,12 @@
         { bits: "1",
           name: "FATAL_INTG_ERR",
           desc: "Integrity error in a response to the core's fetch or data port",
+        },
+        { bits: "2",
+          name: "DOUBLE_FAULT",
+          desc: '''
+            The core had an exception before the MRET of an earlier one. Only with HaltDoubleFault
+          '''
         },
       ]
     },

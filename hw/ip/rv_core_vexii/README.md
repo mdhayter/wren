@@ -33,7 +33,9 @@ It is a netlist, `hw/vendor/vexiiriscv/VexiiRiscv.v`, made by `util/gen-vexiiris
 - **Fetch:** the cache asks for lines, and `vexii_fetch_bridge` reads them over a 32-bit TL-UL host.
 - **Data:** a 32-bit TL-UL host, two accesses at a time.
 - **Start:** no fetch leaves the block until pwrmgr enables the core.
-  After an integrity error the core never fetches again until reset.
+  After an integrity error or a double fault the core stops until a reset.
+  To stop its fetches is not enough, because it goes on with what is in its cache.
+  So `vexii_debug` also halts it, as a debugger would, but without telling the debug module.
 - **Integrity:** the control bits of every response are checked, but not the data.
   This matches `rv_core_ibex` without lockstep.
   The core reads ahead, so it can read memory that was never written.
@@ -47,11 +49,19 @@ It is a netlist, `hw/vendor/vexiiriscv/VexiiRiscv.v`, made by `util/gen-vexiiris
   Wren leaves it off: its main crossbar has a register on the core's requests instead.
 - **Sleep:** pwrmgr sees the core asleep while it waits in WFI with nothing to wake it.
   The block also waits until there has been no fetch for 8 cycles, so that stopping the clocks doesn't cut an access in half: the core still reads ahead for a while.
+- **Crash dump:** rstmgr gets what `rv_core_ibex` gives it, so software can see after a reset where the core was.
+  The current PC is the last instruction that got as far as the stage where the core decides about traps.
+  A load that never gets a response waits there.
+  The next PC is the next fetch, which can be far ahead, or after a predicted branch.
+  After a double fault the PC and address of the earlier exception are kept too.
+  If an interrupt was taken in between, they are the interrupt's, as in Ibex.
+  The PC and address of an exception are what the core wrote to `mepc` and `mtval`, also if software has changed those since.
+  With the parameter `CrashDump` off, rstmgr gets zeros.
+- **Double fault:** an exception before the MRET of an earlier one stops the core until a reset, as in `rv_core_ibex`, and sends the fatal hardware alert.
+  So the crash dump keeps the first two exceptions when a trap handler itself fails again and again.
+  With the parameter `HaltDoubleFault` off, the core goes on, and each further exception before an MRET moves the crash dump on by one.
 
 ## What Ibex has and this hasn't
-- **Crash dump.**
-  On the TODO list.
-  Currently the signal to rstmgr is constant, so a reset leaves no crash information.
 - **Non-maskable interrupt.**
 - **Jumps in the program buffer.**
   Jumps, branches and compressed instructions there are reported as exceptions.
@@ -70,10 +80,13 @@ The block's speed and size are with those of the other cores in the [main README
 ## Tests
 `dv/rv_core_vexii_tb.sv`: two memories (1 and 5 cycles), the block's registers and the bench as a second host on them.
 The programs run with the pipeline off and on, and with 0 to 70% random stalls.
-- `dv/test_block.S`: hart ID, `FPGA_INFO`, 120 interrupts of the three kinds, direct and vectored, WFI, sleep with the wake-up 1 to 200 cycles later and from each place in a cache line, bus errors and access faults, code in both memories, stores of bytes and halfwords, Zbkb and Zbkx, PMP in both modes, user mode, alerts.
+One model is without `CrashDump`, and one without `HaltDoubleFault`.
+- `dv/test_block.S`: hart ID, `FPGA_INFO`, 120 interrupts of the three kinds, direct and vectored, WFI, sleep with the wake-up 1 to 200 cycles later and from each place in a cache line, bus errors and access faults, code in both memories, stores of bytes and halfwords, Zbkb and Zbkx, PMP in both modes, user mode, alerts, the crash dump (asleep, in a loop, stuck in a load, after one exception and after a double fault).
 - `dv/test_icache.S`: rewritten code, and fetch errors in either half of a 64-bit beat and in the second half of an instruction.
 - `dv/test_reset.S`: code that software enables before it runs it, after a reset and without one.
   Bus errors from before the enable are forgotten.
+- `dv/test_halt.S`: four double faults, one of them in an interrupt taken in the handler, and an integrity error, also while a debugger has halted the core.
+  The core stops, nothing starts it again, and the crash dump stays.
 - `dv/test_debug.S`, with the bench as the debugger on `rv_dm`'s debug module: halts at random times that must not change the program's results, also in user mode, in the trap handler, in WFI and right after a reset.
   Registers, memory, single steps, four breakpoints, `EBREAK`, changed code, exceptions and bus errors in debug mode, and access with a locked PMP.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).

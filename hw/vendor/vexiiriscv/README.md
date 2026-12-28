@@ -16,3 +16,4 @@ The patches:
 - `0004`: for the debug module: `dscratch0` and `dscratch1`, and in debug mode the PMP lets everything through.
   The debug CSRs are illegal outside debug mode.
 - `0005`: an output that says that the core waits in WFI.
+- `0006`: an option for outputs for a crash dump.

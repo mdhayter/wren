@@ -10,11 +10,14 @@
 //
 // - Fetch: VexiiRiscv's own instruction cache asks for lines, which vexii_fetch_bridge reads over
 //   the 32-bit bus.
-// - Fetch is held back until pwrmgr enables the core, and stops for good after an integrity error.
+// - Fetch is held back until pwrmgr enables the core.
+// - After an integrity error or a double fault the core stops for good. To stop its fetches is not
+//   enough, because it goes on with what is in its cache: vexii_debug also halts it, as a debugger
+//   would.
 // - Debug: vexii_debug connects VexiiRiscv's debug port to rv_dm, whose memory it reads over the
 //   instruction bus.
 // - pwrmgr sees the core asleep when it waits in WFI and has no fetch in flight.
-// - No non-maskable interrupt, and no outputs for a crash dump or internal errors.
+// - No non-maskable interrupt, and no outputs for internal errors.
 // - The first fetch address and the memory map are fixed in the netlist.
 
 `include "prim_assert.sv"
@@ -27,7 +30,11 @@ module rv_core_vexii
   parameter int unsigned AlertSkewCycles = 1,
   parameter bit PipeLine = 1'b0,
   // The debug module's memory. The memory map in the netlist has to have it, as data.
-  parameter logic [31:0] DmBaseAddr = 32'h0001_0000
+  parameter logic [31:0] DmBaseAddr = 32'h0001_0000,
+  // Give rstmgr the crash dump; without, zeros.
+  parameter bit CrashDump = 1'b1,
+  // Stop the core after a double fault, until a reset; without, it goes on.
+  parameter bit HaltDoubleFault = 1'b1
 ) (
   input  logic clk_i,
   input  logic rst_ni,
@@ -111,7 +118,9 @@ module rv_core_vexii
   // Fetch enable //
   //////////////////
 
-  logic ibus_intg_err, dbus_intg_err, fatal_err_q;
+  logic ibus_intg_err, dbus_intg_err, double_fault, double_fault_err, fatal_err_q;
+  assign double_fault_err = HaltDoubleFault && double_fault;
+
   lc_ctrl_pkg::lc_tx_t [0:0] pwrmgr_cpu_en;
 
   prim_lc_sync u_pwrmgr_sync (
@@ -124,7 +133,7 @@ module rv_core_vexii
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
       fatal_err_q <= 1'b0;
-    end else if (reg_intg_err || ibus_intg_err || dbus_intg_err) begin
+    end else if (reg_intg_err || ibus_intg_err || dbus_intg_err || double_fault_err) begin
       fatal_err_q <= 1'b1;
     end
   end
@@ -158,6 +167,8 @@ module rv_core_vexii
   logic        halt_req, halted, resume, insn_valid, insn_commit, insn_exception, insn_redo;
   logic [31:0] insn;
   logic        core_sleep;
+  logic        exc_taken, mret;
+  ibex_pkg::crash_dump_t crash_dump;
 
   // dmToHart's operation: execute an instruction. The others are only for a debug module which
   // transfers registers itself.
@@ -219,6 +230,13 @@ module rv_core_vexii
 
     .TrapPlugin_logic_harts_0_trap_fsm_sleep(core_sleep),
 
+    .CrashDumpPlugin_logic_harts_0_currentPc       (crash_dump.current_pc),
+    .CrashDumpPlugin_logic_harts_0_nextPc          (crash_dump.next_pc),
+    .CrashDumpPlugin_logic_harts_0_exception       (exc_taken),
+    .CrashDumpPlugin_logic_harts_0_exceptionPc     (crash_dump.exception_pc),
+    .CrashDumpPlugin_logic_harts_0_exceptionAddress(crash_dump.exception_addr),
+    .CrashDumpPlugin_logic_harts_0_xret            (mret),
+
     .PrivilegedPlugin_api_harts_0_hartId          (hart_id_i),
     .PrivilegedPlugin_logic_rdtime                ('0),
     .PrivilegedPlugin_logic_harts_0_int_m_timer   (irq_timer),
@@ -267,8 +285,59 @@ module rv_core_vexii
   end
   assign pwrmgr_o.core_sleeping = core_sleeping_q;
 
-  // The core has no crash information.
-  assign crash_dump_o = '0;
+  // As in rv_core_ibex, an exception before the MRET of an earlier one is a double fault.
+  // Interrupts don't count.
+  logic exc_seen_d, exc_seen_q;
+  assign double_fault = exc_taken && exc_seen_q;
+  assign exc_seen_d   = (exc_seen_q || exc_taken) && !mret;
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      exc_seen_q <= 1'b0;
+    end else begin
+      exc_seen_q <= exc_seen_d;
+    end
+  end
+
+  if (CrashDump) begin : gen_crash_dump
+    // The last request on the data port
+    logic [31:0] last_data_addr_d, last_data_addr_q;
+    assign last_data_addr_d          = data_req ? data_addr : last_data_addr_q;
+    assign crash_dump.last_data_addr = last_data_addr_q;
+    always_ff @(posedge clk_i or negedge rst_ni) begin
+      if (!rst_ni) begin
+        last_data_addr_q <= '0;
+      end else begin
+        last_data_addr_q <= last_data_addr_d;
+      end
+    end
+
+    // At a double fault, the program counter and address of the earlier exception are kept too.
+    logic        prev_valid_d, prev_valid_q;
+    logic [31:0] prev_exc_pc_d, prev_exc_pc_q, prev_exc_addr_d, prev_exc_addr_q;
+    assign prev_valid_d    = prev_valid_q || double_fault;
+    assign prev_exc_pc_d   = double_fault ? crash_dump.exception_pc : prev_exc_pc_q;
+    assign prev_exc_addr_d = double_fault ? crash_dump.exception_addr : prev_exc_addr_q;
+    always_ff @(posedge clk_i or negedge rst_ni) begin
+      if (!rst_ni) begin
+        prev_valid_q    <= 1'b0;
+        prev_exc_pc_q   <= '0;
+        prev_exc_addr_q <= '0;
+      end else begin
+        prev_valid_q    <= prev_valid_d;
+        prev_exc_pc_q   <= prev_exc_pc_d;
+        prev_exc_addr_q <= prev_exc_addr_d;
+      end
+    end
+    assign crash_dump_o.current             = crash_dump;
+    assign crash_dump_o.prev_valid          = prev_valid_q;
+    assign crash_dump_o.prev_exception_pc   = prev_exc_pc_q;
+    assign crash_dump_o.prev_exception_addr = prev_exc_addr_q;
+  end else begin : gen_no_crash_dump
+    logic unused_crash_dump;
+    assign crash_dump.last_data_addr = '0;
+    assign unused_crash_dump         = ^crash_dump;
+    assign crash_dump_o              = '0;
+  end
 
   ///////////
   // Fetch //
@@ -315,6 +384,7 @@ module rv_core_vexii
     .rst_ni,
     .enable_i    (fetch_enable),
     .debug_req_i,
+    .stop_i      (fatal_err_q),
     .halt_req_o  (halt_req),
     .halted_i    (halted),
     .resume_o    (resume),
@@ -437,6 +507,8 @@ module rv_core_vexii
   assign hw2reg.err_status.reg_intg_err.de   = reg_intg_err;
   assign hw2reg.err_status.fatal_intg_err.d  = 1'b1;
   assign hw2reg.err_status.fatal_intg_err.de = ibus_intg_err | dbus_intg_err;
+  assign hw2reg.err_status.double_fault.d    = 1'b1;
+  assign hw2reg.err_status.double_fault.de   = double_fault_err;
 
   logic [NumAlerts-1:0] alert_test, alert_events, alert_acks;
 

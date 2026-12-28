@@ -1,0 +1,98 @@
+From 3ff34f904aa9d7d82b2d798657e2658fe027b49c Mon Sep 17 00:00:00 2001
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Mon, 28 Dec 2026 13:23:13 -0800
+Subject: [PATCH] Add outputs for a crash dump
+
+An option, --with-crash-dump, off by default: the PC of the last instruction
+that reached the stage where traps are decided, the next fetch, and the PC and
+address of the last trap, with a pulse for each synchronous exception and each
+return from a trap. A reset manager outside the core can store them when it
+resets the core.
+---
+ src/main/scala/vexiiriscv/Param.scala         |  4 ++
+ .../vexiiriscv/misc/CrashDumpPlugin.scala     | 44 +++++++++++++++++++
+ 2 files changed, 48 insertions(+)
+ create mode 100644 src/main/scala/vexiiriscv/misc/CrashDumpPlugin.scala
+
+diff --git a/src/main/scala/vexiiriscv/Param.scala b/src/main/scala/vexiiriscv/Param.scala
+index 5bea86d3..18a59839 100644
+--- a/src/main/scala/vexiiriscv/Param.scala
++++ b/src/main/scala/vexiiriscv/Param.scala
+@@ -187,6 +187,7 @@ class ParamSimple() {
+   var withCfu = false
+   var gshareBytes = 4 KiB
+   var recordHtinst = false
++  var withCrashDump = false
+   var withImplicitPtwTlb = false
+   val prefetcherRptParam = new PrefetcherRptParam()
+ 
+@@ -912,6 +913,8 @@ class ParamSimple() {
+       .text("Set the GShare storage size in bytes; default: 4 KiB.")
+     opt[Unit]("record-htinst").action { (v, c) => recordHtinst = true }
+       .text("Record the HTINST value.")
++    opt[Unit]("with-crash-dump").action { (v, c) => withCrashDump = true }
++      .text("Add outputs for a crash dump: PCs, and the PC and address of the last trap.")
+     opt[Int]("injected-guest-interrupt-width").action { (v, c) => privParam.injectedInterruptWidth = v }
+       .text("Set the injected guest interrupt width; default: 6.")
+     opt[Unit]("dual-issue").action { (v, c) =>
+@@ -1308,6 +1311,7 @@ class ParamSimple() {
+     if(privParam.withImsic) plugins += new ImsicPlugin(privParam)
+     plugins += new PrivilegedPlugin(privParam, withHartIdInput.mux(null, hartId until hartId+hartCount))
+     plugins += new TrapPlugin(trapAt = intWritebackAt, recordHtinst = recordHtinst)
++    if (withCrashDump) plugins += new CrashDumpPlugin(trapAt = intWritebackAt)
+     if(withTesterPlugin) plugins += new TesterPlugin()
+     plugins += new EnvPlugin(early0, executeAt = 0)
+     // RISC-V debug spec Ch. 6 : using several DTM at once isn't supported, SWD replaces the JTAG ones.
+diff --git a/src/main/scala/vexiiriscv/misc/CrashDumpPlugin.scala b/src/main/scala/vexiiriscv/misc/CrashDumpPlugin.scala
+new file mode 100644
+index 00000000..774edf55
+--- /dev/null
++++ b/src/main/scala/vexiiriscv/misc/CrashDumpPlugin.scala
+@@ -0,0 +1,44 @@
++package vexiiriscv.misc
++
++import spinal.core._
++import spinal.lib._
++import spinal.lib.misc.plugin.FiberPlugin
++import vexiiriscv.Global._
++import vexiiriscv.execute.ExecuteLanePlugin
++import vexiiriscv.fetch.PcPlugin
++
++/**
++ * Outputs for a crash dump: a reset manager outside the core can store them when it resets the core.
++ * mepc and mtval are in the CSR RAM, so this keeps copies of what the traps write there. Writes by
++ * software don't change the copies.
++ */
++class CrashDumpPlugin(trapAt : Int) extends FiberPlugin {
++  val logic = during build new Area {
++    val trapLogic = host[TrapPlugin].logic
++    val pcLogic = host[PcPlugin].logic
++    val lanes = host.list[ExecuteLanePlugin]
++
++    val harts = for (hartId <- 0 until HART_COUNT) yield new Area {
++      val trap = trapLogic.harts(hartId).trap
++      val fsm = trap.fsm
++
++      // The last instruction that got as far as the stage where traps are decided. A memory access
++      // which gets no response stays there. If there are two, the first lane's: only that one can wait.
++      val stages = lanes.map(_.execute(trapAt).down)
++      val valids = B(stages.map(_.isValid))
++      val currentPc = out(RegNextWhen(stages.reader(OHMasking.first(valids), true)(_(PC)), valids.orR) init(0))
++
++      // The next fetch
++      val nextPc = out(CombInit(pcLogic.harts(hartId).self.pc))
++
++      // In the cycle of exception the core takes a synchronous exception, and exceptionPc and
++      // exceptionAddress still have their old values.
++      val trapped = trap.whitebox.trap
++      val exception = out(trapped && !fsm.buffer.trap.interrupt)
++      val exceptionPc = out(RegNextWhen(trap.pending.pc, trapped) init(0))
++      val exceptionAddress = out(RegNextWhen(
++        fsm.triggerEbreakReg.mux(trap.pending.pc.asBits.resize(TVAL_WIDTH), fsm.buffer.trap.tval), trapped) init(0))
++      val xret = out(fsm.isActive(fsm.XRET_APPLY))
++    }
++  }
++}
+-- 
+2.53.0
+

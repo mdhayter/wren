@@ -23,10 +23,18 @@
 //                (0, or 1 after exit code 0x100, which asks for a reset). In run 1, fetches from
 //                the slow memory fail from 0x2000_0040, until a 1 is written to 240.
 //                250 the program's phase, 254 the bench's
+//                23c store the crash dump after so many cycles, 260 to 27c its words, in rstmgr's
+//                order; reading 23c: is there a crash dump (CrashDump).
+//                280 after 100 cycles, hold the data port's responses back for 300, and store the
+//                crash dump meanwhile
+//                284 does a double fault stop the core (HaltDoubleFault). For test_halt.S: 288
+//                which scenario, 28c counts writes, 290 to 29c address and PC of the first and the
+//                second exception
 //   0x411f_0000  the block's registers
 //   0x0001_0000  4 KiB, the memory of a debug module as in Pavona's rv_dm
 // Options: +stall=<percent>. +debug=1: the program is test_debug.S, and the bench is a debugger,
 // which uses the debug module's registers as OpenOCD does (see "Debugger tests").
+// +halt=1: the program is test_halt.S.
 
 `timescale 1ns / 1ps
 
@@ -68,7 +76,9 @@ module rv_core_vexii_tb;
   prim_alert_pkg::alert_rx_t [NumAlerts-1:0] alert_rx;
   prim_alert_pkg::alert_tx_t [NumAlerts-1:0] alert_tx;
   logic [2:0]          levels = '0;
+  logic [3:0]          poke = '0;  // also raised, by the bench: a debug request and interrupts
   rv_core_ibex_pkg::cpu_pwrmgr_t pwrmgr;
+  rv_core_ibex_pkg::cpu_crash_dump_t crash_dump;
   logic                debug_irq = 1'b0, raise_irq = 1'b0, debug_req;
   lc_ctrl_pkg::lc_tx_t cpu_en = lc_ctrl_pkg::Off;
   logic                run = 1'b0, slow_enabled = 1'b1;
@@ -76,7 +86,9 @@ module rv_core_vexii_tb;
 
   rv_core_vexii #(
     .PipeLine  (`PIPELINE),
-    .DmBaseAddr(DmBase)
+    .DmBaseAddr(DmBase),
+    .CrashDump (`CRASH_DUMP),
+    .HaltDoubleFault(`HALT)
   ) dut (
     .clk_i          (clk),
     .rst_ni         (rst_n),
@@ -86,12 +98,12 @@ module rv_core_vexii_tb;
     .corei_tl_h_i   (corei_d2h),
     .cored_tl_h_o   (cored_h2d),
     .cored_tl_h_i   (cored_d2h),
-    .irq_software_i (levels[0] || debug_irq),
-    .irq_timer_i    (levels[1]),
-    .irq_external_i (levels[2]),
-    .debug_req_i    (debug_req),
+    .irq_software_i (levels[0] || debug_irq || poke[0]),
+    .irq_timer_i    (levels[1] || poke[1]),
+    .irq_external_i (levels[2] || poke[2]),
+    .debug_req_i    (debug_req || poke[3]),
     .pwrmgr_cpu_en_i(cpu_en),
-    .crash_dump_o   (),
+    .crash_dump_o   (crash_dump),
     .pwrmgr_o       (pwrmgr),
     .cfg_tl_d_i     (cfg_h2d),
     .cfg_tl_d_o     (cfg_d2h),
@@ -101,6 +113,9 @@ module rv_core_vexii_tb;
   );
 
   logic d_go = 1'b1, i_go = 1'b1;  // off: that port waits
+  logic [8:0] hold_cnt = '0;       // for the last 300 cycles, no data response gets through
+  logic hold;
+  assign hold = hold_cnt inside {[9'd1:9'd300]};
 
   // Break the integrity of fetch responses, data responses or register accesses, on request.
   always_comb begin
@@ -121,6 +136,10 @@ module rv_core_vexii_tb;
     cored_h2d_xbar.a_valid = cored_h2d.a_valid && d_go;
     cored_d2h              = cored_d2h_xbar;
     cored_d2h.a_ready      = cored_d2h_xbar.a_ready && d_go;
+    if (hold) begin
+      cored_h2d_xbar.d_ready = 1'b0;
+      cored_d2h.d_valid      = 1'b0;
+    end
     if (corrupt_data) cored_d2h.d_user.rsp_intg[0] = !cored_d2h_xbar.d_user.rsp_intg[0];
     cfg_h2d                = cfg_h2d_raw;
     if (corrupt_reg) cfg_h2d.a_user.cmd_intg[0] = !cfg_h2d_raw.a_user.cmd_intg[0];
@@ -254,6 +273,10 @@ module rv_core_vexii_tb;
   int unsigned alerts [NumAlerts];
   int unsigned sleeps = 0;
   logic [2:0]  later_levels = '0;
+  logic [31:0] dump_later = '0;
+  logic [7:0][31:0] dump = '0;
+  logic [3:0][31:0] expected = '0;
+  int unsigned scenario = 0, marks = 0;
   logic [27:0] later = '0;
   logic        r_req, r_we, r_rvalid = 1'b0, done = 1'b0;
   logic [9:0]  r_addr;
@@ -281,8 +304,17 @@ module rv_core_vexii_tb;
       12'h238: r_rdata <= alerts[AlertFatalHwErrIdx];
       12'h240: r_rdata <= 32'(run);
       12'h254: r_rdata <= bench_phase;
+      12'h23c: r_rdata <= 32'(`CRASH_DUMP);
+      12'h260, 12'h264, 12'h268, 12'h26c, 12'h270, 12'h274, 12'h278, 12'h27c: begin
+        r_rdata <= dump[r_addr[2:0]];
+      end
+      12'h284: r_rdata <= 32'(`HALT);
+      12'h288: r_rdata <= scenario;
       default: r_rdata <= '0;
     endcase
+    if (dump_later != '0) dump_later <= dump_later - 1'b1;
+    if (hold_cnt != '0) hold_cnt <= hold_cnt - 1'b1;
+    if (dump_later == 32'd1 || hold_cnt == 9'd100) dump <= 256'(crash_dump);
     if (later != '0) later <= later - 1'b1;
     if (later == 28'd1) levels <= later_levels;
     if (r_req && r_we) begin
@@ -302,6 +334,10 @@ module rv_core_vexii_tb;
         end
         12'h240: slow_enabled <= r_wdata[0];
         12'h250: phase <= r_wdata;
+        12'h23c: dump_later <= r_wdata;
+        12'h280: hold_cnt <= 9'd400;
+        12'h28c: marks <= marks + 1;
+        12'h290, 12'h294, 12'h298, 12'h29c: expected[r_addr[1:0]] <= r_wdata;
         default: ;
       endcase
     end
@@ -424,13 +460,21 @@ module rv_core_vexii_tb;
     wake_for <= (levels != '0 || debug_irq || debug_req) ? wake_for + 1 : 0;
   end
 
+  // Without CrashDump there is nothing in it.
+  always_ff @(posedge clk) begin
+    if (rst_n && !`CRASH_DUMP && crash_dump != '0) begin
+      fail($sformatf("a crash dump at %0t", $time));
+    end
+  end
+
   //////////
   // Test //
   //////////
 
-  int unsigned fetches = 0;
+  int unsigned fetches = 0, accesses = 0;
   always_ff @(posedge clk) begin
     if (rst_n && corei_h2d.a_valid && corei_d2h.a_ready) fetches <= fetches + 1;
+    if (rst_n && cored_h2d.a_valid && cored_d2h.a_ready) accesses <= accesses + 1;
   end
 
   // The core clears its predictors before it starts: 4096 cycles.
@@ -464,11 +508,82 @@ module rv_core_vexii_tb;
 
 `include "rv_core_vexii_tb_debug.svh"
 
+  // The core must not do anything any more: no bus accesses, and no instruction that gets as far as
+  // the crash dump's PC. An interrupt or a debug request doesn't change that.
+  task automatic check_halted(input string what);
+    int unsigned n, m;
+    ibex_pkg::crash_dump_t state;
+    n     = fetches;
+    m     = accesses;
+    state = dut.crash_dump;
+    for (int i = 0; i < 8; i++) begin
+      @(negedge clk) poke = 4'(1 << (i / 2)) & {4{!i[0]}};
+      repeat (200) @(posedge clk);
+    end
+    check(fetches == n && accesses == m, {"no bus access after ", what});
+    check(dut.crash_dump == state, {"no instruction after ", what});
+    check(!pwrmgr.core_sleeping, {"not asleep after ", what});
+  endtask
+
+  // Each scenario of test_halt.S. 4 has no double fault.
+  task automatic halt_tests();
+    logic [31:0] v;
+    int unsigned n;
+    for (int unsigned i = 0; i < 4; i++) begin
+      string what;
+      what     = $sformatf("double fault %0d", i);
+      scenario = i;
+      marks    = 0;
+      expected = '0;
+      restart();
+      for (int j = 0; j < 5000 && alerts[AlertFatalHwErrIdx] == 0; j++) @(posedge clk);
+      check(alerts[AlertFatalHwErrIdx] > 0, {"fatal_hw_err after ", what});
+      repeat (50) @(posedge clk);
+      check_halted(what);
+      check(marks == (i == 1 ? 1 : 0), $sformatf("%0d marks after %s", marks, what));
+      if (`CRASH_DUMP) begin
+        check(crash_dump.prev_valid &&
+              {crash_dump.current.exception_pc, crash_dump.current.exception_addr,
+               crash_dump.prev_exception_pc, crash_dump.prev_exception_addr} == expected,
+              $sformatf("crash dump after %s: %h, expected %h", what, crash_dump, expected));
+        check(crash_dump.current.last_data_addr[31:12] != DmBase[31:12],
+              {"the debug module isn't told of ", what});
+      end
+      access(1'b0, RV_CORE_VEXII_ERR_STATUS_OFFSET, '0, v);
+      check(v == 32'h4, $sformatf("ERR_STATUS %08x after %s", v, what));
+    end
+
+    // Not a double fault but an integrity error, during a loop of loads.
+    scenario = 4;
+    restart();
+    repeat (500) @(posedge clk);
+    n = accesses;
+    repeat (200) @(posedge clk);
+    check(accesses > n, "the loop runs");
+    corrupt_reg = 1'b1;
+    access(1'b0, RV_CORE_VEXII_FPGA_INFO_OFFSET, '0, v, 1'b1);
+    corrupt_reg = 1'b0;
+    repeat (50) @(posedge clk);
+    check_halted("an integrity error");
+
+    // The same when a debugger has halted the core already, and then wants it to go on.
+    restart();
+    repeat (500) @(posedge clk);
+    dm_write(dm::DMControl, 32'h0000_0001);
+    halt();
+    corrupt_reg = 1'b1;
+    access(1'b0, RV_CORE_VEXII_FPGA_INFO_OFFSET, '0, v, 1'b1);
+    corrupt_reg = 1'b0;
+    repeat (50) @(posedge clk);
+    dm_write(dm::DMControl, 32'h4000_0001);
+    check_halted("an integrity error in debug mode");
+  endtask
+
   initial begin
     string prog;
     logic [31:0] v;
     int unsigned n, cycles = 0, limit = 2_000_000;
-    bit debug = 1'b0;
+    bit debug = 1'b0, halt = 1'b0;
 
     void'($value$plusargs("stall=%d", stall));
     slow_stall = stall;
@@ -490,6 +605,14 @@ module rv_core_vexii_tb;
     void'($value$plusargs("debug=%d", debug));
     if (debug) begin
       debugger_tests();
+      if (errors == 0) $display("PASS");
+      else $display("FAIL: %0d errors", errors);
+      $finish;
+    end
+
+    void'($value$plusargs("halt=%d", halt));
+    if (halt) begin
+      halt_tests();
       if (errors == 0) $display("PASS");
       else $display("FAIL: %0d errors", errors);
       $finish;

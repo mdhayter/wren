@@ -64,6 +64,9 @@ args=(
   --pmp-size 16 --pmp-granularity 4 --with-hart-id-input
   # The debug port, which rv_core_vexii connects to rv_dm, and four hardware breakpoints as on Ibex
   --debug-privileged --debug-triggers 4
+  # Outputs for rstmgr's crash dump. rv_core_vexii also needs them to see a double fault, so they
+  # are in the netlist even if its parameter CrashDump is off.
+  --with-crash-dump
   # Two instructions at a time, with branch prediction and a second ALU in each lane
   --dual-issue --with-btb --with-gshare --with-ras --with-late-alu
   --allow-bypass-from 0 --lsu-fork-at 1

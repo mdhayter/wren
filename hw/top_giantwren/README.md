@@ -8,7 +8,6 @@ The giant wren (*Campylorhynchus chiapensis*) is the largest wren, and a relativ
 The core is in the block [`rv_core_vexii`](../ip/rv_core_vexii/README.md), which says what it has and what Ibex has that it doesn't.
 
 Differences that software sees:
-- There is no crash dump.
 - It has PMP and vectored interrupts, as Ibex.
   Pavona's test framework uses vectored interrupts only on Ibex, so on this top it takes all of them at one address (to change that is on the TODO list).
 

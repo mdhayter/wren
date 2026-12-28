@@ -57,6 +57,12 @@ module VexiiRiscv (
   output wire [31:0]   PrivilegedPlugin_logic_harts_0_debug_bus_hartToDm_payload_data,
   output reg           PrivilegedPlugin_logic_harts_0_debug_stoptime,
   output wire          TrapPlugin_logic_harts_0_trap_fsm_sleep,
+  output reg  [31:0]   CrashDumpPlugin_logic_harts_0_currentPc,
+  output wire [31:0]   CrashDumpPlugin_logic_harts_0_nextPc,
+  output wire          CrashDumpPlugin_logic_harts_0_exception,
+  output reg  [31:0]   CrashDumpPlugin_logic_harts_0_exceptionPc,
+  output reg  [31:0]   CrashDumpPlugin_logic_harts_0_exceptionAddress,
+  output wire          CrashDumpPlugin_logic_harts_0_xret,
   input  wire          clk,
   input  wire          reset
 );
@@ -6985,6 +6991,7 @@ module VexiiRiscv (
   wire       [63:0]   _zz_WhiteboxerPlugin_logic_decodes_2_pc;
   wire       [63:0]   _zz_WhiteboxerPlugin_logic_decodes_3_pc;
   wire       [31:0]   _zz_WhiteboxerPlugin_logic_csr_access_payload_address;
+  wire       [1:0]    _zz_CrashDumpPlugin_logic_harts_0_valids_ohFirst_masked;
   reg        [1:0]    _zz_WhiteboxerPlugin_logic_perf_candidatesCount;
   wire       [1:0]    _zz_WhiteboxerPlugin_logic_perf_candidatesCount_1;
   reg        [1:0]    _zz_WhiteboxerPlugin_logic_perf_dispatchFeedCount;
@@ -15254,6 +15261,11 @@ module VexiiRiscv (
   wire                WhiteboxerPlugin_logic_storeConditional_miss;
   wire                WhiteboxerPlugin_logic_storeBroadcast_fire;
   wire       [11:0]   WhiteboxerPlugin_logic_storeBroadcast_storeId;
+  wire       [1:0]    CrashDumpPlugin_logic_harts_0_valids;
+  wire       [1:0]    CrashDumpPlugin_logic_harts_0_valids_ohFirst_input;
+  wire       [1:0]    CrashDumpPlugin_logic_harts_0_valids_ohFirst_masked;
+  wire       [1:0]    CrashDumpPlugin_logic_harts_0_valids_ohFirst_value;
+  wire                when_CrashDumpPlugin_l29;
   wire       [0:0]    WhiteboxerPlugin_logic_wfi;
   wire                WhiteboxerPlugin_logic_perf_executeFreezed;
   wire                WhiteboxerPlugin_logic_perf_dispatchHazards;
@@ -16909,6 +16921,7 @@ module VexiiRiscv (
   assign _zz_WhiteboxerPlugin_logic_decodes_2_pc = {32'd0, decode_ctrls_0_down_PC_1};
   assign _zz_WhiteboxerPlugin_logic_decodes_3_pc = {32'd0, decode_ctrls_1_down_PC_1};
   assign _zz_WhiteboxerPlugin_logic_csr_access_payload_address = CsrAccessPlugin_logic_fsm_interface_uop;
+  assign _zz_CrashDumpPlugin_logic_harts_0_valids_ohFirst_masked = (CrashDumpPlugin_logic_harts_0_valids_ohFirst_input - 2'b01);
   assign _zz__zz_WhiteboxerPlugin_logic_perf_executeFreezedCounter_1_1 = _zz_WhiteboxerPlugin_logic_perf_executeFreezedCounter;
   assign _zz__zz_WhiteboxerPlugin_logic_perf_executeFreezedCounter_1 = {59'd0, _zz__zz_WhiteboxerPlugin_logic_perf_executeFreezedCounter_1_1};
   assign _zz__zz_WhiteboxerPlugin_logic_perf_dispatchHazardsCounter_1_1 = _zz_WhiteboxerPlugin_logic_perf_dispatchHazardsCounter;
@@ -37151,6 +37164,13 @@ end
   assign WhiteboxerPlugin_logic_storeBroadcast_fire = WhiteboxerPlugin_logic_storeCommit_fire;
   assign WhiteboxerPlugin_logic_storeBroadcast_storeId = WhiteboxerPlugin_logic_storeCommit_storeId;
   assign TrapPlugin_logic_initHold = (|{(! CsrRamPlugin_logic_flush_done),(! integer_RegFilePlugin_logic_initalizer_done),(FetchL1Plugin_logic_invalidate_firstEver || FetchL1Plugin_logic_initializer_busy),GSharePlugin_logic_initializer_busy,BtbPlugin_logic_initializer_busy});
+  assign CrashDumpPlugin_logic_harts_0_valids = {execute_ctrl4_down_LANE_SEL_lane1,execute_ctrl4_down_LANE_SEL_lane0};
+  assign CrashDumpPlugin_logic_harts_0_valids_ohFirst_input = CrashDumpPlugin_logic_harts_0_valids;
+  assign CrashDumpPlugin_logic_harts_0_valids_ohFirst_masked = (CrashDumpPlugin_logic_harts_0_valids_ohFirst_input & (~ _zz_CrashDumpPlugin_logic_harts_0_valids_ohFirst_masked));
+  assign CrashDumpPlugin_logic_harts_0_valids_ohFirst_value = CrashDumpPlugin_logic_harts_0_valids_ohFirst_masked;
+  assign when_CrashDumpPlugin_l29 = (|CrashDumpPlugin_logic_harts_0_valids);
+  assign CrashDumpPlugin_logic_harts_0_nextPc = PcPlugin_logic_harts_0_self_pc;
+  assign CrashDumpPlugin_logic_harts_0_exception = (TrapPlugin_logic_harts_0_trap_whitebox_trap && (! TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_interrupt));
   assign WhiteboxerPlugin_logic_wfi = TrapPlugin_logic_harts_0_trap_fsm_wfi;
   assign WhiteboxerPlugin_logic_perf_executeFreezed = execute_freeze_valid;
   assign WhiteboxerPlugin_logic_perf_dispatchHazards = (|{(DispatchPlugin_logic_candidates_1_ctx_valid && (! DispatchPlugin_logic_candidates_1_fire)),(DispatchPlugin_logic_candidates_0_ctx_valid && (! DispatchPlugin_logic_candidates_0_fire))});
@@ -38461,6 +38481,7 @@ end
   assign when_TrapPlugin_l1059 = ((! TrapPlugin_logic_harts_0_trap_pending_state_exception) && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03));
   assign when_TrapPlugin_l1080 = ($signed(PrivilegedPlugin_logic_harts_0_debug_dcsr_prv) != $signed(3'b011));
   assign when_TrapPlugin_l565 = (&TrapPlugin_logic_harts_0_trap_fsm_resetToRunConditions_0);
+  assign CrashDumpPlugin_logic_harts_0_xret = (TrapPlugin_logic_harts_0_trap_fsm_stateReg == TrapPlugin_logic_harts_0_trap_fsm_XRET_APPLY);
   always @(*) begin
     CsrAccessPlugin_logic_fsm_stateNext = CsrAccessPlugin_logic_fsm_stateReg;
     case(CsrAccessPlugin_logic_fsm_stateReg)
@@ -38803,6 +38824,9 @@ end
       execute_ctrl3_down_LANE_SEL_lane1_regNext <= 1'b0;
       execute_ctrl4_down_LANE_SEL_lane1_regNext <= 1'b0;
       execute_ctrl5_down_LANE_SEL_lane1_regNext <= 1'b0;
+      CrashDumpPlugin_logic_harts_0_currentPc <= 32'h0;
+      CrashDumpPlugin_logic_harts_0_exceptionPc <= 32'h0;
+      CrashDumpPlugin_logic_harts_0_exceptionAddress <= 32'h0;
       _zz_WhiteboxerPlugin_logic_perf_executeFreezedCounter_2 <= 60'h0;
       _zz_WhiteboxerPlugin_logic_perf_dispatchHazardsCounter_2 <= 60'h0;
       _zz_WhiteboxerPlugin_logic_perf_candidatesCountCounters_0_2 <= 60'h0;
@@ -39694,6 +39718,15 @@ end
       execute_ctrl5_down_LANE_SEL_lane1_regNext <= execute_ctrl5_down_LANE_SEL_lane1;
       if(when_CtrlLaneApi_l50_17) begin
         execute_ctrl5_down_LANE_SEL_lane1_regNext <= 1'b0;
+      end
+      if(when_CrashDumpPlugin_l29) begin
+        CrashDumpPlugin_logic_harts_0_currentPc <= ((CrashDumpPlugin_logic_harts_0_valids_ohFirst_value[0] ? execute_ctrl4_down_PC_lane0 : 32'h0) | (CrashDumpPlugin_logic_harts_0_valids_ohFirst_value[1] ? execute_ctrl4_down_PC_lane1 : 32'h0));
+      end
+      if(TrapPlugin_logic_harts_0_trap_whitebox_trap) begin
+        CrashDumpPlugin_logic_harts_0_exceptionPc <= TrapPlugin_logic_harts_0_trap_pending_pc;
+      end
+      if(TrapPlugin_logic_harts_0_trap_whitebox_trap) begin
+        CrashDumpPlugin_logic_harts_0_exceptionAddress <= (TrapPlugin_logic_harts_0_trap_fsm_triggerEbreakReg ? TrapPlugin_logic_harts_0_trap_pending_pc : TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_tval);
       end
       _zz_WhiteboxerPlugin_logic_perf_executeFreezedCounter_2 <= _zz_WhiteboxerPlugin_logic_perf_executeFreezedCounter_1;
       _zz_WhiteboxerPlugin_logic_perf_dispatchHazardsCounter_2 <= _zz_WhiteboxerPlugin_logic_perf_dispatchHazardsCounter_1;

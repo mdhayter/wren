@@ -32,6 +32,9 @@ module vexii_debug #(
   // Off: no halt request, and no new read.
   input  logic        enable_i,
   input  logic        debug_req_i,
+  // Stop the core for good: halt it, without telling the debug module. enable_i is off then, so a
+  // debugger can't resume it.
+  input  logic        stop_i,
 
   // The core's debug port
   output logic        halt_req_o,
@@ -133,7 +136,7 @@ module vexii_debug #(
       StRunning: begin
         report_d = HaltedAddr;
         step_d   = '0;
-        if (halted_i) state_d = StReport;
+        if (halted_i && !stop_i) state_d = StReport;
       end
 
       StReport: begin
@@ -246,7 +249,7 @@ module vexii_debug #(
   end
 
   assign req_waiting_d = bus_req_o && !bus_gnt_i;
-  assign halt_req_d    = debug_req_i && enable_i;
+  assign halt_req_d    = (debug_req_i && enable_i) || stop_i;
 
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
