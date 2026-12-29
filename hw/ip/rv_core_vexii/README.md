@@ -10,9 +10,9 @@ dv/run.sh      # lint and unit tests; about 1 minute
 ## The core
 - 32-bit, in order, two instructions at a time.
 - RV32IMC with Zba, Zbb, Zbc, Zbs, Zbkb and Zbkx, machine and user modes.
-- PMP with 16 entries, 4 bytes and up.
+- PMP with 16 entries, 4 bytes and up, and Smepmp.
+  After a reset it allows only the ROM's first 2 KiB and the peripherals, as Ibex's in Wren (`ibex_pmp_reset_pkg.sv`): software opens the rest first.
   The core fetches 8 bytes at a time, and checks each half (our patch): code up to a boundary runs, and the first instruction that needs a forbidden part traps.
-  After reset it lets user mode reach everything; Ibex's lets it reach nothing.
 - Direct and vectored interrupts (`mtvec` mode 0 and 1).
 - Branch target buffer, GShare and return stack; a second ALU late in each lane, so that an instruction can use the result of a load without a stall.
 - Reset clears the predictors, which takes 4096 cycles before the first fetch.
@@ -70,7 +70,7 @@ It is a netlist, `hw/vendor/vexiiriscv/VexiiRiscv.v`, made by `util/gen-vexiiris
 - **PMP in debug mode.**
   Ibex keeps a halted core to the PMP's locked entries, except in the debug module's memory.
   This core ignores the PMP then.
-- Smepmp, Zcb, Zcmp, and Ibex's bit manipulation instructions that were never ratified, such as `crc32.w`.
+- Zcb, Zcmp, and Ibex's bit manipulation instructions that were never ratified, such as `crc32.w`.
 
 ## Registers
 `data/rv_core_vexii.hjson` describes them.
@@ -91,6 +91,9 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
 - `dv/test_pmp.S`: the PMP on fetches.
   Code with instructions of 2 and 4 bytes, also across boundaries, from each start into regions at each word, of each kind.
   Jumps away from a forbidden half, predicted or not, and locked entries in machine mode.
+- `dv/test_smepmp.S`: the PMP after a reset, and Smepmp.
+  All 16 kinds of rule, with and without `mseccfg.MML`: a load, a store and a jump in each mode, and with `mstatus.MPRV`.
+  What stays locked, and the bits of `mseccfg` that can't be cleared or set again.
 - `dv/test_debug.S`, with the bench as the debugger on `rv_dm`'s debug module: halts at random times that must not change the program's results, also in user mode, in the trap handler, in WFI and right after a reset.
   Registers, memory, single steps, four breakpoints, `EBREAK`, changed code, exceptions and bus errors in debug mode, and access with a locked PMP.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).

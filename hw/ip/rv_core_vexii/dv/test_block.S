@@ -313,8 +313,10 @@ _start:
   bne  t1, t2, .L_fail
 
   // 6b: PMP. Entry 0: one word of 4 bytes, locked, no access, so for machine mode too. Entry 1: all
-  //     memory for user mode. User mode may not read the rest: entry 2 onwards is off.
+  //     memory for user mode. User mode may not read the rest.
   li   a7, 31
+  li   t0, 0x18000000            // entry 15, from the boot code: machine mode only
+  csrw pmpcfg3, t0
   la   s2, pmp_words
   srli t0, s2, 2
   addi t0, t0, 1                 // the second word
@@ -884,14 +886,4 @@ slow_code:
   .size slow_code, .-slow_code
 .L_slow_end:
 
-  .org 0x8080
-  /**
-   * The core's first instruction, at 0x8080.
-   */
-  .balign 4
-  .global boot
-  .type boot, @function
-boot:
-  lui  t0, %hi(_start)
-  jr   %lo(_start)(t0)
-  .size boot, .-boot
+#include "boot.S"

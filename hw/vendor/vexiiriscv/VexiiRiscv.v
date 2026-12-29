@@ -159,6 +159,22 @@ module VexiiRiscv (
   wire       [31:0]   integer_RegFilePlugin_logic_regfile_fpga_io_reads_1_data;
   wire       [31:0]   integer_RegFilePlugin_logic_regfile_fpga_io_reads_2_data;
   wire       [31:0]   integer_RegFilePlugin_logic_regfile_fpga_io_reads_3_data;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_1;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_2;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_3;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_4;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_5;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_6;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_7;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_8;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_9;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_10;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_11;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_12;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_13;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_14;
+  wire       [0:0]    _zz_PmpPlugin_logic_onMseccfg_anyLocked_15;
   wire       [31:0]   _zz_early0_IntAluPlugin_logic_alu_result;
   wire       [31:0]   _zz_early0_IntAluPlugin_logic_alu_result_1;
   wire       [31:0]   _zz_early0_IntAluPlugin_logic_alu_result_2;
@@ -4932,72 +4948,55 @@ module VexiiRiscv (
   wire       [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_napot_MATCH_1;
   wire       [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_napot_MATCH_1;
   wire       [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_napot_MATCH_1;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_16;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_1;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_2;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_3;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_4;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_5;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_6;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_7;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_8;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_9;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_10;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_11;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_12;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_13;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_14;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_15;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_16;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_17;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_18;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_19;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_19;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_20;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_21;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_22;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_22;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_23;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_24;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_25;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_25;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_26;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_27;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_28;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_28;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_29;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_30;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_31;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_31;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_32;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_33;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_34;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_34;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_35;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_36;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_37;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_37;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_38;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_39;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_40;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_40;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_41;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_42;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_43;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_43;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_44;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_45;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_46;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_46;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_47;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_48;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_49;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_50;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_51;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_52;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_53;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_54;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_55;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_56;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_57;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_58;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_59;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_60;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_61;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_62;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_63;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_64;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_65;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_66;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_67;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_68;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_69;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_70;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_71;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_72;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_73;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_74;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_75;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_76;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_77;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_78;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_79;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_80;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_81;
   wire       [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_napot_MATCH_1;
   wire       [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_napot_MATCH_1;
   wire       [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_napot_MATCH_1;
@@ -5014,72 +5013,55 @@ module VexiiRiscv (
   wire       [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_napot_MATCH_1;
   wire       [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_napot_MATCH_1;
   wire       [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_napot_MATCH_1;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_16;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_1;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_2;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_3;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_4;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_5;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_6;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_7;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_8;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_9;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_10;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_11;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_12;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_13;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_14;
+  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_15;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_16;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_17;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_18;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_19;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_19;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_20;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_21;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_22;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_22;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_23;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_24;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_25;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_25;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_26;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_27;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_28;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_28;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_29;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_30;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_31;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_31;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_32;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_33;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_34;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_34;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_35;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_36;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_37;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_37;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_38;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_39;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_40;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_40;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_41;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_42;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_43;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_43;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_44;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_45;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_46;
+  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_46;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_47;
   wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_48;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_49;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_50;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_51;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_52;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_53;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_54;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_55;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_56;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_57;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_58;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_59;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_60;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_61;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_62;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_63;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_64;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_65;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_66;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_67;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_68;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_69;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_70;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_71;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_72;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_73;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_74;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_75;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_76;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_77;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_78;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_79;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_80;
-  wire       [0:0]    _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_81;
   wire       [31:0]   _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_napot_MATCH_lane0;
   wire       [31:0]   _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_napot_MATCH_lane0;
   wire       [31:0]   _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_napot_MATCH_lane0;
@@ -5096,72 +5078,55 @@ module VexiiRiscv (
   wire       [31:0]   _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_napot_MATCH_lane0;
   wire       [31:0]   _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_napot_MATCH_lane0;
   wire       [31:0]   _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_napot_MATCH_lane0;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_16;
+  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_1;
+  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_2;
+  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_3;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_4;
+  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_5;
+  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_6;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_7;
+  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_8;
+  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_9;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_10;
+  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_11;
+  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_12;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_13;
+  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_14;
+  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_15;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_16;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_17;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_18;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_19;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_19;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_20;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_21;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_22;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_22;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_23;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_24;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_25;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_25;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_26;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_27;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_28;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_28;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_29;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_30;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_31;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_31;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_32;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_33;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_34;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_34;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_35;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_36;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_37;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_37;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_38;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_39;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_40;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_40;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_41;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_42;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_43;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_43;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_44;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_45;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_46;
+  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_46;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_47;
   wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_48;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_49;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_50;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_51;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_52;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_53;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_54;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_55;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_56;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_57;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_58;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_59;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_60;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_61;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_62;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_63;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_64;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_65;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_66;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_67;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_68;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_69;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_70;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_71;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_72;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_73;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_74;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_75;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_76;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_77;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_78;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_79;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_80;
-  wire       [0:0]    _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_81;
   wire       [0:0]    _zz_LsuCachelessPlugin_pmaBuilder_onTransfers_0_addressHit;
   wire       [0:0]    _zz_LsuCachelessPlugin_pmaBuilder_loadExecute_fault;
   wire       [31:0]   _zz_LsuCachelessPlugin_logic_onPma_port_rsp_fault;
@@ -5379,10 +5344,10 @@ module VexiiRiscv (
   wire       [0:0]    _zz_PcPlugin_logic_harts_0_aggregator_fault;
   wire       [0:0]    _zz_PcPlugin_logic_harts_0_aggregator_fault_1_1;
   wire       [11:0]   _zz_CsrAccessPlugin_logic_fsm_inject_csrPriv;
-  wire       [11:0]   _zz_COMB_CSR_PmpPlugin_logic_allFilter;
-  wire       [11:0]   _zz_COMB_CSR_PmpPlugin_logic_allFilter_1;
-  wire       [11:0]   _zz_COMB_CSR_PmpPlugin_logic_allFilter_2;
-  wire       [11:0]   _zz_COMB_CSR_PmpPlugin_logic_allFilter_3;
+  wire                _zz_COMB_CSR_PmpPlugin_logic_allFilter;
+  wire                _zz_COMB_CSR_PmpPlugin_logic_allFilter_1;
+  wire                _zz_COMB_CSR_PmpPlugin_logic_allFilter_2;
+  wire                _zz_COMB_CSR_PmpPlugin_logic_allFilter_3;
   wire       [0:0]    _zz_COMB_CSR_PmpPlugin_logic_allFilter_4;
   wire       [11:0]   _zz_COMB_CSR_PmpPlugin_logic_allFilter_5;
   wire       [0:0]    _zz_COMB_CSR_PmpPlugin_logic_allFilter_6;
@@ -6105,507 +6070,532 @@ module VexiiRiscv (
   wire       [0:0]    _zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_37;
   wire       [11:0]   _zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_38;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented;
-  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_1;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_2;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_1;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_2;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_3;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_4;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_5;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_6;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_7;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_6;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_7;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_8;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_9;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_10;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_11;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_12;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_11;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_12;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_13;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_14;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_15;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_16;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_17;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_16;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_17;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_18;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_19;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_20;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_21;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_22;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_21;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_22;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_23;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_24;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_25;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_26;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_27;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_26;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_27;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_28;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_29;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_30;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_31;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_32;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_31;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_32;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_33;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_34;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_35;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_36;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_37;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_36;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_37;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_38;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_39;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_40;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_41;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_42;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_41;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_42;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_43;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_44;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_45;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_46;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_47;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_46;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_47;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_48;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_49;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_50;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_51;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_52;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_51;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_52;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_53;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_54;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_55;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_56;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_57;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_56;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_57;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_58;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_59;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_60;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_61;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_62;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_61;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_62;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_63;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_64;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_65;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_66;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_67;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_66;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_67;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_68;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_69;
   wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_70;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_71;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_17;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_71;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_72;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_73;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_74;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_inject_implemented_75;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_18;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_19;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_20;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_21;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_22;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_23;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_24;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_21;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_22;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_23;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_24;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_25;
-  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_26;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_27;
-  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_28;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_29;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_26;
+  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_27;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_28;
+  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_29;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_30;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_31;
-  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_32;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_33;
-  wire       [7:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_34;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_35;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_32;
+  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_33;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_34;
+  wire       [7:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_35;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_36;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_37;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_38;
-  wire       [8:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_39;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_40;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_37;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_38;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_39;
+  wire       [8:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_40;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_41;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_42;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_43;
-  wire       [9:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_44;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_45;
-  wire       [10:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_46;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_47;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_44;
+  wire       [9:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_45;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_46;
+  wire       [10:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_47;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_48;
-  wire       [12:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_49;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_50;
-  wire       [15:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_51;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_52;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_49;
+  wire       [12:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_50;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_51;
+  wire       [15:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_52;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_53;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_54;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_55;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_56;
-  wire       [16:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_57;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_58;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_55;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_56;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_57;
+  wire       [16:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_58;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_59;
-  wire       [17:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_60;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_61;
-  wire       [18:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_62;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_63;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_60;
+  wire       [17:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_61;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_62;
+  wire       [18:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_63;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_64;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_65;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_66;
-  wire       [20:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_67;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_68;
-  wire       [23:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_69;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_70;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_67;
+  wire       [20:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_68;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_69;
+  wire       [23:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_70;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_71;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_72;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_73;
-  wire       [24:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_74;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_75;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_72;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_73;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_74;
+  wire       [24:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_75;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_76;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_77;
-  wire       [25:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_78;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_79;
-  wire       [26:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_80;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_81;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_78;
+  wire       [25:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_79;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_80;
+  wire       [26:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_81;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_82;
-  wire       [28:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_83;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_84;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_83;
+  wire       [28:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_84;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_85;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_86;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_87;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_88;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_89;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_90;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_91;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_92;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_89;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_90;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_91;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_92;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_93;
-  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_94;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_95;
-  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_96;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_97;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_94;
+  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_95;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_96;
+  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_97;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_98;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_99;
-  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_100;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_101;
-  wire       [7:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_102;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_103;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_100;
+  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_101;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_102;
+  wire       [7:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_103;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_104;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_105;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_106;
-  wire       [8:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_107;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_108;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_105;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_106;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_107;
+  wire       [8:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_108;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_109;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_110;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_111;
-  wire       [9:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_112;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_113;
-  wire       [10:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_114;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_115;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_112;
+  wire       [9:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_113;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_114;
+  wire       [10:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_115;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_116;
-  wire       [12:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_117;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_118;
-  wire       [15:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_119;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_120;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_117;
+  wire       [12:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_118;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_119;
+  wire       [15:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_120;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_121;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_122;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_123;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_124;
-  wire       [16:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_125;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_126;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_123;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_124;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_125;
+  wire       [16:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_126;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_127;
-  wire       [17:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_128;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_129;
-  wire       [18:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_130;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_131;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_128;
+  wire       [17:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_129;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_130;
+  wire       [18:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_131;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_132;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_133;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_134;
-  wire       [20:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_135;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_136;
-  wire       [23:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_137;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_138;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_135;
+  wire       [20:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_136;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_137;
+  wire       [23:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_138;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_139;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_140;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_141;
-  wire       [24:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_142;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_143;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_140;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_141;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_142;
+  wire       [24:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_143;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_144;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_145;
-  wire       [25:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_146;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_147;
-  wire       [26:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_148;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_149;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_146;
+  wire       [25:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_147;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_148;
+  wire       [26:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_149;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_150;
-  wire       [28:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_151;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_152;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_151;
+  wire       [28:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_152;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_153;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_154;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_155;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_156;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_157;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_158;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_159;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_160;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_157;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_158;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_159;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_160;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_161;
-  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_162;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_163;
-  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_164;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_165;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_162;
+  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_163;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_164;
+  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_165;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_166;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_167;
-  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_168;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_169;
-  wire       [7:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_170;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_171;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_168;
+  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_169;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_170;
+  wire       [7:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_171;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_172;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_173;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_174;
-  wire       [8:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_175;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_176;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_173;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_174;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_175;
+  wire       [8:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_176;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_177;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_178;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_179;
-  wire       [9:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_180;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_181;
-  wire       [10:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_182;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_183;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_180;
+  wire       [9:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_181;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_182;
+  wire       [10:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_183;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_184;
-  wire       [12:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_185;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_186;
-  wire       [15:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_187;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_188;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_185;
+  wire       [12:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_186;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_187;
+  wire       [15:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_188;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_189;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_190;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_191;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_192;
-  wire       [16:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_193;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_194;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_191;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_192;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_193;
+  wire       [16:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_194;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_195;
-  wire       [17:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_196;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_197;
-  wire       [18:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_198;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_199;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_196;
+  wire       [17:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_197;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_198;
+  wire       [18:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_199;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_200;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_201;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_202;
-  wire       [20:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_203;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_204;
-  wire       [23:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_205;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_206;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_203;
+  wire       [20:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_204;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_205;
+  wire       [23:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_206;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_207;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_208;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_209;
-  wire       [24:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_210;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_211;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_208;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_209;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_210;
+  wire       [24:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_211;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_212;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_213;
-  wire       [25:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_214;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_215;
-  wire       [26:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_216;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_217;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_214;
+  wire       [25:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_215;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_216;
+  wire       [26:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_217;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_218;
-  wire       [28:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_219;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_220;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_219;
+  wire       [28:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_220;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_221;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_222;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_223;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_224;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_225;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_226;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_227;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_228;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_225;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_226;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_227;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_228;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_229;
-  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_230;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_231;
-  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_232;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_233;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_230;
+  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_231;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_232;
+  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_233;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_234;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_235;
-  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_236;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_237;
-  wire       [7:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_238;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_239;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_236;
+  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_237;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_238;
+  wire       [7:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_239;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_240;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_241;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_242;
-  wire       [8:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_243;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_244;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_241;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_242;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_243;
+  wire       [8:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_244;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_245;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_246;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_247;
-  wire       [9:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_248;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_249;
-  wire       [10:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_250;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_251;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_248;
+  wire       [9:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_249;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_250;
+  wire       [10:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_251;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_252;
-  wire       [12:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_253;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_254;
-  wire       [15:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_255;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_256;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_253;
+  wire       [12:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_254;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_255;
+  wire       [15:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_256;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_257;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_258;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_259;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_260;
-  wire       [16:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_261;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_262;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_259;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_260;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_261;
+  wire       [16:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_262;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_263;
-  wire       [17:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_264;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_265;
-  wire       [18:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_266;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_267;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_264;
+  wire       [17:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_265;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_266;
+  wire       [18:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_267;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_268;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_269;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_270;
-  wire       [20:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_271;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_272;
-  wire       [23:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_273;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_274;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_271;
+  wire       [20:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_272;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_273;
+  wire       [23:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_274;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_275;
-  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_276;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_277;
-  wire       [24:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_278;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_279;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_276;
+  wire       [29:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_277;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_278;
+  wire       [24:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_279;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_280;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_281;
-  wire       [25:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_282;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_283;
-  wire       [26:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_284;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_285;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_282;
+  wire       [25:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_283;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_284;
+  wire       [26:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_285;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_286;
-  wire       [28:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_287;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_288;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_287;
+  wire       [28:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_288;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_289;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_290;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_291;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_292;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_293;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_294;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_293;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_294;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_295;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_296;
+  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_296;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_297;
-  wire       [8:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_298;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_299;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_298;
+  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_299;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_300;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_301;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_301;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_302;
-  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_303;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_304;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_303;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_304;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_305;
-  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_306;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_307;
-  wire       [9:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_308;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_306;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_307;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_308;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_309;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_310;
+  wire       [8:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_310;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_311;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_312;
-  wire       [10:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_313;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_313;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_314;
-  wire       [11:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_315;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_316;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_315;
+  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_316;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_317;
-  wire       [15:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_318;
+  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_318;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_319;
-  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_320;
-  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_321;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_320;
+  wire       [9:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_321;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_322;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_323;
+  wire       [10:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_323;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_324;
-  wire       [12:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_325;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_325;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_326;
-  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_327;
+  wire       [11:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_327;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_328;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_329;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_330;
+  wire       [15:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_329;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_330;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_331;
-  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_332;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_333;
+  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_332;
+  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_333;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_334;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_335;
-  reg        [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_336;
+  wire       [12:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_335;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_336;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_337;
-  reg        [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_338;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_338;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_339;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_340;
-  wire       [5:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_341;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_342;
+  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_340;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_341;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_342;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_343;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_344;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_345;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_346;
-  wire       [7:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_347;
+  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_345;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_346;
+  reg        [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_347;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_348;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_349;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_350;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_351;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_352;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_351;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_352;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_353;
-  wire       [12:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_354;
+  reg        [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_354;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_355;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_356;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_357;
-  wire       [17:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_358;
+  wire       [5:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_358;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_359;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_360;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_361;
-  wire       [21:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_362;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_362;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_363;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_364;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_365;
-  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_366;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_365;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_366;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_367;
-  wire       [11:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_368;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_368;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_369;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_370;
-  wire       [7:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_371;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_372;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_373;
+  wire       [7:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_370;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_371;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_372;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_373;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_374;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_375;
-  wire       [11:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_376;
+  wire       [12:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_376;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_377;
-  wire       [7:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_378;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_378;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_379;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_380;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_381;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_382;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_383;
+  wire       [17:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_380;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_381;
+  wire       [21:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_382;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_383;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_384;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_385;
-  wire       [20:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_386;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_387;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_388;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_386;
+  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_387;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_388;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_389;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_390;
+  wire       [11:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_390;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_391;
-  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_392;
+  wire       [7:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_392;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_393;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_394;
-  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_395;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_396;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_395;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_396;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_397;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_398;
-  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_399;
+  wire       [11:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_398;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_399;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_400;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_401;
+  wire       [7:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_401;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_402;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_403;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_404;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_403;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_404;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_405;
-  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_406;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_407;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_406;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_407;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_408;
-  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_409;
+  wire       [20:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_409;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_410;
-  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_411;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_412;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_411;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_412;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_413;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_414;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_414;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_415;
-  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_416;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_417;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_416;
+  wire       [1:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_417;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_418;
-  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_419;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_419;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_420;
-  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_421;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_421;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_422;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_423;
-  wire       [13:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_424;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_424;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_425;
-  wire       [13:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_426;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_426;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_427;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_428;
-  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_429;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_430;
+  wire       [0:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_428;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_429;
+  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_430;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_431;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_432;
-  wire       [30:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_433;
+  wire       [2:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_433;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_434;
-  wire       [28:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_435;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_435;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_436;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_437;
-  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_438;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_439;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_438;
+  wire       [3:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_439;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_440;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_441;
-  wire       [30:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_442;
+  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_441;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_442;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_443;
-  wire       [28:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_444;
+  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_444;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_445;
-  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_446;
+  wire       [13:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_446;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_447;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_448;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_449;
+  wire       [13:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_450;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_451;
+  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_452;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_453;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_454;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_455;
+  wire       [30:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_456;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_457;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_458;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_459;
+  wire       [28:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_460;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_461;
+  wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_462;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_463;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_464;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_465;
+  wire       [30:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_466;
+  wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_467;
+  wire       [28:0]   _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_468;
   wire       [31:0]   _zz_CsrAccessPlugin_logic_fsm_writeLogic_alu_mask;
   wire       [4:0]    _zz_CsrAccessPlugin_logic_fsm_writeLogic_alu_mask_1;
   wire       [3:0]    _zz_CsrRamPlugin_logic_writeLogic_hits_ohFirst_masked;
@@ -9998,6 +9988,9 @@ module VexiiRiscv (
   wire       [0:0]    execute_lane1_api_hartsInflight;
   wire                execute_lane1_ctrls_2_upIsCancel;
   wire                execute_lane1_ctrls_2_downIsCancel;
+  reg                 PmpPlugin_logic_mseccfg_mml;
+  reg                 PmpPlugin_logic_mseccfg_mmwp;
+  reg                 PmpPlugin_logic_mseccfg_rlb;
   wire                PmpPlugin_logic_entries_0_isLocked;
   reg        [29:0]   PmpPlugin_logic_entries_0_address;
   reg        [1:0]    PmpPlugin_logic_entries_0_cfg_kind;
@@ -10010,8 +10003,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_0_cfgNext_write;
   reg                 PmpPlugin_logic_entries_0_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_0_cfgNext_locked;
-  wire                when_PmpPlugin_l141;
-  wire                when_PmpPlugin_l143;
+  wire                PmpPlugin_logic_entries_0_cfgLocked;
+  wire                PmpPlugin_logic_entries_0_execForMachine;
+  wire                when_PmpPlugin_l159;
+  wire                when_PmpPlugin_l161;
   reg                 PmpPlugin_logic_entries_0_isNapot;
   reg                 PmpPlugin_logic_entries_0_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_0_napot;
@@ -10050,7 +10045,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_0_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_0_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_0_napot;
-  wire                when_PmpPlugin_l168;
+  wire                when_PmpPlugin_l194;
   reg        [29:0]   PmpPlugin_logic_entries_0_mask;
   wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue;
   wire                PmpPlugin_logic_entries_1_isLocked;
@@ -10065,8 +10060,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_1_cfgNext_write;
   reg                 PmpPlugin_logic_entries_1_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_1_cfgNext_locked;
-  wire                when_PmpPlugin_l141_1;
-  wire                when_PmpPlugin_l143_1;
+  wire                PmpPlugin_logic_entries_1_cfgLocked;
+  wire                PmpPlugin_logic_entries_1_execForMachine;
+  wire                when_PmpPlugin_l159_1;
+  wire                when_PmpPlugin_l161_1;
   reg                 PmpPlugin_logic_entries_1_isNapot;
   reg                 PmpPlugin_logic_entries_1_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_1_napot;
@@ -10105,7 +10102,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_1_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_1_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_1_napot;
-  wire                when_PmpPlugin_l168_1;
+  wire                when_PmpPlugin_l194_1;
   reg        [29:0]   PmpPlugin_logic_entries_1_mask;
   wire                PmpPlugin_logic_entries_2_isLocked;
   reg        [29:0]   PmpPlugin_logic_entries_2_address;
@@ -10119,8 +10116,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_2_cfgNext_write;
   reg                 PmpPlugin_logic_entries_2_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_2_cfgNext_locked;
-  wire                when_PmpPlugin_l141_2;
-  wire                when_PmpPlugin_l143_2;
+  wire                PmpPlugin_logic_entries_2_cfgLocked;
+  wire                PmpPlugin_logic_entries_2_execForMachine;
+  wire                when_PmpPlugin_l159_2;
+  wire                when_PmpPlugin_l161_2;
   reg                 PmpPlugin_logic_entries_2_isNapot;
   reg                 PmpPlugin_logic_entries_2_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_2_napot;
@@ -10159,7 +10158,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_2_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_2_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_2_napot;
-  wire                when_PmpPlugin_l168_2;
+  wire                when_PmpPlugin_l194_2;
   reg        [29:0]   PmpPlugin_logic_entries_2_mask;
   wire                PmpPlugin_logic_entries_3_isLocked;
   reg        [29:0]   PmpPlugin_logic_entries_3_address;
@@ -10173,8 +10172,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_3_cfgNext_write;
   reg                 PmpPlugin_logic_entries_3_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_3_cfgNext_locked;
-  wire                when_PmpPlugin_l141_3;
-  wire                when_PmpPlugin_l143_3;
+  wire                PmpPlugin_logic_entries_3_cfgLocked;
+  wire                PmpPlugin_logic_entries_3_execForMachine;
+  wire                when_PmpPlugin_l159_3;
+  wire                when_PmpPlugin_l161_3;
   reg                 PmpPlugin_logic_entries_3_isNapot;
   reg                 PmpPlugin_logic_entries_3_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_3_napot;
@@ -10213,7 +10214,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_3_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_3_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_3_napot;
-  wire                when_PmpPlugin_l168_3;
+  wire                when_PmpPlugin_l194_3;
   reg        [29:0]   PmpPlugin_logic_entries_3_mask;
   wire                PmpPlugin_logic_entries_4_isLocked;
   reg        [29:0]   PmpPlugin_logic_entries_4_address;
@@ -10227,8 +10228,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_4_cfgNext_write;
   reg                 PmpPlugin_logic_entries_4_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_4_cfgNext_locked;
-  wire                when_PmpPlugin_l141_4;
-  wire                when_PmpPlugin_l143_4;
+  wire                PmpPlugin_logic_entries_4_cfgLocked;
+  wire                PmpPlugin_logic_entries_4_execForMachine;
+  wire                when_PmpPlugin_l159_4;
+  wire                when_PmpPlugin_l161_4;
   reg                 PmpPlugin_logic_entries_4_isNapot;
   reg                 PmpPlugin_logic_entries_4_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_4_napot;
@@ -10267,7 +10270,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_4_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_4_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_4_napot;
-  wire                when_PmpPlugin_l168_4;
+  wire                when_PmpPlugin_l194_4;
   reg        [29:0]   PmpPlugin_logic_entries_4_mask;
   wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1;
   wire                PmpPlugin_logic_entries_5_isLocked;
@@ -10282,8 +10285,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_5_cfgNext_write;
   reg                 PmpPlugin_logic_entries_5_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_5_cfgNext_locked;
-  wire                when_PmpPlugin_l141_5;
-  wire                when_PmpPlugin_l143_5;
+  wire                PmpPlugin_logic_entries_5_cfgLocked;
+  wire                PmpPlugin_logic_entries_5_execForMachine;
+  wire                when_PmpPlugin_l159_5;
+  wire                when_PmpPlugin_l161_5;
   reg                 PmpPlugin_logic_entries_5_isNapot;
   reg                 PmpPlugin_logic_entries_5_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_5_napot;
@@ -10322,7 +10327,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_5_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_5_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_5_napot;
-  wire                when_PmpPlugin_l168_5;
+  wire                when_PmpPlugin_l194_5;
   reg        [29:0]   PmpPlugin_logic_entries_5_mask;
   wire                PmpPlugin_logic_entries_6_isLocked;
   reg        [29:0]   PmpPlugin_logic_entries_6_address;
@@ -10336,8 +10341,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_6_cfgNext_write;
   reg                 PmpPlugin_logic_entries_6_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_6_cfgNext_locked;
-  wire                when_PmpPlugin_l141_6;
-  wire                when_PmpPlugin_l143_6;
+  wire                PmpPlugin_logic_entries_6_cfgLocked;
+  wire                PmpPlugin_logic_entries_6_execForMachine;
+  wire                when_PmpPlugin_l159_6;
+  wire                when_PmpPlugin_l161_6;
   reg                 PmpPlugin_logic_entries_6_isNapot;
   reg                 PmpPlugin_logic_entries_6_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_6_napot;
@@ -10376,7 +10383,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_6_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_6_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_6_napot;
-  wire                when_PmpPlugin_l168_6;
+  wire                when_PmpPlugin_l194_6;
   reg        [29:0]   PmpPlugin_logic_entries_6_mask;
   wire                PmpPlugin_logic_entries_7_isLocked;
   reg        [29:0]   PmpPlugin_logic_entries_7_address;
@@ -10390,8 +10397,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_7_cfgNext_write;
   reg                 PmpPlugin_logic_entries_7_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_7_cfgNext_locked;
-  wire                when_PmpPlugin_l141_7;
-  wire                when_PmpPlugin_l143_7;
+  wire                PmpPlugin_logic_entries_7_cfgLocked;
+  wire                PmpPlugin_logic_entries_7_execForMachine;
+  wire                when_PmpPlugin_l159_7;
+  wire                when_PmpPlugin_l161_7;
   reg                 PmpPlugin_logic_entries_7_isNapot;
   reg                 PmpPlugin_logic_entries_7_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_7_napot;
@@ -10430,7 +10439,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_7_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_7_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_7_napot;
-  wire                when_PmpPlugin_l168_7;
+  wire                when_PmpPlugin_l194_7;
   reg        [29:0]   PmpPlugin_logic_entries_7_mask;
   wire                PmpPlugin_logic_entries_8_isLocked;
   reg        [29:0]   PmpPlugin_logic_entries_8_address;
@@ -10444,8 +10453,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_8_cfgNext_write;
   reg                 PmpPlugin_logic_entries_8_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_8_cfgNext_locked;
-  wire                when_PmpPlugin_l141_8;
-  wire                when_PmpPlugin_l143_8;
+  wire                PmpPlugin_logic_entries_8_cfgLocked;
+  wire                PmpPlugin_logic_entries_8_execForMachine;
+  wire                when_PmpPlugin_l159_8;
+  wire                when_PmpPlugin_l161_8;
   reg                 PmpPlugin_logic_entries_8_isNapot;
   reg                 PmpPlugin_logic_entries_8_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_8_napot;
@@ -10484,7 +10495,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_8_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_8_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_8_napot;
-  wire                when_PmpPlugin_l168_8;
+  wire                when_PmpPlugin_l194_8;
   reg        [29:0]   PmpPlugin_logic_entries_8_mask;
   wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2;
   wire                PmpPlugin_logic_entries_9_isLocked;
@@ -10499,8 +10510,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_9_cfgNext_write;
   reg                 PmpPlugin_logic_entries_9_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_9_cfgNext_locked;
-  wire                when_PmpPlugin_l141_9;
-  wire                when_PmpPlugin_l143_9;
+  wire                PmpPlugin_logic_entries_9_cfgLocked;
+  wire                PmpPlugin_logic_entries_9_execForMachine;
+  wire                when_PmpPlugin_l159_9;
+  wire                when_PmpPlugin_l161_9;
   reg                 PmpPlugin_logic_entries_9_isNapot;
   reg                 PmpPlugin_logic_entries_9_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_9_napot;
@@ -10539,7 +10552,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_9_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_9_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_9_napot;
-  wire                when_PmpPlugin_l168_9;
+  wire                when_PmpPlugin_l194_9;
   reg        [29:0]   PmpPlugin_logic_entries_9_mask;
   wire                PmpPlugin_logic_entries_10_isLocked;
   reg        [29:0]   PmpPlugin_logic_entries_10_address;
@@ -10553,8 +10566,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_10_cfgNext_write;
   reg                 PmpPlugin_logic_entries_10_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_10_cfgNext_locked;
-  wire                when_PmpPlugin_l141_10;
-  wire                when_PmpPlugin_l143_10;
+  wire                PmpPlugin_logic_entries_10_cfgLocked;
+  wire                PmpPlugin_logic_entries_10_execForMachine;
+  wire                when_PmpPlugin_l159_10;
+  wire                when_PmpPlugin_l161_10;
   reg                 PmpPlugin_logic_entries_10_isNapot;
   reg                 PmpPlugin_logic_entries_10_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_10_napot;
@@ -10593,7 +10608,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_10_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_10_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_10_napot;
-  wire                when_PmpPlugin_l168_10;
+  wire                when_PmpPlugin_l194_10;
   reg        [29:0]   PmpPlugin_logic_entries_10_mask;
   wire                PmpPlugin_logic_entries_11_isLocked;
   reg        [29:0]   PmpPlugin_logic_entries_11_address;
@@ -10607,8 +10622,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_11_cfgNext_write;
   reg                 PmpPlugin_logic_entries_11_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_11_cfgNext_locked;
-  wire                when_PmpPlugin_l141_11;
-  wire                when_PmpPlugin_l143_11;
+  wire                PmpPlugin_logic_entries_11_cfgLocked;
+  wire                PmpPlugin_logic_entries_11_execForMachine;
+  wire                when_PmpPlugin_l159_11;
+  wire                when_PmpPlugin_l161_11;
   reg                 PmpPlugin_logic_entries_11_isNapot;
   reg                 PmpPlugin_logic_entries_11_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_11_napot;
@@ -10647,7 +10664,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_11_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_11_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_11_napot;
-  wire                when_PmpPlugin_l168_11;
+  wire                when_PmpPlugin_l194_11;
   reg        [29:0]   PmpPlugin_logic_entries_11_mask;
   wire                PmpPlugin_logic_entries_12_isLocked;
   reg        [29:0]   PmpPlugin_logic_entries_12_address;
@@ -10661,8 +10678,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_12_cfgNext_write;
   reg                 PmpPlugin_logic_entries_12_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_12_cfgNext_locked;
-  wire                when_PmpPlugin_l141_12;
-  wire                when_PmpPlugin_l143_12;
+  wire                PmpPlugin_logic_entries_12_cfgLocked;
+  wire                PmpPlugin_logic_entries_12_execForMachine;
+  wire                when_PmpPlugin_l159_12;
+  wire                when_PmpPlugin_l161_12;
   reg                 PmpPlugin_logic_entries_12_isNapot;
   reg                 PmpPlugin_logic_entries_12_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_12_napot;
@@ -10701,7 +10720,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_12_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_12_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_12_napot;
-  wire                when_PmpPlugin_l168_12;
+  wire                when_PmpPlugin_l194_12;
   reg        [29:0]   PmpPlugin_logic_entries_12_mask;
   wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3;
   wire                PmpPlugin_logic_entries_13_isLocked;
@@ -10716,8 +10735,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_13_cfgNext_write;
   reg                 PmpPlugin_logic_entries_13_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_13_cfgNext_locked;
-  wire                when_PmpPlugin_l141_13;
-  wire                when_PmpPlugin_l143_13;
+  wire                PmpPlugin_logic_entries_13_cfgLocked;
+  wire                PmpPlugin_logic_entries_13_execForMachine;
+  wire                when_PmpPlugin_l159_13;
+  wire                when_PmpPlugin_l161_13;
   reg                 PmpPlugin_logic_entries_13_isNapot;
   reg                 PmpPlugin_logic_entries_13_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_13_napot;
@@ -10756,7 +10777,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_13_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_13_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_13_napot;
-  wire                when_PmpPlugin_l168_13;
+  wire                when_PmpPlugin_l194_13;
   reg        [29:0]   PmpPlugin_logic_entries_13_mask;
   wire                PmpPlugin_logic_entries_14_isLocked;
   reg        [29:0]   PmpPlugin_logic_entries_14_address;
@@ -10770,8 +10791,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_14_cfgNext_write;
   reg                 PmpPlugin_logic_entries_14_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_14_cfgNext_locked;
-  wire                when_PmpPlugin_l141_14;
-  wire                when_PmpPlugin_l143_14;
+  wire                PmpPlugin_logic_entries_14_cfgLocked;
+  wire                PmpPlugin_logic_entries_14_execForMachine;
+  wire                when_PmpPlugin_l159_14;
+  wire                when_PmpPlugin_l161_14;
   reg                 PmpPlugin_logic_entries_14_isNapot;
   reg                 PmpPlugin_logic_entries_14_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_14_napot;
@@ -10810,7 +10833,7 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_14_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_14_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_14_napot;
-  wire                when_PmpPlugin_l168_14;
+  wire                when_PmpPlugin_l194_14;
   reg        [29:0]   PmpPlugin_logic_entries_14_mask;
   wire                PmpPlugin_logic_entries_15_isLocked;
   reg        [29:0]   PmpPlugin_logic_entries_15_address;
@@ -10824,8 +10847,10 @@ module VexiiRiscv (
   reg                 PmpPlugin_logic_entries_15_cfgNext_write;
   reg                 PmpPlugin_logic_entries_15_cfgNext_execute;
   reg                 PmpPlugin_logic_entries_15_cfgNext_locked;
-  wire                when_PmpPlugin_l141_15;
-  wire                when_PmpPlugin_l143_15;
+  wire                PmpPlugin_logic_entries_15_cfgLocked;
+  wire                PmpPlugin_logic_entries_15_execForMachine;
+  wire                when_PmpPlugin_l159_15;
+  wire                when_PmpPlugin_l161_15;
   reg                 PmpPlugin_logic_entries_15_isNapot;
   reg                 PmpPlugin_logic_entries_15_isTor;
   wire       [28:0]   _zz_PmpPlugin_logic_entries_15_napot;
@@ -10864,8 +10889,13 @@ module VexiiRiscv (
   wire                _zz_PmpPlugin_logic_entries_15_napot_33;
   reg        [29:0]   _zz_PmpPlugin_logic_entries_15_napot_34;
   wire       [29:0]   PmpPlugin_logic_entries_15_napot;
-  wire                when_PmpPlugin_l168_15;
+  wire                when_PmpPlugin_l194_15;
   reg        [29:0]   PmpPlugin_logic_entries_15_mask;
+  wire                PmpPlugin_logic_onMseccfg_anyLocked;
+  reg                 PmpPlugin_logic_onMseccfg_mml;
+  reg                 PmpPlugin_logic_onMseccfg_mmwp;
+  reg                 PmpPlugin_logic_onMseccfg_rlb;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4;
   wire                BtbPlugin_logic_pcPort_valid;
   wire                BtbPlugin_logic_pcPort_payload_fault;
   wire       [31:0]   BtbPlugin_logic_pcPort_payload_pc;
@@ -13288,13 +13318,13 @@ module VexiiRiscv (
   wire                when_PrivilegedPlugin_l368;
   wire                when_PrivilegedPlugin_l385;
   wire                when_PrivilegedPlugin_l388;
-  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5;
   wire                when_CsrService_l275;
   wire                when_PrivilegedPlugin_l409;
   wire                PrivilegedPlugin_logic_harts_0_debug_needDebugTime;
   reg        [1:0]    PrivilegedPlugin_logic_harts_0_trigger_tselect_index;
   wire                PrivilegedPlugin_logic_harts_0_trigger_tselect_outOfRange;
-  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_6;
   wire                PrivilegedPlugin_logic_harts_0_trigger_pcBreaks_0_doIt;
   wire                PrivilegedPlugin_logic_harts_0_trigger_pcBreaks_0_trapPort_valid;
   wire                PrivilegedPlugin_logic_harts_0_trigger_pcBreaks_0_trapPort_payload_exception;
@@ -13433,29 +13463,29 @@ module VexiiRiscv (
   wire                PrivilegedPlugin_logic_harts_0_m_status_sd;
   reg                 PrivilegedPlugin_logic_harts_0_m_status_tw;
   reg                 PrivilegedPlugin_logic_harts_0_m_status_mprv;
-  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_6;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_7;
   reg                 PrivilegedPlugin_logic_harts_0_m_cause_interrupt;
   reg        [4:0]    PrivilegedPlugin_logic_harts_0_m_cause_code;
-  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_7;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_8;
   reg                 PrivilegedPlugin_logic_harts_0_m_ip_meip;
   reg                 PrivilegedPlugin_logic_harts_0_m_ip_mtip;
   reg                 PrivilegedPlugin_logic_harts_0_m_ip_msip;
-  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_8;
   wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_9;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_10;
   reg                 PrivilegedPlugin_logic_harts_0_m_ie_meie;
   reg                 PrivilegedPlugin_logic_harts_0_m_ie_mtie;
   reg                 PrivilegedPlugin_logic_harts_0_m_ie_msie;
-  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_10;
   wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_11;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_12;
   reg        [4:0]    PrivilegedPlugin_logic_harts_0_m_candidate_interrupt;
   reg        [3:0]    PrivilegedPlugin_logic_harts_0_m_candidate_priority;
   reg        [4:0]    PrivilegedPlugin_logic_harts_0_m_topi_interrupt;
   wire       [0:0]    PrivilegedPlugin_logic_harts_0_m_topi_priority;
-  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_12;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_13;
   reg                 PrivilegedPlugin_logic_harts_0_m_envcfg_fiom;
   wire                PrivilegedPlugin_logic_harts_0_m_envcfg_stce;
   reg                 PrivilegedPlugin_logic_harts_0_m_counteren_tm;
-  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_13;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_14;
   wire       [1:0]    PrivilegedPlugin_logic_defaultTrap_csrPrivilege;
   wire                PrivilegedPlugin_logic_defaultTrap_csrReadOnly;
   wire       [2:0]    PrivilegedPlugin_logic_defaultTrap_hartPrivilege;
@@ -13528,7 +13558,7 @@ module VexiiRiscv (
   wire                PerformanceCounterPlugin_logic_counters_cycle_needFlush;
   reg                 PerformanceCounterPlugin_logic_counters_cycle_mcounteren;
   reg                 PerformanceCounterPlugin_logic_counters_cycle_mcountinhibit;
-  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_14;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_15;
   wire                PerformanceCounterPlugin_logic_counters_cycle_MINH;
   wire                PerformanceCounterPlugin_logic_counters_cycle_SINH;
   wire                PerformanceCounterPlugin_logic_counters_cycle_UINH;
@@ -14140,7 +14170,7 @@ module VexiiRiscv (
   wire       [1:0]    PerformanceCounterPlugin_logic_hpm_3_incr;
   wire                when_PerformanceCounterPlugin_l224;
   wire                when_PerformanceCounterPlugin_l81;
-  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_15;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_16;
   wire                when_PerformanceCounterPlugin_l85;
   wire                when_PerformanceCounterPlugin_l92;
   reg        [4:0]    PerformanceCounterPlugin_logic_hpm_4_eventId;
@@ -14149,7 +14179,7 @@ module VexiiRiscv (
   wire       [1:0]    PerformanceCounterPlugin_logic_hpm_4_incr;
   wire                when_PerformanceCounterPlugin_l224_1;
   wire                when_PerformanceCounterPlugin_l81_1;
-  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_16;
+  wire                _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_17;
   wire                when_PerformanceCounterPlugin_l85_1;
   wire                when_PerformanceCounterPlugin_l92_1;
   wire                PerformanceCounterPlugin_logic_fsm_wantExit;
@@ -14208,66 +14238,194 @@ module VexiiRiscv (
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_ok;
   wire       [15:0]   FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits;
   wire       [15:0]   _zz_FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits_bools_0;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits_bools_0;
@@ -14301,22 +14459,6 @@ module VexiiRiscv (
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits_range_12_to_13;
   wire                FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits_range_12_to_14;
   wire       [15:0]   FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_1;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_2;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_3;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_4;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_5;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_6;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_7;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_8;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_9;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_10;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_11;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_12;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_13;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_14;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_15;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort;
   reg        [31:0]   _zz_FetchL1Plugin_logic_pmpPorts_1_logic_torCmpAddress;
@@ -14325,66 +14467,194 @@ module VexiiRiscv (
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_ok;
   reg        [31:0]   _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_napot_MATCH;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_instructionCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_dataCheck;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_normalRwx;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_sharedData;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_sharedCode;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_sharedConst;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_normal;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_okExecute;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_okRead;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_okWrite;
+  wire                FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_ok;
   wire       [15:0]   FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits;
   wire       [15:0]   _zz_FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits_bools_0;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits_bools_0;
@@ -14418,73 +14688,185 @@ module VexiiRiscv (
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits_range_12_to_13;
   wire                FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits_range_12_to_14;
   wire       [15:0]   FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_1;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_2;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_3;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_4;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_5;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_6;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_7;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_8;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_9;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_10;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_11;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_12;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_13;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_14;
-  wire                _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_15;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort;
   wire       [29:0]   LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_ok;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_instructionCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_dataCheck;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_normalRwx;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_sharedData;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_sharedCode;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_sharedConst;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_normal;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_okExecute;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_okRead;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_okWrite;
+  wire                LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_ok;
   wire       [15:0]   LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits;
   wire       [15:0]   _zz_LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits_bools_0;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits_bools_0;
@@ -14518,22 +14900,6 @@ module VexiiRiscv (
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits_range_12_to_13;
   wire                LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits_range_12_to_14;
   wire       [15:0]   LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_1;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_2;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_3;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_4;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_5;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_6;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_7;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_8;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_9;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_10;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_11;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_12;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_13;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_14;
-  wire                _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_15;
   wire       [31:0]   LsuCachelessPlugin_pmaBuilder_addressBits;
   wire       [3:0]    LsuCachelessPlugin_pmaBuilder_argsBits;
   wire                LsuCachelessPlugin_pmaBuilder_onTransfers_0_addressHit;
@@ -14857,6 +15223,8 @@ module VexiiRiscv (
   reg                 REG_CSR_957;
   reg                 REG_CSR_958;
   reg                 REG_CSR_959;
+  reg                 REG_CSR_1863;
+  reg                 REG_CSR_1879;
   reg                 REG_CSR_PmpPlugin_logic_allFilter;
   reg                 REG_CSR_2047;
   reg                 REG_CSR_1972;
@@ -14937,6 +15305,8 @@ module VexiiRiscv (
   wire                COMB_CSR_957;
   wire                COMB_CSR_958;
   wire                COMB_CSR_959;
+  wire                COMB_CSR_1863;
+  wire                COMB_CSR_1879;
   wire                COMB_CSR_PmpPlugin_logic_allFilter;
   wire                COMB_CSR_2047;
   wire                COMB_CSR_1972;
@@ -14980,52 +15350,54 @@ module VexiiRiscv (
   wire                CsrAccessPlugin_logic_fsm_inject_condImplemented;
   wire                CsrAccessPlugin_logic_fsm_inject_onDecodeDo;
   wire                when_CsrAccessPlugin_l174;
+  wire                when_CsrService_l138;
   wire                when_CsrAccessPlugin_l174_1;
+  wire                when_CsrAccessPlugin_l174_2;
   wire                when_CsrService_l255;
   wire                when_CsrService_l256;
-  wire                when_CsrAccessPlugin_l174_2;
+  wire                when_CsrAccessPlugin_l174_3;
   wire                when_CsrService_l255_1;
   wire                when_CsrService_l256_1;
-  wire                when_CsrAccessPlugin_l174_3;
+  wire                when_CsrAccessPlugin_l174_4;
   wire                when_CsrService_l255_2;
   wire                when_CsrService_l256_2;
-  wire                when_CsrAccessPlugin_l174_4;
+  wire                when_CsrAccessPlugin_l174_5;
   wire                when_CsrService_l255_3;
   wire                when_CsrService_l256_3;
-  wire                when_CsrAccessPlugin_l174_5;
+  wire                when_CsrAccessPlugin_l174_6;
   wire                when_CsrService_l255_4;
   wire                when_CsrService_l256_4;
-  wire                when_CsrAccessPlugin_l174_6;
+  wire                when_CsrAccessPlugin_l174_7;
   wire                when_CsrService_l255_5;
   wire                when_CsrService_l256_5;
-  wire                when_CsrAccessPlugin_l174_7;
+  wire                when_CsrAccessPlugin_l174_8;
   wire                when_CsrService_l255_6;
   wire                when_CsrService_l256_6;
-  wire                when_CsrAccessPlugin_l174_8;
+  wire                when_CsrAccessPlugin_l174_9;
   wire                when_CsrService_l255_7;
   wire                when_CsrService_l256_7;
-  wire                when_CsrAccessPlugin_l174_9;
+  wire                when_CsrAccessPlugin_l174_10;
   wire                when_CsrService_l255_8;
   wire                when_CsrService_l256_8;
-  wire                when_CsrAccessPlugin_l174_10;
+  wire                when_CsrAccessPlugin_l174_11;
   wire                when_CsrService_l263;
   wire                when_CsrService_l264;
-  wire                when_CsrAccessPlugin_l174_11;
+  wire                when_CsrAccessPlugin_l174_12;
   wire                when_CsrService_l263_1;
   wire                when_CsrService_l264_1;
-  wire                when_CsrAccessPlugin_l174_12;
-  wire                when_CsrService_l138;
   wire                when_CsrAccessPlugin_l174_13;
   wire                when_CsrService_l138_1;
   wire                when_CsrAccessPlugin_l174_14;
   wire                when_CsrService_l138_2;
   wire                when_CsrAccessPlugin_l174_15;
+  wire                when_CsrService_l138_3;
+  wire                when_CsrAccessPlugin_l174_16;
   wire                when_PerformanceCounterPlugin_l396;
   wire                when_PerformanceCounterPlugin_l400;
   wire                when_PerformanceCounterPlugin_l402;
-  wire                when_CsrAccessPlugin_l174_16;
-  wire                when_CsrService_l138_3;
   wire                when_CsrAccessPlugin_l174_17;
+  wire                when_CsrService_l138_4;
+  wire                when_CsrAccessPlugin_l174_18;
   wire                CsrAccessPlugin_logic_fsm_inject_trap;
   reg                 CsrAccessPlugin_logic_fsm_inject_unfreeze;
   wire                CsrAccessPlugin_logic_fsm_inject_freeze;
@@ -15082,32 +15454,33 @@ module VexiiRiscv (
   wire                when_CsrAccessPlugin_l386_15;
   wire                when_CsrAccessPlugin_l379_19;
   wire                when_CsrAccessPlugin_l379_20;
+  wire                when_CsrAccessPlugin_l379_21;
   wire                when_CsrAccessPlugin_l376;
   wire                when_PrivilegedPlugin_l286;
   wire                when_CsrAccessPlugin_l376_1;
   wire                _zz_PrivilegedPlugin_logic_harts_0_debug_dcsr_prv;
   wire       [1:0]    _zz_PrivilegedPlugin_logic_harts_0_debug_dcsr_prv_1;
   wire                when_PrivilegedPlugin_l416;
-  wire                when_CsrAccessPlugin_l379_21;
-  wire                when_CsrAccessPlugin_l376_2;
   wire                when_CsrAccessPlugin_l379_22;
+  wire                when_CsrAccessPlugin_l376_2;
+  wire                when_CsrAccessPlugin_l379_23;
   wire                when_CsrAccessPlugin_l376_3;
   wire                when_CsrAccessPlugin_l376_4;
-  wire                when_CsrAccessPlugin_l379_23;
-  wire       [1:0]    switch_PrivilegedPlugin_l677;
   wire                when_CsrAccessPlugin_l379_24;
+  wire       [1:0]    switch_PrivilegedPlugin_l677;
   wire                when_CsrAccessPlugin_l379_25;
   wire                when_CsrAccessPlugin_l379_26;
   wire                when_CsrAccessPlugin_l379_27;
   wire                when_CsrAccessPlugin_l379_28;
+  wire                when_CsrAccessPlugin_l379_29;
   wire                when_CsrAccessPlugin_l376_5;
   wire                when_PrivilegedPlugin_l1412;
   wire                when_CsrAccessPlugin_l376_6;
-  wire                when_CsrAccessPlugin_l379_29;
   wire                when_CsrAccessPlugin_l379_30;
   wire                when_CsrAccessPlugin_l379_31;
   wire                when_CsrAccessPlugin_l379_32;
   wire                when_CsrAccessPlugin_l379_33;
+  wire                when_CsrAccessPlugin_l379_34;
   wire                when_CsrAccessPlugin_l376_7;
   wire                when_PerformanceCounterPlugin_l432;
   wire                when_PerformanceCounterPlugin_l434;
@@ -16765,8 +17138,7 @@ module VexiiRiscv (
   assign _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_napot_MATCH_1 = ({2'd0,PmpPlugin_logic_entries_13_address[29 : 0]} <<< 2'd2);
   assign _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_napot_MATCH_1 = ({2'd0,PmpPlugin_logic_entries_14_address[29 : 0]} <<< 2'd2);
   assign _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_napot_MATCH_1 = ({2'd0,PmpPlugin_logic_entries_15_address[29 : 0]} <<< 2'd2);
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_16 = (((((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_17 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_18) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_1 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_19 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_20)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_2 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_21 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_22) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_3 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_23 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_24))) | (((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_4 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_25 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_26) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_5 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_27 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_28)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_6 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_29 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_30) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_7 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_31 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_32)))) | ((((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_8 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_33 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_34) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_9 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_35 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_36)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_10 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_37 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_38) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_11 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_39 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_40))) | (((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_12 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_41 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_42) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_13 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_43 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_44)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_14 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_45 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_46) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_15 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_47 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_48)))));
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_49 = (((((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_50 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_51) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_1 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_52 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_53)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_2 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_54 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_55) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_3 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_56 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_57))) | (((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_4 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_58 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_59) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_5 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_60 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_61)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_6 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_62 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_63) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_7 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_64 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_65)))) | ((((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_8 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_66 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_67) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_9 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_68 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_69)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_10 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_70 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_71) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_11 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_72 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_73))) | (((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_12 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_74 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_75) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_13 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_76 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_77)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_14 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_78 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_79) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_15 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_80 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_81)))));
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT = (((((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_1 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_2 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_3) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_4 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_5 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_6)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_7 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_8 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_9) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_10 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_11 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_12))) | (((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_13 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_14 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_15) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_16 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_17 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_18)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_19 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_20 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_21) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_22 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_23 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_24)))) | ((((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_25 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_26 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_27) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_28 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_29 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_30)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_31 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_32 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_33) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_34 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_35 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_36))) | (((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_37 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_38 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_39) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_40 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_41 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_42)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_43 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_44 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_45) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_46 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_47 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_48)))));
   assign _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_napot_MATCH_1 = ({2'd0,PmpPlugin_logic_entries_0_address[29 : 0]} <<< 2'd2);
   assign _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_napot_MATCH_1 = ({2'd0,PmpPlugin_logic_entries_1_address[29 : 0]} <<< 2'd2);
   assign _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_napot_MATCH_1 = ({2'd0,PmpPlugin_logic_entries_2_address[29 : 0]} <<< 2'd2);
@@ -16783,8 +17155,7 @@ module VexiiRiscv (
   assign _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_napot_MATCH_1 = ({2'd0,PmpPlugin_logic_entries_13_address[29 : 0]} <<< 2'd2);
   assign _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_napot_MATCH_1 = ({2'd0,PmpPlugin_logic_entries_14_address[29 : 0]} <<< 2'd2);
   assign _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_napot_MATCH_1 = ({2'd0,PmpPlugin_logic_entries_15_address[29 : 0]} <<< 2'd2);
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_16 = (((((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_17 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_18) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_1 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_19 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_20)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_2 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_21 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_22) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_3 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_23 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_24))) | (((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_4 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_25 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_26) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_5 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_27 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_28)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_6 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_29 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_30) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_7 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_31 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_32)))) | ((((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_8 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_33 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_34) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_9 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_35 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_36)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_10 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_37 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_38) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_11 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_39 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_40))) | (((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_12 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_41 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_42) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_13 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_43 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_44)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_14 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_45 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_46) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_15 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_47 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_48)))));
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_49 = (((((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_50 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_51) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_1 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_52 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_53)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_2 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_54 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_55) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_3 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_56 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_57))) | (((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_4 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_58 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_59) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_5 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_60 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_61)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_6 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_62 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_63) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_7 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_64 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_65)))) | ((((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_8 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_66 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_67) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_9 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_68 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_69)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_10 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_70 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_71) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_11 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_72 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_73))) | (((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_12 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_74 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_75) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_13 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_76 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_77)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_14 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_78 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_79) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_15 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_80 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_81)))));
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT = (((((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_1 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_2 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_3) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_4 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_5 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_6)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_7 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_8 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_9) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_10 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_11 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_12))) | (((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_13 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_14 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_15) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_16 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_17 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_18)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_19 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_20 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_21) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_22 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_23 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_24)))) | ((((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_25 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_26 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_27) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_28 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_29 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_30)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_31 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_32 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_33) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_34 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_35 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_36))) | (((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_37 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_38 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_39) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_40 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_41 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_42)) | ((_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_43 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_44 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_45) | (_zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_46 ? _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_47 : _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_48)))));
   assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_napot_MATCH_lane0 = ({2'd0,PmpPlugin_logic_entries_0_address[29 : 0]} <<< 2'd2);
   assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_napot_MATCH_lane0 = ({2'd0,PmpPlugin_logic_entries_1_address[29 : 0]} <<< 2'd2);
   assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_napot_MATCH_lane0 = ({2'd0,PmpPlugin_logic_entries_2_address[29 : 0]} <<< 2'd2);
@@ -16801,8 +17172,7 @@ module VexiiRiscv (
   assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_napot_MATCH_lane0 = ({2'd0,PmpPlugin_logic_entries_13_address[29 : 0]} <<< 2'd2);
   assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_napot_MATCH_lane0 = ({2'd0,PmpPlugin_logic_entries_14_address[29 : 0]} <<< 2'd2);
   assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_napot_MATCH_lane0 = ({2'd0,PmpPlugin_logic_entries_15_address[29 : 0]} <<< 2'd2);
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_16 = (((((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_17 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_18) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_1 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_19 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_20)) | ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_2 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_21 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_22) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_3 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_23 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_24))) | (((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_4 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_25 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_26) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_5 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_27 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_28)) | ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_6 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_29 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_30) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_7 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_31 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_32)))) | ((((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_8 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_33 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_34) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_9 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_35 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_36)) | ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_10 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_37 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_38) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_11 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_39 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_40))) | (((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_12 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_41 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_42) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_13 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_43 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_44)) | ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_14 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_45 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_46) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_15 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_47 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_48)))));
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_49 = (((((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_50 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_51) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_1 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_52 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_53)) | ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_2 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_54 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_55) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_3 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_56 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_57))) | (((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_4 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_58 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_59) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_5 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_60 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_61)) | ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_6 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_62 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_63) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_7 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_64 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_65)))) | ((((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_8 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_66 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_67) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_9 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_68 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_69)) | ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_10 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_70 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_71) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_11 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_72 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_73))) | (((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_12 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_74 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_75) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_13 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_76 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_77)) | ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_14 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_78 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_79) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_15 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_80 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_81)))));
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0 = (((((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_1 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_2 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_3) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_4 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_5 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_6)) | ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_7 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_8 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_9) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_10 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_11 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_12))) | (((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_13 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_14 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_15) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_16 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_17 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_18)) | ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_19 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_20 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_21) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_22 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_23 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_24)))) | ((((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_25 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_26 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_27) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_28 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_29 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_30)) | ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_31 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_32 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_33) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_34 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_35 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_36))) | (((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_37 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_38 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_39) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_40 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_41 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_42)) | ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_43 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_44 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_45) | (_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_46 ? _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_47 : _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_48)))));
   assign _zz_LsuCachelessPlugin_pmaBuilder_onTransfers_0_addressHit = (|((LsuCachelessPlugin_pmaBuilder_addressBits & 32'h0) == 32'h0));
   assign _zz_LsuCachelessPlugin_pmaBuilder_loadExecute_fault = (|{_zz_LsuCachelessPlugin_logic_onPma_port_rsp_io_1,_zz_LsuCachelessPlugin_logic_onPma_port_rsp_io});
   assign _zz_LsuCachelessPlugin_logic_onPma_port_rsp_io_2 = (|{_zz_LsuCachelessPlugin_logic_onPma_port_rsp_io_1,_zz_LsuCachelessPlugin_logic_onPma_port_rsp_io});
@@ -16821,296 +17191,302 @@ module VexiiRiscv (
   assign _zz_PcPlugin_logic_harts_0_aggregator_fault = ((((_zz_PcPlugin_logic_harts_0_aggregator_target ? TrapPlugin_logic_harts_0_trap_pcPort_payload_fault : 1'b0) | (_zz_PcPlugin_logic_harts_0_aggregator_target_1 ? late0_BranchPlugin_logic_pcPort_payload_fault : 1'b0)) | ((_zz_PcPlugin_logic_harts_0_aggregator_target_2 ? late1_BranchPlugin_logic_pcPort_payload_fault : 1'b0) | (_zz_PcPlugin_logic_harts_0_aggregator_target_3 ? early0_BranchPlugin_logic_pcPort_payload_fault : 1'b0))) | ((_zz_PcPlugin_logic_harts_0_aggregator_target_4 ? early1_BranchPlugin_logic_pcPort_payload_fault : 1'b0) | (_zz_PcPlugin_logic_harts_0_aggregator_target_5 ? PcPlugin_logic_harts_0_self_flow_payload_fault : 1'b0)));
   assign _zz_PcPlugin_logic_harts_0_aggregator_fault_1_1 = (_zz_PcPlugin_logic_harts_0_aggregator_fault_1 ? BtbPlugin_logic_pcPort_payload_fault : 1'b0);
   assign _zz_CsrAccessPlugin_logic_fsm_inject_csrPriv = execute_ctrl2_down_Decode_UOP_lane0[31 : 20];
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_21 = (REG_CSR_944 ? PmpPlugin_logic_entries_0_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_20 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_21};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_23 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_0_cfg_read : 1'b0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_22 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_23};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_26 = ({1'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_0_cfg_write : 1'b0)} <<< 1'd1);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_25 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_26};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_28 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_0_cfg_execute : 1'b0)} <<< 2'd2);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_27 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_28};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_32 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_0_cfg_kind : 2'b00)} <<< 2'd3);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_31 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_32};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_34 = ({7'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_0_cfg_locked : 1'b0)} <<< 3'd7);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_33 = {24'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_34};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_37 = (REG_CSR_945 ? PmpPlugin_logic_entries_1_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_36 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_37};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_39 = ({8'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_1_cfg_read : 1'b0)} <<< 4'd8);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_38 = {23'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_39};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_44 = ({9'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_1_cfg_write : 1'b0)} <<< 4'd9);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_43 = {22'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_44};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_46 = ({10'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_1_cfg_execute : 1'b0)} <<< 4'd10);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_45 = {21'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_46};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_49 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_1_cfg_kind : 2'b00)} <<< 4'd11);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_48 = {19'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_49};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_51 = ({15'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_1_cfg_locked : 1'b0)} <<< 4'd15);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_50 = {16'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_51};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_55 = (REG_CSR_946 ? PmpPlugin_logic_entries_2_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_54 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_55};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_57 = ({16'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_2_cfg_read : 1'b0)} <<< 5'd16);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_56 = {15'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_57};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_60 = ({17'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_2_cfg_write : 1'b0)} <<< 5'd17);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_59 = {14'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_60};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_62 = ({18'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_2_cfg_execute : 1'b0)} <<< 5'd18);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_61 = {13'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_62};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_67 = ({19'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_2_cfg_kind : 2'b00)} <<< 5'd19);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_66 = {11'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_67};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_69 = ({23'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_2_cfg_locked : 1'b0)} <<< 5'd23);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_68 = {8'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_69};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_72 = (REG_CSR_947 ? PmpPlugin_logic_entries_3_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_71 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_72};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_74 = ({24'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_3_cfg_read : 1'b0)} <<< 5'd24);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_73 = {7'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_74};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_78 = ({25'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_3_cfg_write : 1'b0)} <<< 5'd25);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_77 = {6'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_78};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_80 = ({26'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_3_cfg_execute : 1'b0)} <<< 5'd26);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_79 = {5'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_80};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_83 = ({27'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_3_cfg_kind : 2'b00)} <<< 5'd27);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_82 = {3'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_83};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_84 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_3_cfg_locked : 1'b0)} <<< 5'd31);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_89 = (REG_CSR_948 ? PmpPlugin_logic_entries_4_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_88 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_89};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_91 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_4_cfg_read : 1'b0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_90 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_91};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_94 = ({1'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_4_cfg_write : 1'b0)} <<< 1'd1);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_93 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_94};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_96 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_4_cfg_execute : 1'b0)} <<< 2'd2);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_95 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_96};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_100 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_4_cfg_kind : 2'b00)} <<< 2'd3);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_99 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_100};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_102 = ({7'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_4_cfg_locked : 1'b0)} <<< 3'd7);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_101 = {24'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_102};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_105 = (REG_CSR_949 ? PmpPlugin_logic_entries_5_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_104 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_105};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_107 = ({8'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_5_cfg_read : 1'b0)} <<< 4'd8);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_106 = {23'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_107};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_112 = ({9'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_5_cfg_write : 1'b0)} <<< 4'd9);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_111 = {22'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_112};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_114 = ({10'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_5_cfg_execute : 1'b0)} <<< 4'd10);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_113 = {21'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_114};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_117 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_5_cfg_kind : 2'b00)} <<< 4'd11);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_116 = {19'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_117};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_119 = ({15'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_5_cfg_locked : 1'b0)} <<< 4'd15);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_118 = {16'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_119};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_123 = (REG_CSR_950 ? PmpPlugin_logic_entries_6_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_122 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_123};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_125 = ({16'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_6_cfg_read : 1'b0)} <<< 5'd16);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_124 = {15'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_125};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_128 = ({17'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_6_cfg_write : 1'b0)} <<< 5'd17);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_127 = {14'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_128};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_130 = ({18'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_6_cfg_execute : 1'b0)} <<< 5'd18);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_129 = {13'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_130};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_135 = ({19'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_6_cfg_kind : 2'b00)} <<< 5'd19);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_134 = {11'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_135};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_137 = ({23'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_6_cfg_locked : 1'b0)} <<< 5'd23);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_136 = {8'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_137};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_140 = (REG_CSR_951 ? PmpPlugin_logic_entries_7_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_139 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_140};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_142 = ({24'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_7_cfg_read : 1'b0)} <<< 5'd24);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_141 = {7'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_142};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_146 = ({25'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_7_cfg_write : 1'b0)} <<< 5'd25);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_145 = {6'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_146};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_148 = ({26'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_7_cfg_execute : 1'b0)} <<< 5'd26);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_147 = {5'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_148};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_151 = ({27'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_7_cfg_kind : 2'b00)} <<< 5'd27);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_150 = {3'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_151};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_152 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_7_cfg_locked : 1'b0)} <<< 5'd31);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_157 = (REG_CSR_952 ? PmpPlugin_logic_entries_8_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_156 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_157};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_159 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_8_cfg_read : 1'b0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_158 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_159};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_162 = ({1'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_8_cfg_write : 1'b0)} <<< 1'd1);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_161 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_162};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_164 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_8_cfg_execute : 1'b0)} <<< 2'd2);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_163 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_164};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_168 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_8_cfg_kind : 2'b00)} <<< 2'd3);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_167 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_168};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_170 = ({7'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_8_cfg_locked : 1'b0)} <<< 3'd7);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_169 = {24'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_170};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_173 = (REG_CSR_953 ? PmpPlugin_logic_entries_9_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_172 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_173};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_175 = ({8'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_9_cfg_read : 1'b0)} <<< 4'd8);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_174 = {23'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_175};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_180 = ({9'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_9_cfg_write : 1'b0)} <<< 4'd9);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_179 = {22'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_180};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_182 = ({10'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_9_cfg_execute : 1'b0)} <<< 4'd10);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_181 = {21'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_182};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_185 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_9_cfg_kind : 2'b00)} <<< 4'd11);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_184 = {19'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_185};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_187 = ({15'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_9_cfg_locked : 1'b0)} <<< 4'd15);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_186 = {16'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_187};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_191 = (REG_CSR_954 ? PmpPlugin_logic_entries_10_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_190 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_191};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_193 = ({16'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_10_cfg_read : 1'b0)} <<< 5'd16);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_192 = {15'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_193};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_196 = ({17'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_10_cfg_write : 1'b0)} <<< 5'd17);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_195 = {14'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_196};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_198 = ({18'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_10_cfg_execute : 1'b0)} <<< 5'd18);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_197 = {13'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_198};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_203 = ({19'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_10_cfg_kind : 2'b00)} <<< 5'd19);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_202 = {11'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_203};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_205 = ({23'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_10_cfg_locked : 1'b0)} <<< 5'd23);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_204 = {8'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_205};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_208 = (REG_CSR_955 ? PmpPlugin_logic_entries_11_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_207 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_208};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_210 = ({24'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_11_cfg_read : 1'b0)} <<< 5'd24);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_209 = {7'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_210};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_214 = ({25'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_11_cfg_write : 1'b0)} <<< 5'd25);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_213 = {6'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_214};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_216 = ({26'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_11_cfg_execute : 1'b0)} <<< 5'd26);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_215 = {5'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_216};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_219 = ({27'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_11_cfg_kind : 2'b00)} <<< 5'd27);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_218 = {3'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_219};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_220 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_11_cfg_locked : 1'b0)} <<< 5'd31);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_225 = (REG_CSR_956 ? PmpPlugin_logic_entries_12_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_224 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_225};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_227 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_12_cfg_read : 1'b0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_226 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_227};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_230 = ({1'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_12_cfg_write : 1'b0)} <<< 1'd1);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_229 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_230};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_232 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_12_cfg_execute : 1'b0)} <<< 2'd2);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_231 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_232};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_236 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_12_cfg_kind : 2'b00)} <<< 2'd3);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_235 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_236};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_238 = ({7'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_12_cfg_locked : 1'b0)} <<< 3'd7);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_237 = {24'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_238};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_241 = (REG_CSR_957 ? PmpPlugin_logic_entries_13_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_240 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_241};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_243 = ({8'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_13_cfg_read : 1'b0)} <<< 4'd8);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_242 = {23'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_243};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_248 = ({9'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_13_cfg_write : 1'b0)} <<< 4'd9);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_247 = {22'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_248};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_250 = ({10'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_13_cfg_execute : 1'b0)} <<< 4'd10);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_249 = {21'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_250};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_253 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_13_cfg_kind : 2'b00)} <<< 4'd11);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_252 = {19'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_253};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_255 = ({15'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_13_cfg_locked : 1'b0)} <<< 4'd15);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_254 = {16'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_255};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_259 = (REG_CSR_958 ? PmpPlugin_logic_entries_14_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_258 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_259};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_261 = ({16'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_14_cfg_read : 1'b0)} <<< 5'd16);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_260 = {15'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_261};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_264 = ({17'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_14_cfg_write : 1'b0)} <<< 5'd17);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_263 = {14'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_264};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_266 = ({18'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_14_cfg_execute : 1'b0)} <<< 5'd18);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_265 = {13'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_266};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_271 = ({19'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_14_cfg_kind : 2'b00)} <<< 5'd19);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_270 = {11'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_271};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_273 = ({23'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_14_cfg_locked : 1'b0)} <<< 5'd23);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_272 = {8'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_273};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_276 = (REG_CSR_959 ? PmpPlugin_logic_entries_15_address[29 : 0] : 30'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_275 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_276};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_278 = ({24'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_15_cfg_read : 1'b0)} <<< 5'd24);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_277 = {7'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_278};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_282 = ({25'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_15_cfg_write : 1'b0)} <<< 5'd25);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_281 = {6'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_282};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_284 = ({26'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_15_cfg_execute : 1'b0)} <<< 5'd26);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_283 = {5'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_284};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_287 = ({27'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_15_cfg_kind : 2'b00)} <<< 5'd27);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_286 = {3'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_287};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_288 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_15_cfg_locked : 1'b0)} <<< 5'd31);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_293 = (REG_CSR_2047 ? PrefetcherNextLinePlugin_logic_csr_disable : 1'b0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_292 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_293};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_296 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_nmip : 1'b0)} <<< 2'd3);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_295 = {28'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_296};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_298 = ({6'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_cause : 3'b000)} <<< 3'd6);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_297 = {23'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_298};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_301 = ({28'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_xdebugver : 4'b0000)} <<< 5'd28);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_303 = ({4'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_mprven : 1'b0)} <<< 3'd4);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_302 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_303};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_306 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_step : 1'b0)} <<< 2'd2);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_305 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_306};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_308 = ({9'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_stoptime : 1'b0)} <<< 4'd9);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_307 = {22'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_308};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_313 = ({10'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_stopcount : 1'b0)} <<< 4'd10);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_312 = {21'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_313};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_315 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_stepie : 1'b0)} <<< 4'd11);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_314 = {20'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_315};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_318 = ({15'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_ebreakm : 1'b0)} <<< 4'd15);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_317 = {16'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_318};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_320 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 ? _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_321 : 2'b00);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_319 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_320};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_321 = PrivilegedPlugin_logic_harts_0_debug_dcsr_prv[1 : 0];
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_325 = ({12'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_ebreaku : 1'b0)} <<< 4'd12);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_324 = {19'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_325};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_327 = ((_zz_when_CsrService_l255 && REG_CSR_1952) ? PrivilegedPlugin_logic_harts_0_trigger_tselect_index : 2'b00);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_326 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_327};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_330 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 ? PrivilegedPlugin_logic_harts_0_trigger_tselect_outOfRange : 1'b0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_329 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_330};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_332 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 ? (! PrivilegedPlugin_logic_harts_0_trigger_tselect_outOfRange) : 1'b0)} <<< 2'd2);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_331 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_332};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_337 = _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_338;
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_341 = ((_zz_when_CsrService_l255 && REG_CSR_3858) ? 6'h2e : 6'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_340 = {26'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_341};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_347 = ({7'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_6 ? PrivilegedPlugin_logic_harts_0_m_status_mpie : 1'b0)} <<< 3'd7);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_346 = {24'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_347};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_352 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_6 ? PrivilegedPlugin_logic_harts_0_m_status_mie : 1'b0)} <<< 2'd3);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_351 = {28'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_352};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_354 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_6 ? PrivilegedPlugin_logic_harts_0_m_status_mpp : 2'b00)} <<< 4'd11);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_353 = {19'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_354};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_356 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_6 ? PrivilegedPlugin_logic_harts_0_m_status_sd : 1'b0)} <<< 5'd31);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_358 = ({17'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_6 ? PrivilegedPlugin_logic_harts_0_m_status_mprv : 1'b0)} <<< 5'd17);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_357 = {14'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_358};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_362 = ({21'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_6 ? PrivilegedPlugin_logic_harts_0_m_status_tw : 1'b0)} <<< 5'd21);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_361 = {10'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_362};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_363 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_7 ? PrivilegedPlugin_logic_harts_0_m_cause_interrupt : 1'b0)} <<< 5'd31);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_366 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_7 ? PrivilegedPlugin_logic_harts_0_m_cause_code : 5'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_365 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_366};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_368 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_9 ? PrivilegedPlugin_logic_harts_0_m_ip_meip : 1'b0)} <<< 4'd11);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_367 = {20'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_368};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_371 = ({7'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_9 ? PrivilegedPlugin_logic_harts_0_m_ip_mtip : 1'b0)} <<< 3'd7);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_370 = {24'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_371};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_373 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_9 ? PrivilegedPlugin_logic_harts_0_m_ip_msip : 1'b0)} <<< 2'd3);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_372 = {28'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_373};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_376 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_11 ? PrivilegedPlugin_logic_harts_0_m_ie_meie : 1'b0)} <<< 4'd11);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_375 = {20'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_376};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_378 = ({7'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_11 ? PrivilegedPlugin_logic_harts_0_m_ie_mtie : 1'b0)} <<< 3'd7);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_377 = {24'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_378};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_381 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_11 ? PrivilegedPlugin_logic_harts_0_m_ie_msie : 1'b0)} <<< 2'd3);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_380 = {28'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_381};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_383 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_12 ? PrivilegedPlugin_logic_harts_0_m_topi_priority : 1'b0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_382 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_383};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_386 = ({16'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_12 ? PrivilegedPlugin_logic_harts_0_m_topi_interrupt : 5'h0)} <<< 5'd16);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_385 = {11'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_386};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_388 = ((_zz_when_CsrService_l255 && REG_CSR_778) ? PrivilegedPlugin_logic_harts_0_m_envcfg_fiom : 1'b0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_387 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_388};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_390 = ({31'd0,((_zz_when_CsrService_l255 && REG_CSR_794) ? PrivilegedPlugin_logic_harts_0_m_envcfg_stce : 1'b0)} <<< 5'd31);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_392 = ({1'd0,((_zz_when_CsrService_l255 && _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_13) ? PrivilegedPlugin_logic_harts_0_m_counteren_tm : 1'b0)} <<< 1'd1);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_391 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_392};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_404 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_13 ? PerformanceCounterPlugin_logic_counters_cycle_mcounteren : 1'b0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_403 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_404};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_406 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_14 ? PerformanceCounterPlugin_logic_counters_cycle_mcountinhibit : 1'b0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_405 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_406};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_409 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_13 ? PerformanceCounterPlugin_logic_counters_instret_mcounteren : 1'b0)} <<< 2'd2);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_408 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_409};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_411 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_14 ? PerformanceCounterPlugin_logic_counters_instret_mcountinhibit : 1'b0)} <<< 2'd2);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_410 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_411};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_414 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_13 ? PerformanceCounterPlugin_logic_counters_additionals_0_mcounteren : 1'b0)} <<< 2'd3);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_413 = {28'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_414};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_416 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_14 ? PerformanceCounterPlugin_logic_counters_additionals_0_mcountinhibit : 1'b0)} <<< 2'd3);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_415 = {28'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_416};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_419 = ({4'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_13 ? PerformanceCounterPlugin_logic_counters_additionals_1_mcounteren : 1'b0)} <<< 3'd4);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_418 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_419};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_421 = ({4'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_14 ? PerformanceCounterPlugin_logic_counters_additionals_1_mcountinhibit : 1'b0)} <<< 3'd4);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_420 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_421};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_424 = ({13'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_8 ? PerformanceCounterPlugin_logic_interrupt_ip : 1'b0)} <<< 4'd13);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_423 = {18'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_424};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_426 = ({13'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_10 ? PerformanceCounterPlugin_logic_interrupt_ie : 1'b0)} <<< 4'd13);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_425 = {18'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_426};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_429 = (REG_CSR_803 ? PerformanceCounterPlugin_logic_hpm_3_eventId : 5'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_428 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_429};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_430 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_15 ? PerformanceCounterPlugin_logic_counters_additionals_0_OF : 1'b0)} <<< 5'd31);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_433 = ({30'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_15 ? PerformanceCounterPlugin_logic_counters_additionals_0_MINH : 1'b0)} <<< 5'd30);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_432 = {1'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_433};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_435 = ({28'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_15 ? PerformanceCounterPlugin_logic_counters_additionals_0_UINH : 1'b0)} <<< 5'd28);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_434 = {3'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_435};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_438 = (REG_CSR_804 ? PerformanceCounterPlugin_logic_hpm_4_eventId : 5'h0);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_437 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_438};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_439 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_16 ? PerformanceCounterPlugin_logic_counters_additionals_1_OF : 1'b0)} <<< 5'd31);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_442 = ({30'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_16 ? PerformanceCounterPlugin_logic_counters_additionals_1_MINH : 1'b0)} <<< 5'd30);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_441 = {1'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_442};
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_444 = ({28'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_16 ? PerformanceCounterPlugin_logic_counters_additionals_1_UINH : 1'b0)} <<< 5'd28);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_443 = {3'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_444};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_22 = (REG_CSR_944 ? PmpPlugin_logic_entries_0_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_21 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_22};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_24 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_0_cfg_read : 1'b0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_23 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_24};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_27 = ({1'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_0_cfg_write : 1'b0)} <<< 1'd1);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_26 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_27};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_29 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_0_cfg_execute : 1'b0)} <<< 2'd2);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_28 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_29};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_33 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_0_cfg_kind : 2'b00)} <<< 2'd3);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_32 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_33};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_35 = ({7'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_0_cfg_locked : 1'b0)} <<< 3'd7);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_34 = {24'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_35};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_38 = (REG_CSR_945 ? PmpPlugin_logic_entries_1_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_37 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_38};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_40 = ({8'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_1_cfg_read : 1'b0)} <<< 4'd8);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_39 = {23'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_40};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_45 = ({9'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_1_cfg_write : 1'b0)} <<< 4'd9);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_44 = {22'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_45};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_47 = ({10'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_1_cfg_execute : 1'b0)} <<< 4'd10);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_46 = {21'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_47};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_50 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_1_cfg_kind : 2'b00)} <<< 4'd11);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_49 = {19'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_50};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_52 = ({15'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_1_cfg_locked : 1'b0)} <<< 4'd15);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_51 = {16'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_52};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_56 = (REG_CSR_946 ? PmpPlugin_logic_entries_2_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_55 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_56};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_58 = ({16'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_2_cfg_read : 1'b0)} <<< 5'd16);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_57 = {15'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_58};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_61 = ({17'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_2_cfg_write : 1'b0)} <<< 5'd17);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_60 = {14'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_61};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_63 = ({18'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_2_cfg_execute : 1'b0)} <<< 5'd18);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_62 = {13'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_63};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_68 = ({19'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_2_cfg_kind : 2'b00)} <<< 5'd19);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_67 = {11'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_68};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_70 = ({23'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_2_cfg_locked : 1'b0)} <<< 5'd23);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_69 = {8'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_70};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_73 = (REG_CSR_947 ? PmpPlugin_logic_entries_3_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_72 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_73};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_75 = ({24'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_3_cfg_read : 1'b0)} <<< 5'd24);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_74 = {7'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_75};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_79 = ({25'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_3_cfg_write : 1'b0)} <<< 5'd25);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_78 = {6'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_79};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_81 = ({26'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_3_cfg_execute : 1'b0)} <<< 5'd26);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_80 = {5'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_81};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_84 = ({27'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_3_cfg_kind : 2'b00)} <<< 5'd27);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_83 = {3'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_84};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_85 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue ? PmpPlugin_logic_entries_3_cfg_locked : 1'b0)} <<< 5'd31);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_90 = (REG_CSR_948 ? PmpPlugin_logic_entries_4_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_89 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_90};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_92 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_4_cfg_read : 1'b0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_91 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_92};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_95 = ({1'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_4_cfg_write : 1'b0)} <<< 1'd1);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_94 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_95};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_97 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_4_cfg_execute : 1'b0)} <<< 2'd2);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_96 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_97};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_101 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_4_cfg_kind : 2'b00)} <<< 2'd3);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_100 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_101};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_103 = ({7'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_4_cfg_locked : 1'b0)} <<< 3'd7);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_102 = {24'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_103};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_106 = (REG_CSR_949 ? PmpPlugin_logic_entries_5_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_105 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_106};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_108 = ({8'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_5_cfg_read : 1'b0)} <<< 4'd8);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_107 = {23'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_108};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_113 = ({9'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_5_cfg_write : 1'b0)} <<< 4'd9);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_112 = {22'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_113};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_115 = ({10'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_5_cfg_execute : 1'b0)} <<< 4'd10);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_114 = {21'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_115};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_118 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_5_cfg_kind : 2'b00)} <<< 4'd11);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_117 = {19'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_118};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_120 = ({15'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_5_cfg_locked : 1'b0)} <<< 4'd15);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_119 = {16'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_120};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_124 = (REG_CSR_950 ? PmpPlugin_logic_entries_6_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_123 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_124};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_126 = ({16'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_6_cfg_read : 1'b0)} <<< 5'd16);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_125 = {15'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_126};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_129 = ({17'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_6_cfg_write : 1'b0)} <<< 5'd17);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_128 = {14'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_129};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_131 = ({18'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_6_cfg_execute : 1'b0)} <<< 5'd18);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_130 = {13'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_131};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_136 = ({19'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_6_cfg_kind : 2'b00)} <<< 5'd19);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_135 = {11'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_136};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_138 = ({23'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_6_cfg_locked : 1'b0)} <<< 5'd23);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_137 = {8'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_138};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_141 = (REG_CSR_951 ? PmpPlugin_logic_entries_7_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_140 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_141};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_143 = ({24'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_7_cfg_read : 1'b0)} <<< 5'd24);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_142 = {7'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_143};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_147 = ({25'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_7_cfg_write : 1'b0)} <<< 5'd25);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_146 = {6'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_147};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_149 = ({26'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_7_cfg_execute : 1'b0)} <<< 5'd26);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_148 = {5'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_149};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_152 = ({27'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_7_cfg_kind : 2'b00)} <<< 5'd27);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_151 = {3'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_152};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_153 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 ? PmpPlugin_logic_entries_7_cfg_locked : 1'b0)} <<< 5'd31);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_158 = (REG_CSR_952 ? PmpPlugin_logic_entries_8_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_157 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_158};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_160 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_8_cfg_read : 1'b0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_159 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_160};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_163 = ({1'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_8_cfg_write : 1'b0)} <<< 1'd1);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_162 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_163};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_165 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_8_cfg_execute : 1'b0)} <<< 2'd2);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_164 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_165};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_169 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_8_cfg_kind : 2'b00)} <<< 2'd3);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_168 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_169};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_171 = ({7'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_8_cfg_locked : 1'b0)} <<< 3'd7);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_170 = {24'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_171};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_174 = (REG_CSR_953 ? PmpPlugin_logic_entries_9_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_173 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_174};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_176 = ({8'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_9_cfg_read : 1'b0)} <<< 4'd8);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_175 = {23'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_176};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_181 = ({9'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_9_cfg_write : 1'b0)} <<< 4'd9);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_180 = {22'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_181};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_183 = ({10'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_9_cfg_execute : 1'b0)} <<< 4'd10);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_182 = {21'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_183};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_186 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_9_cfg_kind : 2'b00)} <<< 4'd11);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_185 = {19'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_186};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_188 = ({15'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_9_cfg_locked : 1'b0)} <<< 4'd15);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_187 = {16'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_188};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_192 = (REG_CSR_954 ? PmpPlugin_logic_entries_10_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_191 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_192};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_194 = ({16'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_10_cfg_read : 1'b0)} <<< 5'd16);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_193 = {15'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_194};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_197 = ({17'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_10_cfg_write : 1'b0)} <<< 5'd17);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_196 = {14'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_197};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_199 = ({18'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_10_cfg_execute : 1'b0)} <<< 5'd18);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_198 = {13'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_199};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_204 = ({19'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_10_cfg_kind : 2'b00)} <<< 5'd19);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_203 = {11'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_204};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_206 = ({23'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_10_cfg_locked : 1'b0)} <<< 5'd23);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_205 = {8'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_206};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_209 = (REG_CSR_955 ? PmpPlugin_logic_entries_11_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_208 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_209};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_211 = ({24'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_11_cfg_read : 1'b0)} <<< 5'd24);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_210 = {7'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_211};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_215 = ({25'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_11_cfg_write : 1'b0)} <<< 5'd25);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_214 = {6'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_215};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_217 = ({26'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_11_cfg_execute : 1'b0)} <<< 5'd26);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_216 = {5'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_217};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_220 = ({27'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_11_cfg_kind : 2'b00)} <<< 5'd27);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_219 = {3'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_220};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_221 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 ? PmpPlugin_logic_entries_11_cfg_locked : 1'b0)} <<< 5'd31);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_226 = (REG_CSR_956 ? PmpPlugin_logic_entries_12_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_225 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_226};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_228 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_12_cfg_read : 1'b0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_227 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_228};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_231 = ({1'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_12_cfg_write : 1'b0)} <<< 1'd1);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_230 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_231};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_233 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_12_cfg_execute : 1'b0)} <<< 2'd2);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_232 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_233};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_237 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_12_cfg_kind : 2'b00)} <<< 2'd3);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_236 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_237};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_239 = ({7'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_12_cfg_locked : 1'b0)} <<< 3'd7);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_238 = {24'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_239};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_242 = (REG_CSR_957 ? PmpPlugin_logic_entries_13_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_241 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_242};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_244 = ({8'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_13_cfg_read : 1'b0)} <<< 4'd8);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_243 = {23'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_244};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_249 = ({9'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_13_cfg_write : 1'b0)} <<< 4'd9);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_248 = {22'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_249};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_251 = ({10'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_13_cfg_execute : 1'b0)} <<< 4'd10);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_250 = {21'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_251};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_254 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_13_cfg_kind : 2'b00)} <<< 4'd11);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_253 = {19'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_254};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_256 = ({15'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_13_cfg_locked : 1'b0)} <<< 4'd15);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_255 = {16'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_256};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_260 = (REG_CSR_958 ? PmpPlugin_logic_entries_14_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_259 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_260};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_262 = ({16'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_14_cfg_read : 1'b0)} <<< 5'd16);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_261 = {15'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_262};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_265 = ({17'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_14_cfg_write : 1'b0)} <<< 5'd17);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_264 = {14'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_265};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_267 = ({18'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_14_cfg_execute : 1'b0)} <<< 5'd18);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_266 = {13'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_267};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_272 = ({19'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_14_cfg_kind : 2'b00)} <<< 5'd19);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_271 = {11'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_272};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_274 = ({23'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_14_cfg_locked : 1'b0)} <<< 5'd23);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_273 = {8'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_274};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_277 = (REG_CSR_959 ? PmpPlugin_logic_entries_15_address[29 : 0] : 30'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_276 = {2'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_277};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_279 = ({24'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_15_cfg_read : 1'b0)} <<< 5'd24);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_278 = {7'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_279};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_283 = ({25'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_15_cfg_write : 1'b0)} <<< 5'd25);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_282 = {6'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_283};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_285 = ({26'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_15_cfg_execute : 1'b0)} <<< 5'd26);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_284 = {5'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_285};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_288 = ({27'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_15_cfg_kind : 2'b00)} <<< 5'd27);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_287 = {3'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_288};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_289 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 ? PmpPlugin_logic_entries_15_cfg_locked : 1'b0)} <<< 5'd31);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_294 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 ? PmpPlugin_logic_mseccfg_mml : 1'b0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_293 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_294};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_296 = ({1'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 ? PmpPlugin_logic_mseccfg_mmwp : 1'b0)} <<< 1'd1);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_295 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_296};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_299 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 ? PmpPlugin_logic_mseccfg_rlb : 1'b0)} <<< 2'd2);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_298 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_299};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_301 = (REG_CSR_2047 ? PrefetcherNextLinePlugin_logic_csr_disable : 1'b0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_300 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_301};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_307 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_nmip : 1'b0)} <<< 2'd3);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_306 = {28'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_307};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_310 = ({6'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_cause : 3'b000)} <<< 3'd6);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_309 = {23'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_310};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_311 = ({28'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_xdebugver : 4'b0000)} <<< 5'd28);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_316 = ({4'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_mprven : 1'b0)} <<< 3'd4);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_315 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_316};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_318 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_step : 1'b0)} <<< 2'd2);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_317 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_318};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_321 = ({9'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_stoptime : 1'b0)} <<< 4'd9);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_320 = {22'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_321};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_323 = ({10'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_stopcount : 1'b0)} <<< 4'd10);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_322 = {21'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_323};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_327 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_stepie : 1'b0)} <<< 4'd11);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_326 = {20'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_327};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_329 = ({15'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_ebreakm : 1'b0)} <<< 4'd15);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_328 = {16'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_329};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_332 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 ? _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_333 : 2'b00);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_331 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_332};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_333 = PrivilegedPlugin_logic_harts_0_debug_dcsr_prv[1 : 0];
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_335 = ({12'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 ? PrivilegedPlugin_logic_harts_0_debug_dcsr_ebreaku : 1'b0)} <<< 4'd12);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_334 = {19'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_335};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_340 = ((_zz_when_CsrService_l255 && REG_CSR_1952) ? PrivilegedPlugin_logic_harts_0_trigger_tselect_index : 2'b00);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_339 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_340};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_342 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_6 ? PrivilegedPlugin_logic_harts_0_trigger_tselect_outOfRange : 1'b0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_341 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_342};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_345 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_6 ? (! PrivilegedPlugin_logic_harts_0_trigger_tselect_outOfRange) : 1'b0)} <<< 2'd2);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_344 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_345};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_353 = _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_354;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_358 = ((_zz_when_CsrService_l255 && REG_CSR_3858) ? 6'h2e : 6'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_357 = {26'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_358};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_370 = ({7'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_7 ? PrivilegedPlugin_logic_harts_0_m_status_mpie : 1'b0)} <<< 3'd7);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_369 = {24'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_370};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_372 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_7 ? PrivilegedPlugin_logic_harts_0_m_status_mie : 1'b0)} <<< 2'd3);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_371 = {28'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_372};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_376 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_7 ? PrivilegedPlugin_logic_harts_0_m_status_mpp : 2'b00)} <<< 4'd11);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_375 = {19'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_376};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_377 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_7 ? PrivilegedPlugin_logic_harts_0_m_status_sd : 1'b0)} <<< 5'd31);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_380 = ({17'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_7 ? PrivilegedPlugin_logic_harts_0_m_status_mprv : 1'b0)} <<< 5'd17);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_379 = {14'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_380};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_382 = ({21'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_7 ? PrivilegedPlugin_logic_harts_0_m_status_tw : 1'b0)} <<< 5'd21);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_381 = {10'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_382};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_385 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_8 ? PrivilegedPlugin_logic_harts_0_m_cause_interrupt : 1'b0)} <<< 5'd31);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_387 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_8 ? PrivilegedPlugin_logic_harts_0_m_cause_code : 5'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_386 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_387};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_390 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_10 ? PrivilegedPlugin_logic_harts_0_m_ip_meip : 1'b0)} <<< 4'd11);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_389 = {20'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_390};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_392 = ({7'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_10 ? PrivilegedPlugin_logic_harts_0_m_ip_mtip : 1'b0)} <<< 3'd7);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_391 = {24'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_392};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_396 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_10 ? PrivilegedPlugin_logic_harts_0_m_ip_msip : 1'b0)} <<< 2'd3);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_395 = {28'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_396};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_398 = ({11'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_12 ? PrivilegedPlugin_logic_harts_0_m_ie_meie : 1'b0)} <<< 4'd11);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_397 = {20'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_398};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_401 = ({7'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_12 ? PrivilegedPlugin_logic_harts_0_m_ie_mtie : 1'b0)} <<< 3'd7);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_400 = {24'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_401};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_403 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_12 ? PrivilegedPlugin_logic_harts_0_m_ie_msie : 1'b0)} <<< 2'd3);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_402 = {28'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_403};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_407 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_13 ? PrivilegedPlugin_logic_harts_0_m_topi_priority : 1'b0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_406 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_407};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_409 = ({16'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_13 ? PrivilegedPlugin_logic_harts_0_m_topi_interrupt : 5'h0)} <<< 5'd16);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_408 = {11'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_409};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_412 = ((_zz_when_CsrService_l255 && REG_CSR_778) ? PrivilegedPlugin_logic_harts_0_m_envcfg_fiom : 1'b0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_411 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_412};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_413 = ({31'd0,((_zz_when_CsrService_l255 && REG_CSR_794) ? PrivilegedPlugin_logic_harts_0_m_envcfg_stce : 1'b0)} <<< 5'd31);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_417 = ({1'd0,((_zz_when_CsrService_l255 && _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_14) ? PrivilegedPlugin_logic_harts_0_m_counteren_tm : 1'b0)} <<< 1'd1);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_416 = {30'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_417};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_424 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_14 ? PerformanceCounterPlugin_logic_counters_cycle_mcounteren : 1'b0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_423 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_424};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_428 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_15 ? PerformanceCounterPlugin_logic_counters_cycle_mcountinhibit : 1'b0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_427 = {31'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_428};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_430 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_14 ? PerformanceCounterPlugin_logic_counters_instret_mcounteren : 1'b0)} <<< 2'd2);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_429 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_430};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_433 = ({2'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_15 ? PerformanceCounterPlugin_logic_counters_instret_mcountinhibit : 1'b0)} <<< 2'd2);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_432 = {29'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_433};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_435 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_14 ? PerformanceCounterPlugin_logic_counters_additionals_0_mcounteren : 1'b0)} <<< 2'd3);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_434 = {28'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_435};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_439 = ({3'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_15 ? PerformanceCounterPlugin_logic_counters_additionals_0_mcountinhibit : 1'b0)} <<< 2'd3);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_438 = {28'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_439};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_441 = ({4'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_14 ? PerformanceCounterPlugin_logic_counters_additionals_1_mcounteren : 1'b0)} <<< 3'd4);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_440 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_441};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_444 = ({4'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_15 ? PerformanceCounterPlugin_logic_counters_additionals_1_mcountinhibit : 1'b0)} <<< 3'd4);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_443 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_444};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_446 = ({13'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_9 ? PerformanceCounterPlugin_logic_interrupt_ip : 1'b0)} <<< 4'd13);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_445 = {18'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_446};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_450 = ({13'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_11 ? PerformanceCounterPlugin_logic_interrupt_ie : 1'b0)} <<< 4'd13);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_449 = {18'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_450};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_452 = (REG_CSR_803 ? PerformanceCounterPlugin_logic_hpm_3_eventId : 5'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_451 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_452};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_454 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_16 ? PerformanceCounterPlugin_logic_counters_additionals_0_OF : 1'b0)} <<< 5'd31);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_456 = ({30'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_16 ? PerformanceCounterPlugin_logic_counters_additionals_0_MINH : 1'b0)} <<< 5'd30);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_455 = {1'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_456};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_460 = ({28'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_16 ? PerformanceCounterPlugin_logic_counters_additionals_0_UINH : 1'b0)} <<< 5'd28);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_459 = {3'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_460};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_462 = (REG_CSR_804 ? PerformanceCounterPlugin_logic_hpm_4_eventId : 5'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_461 = {27'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_462};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_464 = ({31'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_17 ? PerformanceCounterPlugin_logic_counters_additionals_1_OF : 1'b0)} <<< 5'd31);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_466 = ({30'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_17 ? PerformanceCounterPlugin_logic_counters_additionals_1_MINH : 1'b0)} <<< 5'd30);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_465 = {1'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_466};
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_468 = ({28'd0,(_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_17 ? PerformanceCounterPlugin_logic_counters_additionals_1_UINH : 1'b0)} <<< 5'd28);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_467 = {3'd0, _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_468};
   assign _zz_CsrAccessPlugin_logic_fsm_writeLogic_alu_mask_1 = CsrAccessPlugin_logic_fsm_interface_uop[19 : 15];
   assign _zz_CsrAccessPlugin_logic_fsm_writeLogic_alu_mask = {27'd0, _zz_CsrAccessPlugin_logic_fsm_writeLogic_alu_mask_1};
   assign _zz_CsrRamPlugin_logic_writeLogic_hits_ohFirst_masked = (CsrRamPlugin_logic_writeLogic_hits_ohFirst_input - 4'b0001);
@@ -17571,6 +17947,22 @@ module VexiiRiscv (
   assign _zz_PerformanceCounterPlugin_logic_events_sums_8_2 = _zz_PerformanceCounterPlugin_logic_events_sums_8[0];
   assign _zz_WhiteboxerPlugin_logic_perf_candidatesCount_1 = {DispatchPlugin_logic_candidates_1_ctx_valid,DispatchPlugin_logic_candidates_0_ctx_valid};
   assign _zz_WhiteboxerPlugin_logic_perf_dispatchFeedCount_1 = {decode_ctrls_1_up_LANE_SEL_1,decode_ctrls_1_up_LANE_SEL_0};
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked = PmpPlugin_logic_entries_15_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_1 = PmpPlugin_logic_entries_14_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_2 = PmpPlugin_logic_entries_13_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_3 = PmpPlugin_logic_entries_12_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_4 = PmpPlugin_logic_entries_11_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_5 = PmpPlugin_logic_entries_10_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_6 = PmpPlugin_logic_entries_9_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_7 = PmpPlugin_logic_entries_8_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_8 = PmpPlugin_logic_entries_7_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_9 = PmpPlugin_logic_entries_6_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_10 = PmpPlugin_logic_entries_5_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_11 = PmpPlugin_logic_entries_4_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_12 = PmpPlugin_logic_entries_3_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_13 = PmpPlugin_logic_entries_2_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_14 = PmpPlugin_logic_entries_1_cfgLocked;
+  assign _zz_PmpPlugin_logic_onMseccfg_anyLocked_15 = PmpPlugin_logic_entries_0_cfgLocked;
   assign _zz_early0_BarrelShifterPlugin_logic_shift_reversed_1 = _zz_early0_BarrelShifterPlugin_logic_shift_reversed_2;
   assign _zz_early0_BarrelShifterPlugin_logic_shift_reversed_3 = _zz_early0_BarrelShifterPlugin_logic_shift_reversed_4;
   assign _zz_early0_BarrelShifterPlugin_logic_shift_reversed_5 = _zz_early0_BarrelShifterPlugin_logic_shift_reversed_6;
@@ -21277,198 +21669,150 @@ module VexiiRiscv (
   assign _zz_DispatchPlugin_logic_rsHazardChecker_1_onLl_1_onRs_1_hazard_5 = (execute_ctrl2_up_RD_PHYS_lane0 == DispatchPlugin_logic_candidates_1_ctx_hm_RS2_PHYS);
   assign _zz_DispatchPlugin_logic_rsHazardChecker_1_onLl_1_onRs_1_hazard_6 = (DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_logic_hcs_1_onRs_1_ENABLES_0 && execute_ctrl1_up_RD_ENABLE_lane0);
   assign _zz_DispatchPlugin_logic_rsHazardChecker_1_onLl_1_onRs_1_hazard_7 = (execute_ctrl1_up_RD_PHYS_lane0 == DispatchPlugin_logic_candidates_1_ctx_hm_RS2_PHYS);
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_17 = PmpPlugin_logic_entries_0_isLocked;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_1 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[0];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_2 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_3 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_4 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[1];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_5 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_6 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_7 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[2];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_8 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_9 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_10 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[3];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_11 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_12 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_13 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[4];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_14 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_15 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_16 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[5];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_17 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_PERM_OK;
   assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_18 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_19 = PmpPlugin_logic_entries_1_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_20 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_21 = PmpPlugin_logic_entries_2_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_22 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_23 = PmpPlugin_logic_entries_3_isLocked;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_19 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[6];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_20 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_21 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_22 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[7];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_23 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_PERM_OK;
   assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_24 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_25 = PmpPlugin_logic_entries_4_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_26 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_27 = PmpPlugin_logic_entries_5_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_28 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_29 = PmpPlugin_logic_entries_6_isLocked;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_25 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[8];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_26 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_27 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_28 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[9];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_29 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_PERM_OK;
   assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_30 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_31 = PmpPlugin_logic_entries_7_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_32 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_33 = PmpPlugin_logic_entries_8_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_34 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_35 = PmpPlugin_logic_entries_9_isLocked;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_31 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[10];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_32 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_33 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_34 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[11];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_35 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_PERM_OK;
   assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_36 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_37 = PmpPlugin_logic_entries_10_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_38 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_39 = PmpPlugin_logic_entries_11_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_40 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_41 = PmpPlugin_logic_entries_12_isLocked;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_37 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[12];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_38 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_39 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_40 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[13];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_41 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_PERM_OK;
   assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_42 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_43 = PmpPlugin_logic_entries_13_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_44 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_45 = PmpPlugin_logic_entries_14_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_46 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_47 = PmpPlugin_logic_entries_15_isLocked;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_43 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[14];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_44 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_45 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_46 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[15];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_47 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_PERM_OK;
   assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_48 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_50 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_51 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_52 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_53 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_54 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_55 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_56 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_57 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_58 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_59 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_60 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_61 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_62 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_63 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_64 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_65 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_66 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_67 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_68 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_69 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_70 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_71 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_72 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_73 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_74 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_75 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_76 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_77 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_78 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_79 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_80 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_81 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_17 = PmpPlugin_logic_entries_0_isLocked;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_1 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[0];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_2 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_3 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_4 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[1];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_5 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_6 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_7 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[2];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_8 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_9 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_10 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[3];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_11 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_12 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_13 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[4];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_14 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_15 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_16 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[5];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_17 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_PERM_OK;
   assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_18 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_19 = PmpPlugin_logic_entries_1_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_20 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_21 = PmpPlugin_logic_entries_2_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_22 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_23 = PmpPlugin_logic_entries_3_isLocked;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_19 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[6];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_20 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_21 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_22 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[7];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_23 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_PERM_OK;
   assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_24 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_25 = PmpPlugin_logic_entries_4_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_26 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_27 = PmpPlugin_logic_entries_5_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_28 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_29 = PmpPlugin_logic_entries_6_isLocked;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_25 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[8];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_26 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_27 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_28 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[9];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_29 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_PERM_OK;
   assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_30 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_31 = PmpPlugin_logic_entries_7_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_32 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_33 = PmpPlugin_logic_entries_8_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_34 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_35 = PmpPlugin_logic_entries_9_isLocked;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_31 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[10];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_32 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_33 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_34 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[11];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_35 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_PERM_OK;
   assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_36 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_37 = PmpPlugin_logic_entries_10_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_38 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_39 = PmpPlugin_logic_entries_11_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_40 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_41 = PmpPlugin_logic_entries_12_isLocked;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_37 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[12];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_38 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_39 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_40 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[13];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_41 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_PERM_OK;
   assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_42 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_43 = PmpPlugin_logic_entries_13_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_44 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_45 = PmpPlugin_logic_entries_14_isLocked;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_46 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_47 = PmpPlugin_logic_entries_15_isLocked;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_43 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[14];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_44 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_PERM_OK;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_45 = 1'b0;
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_46 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[15];
+  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_47 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_PERM_OK;
   assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_48 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_50 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_51 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_52 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_53 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_54 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_55 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_56 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_57 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_58 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_59 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_60 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_61 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_62 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_63 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_64 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_65 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_66 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_67 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_68 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_69 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_70 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_71 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_72 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_73 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_74 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_75 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_76 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_77 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_78 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_79 = 1'b0;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_80 = fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_PERM_OK;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_81 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_17 = PmpPlugin_logic_entries_0_isLocked;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_1 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[0];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_2 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_PERM_OK_lane0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_3 = 1'b0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_4 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[1];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_5 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_PERM_OK_lane0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_6 = 1'b0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_7 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[2];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_8 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_PERM_OK_lane0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_9 = 1'b0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_10 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[3];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_11 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_PERM_OK_lane0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_12 = 1'b0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_13 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[4];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_14 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_PERM_OK_lane0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_15 = 1'b0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_16 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[5];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_17 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_PERM_OK_lane0;
   assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_18 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_19 = PmpPlugin_logic_entries_1_isLocked;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_20 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_21 = PmpPlugin_logic_entries_2_isLocked;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_22 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_23 = PmpPlugin_logic_entries_3_isLocked;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_19 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[6];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_20 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_PERM_OK_lane0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_21 = 1'b0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_22 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[7];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_23 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_PERM_OK_lane0;
   assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_24 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_25 = PmpPlugin_logic_entries_4_isLocked;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_26 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_27 = PmpPlugin_logic_entries_5_isLocked;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_28 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_29 = PmpPlugin_logic_entries_6_isLocked;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_25 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[8];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_26 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_PERM_OK_lane0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_27 = 1'b0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_28 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[9];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_29 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_PERM_OK_lane0;
   assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_30 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_31 = PmpPlugin_logic_entries_7_isLocked;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_32 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_33 = PmpPlugin_logic_entries_8_isLocked;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_34 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_35 = PmpPlugin_logic_entries_9_isLocked;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_31 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[10];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_32 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_PERM_OK_lane0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_33 = 1'b0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_34 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[11];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_35 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_PERM_OK_lane0;
   assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_36 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_37 = PmpPlugin_logic_entries_10_isLocked;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_38 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_39 = PmpPlugin_logic_entries_11_isLocked;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_40 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_41 = PmpPlugin_logic_entries_12_isLocked;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_37 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[12];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_38 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_PERM_OK_lane0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_39 = 1'b0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_40 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[13];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_41 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_PERM_OK_lane0;
   assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_42 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_43 = PmpPlugin_logic_entries_13_isLocked;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_44 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_45 = PmpPlugin_logic_entries_14_isLocked;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_46 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_47 = PmpPlugin_logic_entries_15_isLocked;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_43 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[14];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_44 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_PERM_OK_lane0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_45 = 1'b0;
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_46 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[15];
+  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_47 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_PERM_OK_lane0;
   assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_48 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_50 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_51 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_52 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_53 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_54 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_55 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_56 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_57 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_58 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_59 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_60 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_61 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_62 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_63 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_64 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_65 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_66 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_67 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_68 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_69 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_70 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_71 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_72 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_73 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_74 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_75 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_76 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_77 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_78 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_79 = 1'b0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_80 = execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_PERM_OK_lane0;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_81 = 1'b0;
   assign _zz_LsuCachelessPlugin_logic_onPma_port_rsp_fault = (LsuCachelessPlugin_pmaBuilder_addressBits & 32'hfffe0000);
   assign _zz_LsuCachelessPlugin_logic_onPma_port_rsp_fault_1 = 32'h10000000;
   assign _zz_LsuCachelessPlugin_logic_onPma_port_rsp_fault_2 = (LsuCachelessPlugin_pmaBuilder_addressBits & 32'hffff0000);
@@ -21668,10 +22012,10 @@ module VexiiRiscv (
   assign _zz_PcPlugin_logic_harts_0_aggregator_target_11 = 32'h0;
   assign _zz_PcPlugin_logic_harts_0_aggregator_target_12 = early0_BranchPlugin_logic_pcPort_payload_pc;
   assign _zz_PcPlugin_logic_harts_0_aggregator_target_13 = 32'h0;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter = 12'h3a3;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_1 = 12'h3a2;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_2 = 12'h3a1;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_3 = 12'h3a0;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter = (CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h3a2);
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_1 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h3a1);
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_2 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h3a0);
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_3 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h3bf);
   assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_4 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == _zz_COMB_CSR_PmpPlugin_logic_allFilter_5);
   assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_6 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == _zz_COMB_CSR_PmpPlugin_logic_allFilter_7);
   assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_8 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == _zz_COMB_CSR_PmpPlugin_logic_allFilter_9);
@@ -21688,22 +22032,22 @@ module VexiiRiscv (
   assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_30 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == _zz_COMB_CSR_PmpPlugin_logic_allFilter_31);
   assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_32 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == _zz_COMB_CSR_PmpPlugin_logic_allFilter_33);
   assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_34 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == _zz_COMB_CSR_PmpPlugin_logic_allFilter_35);
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_5 = 12'h3bf;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_7 = 12'h3be;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_9 = 12'h3bd;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_11 = 12'h3bc;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_13 = 12'h3bb;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_15 = 12'h3ba;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_17 = 12'h3b9;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_19 = 12'h3b8;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_21 = 12'h3b7;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_23 = 12'h3b6;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_25 = 12'h3b5;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_27 = 12'h3b4;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_29 = 12'h3b3;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_31 = 12'h3b2;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_33 = 12'h3b1;
-  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_35 = 12'h3b0;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_5 = 12'h3be;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_7 = 12'h3bd;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_9 = 12'h3bc;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_11 = 12'h3bb;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_13 = 12'h3ba;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_15 = 12'h3b9;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_17 = 12'h3b8;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_19 = 12'h3b7;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_21 = 12'h3b6;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_23 = 12'h3b5;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_25 = 12'h3b4;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_27 = 12'h3b3;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_29 = 12'h3b2;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_31 = 12'h3b1;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_33 = 12'h3b0;
+  assign _zz_COMB_CSR_PmpPlugin_logic_allFilter_35 = 12'h747;
   assign _zz_COMB_CSR_UNAMED_3 = 12'h73f;
   assign _zz_COMB_CSR_UNAMED_3_1 = 12'hc9f;
   assign _zz_COMB_CSR_UNAMED_3_2 = {_zz_COMB_CSR_UNAMED_3_4,_zz_COMB_CSR_UNAMED_3_7,_zz_COMB_CSR_UNAMED_3_11,_zz_COMB_CSR_UNAMED_3_14};
@@ -22394,215 +22738,234 @@ module VexiiRiscv (
   assign _zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_36 = 12'h7b3;
   assign _zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_38 = 12'h7b2;
   assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented = COMB_CSR_CsrAccessPlugin_logic_trapNextOnWriteFilter;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_1 = {COMB_CSR_CsrRamPlugin_csrMapper_selFilter,COMB_CSR_PerformanceCounterPlugin_logic_csrFilter};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_2 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_3,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_4,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_5,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_6};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_7 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_8,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_9,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_10,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_11};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_12 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_13,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_14,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_15,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_16};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_17 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_18,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_19,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_20,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_21};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_22 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_23,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_24,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_25,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_26};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_27 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_28,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_29,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_30,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_31};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_32 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_33,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_34,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_35,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_36};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_37 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_38,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_39,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_40,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_41};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_42 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_43,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_44,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_45,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_46};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_47 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_48,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_49,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_50,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_51};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_52 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_53,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_54,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_55,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_56};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_57 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_58,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_59,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_60,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_61};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_62 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_63,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_64,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_65,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_66};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_67 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_68,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_69,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_70,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_71};
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_3 = COMB_CSR_1828;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_4 = COMB_CSR_804;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_5 = COMB_CSR_1827;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_6 = COMB_CSR_803;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_8 = COMB_CSR_UNAMED_3;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_9 = COMB_CSR_800;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_10 = COMB_CSR_PrivilegedPlugin_logic_readAnyWriteLegal_epcFilter;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_11 = COMB_CSR_PrivilegedPlugin_logic_readAnyWriteLegal_tvecFilter;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_13 = COMB_CSR_3201;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_14 = COMB_CSR_3073;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_15 = COMB_CSR_774;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_16 = COMB_CSR_794;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_18 = COMB_CSR_778;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_19 = COMB_CSR_4016;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_20 = COMB_CSR_UNAMED_2;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_21 = COMB_CSR_772;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_23 = COMB_CSR_836;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_24 = COMB_CSR_834;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_25 = COMB_CSR_768;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_26 = COMB_CSR_3861;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_28 = COMB_CSR_769;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_29 = COMB_CSR_3860;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_30 = COMB_CSR_3859;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_31 = COMB_CSR_3858;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_33 = COMB_CSR_3857;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_34 = COMB_CSR_1954;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_35 = COMB_CSR_1953;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_36 = COMB_CSR_1956;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_38 = COMB_CSR_1952;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_39 = COMB_CSR_1971;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_40 = COMB_CSR_1970;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_41 = COMB_CSR_1969;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_43 = COMB_CSR_1968;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_44 = COMB_CSR_1972;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_45 = COMB_CSR_2047;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_46 = COMB_CSR_PmpPlugin_logic_allFilter;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_48 = COMB_CSR_959;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_49 = COMB_CSR_958;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_50 = COMB_CSR_957;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_51 = COMB_CSR_931;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_53 = COMB_CSR_956;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_54 = COMB_CSR_955;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_55 = COMB_CSR_954;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_56 = COMB_CSR_953;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_58 = COMB_CSR_930;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_59 = COMB_CSR_952;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_60 = COMB_CSR_951;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_61 = COMB_CSR_950;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_63 = COMB_CSR_949;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_64 = COMB_CSR_929;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_65 = COMB_CSR_948;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_66 = COMB_CSR_947;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_68 = COMB_CSR_946;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_69 = COMB_CSR_945;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_70 = COMB_CSR_928;
-  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_71 = COMB_CSR_944;
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_17 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_18 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_29);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_40 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_41 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_52);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_63 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_64 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_75);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_85 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_86 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_97);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_108 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_109 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_120);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_131 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_132 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_143);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_153 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_154 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_165);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_176 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_177 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_188);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_199 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_200 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_211);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_221 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_222 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_233);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_244 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_245 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_256);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_267 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_268 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_279);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_289 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_290 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_299);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_309 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_310 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_322);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_333 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_334 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_342);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_348 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_349 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_359);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_369 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_370 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_372);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_374 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_375 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_377);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_379 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_380 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_382);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_384 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_385 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_387);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_389 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_390 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_391);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_393 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_394 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_398);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_402 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_403 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_405);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_407 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_408 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_410);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_412 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_413 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_415);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_417 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_418 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_420);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_422 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_423 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_425);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_427 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_428 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_430);
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_1 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_2,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_3,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_4,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_5};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_6 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_7,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_8,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_9,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_10};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_11 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_12,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_13,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_14,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_15};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_16 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_17,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_18,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_19,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_20};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_21 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_22,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_23,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_24,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_25};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_26 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_27,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_28,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_29,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_30};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_31 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_32,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_33,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_34,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_35};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_36 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_37,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_38,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_39,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_40};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_41 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_42,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_43,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_44,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_45};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_46 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_47,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_48,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_49,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_50};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_51 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_52,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_53,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_54,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_55};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_56 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_57,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_58,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_59,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_60};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_61 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_62,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_63,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_64,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_65};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_66 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_67,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_68,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_69,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_70};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_71 = {_zz_CsrAccessPlugin_logic_fsm_inject_implemented_72,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_73,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_74,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_75};
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_2 = COMB_CSR_CsrRamPlugin_csrMapper_selFilter;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_3 = COMB_CSR_PerformanceCounterPlugin_logic_csrFilter;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_4 = COMB_CSR_1828;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_5 = COMB_CSR_804;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_7 = COMB_CSR_1827;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_8 = COMB_CSR_803;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_9 = COMB_CSR_UNAMED_3;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_10 = COMB_CSR_800;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_12 = COMB_CSR_PrivilegedPlugin_logic_readAnyWriteLegal_epcFilter;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_13 = COMB_CSR_PrivilegedPlugin_logic_readAnyWriteLegal_tvecFilter;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_14 = COMB_CSR_3201;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_15 = COMB_CSR_3073;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_17 = COMB_CSR_774;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_18 = COMB_CSR_794;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_19 = COMB_CSR_778;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_20 = COMB_CSR_4016;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_22 = COMB_CSR_UNAMED_2;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_23 = COMB_CSR_772;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_24 = COMB_CSR_836;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_25 = COMB_CSR_834;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_27 = COMB_CSR_768;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_28 = COMB_CSR_3861;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_29 = COMB_CSR_769;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_30 = COMB_CSR_3860;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_32 = COMB_CSR_3859;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_33 = COMB_CSR_3858;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_34 = COMB_CSR_3857;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_35 = COMB_CSR_1954;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_37 = COMB_CSR_1953;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_38 = COMB_CSR_1956;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_39 = COMB_CSR_1952;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_40 = COMB_CSR_1971;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_42 = COMB_CSR_1970;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_43 = COMB_CSR_1969;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_44 = COMB_CSR_1968;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_45 = COMB_CSR_1972;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_47 = COMB_CSR_2047;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_48 = COMB_CSR_PmpPlugin_logic_allFilter;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_49 = COMB_CSR_1879;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_50 = COMB_CSR_1863;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_52 = COMB_CSR_959;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_53 = COMB_CSR_958;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_54 = COMB_CSR_957;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_55 = COMB_CSR_931;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_57 = COMB_CSR_956;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_58 = COMB_CSR_955;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_59 = COMB_CSR_954;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_60 = COMB_CSR_953;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_62 = COMB_CSR_930;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_63 = COMB_CSR_952;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_64 = COMB_CSR_951;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_65 = COMB_CSR_950;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_67 = COMB_CSR_949;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_68 = COMB_CSR_929;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_69 = COMB_CSR_948;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_70 = COMB_CSR_947;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_72 = COMB_CSR_946;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_73 = COMB_CSR_945;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_74 = COMB_CSR_928;
+  assign _zz_CsrAccessPlugin_logic_fsm_inject_implemented_75 = COMB_CSR_944;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_18 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_19 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_30);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_41 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_42 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_53);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_64 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_65 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_76);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_86 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_87 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_98);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_109 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_110 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_121);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_132 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_133 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_144);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_154 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_155 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_166);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_177 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_178 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_189);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_200 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_201 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_212);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_222 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_223 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_234);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_245 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_246 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_257);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_268 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_269 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_280);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_290 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_291 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_302);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_312 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_313 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_324);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_336 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_337 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_349);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_359 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_360 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_373);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_383 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_384 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_388);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_393 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_394 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_399);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_404 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_405 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_410);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_414 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_415 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_420);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_425 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_426 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_431);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_436 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_437 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_442);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_447 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_448 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_453);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_457 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_458 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_463);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_19 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_20 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_25);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_30 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_31 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_36);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_42 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_43 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_48);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_53 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_54 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_59);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_65 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_66 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_71);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_76 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_77 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_82);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_87 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_88 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_93);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_98 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_99 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_104);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_110 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_111 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_116);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_121 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_122 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_127);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_133 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_134 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_139);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_144 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_145 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_150);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_155 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_156 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_161);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_166 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_167 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_172);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_178 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_179 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_184);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_189 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_190 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_195);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_201 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_202 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_207);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_212 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_213 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_218);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_223 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_224 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_229);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_234 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_235 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_240);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_246 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_247 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_252);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_257 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_258 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_263);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_269 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_270 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_275);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_280 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_281 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_286);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_291 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_292 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_297);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_302 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_303 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_308);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_313 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_314 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_319);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_324 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_325 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_330);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_337 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_338 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_343);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_349 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_350 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_356);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_360 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_361 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_368);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_373 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_374 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_378);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_384 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_385 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_386);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_388 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_389 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_391);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_394 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_395 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_397);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_399 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_400 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_402);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_405 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_406 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_408);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_410 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_411 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_413);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_415 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_416 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_418);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_420 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_421 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_423);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_426 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_427 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_429);
   assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_431 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_432 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_434);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_436 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_437 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_439);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_440 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_441 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_443);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_445 = (CsrRamPlugin_csrMapper_withRead ? CsrRamPlugin_csrMapper_read_data : _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_446);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_18 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_19 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_24);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_29 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_30 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_35);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_41 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_42 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_47);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_52 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_53 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_58);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_64 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_65 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_70);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_75 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_76 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_81);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_86 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_87 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_92);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_97 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_98 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_103);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_109 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_110 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_115);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_120 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_121 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_126);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_132 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_133 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_138);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_143 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_144 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_149);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_154 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_155 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_160);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_165 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_166 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_171);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_177 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_178 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_183);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_188 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_189 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_194);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_200 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_201 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_206);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_211 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_212 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_217);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_222 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_223 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_228);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_233 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_234 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_239);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_245 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_246 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_251);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_256 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_257 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_262);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_268 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_269 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_274);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_279 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_280 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_285);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_290 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_291 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_294);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_299 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_300 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_304);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_310 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_311 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_316);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_322 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_323 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_328);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_334 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_335 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_339);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_342 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_343 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_344);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_349 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_350 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_355);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_359 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_360 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_364);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_394 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_395 ? _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_396 : _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_397);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_398 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_399 ? _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_400 : _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_401);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_446 = 32'h0;
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_19 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_20 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_22);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_24 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_25 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_27);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_30 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_31 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_33);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_35 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_36 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_38);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_42 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_43 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_45);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_47 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_48 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_50);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_53 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_54 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_56);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_58 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_59 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_61);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_65 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_66 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_68);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_70 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_71 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_73);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_76 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_77 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_79);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_81 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_82 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_84);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_87 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_88 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_90);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_92 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_93 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_95);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_98 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_99 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_101);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_103 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_104 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_106);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_110 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_111 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_113);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_115 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_116 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_118);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_121 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_122 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_124);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_126 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_127 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_129);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_133 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_134 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_136);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_138 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_139 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_141);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_144 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_145 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_147);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_149 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_150 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_152);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_155 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_156 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_158);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_160 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_161 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_163);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_166 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_167 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_169);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_171 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_172 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_174);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_178 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_179 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_181);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_183 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_184 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_186);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_189 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_190 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_192);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_194 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_195 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_197);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_201 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_202 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_204);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_206 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_207 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_209);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_212 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_213 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_215);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_217 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_218 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_220);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_223 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_224 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_226);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_228 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_229 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_231);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_234 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_235 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_237);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_239 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_240 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_242);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_246 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_247 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_249);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_251 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_252 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_254);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_257 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_258 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_260);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_262 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_263 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_265);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_269 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_270 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_272);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_274 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_275 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_277);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_280 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_281 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_283);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_285 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_286 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_288);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_291 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_292 | ((_zz_when_CsrService_l255 && REG_CSR_1972) ? PrivilegedPlugin_logic_harts_0_debug_dataCsrw_value_0 : 32'h0));
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_294 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_295 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_297);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_300 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_301 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_302);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_304 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_305 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_307);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_311 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_312 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_314);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_316 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_317 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_319);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_323 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_324 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_326);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_328 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_329 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_331);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_335 = (((_zz_when_CsrService_l255 && REG_CSR_1953) ? _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_336 : 32'h0) | ((_zz_when_CsrService_l255 && REG_CSR_1954) ? _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_337 : 32'h0));
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_339 = (32'h0 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_340);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_343 = (32'h0 | ((_zz_when_CsrService_l255 && REG_CSR_3860) ? PrivilegedPlugin_api_harts_0_hartId : 32'h0));
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_344 = (((_zz_when_CsrService_l255 && REG_CSR_769) ? _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_345 : 32'h0) | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_346);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_350 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_351 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_353);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_355 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_356 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_357);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_360 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_361 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_363);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_364 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_365 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_367);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_395 = (_zz_when_CsrService_l255 && REG_CSR_3073);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_396 = PrivilegedPlugin_logic_harts_0_rdtimeInternal[31 : 0];
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_397 = 32'h0;
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_399 = (_zz_when_CsrService_l255 && REG_CSR_3201);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_400 = PrivilegedPlugin_logic_harts_0_rdtimeInternal[63 : 32];
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_401 = 32'h0;
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_345 = 32'h40101106;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_437 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_438 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_440);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_442 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_443 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_445);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_448 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_449 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_451);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_453 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_454 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_455);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_458 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_459 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_461);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_463 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_464 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_465);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_20 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_21 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_23);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_25 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_26 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_28);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_31 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_32 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_34);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_36 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_37 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_39);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_43 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_44 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_46);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_48 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_49 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_51);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_54 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_55 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_57);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_59 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_60 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_62);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_66 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_67 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_69);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_71 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_72 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_74);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_77 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_78 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_80);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_82 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_83 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_85);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_88 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_89 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_91);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_93 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_94 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_96);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_99 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_100 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_102);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_104 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_105 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_107);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_111 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_112 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_114);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_116 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_117 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_119);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_122 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_123 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_125);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_127 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_128 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_130);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_134 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_135 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_137);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_139 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_140 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_142);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_145 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_146 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_148);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_150 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_151 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_153);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_156 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_157 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_159);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_161 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_162 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_164);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_167 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_168 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_170);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_172 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_173 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_175);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_179 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_180 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_182);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_184 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_185 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_187);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_190 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_191 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_193);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_195 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_196 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_198);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_202 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_203 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_205);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_207 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_208 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_210);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_213 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_214 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_216);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_218 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_219 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_221);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_224 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_225 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_227);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_229 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_230 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_232);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_235 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_236 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_238);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_240 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_241 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_243);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_247 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_248 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_250);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_252 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_253 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_255);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_258 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_259 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_261);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_263 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_264 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_266);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_270 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_271 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_273);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_275 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_276 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_278);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_281 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_282 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_284);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_286 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_287 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_289);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_292 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_293 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_295);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_297 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_298 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_300);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_303 = ((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_304 ? PrivilegedPlugin_logic_harts_0_debug_dataCsrw_value_0 : _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_305) | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_306);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_308 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_309 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_311);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_314 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_315 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_317);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_319 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_320 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_322);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_325 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_326 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_328);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_330 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_331 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_334);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_338 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_339 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_341);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_343 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_344 | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_346 ? _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_347 : _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_348));
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_350 = ((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_351 ? _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_352 : _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_355) | 32'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_356 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_357 | 32'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_361 = ((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_362 ? _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_363 : _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_364) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_365 ? _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_366 : _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_367));
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_368 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_369 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_371);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_374 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_375 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_377);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_378 = (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_379 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_381);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_418 = ((_zz_when_CsrService_l255 && REG_CSR_3073) ? _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_419 : 32'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_421 = ((_zz_when_CsrService_l255 && REG_CSR_3201) ? _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_422 : 32'h0);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_304 = (_zz_when_CsrService_l255 && REG_CSR_1972);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_305 = 32'h0;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_346 = (_zz_when_CsrService_l255 && REG_CSR_1953);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_348 = 32'h0;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_351 = (_zz_when_CsrService_l255 && REG_CSR_1954);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_352 = _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_353;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_355 = 32'h0;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_362 = (_zz_when_CsrService_l255 && REG_CSR_3860);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_363 = PrivilegedPlugin_api_harts_0_hartId;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_364 = 32'h0;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_365 = (_zz_when_CsrService_l255 && REG_CSR_769);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_366 = 32'h40101106;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_367 = 32'h0;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_419 = PrivilegedPlugin_logic_harts_0_rdtimeInternal[31 : 0];
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_422 = PrivilegedPlugin_logic_harts_0_rdtimeInternal[63 : 32];
   assign _zz__zz_execute_ctrl1_down_integer_RS1_lane0_1 = _zz_execute_ctrl1_down_integer_RS1_lane0[0];
   assign _zz__zz_execute_ctrl1_down_integer_RS1_lane0_1_1 = 32'h0;
   assign _zz__zz_execute_ctrl1_down_integer_RS1_lane0_1_2 = _zz_execute_ctrl1_down_integer_RS1_lane0[1];
@@ -24371,20 +24734,20 @@ end
   always @(*) begin
     case(PrivilegedPlugin_logic_harts_0_trigger_tselect_index)
       2'b00 : begin
-        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_336 = PrivilegedPlugin_logic_harts_0_trigger_slots_0_tdata1_read;
-        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_338 = PrivilegedPlugin_logic_harts_0_trigger_slots_0_tdata2_value;
+        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_347 = PrivilegedPlugin_logic_harts_0_trigger_slots_0_tdata1_read;
+        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_354 = PrivilegedPlugin_logic_harts_0_trigger_slots_0_tdata2_value;
       end
       2'b01 : begin
-        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_336 = PrivilegedPlugin_logic_harts_0_trigger_slots_1_tdata1_read;
-        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_338 = PrivilegedPlugin_logic_harts_0_trigger_slots_1_tdata2_value;
+        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_347 = PrivilegedPlugin_logic_harts_0_trigger_slots_1_tdata1_read;
+        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_354 = PrivilegedPlugin_logic_harts_0_trigger_slots_1_tdata2_value;
       end
       2'b10 : begin
-        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_336 = PrivilegedPlugin_logic_harts_0_trigger_slots_2_tdata1_read;
-        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_338 = PrivilegedPlugin_logic_harts_0_trigger_slots_2_tdata2_value;
+        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_347 = PrivilegedPlugin_logic_harts_0_trigger_slots_2_tdata1_read;
+        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_354 = PrivilegedPlugin_logic_harts_0_trigger_slots_2_tdata2_value;
       end
       default : begin
-        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_336 = PrivilegedPlugin_logic_harts_0_trigger_slots_3_tdata1_read;
-        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_338 = PrivilegedPlugin_logic_harts_0_trigger_slots_3_tdata2_value;
+        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_347 = PrivilegedPlugin_logic_harts_0_trigger_slots_3_tdata1_read;
+        _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_354 = PrivilegedPlugin_logic_harts_0_trigger_slots_3_tdata2_value;
       end
     endcase
   end
@@ -25946,8 +26309,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141 = (! PmpPlugin_logic_entries_0_cfg_locked);
-  assign when_PmpPlugin_l143 = (! PmpPlugin_logic_entries_0_cfgNext_read);
+  assign PmpPlugin_logic_entries_0_cfgLocked = (PmpPlugin_logic_entries_0_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_0_execForMachine = (PmpPlugin_logic_entries_0_cfgNext_locked && ((PmpPlugin_logic_entries_0_cfgNext_execute && (! (PmpPlugin_logic_entries_0_cfgNext_read && PmpPlugin_logic_entries_0_cfgNext_write))) || (PmpPlugin_logic_entries_0_cfgNext_write && (! PmpPlugin_logic_entries_0_cfgNext_read))));
+  assign when_PmpPlugin_l159 = ((! PmpPlugin_logic_entries_0_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_0_execForMachine)));
+  assign when_PmpPlugin_l161 = ((! PmpPlugin_logic_entries_0_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_0_napot = (~ PmpPlugin_logic_entries_0_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_0_napot_1 = _zz_PmpPlugin_logic_entries_0_napot[0];
   assign _zz_PmpPlugin_logic_entries_0_napot_2 = _zz_PmpPlugin_logic_entries_0_napot[1];
@@ -26015,13 +26380,13 @@ end
   assign _zz_PmpPlugin_logic_entries_0_napot_33 = (|{_zz_PmpPlugin_logic_entries_0_napot[27],_zz_PmpPlugin_logic_entries_0_napot_21,_zz_PmpPlugin_logic_entries_0_napot_20,_zz_PmpPlugin_logic_entries_0_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_0_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_0_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168) begin
+    if(when_PmpPlugin_l194) begin
       _zz_PmpPlugin_logic_entries_0_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_0_napot = _zz_PmpPlugin_logic_entries_0_napot_34[29 : 0];
-  assign when_PmpPlugin_l168 = (! PmpPlugin_logic_entries_0_cfg_kind[0]);
+  assign when_PmpPlugin_l194 = (! PmpPlugin_logic_entries_0_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_1_cfgNext_kind = PmpPlugin_logic_entries_1_cfg_kind;
     if(when_CsrAccessPlugin_l379_1) begin
@@ -26057,8 +26422,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_1 = (! PmpPlugin_logic_entries_1_cfg_locked);
-  assign when_PmpPlugin_l143_1 = (! PmpPlugin_logic_entries_1_cfgNext_read);
+  assign PmpPlugin_logic_entries_1_cfgLocked = (PmpPlugin_logic_entries_1_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_1_execForMachine = (PmpPlugin_logic_entries_1_cfgNext_locked && ((PmpPlugin_logic_entries_1_cfgNext_execute && (! (PmpPlugin_logic_entries_1_cfgNext_read && PmpPlugin_logic_entries_1_cfgNext_write))) || (PmpPlugin_logic_entries_1_cfgNext_write && (! PmpPlugin_logic_entries_1_cfgNext_read))));
+  assign when_PmpPlugin_l159_1 = ((! PmpPlugin_logic_entries_1_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_1_execForMachine)));
+  assign when_PmpPlugin_l161_1 = ((! PmpPlugin_logic_entries_1_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_1_napot = (~ PmpPlugin_logic_entries_1_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_1_napot_1 = _zz_PmpPlugin_logic_entries_1_napot[0];
   assign _zz_PmpPlugin_logic_entries_1_napot_2 = _zz_PmpPlugin_logic_entries_1_napot[1];
@@ -26126,13 +26493,13 @@ end
   assign _zz_PmpPlugin_logic_entries_1_napot_33 = (|{_zz_PmpPlugin_logic_entries_1_napot[27],_zz_PmpPlugin_logic_entries_1_napot_21,_zz_PmpPlugin_logic_entries_1_napot_20,_zz_PmpPlugin_logic_entries_1_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_1_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_1_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_1) begin
+    if(when_PmpPlugin_l194_1) begin
       _zz_PmpPlugin_logic_entries_1_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_1_napot = _zz_PmpPlugin_logic_entries_1_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_1 = (! PmpPlugin_logic_entries_1_cfg_kind[0]);
+  assign when_PmpPlugin_l194_1 = (! PmpPlugin_logic_entries_1_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_2_cfgNext_kind = PmpPlugin_logic_entries_2_cfg_kind;
     if(when_CsrAccessPlugin_l379_1) begin
@@ -26168,8 +26535,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_2 = (! PmpPlugin_logic_entries_2_cfg_locked);
-  assign when_PmpPlugin_l143_2 = (! PmpPlugin_logic_entries_2_cfgNext_read);
+  assign PmpPlugin_logic_entries_2_cfgLocked = (PmpPlugin_logic_entries_2_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_2_execForMachine = (PmpPlugin_logic_entries_2_cfgNext_locked && ((PmpPlugin_logic_entries_2_cfgNext_execute && (! (PmpPlugin_logic_entries_2_cfgNext_read && PmpPlugin_logic_entries_2_cfgNext_write))) || (PmpPlugin_logic_entries_2_cfgNext_write && (! PmpPlugin_logic_entries_2_cfgNext_read))));
+  assign when_PmpPlugin_l159_2 = ((! PmpPlugin_logic_entries_2_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_2_execForMachine)));
+  assign when_PmpPlugin_l161_2 = ((! PmpPlugin_logic_entries_2_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_2_napot = (~ PmpPlugin_logic_entries_2_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_2_napot_1 = _zz_PmpPlugin_logic_entries_2_napot[0];
   assign _zz_PmpPlugin_logic_entries_2_napot_2 = _zz_PmpPlugin_logic_entries_2_napot[1];
@@ -26237,13 +26606,13 @@ end
   assign _zz_PmpPlugin_logic_entries_2_napot_33 = (|{_zz_PmpPlugin_logic_entries_2_napot[27],_zz_PmpPlugin_logic_entries_2_napot_21,_zz_PmpPlugin_logic_entries_2_napot_20,_zz_PmpPlugin_logic_entries_2_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_2_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_2_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_2) begin
+    if(when_PmpPlugin_l194_2) begin
       _zz_PmpPlugin_logic_entries_2_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_2_napot = _zz_PmpPlugin_logic_entries_2_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_2 = (! PmpPlugin_logic_entries_2_cfg_kind[0]);
+  assign when_PmpPlugin_l194_2 = (! PmpPlugin_logic_entries_2_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_3_cfgNext_kind = PmpPlugin_logic_entries_3_cfg_kind;
     if(when_CsrAccessPlugin_l379_1) begin
@@ -26279,8 +26648,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_3 = (! PmpPlugin_logic_entries_3_cfg_locked);
-  assign when_PmpPlugin_l143_3 = (! PmpPlugin_logic_entries_3_cfgNext_read);
+  assign PmpPlugin_logic_entries_3_cfgLocked = (PmpPlugin_logic_entries_3_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_3_execForMachine = (PmpPlugin_logic_entries_3_cfgNext_locked && ((PmpPlugin_logic_entries_3_cfgNext_execute && (! (PmpPlugin_logic_entries_3_cfgNext_read && PmpPlugin_logic_entries_3_cfgNext_write))) || (PmpPlugin_logic_entries_3_cfgNext_write && (! PmpPlugin_logic_entries_3_cfgNext_read))));
+  assign when_PmpPlugin_l159_3 = ((! PmpPlugin_logic_entries_3_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_3_execForMachine)));
+  assign when_PmpPlugin_l161_3 = ((! PmpPlugin_logic_entries_3_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_3_napot = (~ PmpPlugin_logic_entries_3_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_3_napot_1 = _zz_PmpPlugin_logic_entries_3_napot[0];
   assign _zz_PmpPlugin_logic_entries_3_napot_2 = _zz_PmpPlugin_logic_entries_3_napot[1];
@@ -26348,13 +26719,13 @@ end
   assign _zz_PmpPlugin_logic_entries_3_napot_33 = (|{_zz_PmpPlugin_logic_entries_3_napot[27],_zz_PmpPlugin_logic_entries_3_napot_21,_zz_PmpPlugin_logic_entries_3_napot_20,_zz_PmpPlugin_logic_entries_3_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_3_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_3_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_3) begin
+    if(when_PmpPlugin_l194_3) begin
       _zz_PmpPlugin_logic_entries_3_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_3_napot = _zz_PmpPlugin_logic_entries_3_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_3 = (! PmpPlugin_logic_entries_3_cfg_kind[0]);
+  assign when_PmpPlugin_l194_3 = (! PmpPlugin_logic_entries_3_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_4_cfgNext_kind = PmpPlugin_logic_entries_4_cfg_kind;
     if(when_CsrAccessPlugin_l379_6) begin
@@ -26390,8 +26761,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_4 = (! PmpPlugin_logic_entries_4_cfg_locked);
-  assign when_PmpPlugin_l143_4 = (! PmpPlugin_logic_entries_4_cfgNext_read);
+  assign PmpPlugin_logic_entries_4_cfgLocked = (PmpPlugin_logic_entries_4_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_4_execForMachine = (PmpPlugin_logic_entries_4_cfgNext_locked && ((PmpPlugin_logic_entries_4_cfgNext_execute && (! (PmpPlugin_logic_entries_4_cfgNext_read && PmpPlugin_logic_entries_4_cfgNext_write))) || (PmpPlugin_logic_entries_4_cfgNext_write && (! PmpPlugin_logic_entries_4_cfgNext_read))));
+  assign when_PmpPlugin_l159_4 = ((! PmpPlugin_logic_entries_4_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_4_execForMachine)));
+  assign when_PmpPlugin_l161_4 = ((! PmpPlugin_logic_entries_4_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_4_napot = (~ PmpPlugin_logic_entries_4_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_4_napot_1 = _zz_PmpPlugin_logic_entries_4_napot[0];
   assign _zz_PmpPlugin_logic_entries_4_napot_2 = _zz_PmpPlugin_logic_entries_4_napot[1];
@@ -26459,13 +26832,13 @@ end
   assign _zz_PmpPlugin_logic_entries_4_napot_33 = (|{_zz_PmpPlugin_logic_entries_4_napot[27],_zz_PmpPlugin_logic_entries_4_napot_21,_zz_PmpPlugin_logic_entries_4_napot_20,_zz_PmpPlugin_logic_entries_4_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_4_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_4_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_4) begin
+    if(when_PmpPlugin_l194_4) begin
       _zz_PmpPlugin_logic_entries_4_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_4_napot = _zz_PmpPlugin_logic_entries_4_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_4 = (! PmpPlugin_logic_entries_4_cfg_kind[0]);
+  assign when_PmpPlugin_l194_4 = (! PmpPlugin_logic_entries_4_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_5_cfgNext_kind = PmpPlugin_logic_entries_5_cfg_kind;
     if(when_CsrAccessPlugin_l379_6) begin
@@ -26501,8 +26874,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_5 = (! PmpPlugin_logic_entries_5_cfg_locked);
-  assign when_PmpPlugin_l143_5 = (! PmpPlugin_logic_entries_5_cfgNext_read);
+  assign PmpPlugin_logic_entries_5_cfgLocked = (PmpPlugin_logic_entries_5_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_5_execForMachine = (PmpPlugin_logic_entries_5_cfgNext_locked && ((PmpPlugin_logic_entries_5_cfgNext_execute && (! (PmpPlugin_logic_entries_5_cfgNext_read && PmpPlugin_logic_entries_5_cfgNext_write))) || (PmpPlugin_logic_entries_5_cfgNext_write && (! PmpPlugin_logic_entries_5_cfgNext_read))));
+  assign when_PmpPlugin_l159_5 = ((! PmpPlugin_logic_entries_5_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_5_execForMachine)));
+  assign when_PmpPlugin_l161_5 = ((! PmpPlugin_logic_entries_5_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_5_napot = (~ PmpPlugin_logic_entries_5_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_5_napot_1 = _zz_PmpPlugin_logic_entries_5_napot[0];
   assign _zz_PmpPlugin_logic_entries_5_napot_2 = _zz_PmpPlugin_logic_entries_5_napot[1];
@@ -26570,13 +26945,13 @@ end
   assign _zz_PmpPlugin_logic_entries_5_napot_33 = (|{_zz_PmpPlugin_logic_entries_5_napot[27],_zz_PmpPlugin_logic_entries_5_napot_21,_zz_PmpPlugin_logic_entries_5_napot_20,_zz_PmpPlugin_logic_entries_5_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_5_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_5_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_5) begin
+    if(when_PmpPlugin_l194_5) begin
       _zz_PmpPlugin_logic_entries_5_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_5_napot = _zz_PmpPlugin_logic_entries_5_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_5 = (! PmpPlugin_logic_entries_5_cfg_kind[0]);
+  assign when_PmpPlugin_l194_5 = (! PmpPlugin_logic_entries_5_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_6_cfgNext_kind = PmpPlugin_logic_entries_6_cfg_kind;
     if(when_CsrAccessPlugin_l379_6) begin
@@ -26612,8 +26987,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_6 = (! PmpPlugin_logic_entries_6_cfg_locked);
-  assign when_PmpPlugin_l143_6 = (! PmpPlugin_logic_entries_6_cfgNext_read);
+  assign PmpPlugin_logic_entries_6_cfgLocked = (PmpPlugin_logic_entries_6_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_6_execForMachine = (PmpPlugin_logic_entries_6_cfgNext_locked && ((PmpPlugin_logic_entries_6_cfgNext_execute && (! (PmpPlugin_logic_entries_6_cfgNext_read && PmpPlugin_logic_entries_6_cfgNext_write))) || (PmpPlugin_logic_entries_6_cfgNext_write && (! PmpPlugin_logic_entries_6_cfgNext_read))));
+  assign when_PmpPlugin_l159_6 = ((! PmpPlugin_logic_entries_6_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_6_execForMachine)));
+  assign when_PmpPlugin_l161_6 = ((! PmpPlugin_logic_entries_6_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_6_napot = (~ PmpPlugin_logic_entries_6_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_6_napot_1 = _zz_PmpPlugin_logic_entries_6_napot[0];
   assign _zz_PmpPlugin_logic_entries_6_napot_2 = _zz_PmpPlugin_logic_entries_6_napot[1];
@@ -26681,13 +27058,13 @@ end
   assign _zz_PmpPlugin_logic_entries_6_napot_33 = (|{_zz_PmpPlugin_logic_entries_6_napot[27],_zz_PmpPlugin_logic_entries_6_napot_21,_zz_PmpPlugin_logic_entries_6_napot_20,_zz_PmpPlugin_logic_entries_6_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_6_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_6_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_6) begin
+    if(when_PmpPlugin_l194_6) begin
       _zz_PmpPlugin_logic_entries_6_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_6_napot = _zz_PmpPlugin_logic_entries_6_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_6 = (! PmpPlugin_logic_entries_6_cfg_kind[0]);
+  assign when_PmpPlugin_l194_6 = (! PmpPlugin_logic_entries_6_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_7_cfgNext_kind = PmpPlugin_logic_entries_7_cfg_kind;
     if(when_CsrAccessPlugin_l379_6) begin
@@ -26723,8 +27100,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_7 = (! PmpPlugin_logic_entries_7_cfg_locked);
-  assign when_PmpPlugin_l143_7 = (! PmpPlugin_logic_entries_7_cfgNext_read);
+  assign PmpPlugin_logic_entries_7_cfgLocked = (PmpPlugin_logic_entries_7_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_7_execForMachine = (PmpPlugin_logic_entries_7_cfgNext_locked && ((PmpPlugin_logic_entries_7_cfgNext_execute && (! (PmpPlugin_logic_entries_7_cfgNext_read && PmpPlugin_logic_entries_7_cfgNext_write))) || (PmpPlugin_logic_entries_7_cfgNext_write && (! PmpPlugin_logic_entries_7_cfgNext_read))));
+  assign when_PmpPlugin_l159_7 = ((! PmpPlugin_logic_entries_7_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_7_execForMachine)));
+  assign when_PmpPlugin_l161_7 = ((! PmpPlugin_logic_entries_7_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_7_napot = (~ PmpPlugin_logic_entries_7_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_7_napot_1 = _zz_PmpPlugin_logic_entries_7_napot[0];
   assign _zz_PmpPlugin_logic_entries_7_napot_2 = _zz_PmpPlugin_logic_entries_7_napot[1];
@@ -26792,13 +27171,13 @@ end
   assign _zz_PmpPlugin_logic_entries_7_napot_33 = (|{_zz_PmpPlugin_logic_entries_7_napot[27],_zz_PmpPlugin_logic_entries_7_napot_21,_zz_PmpPlugin_logic_entries_7_napot_20,_zz_PmpPlugin_logic_entries_7_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_7_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_7_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_7) begin
+    if(when_PmpPlugin_l194_7) begin
       _zz_PmpPlugin_logic_entries_7_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_7_napot = _zz_PmpPlugin_logic_entries_7_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_7 = (! PmpPlugin_logic_entries_7_cfg_kind[0]);
+  assign when_PmpPlugin_l194_7 = (! PmpPlugin_logic_entries_7_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_8_cfgNext_kind = PmpPlugin_logic_entries_8_cfg_kind;
     if(when_CsrAccessPlugin_l379_11) begin
@@ -26834,8 +27213,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_8 = (! PmpPlugin_logic_entries_8_cfg_locked);
-  assign when_PmpPlugin_l143_8 = (! PmpPlugin_logic_entries_8_cfgNext_read);
+  assign PmpPlugin_logic_entries_8_cfgLocked = (PmpPlugin_logic_entries_8_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_8_execForMachine = (PmpPlugin_logic_entries_8_cfgNext_locked && ((PmpPlugin_logic_entries_8_cfgNext_execute && (! (PmpPlugin_logic_entries_8_cfgNext_read && PmpPlugin_logic_entries_8_cfgNext_write))) || (PmpPlugin_logic_entries_8_cfgNext_write && (! PmpPlugin_logic_entries_8_cfgNext_read))));
+  assign when_PmpPlugin_l159_8 = ((! PmpPlugin_logic_entries_8_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_8_execForMachine)));
+  assign when_PmpPlugin_l161_8 = ((! PmpPlugin_logic_entries_8_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_8_napot = (~ PmpPlugin_logic_entries_8_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_8_napot_1 = _zz_PmpPlugin_logic_entries_8_napot[0];
   assign _zz_PmpPlugin_logic_entries_8_napot_2 = _zz_PmpPlugin_logic_entries_8_napot[1];
@@ -26903,13 +27284,13 @@ end
   assign _zz_PmpPlugin_logic_entries_8_napot_33 = (|{_zz_PmpPlugin_logic_entries_8_napot[27],_zz_PmpPlugin_logic_entries_8_napot_21,_zz_PmpPlugin_logic_entries_8_napot_20,_zz_PmpPlugin_logic_entries_8_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_8_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_8_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_8) begin
+    if(when_PmpPlugin_l194_8) begin
       _zz_PmpPlugin_logic_entries_8_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_8_napot = _zz_PmpPlugin_logic_entries_8_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_8 = (! PmpPlugin_logic_entries_8_cfg_kind[0]);
+  assign when_PmpPlugin_l194_8 = (! PmpPlugin_logic_entries_8_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_9_cfgNext_kind = PmpPlugin_logic_entries_9_cfg_kind;
     if(when_CsrAccessPlugin_l379_11) begin
@@ -26945,8 +27326,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_9 = (! PmpPlugin_logic_entries_9_cfg_locked);
-  assign when_PmpPlugin_l143_9 = (! PmpPlugin_logic_entries_9_cfgNext_read);
+  assign PmpPlugin_logic_entries_9_cfgLocked = (PmpPlugin_logic_entries_9_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_9_execForMachine = (PmpPlugin_logic_entries_9_cfgNext_locked && ((PmpPlugin_logic_entries_9_cfgNext_execute && (! (PmpPlugin_logic_entries_9_cfgNext_read && PmpPlugin_logic_entries_9_cfgNext_write))) || (PmpPlugin_logic_entries_9_cfgNext_write && (! PmpPlugin_logic_entries_9_cfgNext_read))));
+  assign when_PmpPlugin_l159_9 = ((! PmpPlugin_logic_entries_9_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_9_execForMachine)));
+  assign when_PmpPlugin_l161_9 = ((! PmpPlugin_logic_entries_9_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_9_napot = (~ PmpPlugin_logic_entries_9_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_9_napot_1 = _zz_PmpPlugin_logic_entries_9_napot[0];
   assign _zz_PmpPlugin_logic_entries_9_napot_2 = _zz_PmpPlugin_logic_entries_9_napot[1];
@@ -27014,13 +27397,13 @@ end
   assign _zz_PmpPlugin_logic_entries_9_napot_33 = (|{_zz_PmpPlugin_logic_entries_9_napot[27],_zz_PmpPlugin_logic_entries_9_napot_21,_zz_PmpPlugin_logic_entries_9_napot_20,_zz_PmpPlugin_logic_entries_9_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_9_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_9_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_9) begin
+    if(when_PmpPlugin_l194_9) begin
       _zz_PmpPlugin_logic_entries_9_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_9_napot = _zz_PmpPlugin_logic_entries_9_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_9 = (! PmpPlugin_logic_entries_9_cfg_kind[0]);
+  assign when_PmpPlugin_l194_9 = (! PmpPlugin_logic_entries_9_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_10_cfgNext_kind = PmpPlugin_logic_entries_10_cfg_kind;
     if(when_CsrAccessPlugin_l379_11) begin
@@ -27056,8 +27439,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_10 = (! PmpPlugin_logic_entries_10_cfg_locked);
-  assign when_PmpPlugin_l143_10 = (! PmpPlugin_logic_entries_10_cfgNext_read);
+  assign PmpPlugin_logic_entries_10_cfgLocked = (PmpPlugin_logic_entries_10_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_10_execForMachine = (PmpPlugin_logic_entries_10_cfgNext_locked && ((PmpPlugin_logic_entries_10_cfgNext_execute && (! (PmpPlugin_logic_entries_10_cfgNext_read && PmpPlugin_logic_entries_10_cfgNext_write))) || (PmpPlugin_logic_entries_10_cfgNext_write && (! PmpPlugin_logic_entries_10_cfgNext_read))));
+  assign when_PmpPlugin_l159_10 = ((! PmpPlugin_logic_entries_10_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_10_execForMachine)));
+  assign when_PmpPlugin_l161_10 = ((! PmpPlugin_logic_entries_10_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_10_napot = (~ PmpPlugin_logic_entries_10_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_10_napot_1 = _zz_PmpPlugin_logic_entries_10_napot[0];
   assign _zz_PmpPlugin_logic_entries_10_napot_2 = _zz_PmpPlugin_logic_entries_10_napot[1];
@@ -27125,13 +27510,13 @@ end
   assign _zz_PmpPlugin_logic_entries_10_napot_33 = (|{_zz_PmpPlugin_logic_entries_10_napot[27],_zz_PmpPlugin_logic_entries_10_napot_21,_zz_PmpPlugin_logic_entries_10_napot_20,_zz_PmpPlugin_logic_entries_10_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_10_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_10_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_10) begin
+    if(when_PmpPlugin_l194_10) begin
       _zz_PmpPlugin_logic_entries_10_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_10_napot = _zz_PmpPlugin_logic_entries_10_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_10 = (! PmpPlugin_logic_entries_10_cfg_kind[0]);
+  assign when_PmpPlugin_l194_10 = (! PmpPlugin_logic_entries_10_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_11_cfgNext_kind = PmpPlugin_logic_entries_11_cfg_kind;
     if(when_CsrAccessPlugin_l379_11) begin
@@ -27167,8 +27552,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_11 = (! PmpPlugin_logic_entries_11_cfg_locked);
-  assign when_PmpPlugin_l143_11 = (! PmpPlugin_logic_entries_11_cfgNext_read);
+  assign PmpPlugin_logic_entries_11_cfgLocked = (PmpPlugin_logic_entries_11_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_11_execForMachine = (PmpPlugin_logic_entries_11_cfgNext_locked && ((PmpPlugin_logic_entries_11_cfgNext_execute && (! (PmpPlugin_logic_entries_11_cfgNext_read && PmpPlugin_logic_entries_11_cfgNext_write))) || (PmpPlugin_logic_entries_11_cfgNext_write && (! PmpPlugin_logic_entries_11_cfgNext_read))));
+  assign when_PmpPlugin_l159_11 = ((! PmpPlugin_logic_entries_11_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_11_execForMachine)));
+  assign when_PmpPlugin_l161_11 = ((! PmpPlugin_logic_entries_11_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_11_napot = (~ PmpPlugin_logic_entries_11_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_11_napot_1 = _zz_PmpPlugin_logic_entries_11_napot[0];
   assign _zz_PmpPlugin_logic_entries_11_napot_2 = _zz_PmpPlugin_logic_entries_11_napot[1];
@@ -27236,13 +27623,13 @@ end
   assign _zz_PmpPlugin_logic_entries_11_napot_33 = (|{_zz_PmpPlugin_logic_entries_11_napot[27],_zz_PmpPlugin_logic_entries_11_napot_21,_zz_PmpPlugin_logic_entries_11_napot_20,_zz_PmpPlugin_logic_entries_11_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_11_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_11_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_11) begin
+    if(when_PmpPlugin_l194_11) begin
       _zz_PmpPlugin_logic_entries_11_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_11_napot = _zz_PmpPlugin_logic_entries_11_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_11 = (! PmpPlugin_logic_entries_11_cfg_kind[0]);
+  assign when_PmpPlugin_l194_11 = (! PmpPlugin_logic_entries_11_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_12_cfgNext_kind = PmpPlugin_logic_entries_12_cfg_kind;
     if(when_CsrAccessPlugin_l379_16) begin
@@ -27278,8 +27665,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_12 = (! PmpPlugin_logic_entries_12_cfg_locked);
-  assign when_PmpPlugin_l143_12 = (! PmpPlugin_logic_entries_12_cfgNext_read);
+  assign PmpPlugin_logic_entries_12_cfgLocked = (PmpPlugin_logic_entries_12_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_12_execForMachine = (PmpPlugin_logic_entries_12_cfgNext_locked && ((PmpPlugin_logic_entries_12_cfgNext_execute && (! (PmpPlugin_logic_entries_12_cfgNext_read && PmpPlugin_logic_entries_12_cfgNext_write))) || (PmpPlugin_logic_entries_12_cfgNext_write && (! PmpPlugin_logic_entries_12_cfgNext_read))));
+  assign when_PmpPlugin_l159_12 = ((! PmpPlugin_logic_entries_12_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_12_execForMachine)));
+  assign when_PmpPlugin_l161_12 = ((! PmpPlugin_logic_entries_12_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_12_napot = (~ PmpPlugin_logic_entries_12_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_12_napot_1 = _zz_PmpPlugin_logic_entries_12_napot[0];
   assign _zz_PmpPlugin_logic_entries_12_napot_2 = _zz_PmpPlugin_logic_entries_12_napot[1];
@@ -27347,13 +27736,13 @@ end
   assign _zz_PmpPlugin_logic_entries_12_napot_33 = (|{_zz_PmpPlugin_logic_entries_12_napot[27],_zz_PmpPlugin_logic_entries_12_napot_21,_zz_PmpPlugin_logic_entries_12_napot_20,_zz_PmpPlugin_logic_entries_12_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_12_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_12_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_12) begin
+    if(when_PmpPlugin_l194_12) begin
       _zz_PmpPlugin_logic_entries_12_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_12_napot = _zz_PmpPlugin_logic_entries_12_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_12 = (! PmpPlugin_logic_entries_12_cfg_kind[0]);
+  assign when_PmpPlugin_l194_12 = (! PmpPlugin_logic_entries_12_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_13_cfgNext_kind = PmpPlugin_logic_entries_13_cfg_kind;
     if(when_CsrAccessPlugin_l379_16) begin
@@ -27389,8 +27778,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_13 = (! PmpPlugin_logic_entries_13_cfg_locked);
-  assign when_PmpPlugin_l143_13 = (! PmpPlugin_logic_entries_13_cfgNext_read);
+  assign PmpPlugin_logic_entries_13_cfgLocked = (PmpPlugin_logic_entries_13_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_13_execForMachine = (PmpPlugin_logic_entries_13_cfgNext_locked && ((PmpPlugin_logic_entries_13_cfgNext_execute && (! (PmpPlugin_logic_entries_13_cfgNext_read && PmpPlugin_logic_entries_13_cfgNext_write))) || (PmpPlugin_logic_entries_13_cfgNext_write && (! PmpPlugin_logic_entries_13_cfgNext_read))));
+  assign when_PmpPlugin_l159_13 = ((! PmpPlugin_logic_entries_13_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_13_execForMachine)));
+  assign when_PmpPlugin_l161_13 = ((! PmpPlugin_logic_entries_13_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_13_napot = (~ PmpPlugin_logic_entries_13_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_13_napot_1 = _zz_PmpPlugin_logic_entries_13_napot[0];
   assign _zz_PmpPlugin_logic_entries_13_napot_2 = _zz_PmpPlugin_logic_entries_13_napot[1];
@@ -27458,13 +27849,13 @@ end
   assign _zz_PmpPlugin_logic_entries_13_napot_33 = (|{_zz_PmpPlugin_logic_entries_13_napot[27],_zz_PmpPlugin_logic_entries_13_napot_21,_zz_PmpPlugin_logic_entries_13_napot_20,_zz_PmpPlugin_logic_entries_13_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_13_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_13_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_13) begin
+    if(when_PmpPlugin_l194_13) begin
       _zz_PmpPlugin_logic_entries_13_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_13_napot = _zz_PmpPlugin_logic_entries_13_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_13 = (! PmpPlugin_logic_entries_13_cfg_kind[0]);
+  assign when_PmpPlugin_l194_13 = (! PmpPlugin_logic_entries_13_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_14_cfgNext_kind = PmpPlugin_logic_entries_14_cfg_kind;
     if(when_CsrAccessPlugin_l379_16) begin
@@ -27500,8 +27891,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_14 = (! PmpPlugin_logic_entries_14_cfg_locked);
-  assign when_PmpPlugin_l143_14 = (! PmpPlugin_logic_entries_14_cfgNext_read);
+  assign PmpPlugin_logic_entries_14_cfgLocked = (PmpPlugin_logic_entries_14_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_14_execForMachine = (PmpPlugin_logic_entries_14_cfgNext_locked && ((PmpPlugin_logic_entries_14_cfgNext_execute && (! (PmpPlugin_logic_entries_14_cfgNext_read && PmpPlugin_logic_entries_14_cfgNext_write))) || (PmpPlugin_logic_entries_14_cfgNext_write && (! PmpPlugin_logic_entries_14_cfgNext_read))));
+  assign when_PmpPlugin_l159_14 = ((! PmpPlugin_logic_entries_14_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_14_execForMachine)));
+  assign when_PmpPlugin_l161_14 = ((! PmpPlugin_logic_entries_14_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_14_napot = (~ PmpPlugin_logic_entries_14_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_14_napot_1 = _zz_PmpPlugin_logic_entries_14_napot[0];
   assign _zz_PmpPlugin_logic_entries_14_napot_2 = _zz_PmpPlugin_logic_entries_14_napot[1];
@@ -27569,13 +27962,13 @@ end
   assign _zz_PmpPlugin_logic_entries_14_napot_33 = (|{_zz_PmpPlugin_logic_entries_14_napot[27],_zz_PmpPlugin_logic_entries_14_napot_21,_zz_PmpPlugin_logic_entries_14_napot_20,_zz_PmpPlugin_logic_entries_14_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_14_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_14_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_14) begin
+    if(when_PmpPlugin_l194_14) begin
       _zz_PmpPlugin_logic_entries_14_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_14_napot = _zz_PmpPlugin_logic_entries_14_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_14 = (! PmpPlugin_logic_entries_14_cfg_kind[0]);
+  assign when_PmpPlugin_l194_14 = (! PmpPlugin_logic_entries_14_cfg_kind[0]);
   always @(*) begin
     PmpPlugin_logic_entries_15_cfgNext_kind = PmpPlugin_logic_entries_15_cfg_kind;
     if(when_CsrAccessPlugin_l379_16) begin
@@ -27611,8 +28004,10 @@ end
     end
   end
 
-  assign when_PmpPlugin_l141_15 = (! PmpPlugin_logic_entries_15_cfg_locked);
-  assign when_PmpPlugin_l143_15 = (! PmpPlugin_logic_entries_15_cfgNext_read);
+  assign PmpPlugin_logic_entries_15_cfgLocked = (PmpPlugin_logic_entries_15_cfg_locked && (! PmpPlugin_logic_mseccfg_rlb));
+  assign PmpPlugin_logic_entries_15_execForMachine = (PmpPlugin_logic_entries_15_cfgNext_locked && ((PmpPlugin_logic_entries_15_cfgNext_execute && (! (PmpPlugin_logic_entries_15_cfgNext_read && PmpPlugin_logic_entries_15_cfgNext_write))) || (PmpPlugin_logic_entries_15_cfgNext_write && (! PmpPlugin_logic_entries_15_cfgNext_read))));
+  assign when_PmpPlugin_l159_15 = ((! PmpPlugin_logic_entries_15_cfgLocked) && (! ((PmpPlugin_logic_mseccfg_mml && (! PmpPlugin_logic_mseccfg_rlb)) && PmpPlugin_logic_entries_15_execForMachine)));
+  assign when_PmpPlugin_l161_15 = ((! PmpPlugin_logic_entries_15_cfgNext_read) && (! PmpPlugin_logic_mseccfg_mml));
   assign _zz_PmpPlugin_logic_entries_15_napot = (~ PmpPlugin_logic_entries_15_address[28 : 0]);
   assign _zz_PmpPlugin_logic_entries_15_napot_1 = _zz_PmpPlugin_logic_entries_15_napot[0];
   assign _zz_PmpPlugin_logic_entries_15_napot_2 = _zz_PmpPlugin_logic_entries_15_napot[1];
@@ -27680,29 +28075,51 @@ end
   assign _zz_PmpPlugin_logic_entries_15_napot_33 = (|{_zz_PmpPlugin_logic_entries_15_napot[27],_zz_PmpPlugin_logic_entries_15_napot_21,_zz_PmpPlugin_logic_entries_15_napot_20,_zz_PmpPlugin_logic_entries_15_napot_19});
   always @(*) begin
     _zz_PmpPlugin_logic_entries_15_napot_34 = ({1'd0,_zz_PmpPlugin_logic_entries_15_napot_22} <<< 1'd1);
-    if(when_PmpPlugin_l168_15) begin
+    if(when_PmpPlugin_l194_15) begin
       _zz_PmpPlugin_logic_entries_15_napot_34[29 : 0] = 30'h3fffffff;
     end
   end
 
   assign PmpPlugin_logic_entries_15_napot = _zz_PmpPlugin_logic_entries_15_napot_34[29 : 0];
-  assign when_PmpPlugin_l168_15 = (! PmpPlugin_logic_entries_15_cfg_kind[0]);
-  assign PmpPlugin_logic_entries_0_isLocked = (PmpPlugin_logic_entries_0_cfg_locked || (PmpPlugin_logic_entries_1_cfg_locked && PmpPlugin_logic_entries_1_isTor));
-  assign PmpPlugin_logic_entries_1_isLocked = (PmpPlugin_logic_entries_1_cfg_locked || (PmpPlugin_logic_entries_2_cfg_locked && PmpPlugin_logic_entries_2_isTor));
-  assign PmpPlugin_logic_entries_2_isLocked = (PmpPlugin_logic_entries_2_cfg_locked || (PmpPlugin_logic_entries_3_cfg_locked && PmpPlugin_logic_entries_3_isTor));
-  assign PmpPlugin_logic_entries_3_isLocked = (PmpPlugin_logic_entries_3_cfg_locked || (PmpPlugin_logic_entries_4_cfg_locked && PmpPlugin_logic_entries_4_isTor));
-  assign PmpPlugin_logic_entries_4_isLocked = (PmpPlugin_logic_entries_4_cfg_locked || (PmpPlugin_logic_entries_5_cfg_locked && PmpPlugin_logic_entries_5_isTor));
-  assign PmpPlugin_logic_entries_5_isLocked = (PmpPlugin_logic_entries_5_cfg_locked || (PmpPlugin_logic_entries_6_cfg_locked && PmpPlugin_logic_entries_6_isTor));
-  assign PmpPlugin_logic_entries_6_isLocked = (PmpPlugin_logic_entries_6_cfg_locked || (PmpPlugin_logic_entries_7_cfg_locked && PmpPlugin_logic_entries_7_isTor));
-  assign PmpPlugin_logic_entries_7_isLocked = (PmpPlugin_logic_entries_7_cfg_locked || (PmpPlugin_logic_entries_8_cfg_locked && PmpPlugin_logic_entries_8_isTor));
-  assign PmpPlugin_logic_entries_8_isLocked = (PmpPlugin_logic_entries_8_cfg_locked || (PmpPlugin_logic_entries_9_cfg_locked && PmpPlugin_logic_entries_9_isTor));
-  assign PmpPlugin_logic_entries_9_isLocked = (PmpPlugin_logic_entries_9_cfg_locked || (PmpPlugin_logic_entries_10_cfg_locked && PmpPlugin_logic_entries_10_isTor));
-  assign PmpPlugin_logic_entries_10_isLocked = (PmpPlugin_logic_entries_10_cfg_locked || (PmpPlugin_logic_entries_11_cfg_locked && PmpPlugin_logic_entries_11_isTor));
-  assign PmpPlugin_logic_entries_11_isLocked = (PmpPlugin_logic_entries_11_cfg_locked || (PmpPlugin_logic_entries_12_cfg_locked && PmpPlugin_logic_entries_12_isTor));
-  assign PmpPlugin_logic_entries_12_isLocked = (PmpPlugin_logic_entries_12_cfg_locked || (PmpPlugin_logic_entries_13_cfg_locked && PmpPlugin_logic_entries_13_isTor));
-  assign PmpPlugin_logic_entries_13_isLocked = (PmpPlugin_logic_entries_13_cfg_locked || (PmpPlugin_logic_entries_14_cfg_locked && PmpPlugin_logic_entries_14_isTor));
-  assign PmpPlugin_logic_entries_14_isLocked = (PmpPlugin_logic_entries_14_cfg_locked || (PmpPlugin_logic_entries_15_cfg_locked && PmpPlugin_logic_entries_15_isTor));
-  assign PmpPlugin_logic_entries_15_isLocked = (PmpPlugin_logic_entries_15_cfg_locked || 1'b0);
+  assign when_PmpPlugin_l194_15 = (! PmpPlugin_logic_entries_15_cfg_kind[0]);
+  assign PmpPlugin_logic_entries_0_isLocked = (PmpPlugin_logic_entries_0_cfgLocked || (PmpPlugin_logic_entries_1_cfgLocked && PmpPlugin_logic_entries_1_isTor));
+  assign PmpPlugin_logic_entries_1_isLocked = (PmpPlugin_logic_entries_1_cfgLocked || (PmpPlugin_logic_entries_2_cfgLocked && PmpPlugin_logic_entries_2_isTor));
+  assign PmpPlugin_logic_entries_2_isLocked = (PmpPlugin_logic_entries_2_cfgLocked || (PmpPlugin_logic_entries_3_cfgLocked && PmpPlugin_logic_entries_3_isTor));
+  assign PmpPlugin_logic_entries_3_isLocked = (PmpPlugin_logic_entries_3_cfgLocked || (PmpPlugin_logic_entries_4_cfgLocked && PmpPlugin_logic_entries_4_isTor));
+  assign PmpPlugin_logic_entries_4_isLocked = (PmpPlugin_logic_entries_4_cfgLocked || (PmpPlugin_logic_entries_5_cfgLocked && PmpPlugin_logic_entries_5_isTor));
+  assign PmpPlugin_logic_entries_5_isLocked = (PmpPlugin_logic_entries_5_cfgLocked || (PmpPlugin_logic_entries_6_cfgLocked && PmpPlugin_logic_entries_6_isTor));
+  assign PmpPlugin_logic_entries_6_isLocked = (PmpPlugin_logic_entries_6_cfgLocked || (PmpPlugin_logic_entries_7_cfgLocked && PmpPlugin_logic_entries_7_isTor));
+  assign PmpPlugin_logic_entries_7_isLocked = (PmpPlugin_logic_entries_7_cfgLocked || (PmpPlugin_logic_entries_8_cfgLocked && PmpPlugin_logic_entries_8_isTor));
+  assign PmpPlugin_logic_entries_8_isLocked = (PmpPlugin_logic_entries_8_cfgLocked || (PmpPlugin_logic_entries_9_cfgLocked && PmpPlugin_logic_entries_9_isTor));
+  assign PmpPlugin_logic_entries_9_isLocked = (PmpPlugin_logic_entries_9_cfgLocked || (PmpPlugin_logic_entries_10_cfgLocked && PmpPlugin_logic_entries_10_isTor));
+  assign PmpPlugin_logic_entries_10_isLocked = (PmpPlugin_logic_entries_10_cfgLocked || (PmpPlugin_logic_entries_11_cfgLocked && PmpPlugin_logic_entries_11_isTor));
+  assign PmpPlugin_logic_entries_11_isLocked = (PmpPlugin_logic_entries_11_cfgLocked || (PmpPlugin_logic_entries_12_cfgLocked && PmpPlugin_logic_entries_12_isTor));
+  assign PmpPlugin_logic_entries_12_isLocked = (PmpPlugin_logic_entries_12_cfgLocked || (PmpPlugin_logic_entries_13_cfgLocked && PmpPlugin_logic_entries_13_isTor));
+  assign PmpPlugin_logic_entries_13_isLocked = (PmpPlugin_logic_entries_13_cfgLocked || (PmpPlugin_logic_entries_14_cfgLocked && PmpPlugin_logic_entries_14_isTor));
+  assign PmpPlugin_logic_entries_14_isLocked = (PmpPlugin_logic_entries_14_cfgLocked || (PmpPlugin_logic_entries_15_cfgLocked && PmpPlugin_logic_entries_15_isTor));
+  assign PmpPlugin_logic_entries_15_isLocked = (PmpPlugin_logic_entries_15_cfgLocked || 1'b0);
+  assign PmpPlugin_logic_onMseccfg_anyLocked = (|{_zz_PmpPlugin_logic_onMseccfg_anyLocked,_zz_PmpPlugin_logic_onMseccfg_anyLocked_1,_zz_PmpPlugin_logic_onMseccfg_anyLocked_2,_zz_PmpPlugin_logic_onMseccfg_anyLocked_3,_zz_PmpPlugin_logic_onMseccfg_anyLocked_4,_zz_PmpPlugin_logic_onMseccfg_anyLocked_5,_zz_PmpPlugin_logic_onMseccfg_anyLocked_6,_zz_PmpPlugin_logic_onMseccfg_anyLocked_7,_zz_PmpPlugin_logic_onMseccfg_anyLocked_8,_zz_PmpPlugin_logic_onMseccfg_anyLocked_9,_zz_PmpPlugin_logic_onMseccfg_anyLocked_10,_zz_PmpPlugin_logic_onMseccfg_anyLocked_11,_zz_PmpPlugin_logic_onMseccfg_anyLocked_12,_zz_PmpPlugin_logic_onMseccfg_anyLocked_13,_zz_PmpPlugin_logic_onMseccfg_anyLocked_14,_zz_PmpPlugin_logic_onMseccfg_anyLocked_15});
+  always @(*) begin
+    PmpPlugin_logic_onMseccfg_mml = 1'b0;
+    if(when_CsrAccessPlugin_l379_20) begin
+      PmpPlugin_logic_onMseccfg_mml = CsrAccessPlugin_bus_write_bits[0];
+    end
+  end
+
+  always @(*) begin
+    PmpPlugin_logic_onMseccfg_mmwp = 1'b0;
+    if(when_CsrAccessPlugin_l379_20) begin
+      PmpPlugin_logic_onMseccfg_mmwp = CsrAccessPlugin_bus_write_bits[1];
+    end
+  end
+
+  always @(*) begin
+    PmpPlugin_logic_onMseccfg_rlb = 1'b0;
+    if(when_CsrAccessPlugin_l379_20) begin
+      PmpPlugin_logic_onMseccfg_rlb = CsrAccessPlugin_bus_write_bits[2];
+    end
+  end
+
   always @(*) begin
     case(execute_ctrl2_down_early0_IntAluPlugin_ALU_BITWISE_CTRL_lane0)
       IntAluPlugin_AluBitwiseCtrlEnum_AND_1 : begin
@@ -29611,72 +30028,72 @@ end
     if(when_PrivilegedPlugin_l1385) begin
       CsrAccessPlugin_bus_decode_exception = 1'b1;
     end
-    if(when_CsrAccessPlugin_l174_1) begin
+    if(when_CsrAccessPlugin_l174) begin
+      if(when_CsrService_l138) begin
+        CsrAccessPlugin_bus_decode_exception = 1'b1;
+      end
+    end
+    if(when_CsrAccessPlugin_l174_2) begin
       if(when_CsrService_l255) begin
         if(when_CsrService_l256) begin
           CsrAccessPlugin_bus_decode_exception = 1'b1;
         end
       end
     end
-    if(when_CsrAccessPlugin_l174_2) begin
+    if(when_CsrAccessPlugin_l174_3) begin
       if(when_CsrService_l255_1) begin
         if(when_CsrService_l256_1) begin
           CsrAccessPlugin_bus_decode_exception = 1'b1;
         end
       end
     end
-    if(when_CsrAccessPlugin_l174_3) begin
+    if(when_CsrAccessPlugin_l174_4) begin
       if(when_CsrService_l255_2) begin
         if(when_CsrService_l256_2) begin
           CsrAccessPlugin_bus_decode_exception = 1'b1;
         end
       end
     end
-    if(when_CsrAccessPlugin_l174_4) begin
+    if(when_CsrAccessPlugin_l174_5) begin
       if(when_CsrService_l255_3) begin
         if(when_CsrService_l256_3) begin
           CsrAccessPlugin_bus_decode_exception = 1'b1;
         end
       end
     end
-    if(when_CsrAccessPlugin_l174_5) begin
+    if(when_CsrAccessPlugin_l174_6) begin
       if(when_CsrService_l255_4) begin
         if(when_CsrService_l256_4) begin
           CsrAccessPlugin_bus_decode_exception = 1'b1;
         end
       end
     end
-    if(when_CsrAccessPlugin_l174_6) begin
+    if(when_CsrAccessPlugin_l174_7) begin
       if(when_CsrService_l255_5) begin
         if(when_CsrService_l256_5) begin
           CsrAccessPlugin_bus_decode_exception = 1'b1;
         end
       end
     end
-    if(when_CsrAccessPlugin_l174_7) begin
+    if(when_CsrAccessPlugin_l174_8) begin
       if(when_CsrService_l255_6) begin
         if(when_CsrService_l256_6) begin
           CsrAccessPlugin_bus_decode_exception = 1'b1;
         end
       end
     end
-    if(when_CsrAccessPlugin_l174_8) begin
+    if(when_CsrAccessPlugin_l174_9) begin
       if(when_CsrService_l255_7) begin
         if(when_CsrService_l256_7) begin
           CsrAccessPlugin_bus_decode_exception = 1'b1;
         end
       end
     end
-    if(when_CsrAccessPlugin_l174_9) begin
+    if(when_CsrAccessPlugin_l174_10) begin
       if(when_CsrService_l255_8) begin
         if(when_CsrService_l256_8) begin
           CsrAccessPlugin_bus_decode_exception = 1'b1;
         end
-      end
-    end
-    if(when_CsrAccessPlugin_l174_12) begin
-      if(when_CsrService_l138) begin
-        CsrAccessPlugin_bus_decode_exception = 1'b1;
       end
     end
     if(when_CsrAccessPlugin_l174_13) begin
@@ -29690,14 +30107,19 @@ end
       end
     end
     if(when_CsrAccessPlugin_l174_15) begin
+      if(when_CsrService_l138_3) begin
+        CsrAccessPlugin_bus_decode_exception = 1'b1;
+      end
+    end
+    if(when_CsrAccessPlugin_l174_16) begin
       if(when_PerformanceCounterPlugin_l396) begin
         if(when_PerformanceCounterPlugin_l400) begin
           CsrAccessPlugin_bus_decode_exception = 1'b1;
         end
       end
     end
-    if(when_CsrAccessPlugin_l174_16) begin
-      if(when_CsrService_l138_3) begin
+    if(when_CsrAccessPlugin_l174_17) begin
+      if(when_CsrService_l138_4) begin
         CsrAccessPlugin_bus_decode_exception = 1'b1;
       end
     end
@@ -29705,12 +30127,12 @@ end
 
   always @(*) begin
     CsrAccessPlugin_bus_decode_trap = 1'b0;
-    if(when_CsrAccessPlugin_l174) begin
+    if(when_CsrAccessPlugin_l174_1) begin
       if(CsrAccessPlugin_bus_decode_write) begin
         CsrAccessPlugin_bus_decode_trap = 1'b1;
       end
     end
-    if(when_CsrAccessPlugin_l174_17) begin
+    if(when_CsrAccessPlugin_l174_18) begin
       if(CsrAccessPlugin_bus_decode_write) begin
         CsrAccessPlugin_bus_decode_trap = 1'b1;
       end
@@ -29719,12 +30141,12 @@ end
 
   always @(*) begin
     CsrAccessPlugin_bus_decode_trapCode = 5'bxxxxx;
-    if(when_CsrAccessPlugin_l174) begin
+    if(when_CsrAccessPlugin_l174_1) begin
       if(CsrAccessPlugin_bus_decode_write) begin
         CsrAccessPlugin_bus_decode_trapCode = 5'h05;
       end
     end
-    if(when_CsrAccessPlugin_l174_17) begin
+    if(when_CsrAccessPlugin_l174_18) begin
       if(CsrAccessPlugin_bus_decode_write) begin
         CsrAccessPlugin_bus_decode_trapCode = 5'h05;
       end
@@ -29738,21 +30160,21 @@ end
     if(when_PrivilegedPlugin_l1389) begin
       CsrAccessPlugin_bus_decode_hostDenied = 1'b1;
     end
-    if(when_CsrAccessPlugin_l174_10) begin
+    if(when_CsrAccessPlugin_l174_11) begin
       if(when_CsrService_l263) begin
         if(when_CsrService_l264) begin
           CsrAccessPlugin_bus_decode_hostDenied = 1'b1;
         end
       end
     end
-    if(when_CsrAccessPlugin_l174_11) begin
+    if(when_CsrAccessPlugin_l174_12) begin
       if(when_CsrService_l263_1) begin
         if(when_CsrService_l264_1) begin
           CsrAccessPlugin_bus_decode_hostDenied = 1'b1;
         end
       end
     end
-    if(when_CsrAccessPlugin_l174_15) begin
+    if(when_CsrAccessPlugin_l174_16) begin
       if(when_PerformanceCounterPlugin_l396) begin
         if(CsrAccessPlugin_bus_decode_write) begin
           CsrAccessPlugin_bus_decode_hostDenied = 1'b1;
@@ -31958,11 +32380,11 @@ end
   assign when_PrivilegedPlugin_l368 = (PrivilegedPlugin_logic_harts_0_debug_dcsr_step && PrivilegedPlugin_logic_harts_0_debug_bus_resume_rsp_valid);
   assign when_PrivilegedPlugin_l385 = (PrivilegedPlugin_logic_harts_0_debug_dcsr_stepLogic_stepped && (! TrapPlugin_api_harts_0_fsmBusy));
   assign when_PrivilegedPlugin_l388 = (&PrivilegedPlugin_logic_harts_0_debug_dcsr_stepLogic_counter);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 = (_zz_when_CsrService_l255 && REG_CSR_1968);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 = (_zz_when_CsrService_l255 && REG_CSR_1968);
   assign when_PrivilegedPlugin_l409 = ((PrivilegedPlugin_logic_harts_0_debugMode || PrivilegedPlugin_logic_harts_0_debug_dcsr_step) || PrivilegedPlugin_logic_harts_0_debug_bus_haltReq);
   assign PrivilegedPlugin_logic_harts_0_debug_needDebugTime = (PrivilegedPlugin_logic_harts_0_debugMode && PrivilegedPlugin_logic_harts_0_debug_dcsr_stoptime);
   assign PrivilegedPlugin_logic_harts_0_trigger_tselect_outOfRange = 1'b0;
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_5 = (_zz_when_CsrService_l255 && REG_CSR_1956);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_6 = (_zz_when_CsrService_l255 && REG_CSR_1956);
   assign PrivilegedPlugin_logic_harts_0_trigger_pcBreaks_0_doIt = ((decode_ctrls_1_up_LANE_SEL_0 && (|decode_ctrls_1_down_PrivilegedPlugin_PC_TRIGGER_HITS_0)) && (! 1'b0));
   assign PrivilegedPlugin_logic_harts_0_trigger_pcBreaks_0_trapPort_valid = PrivilegedPlugin_logic_harts_0_trigger_pcBreaks_0_doIt;
   assign PrivilegedPlugin_logic_harts_0_trigger_pcBreaks_0_trapPort_payload_exception = 1'b0;
@@ -32209,10 +32631,10 @@ end
   assign PrivilegedPlugin_logic_harts_0_rdtimeInternal = (PrivilegedPlugin_logic_harts_0_debug_needDebugTime ? PrivilegedPlugin_logic_rdtime_regNextWhen : PrivilegedPlugin_logic_rdtime);
   assign PrivilegedPlugin_logic_harts_0_m_status_mpv = 1'b0;
   assign PrivilegedPlugin_logic_harts_0_m_status_sd = 1'b0;
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_6 = (_zz_when_CsrService_l255 && REG_CSR_768);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_7 = (_zz_when_CsrService_l255 && REG_CSR_834);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_9 = (_zz_when_CsrService_l255 && _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_8);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_11 = (_zz_when_CsrService_l255 && _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_10);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_7 = (_zz_when_CsrService_l255 && REG_CSR_768);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_8 = (_zz_when_CsrService_l255 && REG_CSR_834);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_10 = (_zz_when_CsrService_l255 && _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_9);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_12 = (_zz_when_CsrService_l255 && _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_11);
   always @(*) begin
     PrivilegedPlugin_logic_harts_0_m_candidate_interrupt = 5'bxxxxx;
     PrivilegedPlugin_logic_harts_0_m_candidate_interrupt = TrapPlugin_logic_harts_0_interrupt_privilegeTriggers_0_triggerId;
@@ -32229,7 +32651,7 @@ end
   end
 
   assign PrivilegedPlugin_logic_harts_0_m_topi_priority = ((PrivilegedPlugin_logic_harts_0_m_topi_interrupt == 5'h0) ? 1'b0 : 1'b1);
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_12 = (_zz_when_CsrService_l255 && REG_CSR_4016);
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_13 = (_zz_when_CsrService_l255 && REG_CSR_4016);
   assign PrivilegedPlugin_logic_harts_0_m_envcfg_stce = 1'b0;
   assign PrivilegedPlugin_logic_defaultTrap_csrPrivilege = CsrAccessPlugin_bus_decode_privilege;
   assign PrivilegedPlugin_logic_defaultTrap_csrReadOnly = (CsrAccessPlugin_bus_decode_address[11 : 10] == 2'b11);
@@ -33918,7 +34340,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_instructionCheck = (PmpPlugin_logic_entries_0_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_dataCheck = (PmpPlugin_logic_entries_0_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_0_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_0_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_0_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_0_cfg_read) && PmpPlugin_logic_entries_0_cfg_write) && (! PmpPlugin_logic_entries_0_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_0_cfg_read) && PmpPlugin_logic_entries_0_cfg_write) && PmpPlugin_logic_entries_0_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_0_cfg_read && PmpPlugin_logic_entries_0_cfg_write) && PmpPlugin_logic_entries_0_cfg_execute) && PmpPlugin_logic_entries_0_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_normal && PmpPlugin_logic_entries_0_cfg_execute) && (PmpPlugin_logic_entries_0_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_normal && PmpPlugin_logic_entries_0_cfg_read) && (PmpPlugin_logic_entries_0_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_sharedCode && PmpPlugin_logic_entries_0_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_normal && PmpPlugin_logic_entries_0_cfg_write) && (PmpPlugin_logic_entries_0_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_sharedData && (PmpPlugin_logic_entries_0_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_napot_MATCH[2 : 2] = 1'b0;
@@ -33932,7 +34362,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_instructionCheck = (PmpPlugin_logic_entries_1_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_dataCheck = (PmpPlugin_logic_entries_1_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_1_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_1_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_1_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_1_cfg_read) && PmpPlugin_logic_entries_1_cfg_write) && (! PmpPlugin_logic_entries_1_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_1_cfg_read) && PmpPlugin_logic_entries_1_cfg_write) && PmpPlugin_logic_entries_1_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_1_cfg_read && PmpPlugin_logic_entries_1_cfg_write) && PmpPlugin_logic_entries_1_cfg_execute) && PmpPlugin_logic_entries_1_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_normal && PmpPlugin_logic_entries_1_cfg_execute) && (PmpPlugin_logic_entries_1_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_normal && PmpPlugin_logic_entries_1_cfg_read) && (PmpPlugin_logic_entries_1_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_sharedCode && PmpPlugin_logic_entries_1_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_normal && PmpPlugin_logic_entries_1_cfg_write) && (PmpPlugin_logic_entries_1_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_sharedData && (PmpPlugin_logic_entries_1_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_napot_MATCH[2 : 2] = 1'b0;
@@ -33946,7 +34384,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_instructionCheck = (PmpPlugin_logic_entries_2_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_dataCheck = (PmpPlugin_logic_entries_2_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_2_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_2_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_2_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_2_cfg_read) && PmpPlugin_logic_entries_2_cfg_write) && (! PmpPlugin_logic_entries_2_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_2_cfg_read) && PmpPlugin_logic_entries_2_cfg_write) && PmpPlugin_logic_entries_2_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_2_cfg_read && PmpPlugin_logic_entries_2_cfg_write) && PmpPlugin_logic_entries_2_cfg_execute) && PmpPlugin_logic_entries_2_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_normal && PmpPlugin_logic_entries_2_cfg_execute) && (PmpPlugin_logic_entries_2_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_normal && PmpPlugin_logic_entries_2_cfg_read) && (PmpPlugin_logic_entries_2_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_sharedCode && PmpPlugin_logic_entries_2_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_normal && PmpPlugin_logic_entries_2_cfg_write) && (PmpPlugin_logic_entries_2_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_sharedData && (PmpPlugin_logic_entries_2_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_napot_MATCH[2 : 2] = 1'b0;
@@ -33960,7 +34406,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_instructionCheck = (PmpPlugin_logic_entries_3_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_dataCheck = (PmpPlugin_logic_entries_3_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_3_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_3_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_3_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_3_cfg_read) && PmpPlugin_logic_entries_3_cfg_write) && (! PmpPlugin_logic_entries_3_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_3_cfg_read) && PmpPlugin_logic_entries_3_cfg_write) && PmpPlugin_logic_entries_3_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_3_cfg_read && PmpPlugin_logic_entries_3_cfg_write) && PmpPlugin_logic_entries_3_cfg_execute) && PmpPlugin_logic_entries_3_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_normal && PmpPlugin_logic_entries_3_cfg_execute) && (PmpPlugin_logic_entries_3_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_normal && PmpPlugin_logic_entries_3_cfg_read) && (PmpPlugin_logic_entries_3_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_sharedCode && PmpPlugin_logic_entries_3_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_normal && PmpPlugin_logic_entries_3_cfg_write) && (PmpPlugin_logic_entries_3_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_sharedData && (PmpPlugin_logic_entries_3_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_napot_MATCH[2 : 2] = 1'b0;
@@ -33974,7 +34428,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_instructionCheck = (PmpPlugin_logic_entries_4_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_dataCheck = (PmpPlugin_logic_entries_4_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_4_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_4_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_4_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_4_cfg_read) && PmpPlugin_logic_entries_4_cfg_write) && (! PmpPlugin_logic_entries_4_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_4_cfg_read) && PmpPlugin_logic_entries_4_cfg_write) && PmpPlugin_logic_entries_4_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_4_cfg_read && PmpPlugin_logic_entries_4_cfg_write) && PmpPlugin_logic_entries_4_cfg_execute) && PmpPlugin_logic_entries_4_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_normal && PmpPlugin_logic_entries_4_cfg_execute) && (PmpPlugin_logic_entries_4_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_normal && PmpPlugin_logic_entries_4_cfg_read) && (PmpPlugin_logic_entries_4_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_sharedCode && PmpPlugin_logic_entries_4_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_normal && PmpPlugin_logic_entries_4_cfg_write) && (PmpPlugin_logic_entries_4_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_sharedData && (PmpPlugin_logic_entries_4_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_napot_MATCH[2 : 2] = 1'b0;
@@ -33988,7 +34450,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_instructionCheck = (PmpPlugin_logic_entries_5_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_dataCheck = (PmpPlugin_logic_entries_5_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_5_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_5_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_5_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_5_cfg_read) && PmpPlugin_logic_entries_5_cfg_write) && (! PmpPlugin_logic_entries_5_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_5_cfg_read) && PmpPlugin_logic_entries_5_cfg_write) && PmpPlugin_logic_entries_5_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_5_cfg_read && PmpPlugin_logic_entries_5_cfg_write) && PmpPlugin_logic_entries_5_cfg_execute) && PmpPlugin_logic_entries_5_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_normal && PmpPlugin_logic_entries_5_cfg_execute) && (PmpPlugin_logic_entries_5_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_normal && PmpPlugin_logic_entries_5_cfg_read) && (PmpPlugin_logic_entries_5_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_sharedCode && PmpPlugin_logic_entries_5_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_normal && PmpPlugin_logic_entries_5_cfg_write) && (PmpPlugin_logic_entries_5_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_sharedData && (PmpPlugin_logic_entries_5_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_napot_MATCH[2 : 2] = 1'b0;
@@ -34002,7 +34472,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_instructionCheck = (PmpPlugin_logic_entries_6_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_dataCheck = (PmpPlugin_logic_entries_6_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_6_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_6_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_6_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_6_cfg_read) && PmpPlugin_logic_entries_6_cfg_write) && (! PmpPlugin_logic_entries_6_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_6_cfg_read) && PmpPlugin_logic_entries_6_cfg_write) && PmpPlugin_logic_entries_6_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_6_cfg_read && PmpPlugin_logic_entries_6_cfg_write) && PmpPlugin_logic_entries_6_cfg_execute) && PmpPlugin_logic_entries_6_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_normal && PmpPlugin_logic_entries_6_cfg_execute) && (PmpPlugin_logic_entries_6_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_normal && PmpPlugin_logic_entries_6_cfg_read) && (PmpPlugin_logic_entries_6_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_sharedCode && PmpPlugin_logic_entries_6_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_normal && PmpPlugin_logic_entries_6_cfg_write) && (PmpPlugin_logic_entries_6_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_sharedData && (PmpPlugin_logic_entries_6_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_napot_MATCH[2 : 2] = 1'b0;
@@ -34016,7 +34494,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_instructionCheck = (PmpPlugin_logic_entries_7_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_dataCheck = (PmpPlugin_logic_entries_7_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_7_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_7_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_7_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_7_cfg_read) && PmpPlugin_logic_entries_7_cfg_write) && (! PmpPlugin_logic_entries_7_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_7_cfg_read) && PmpPlugin_logic_entries_7_cfg_write) && PmpPlugin_logic_entries_7_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_7_cfg_read && PmpPlugin_logic_entries_7_cfg_write) && PmpPlugin_logic_entries_7_cfg_execute) && PmpPlugin_logic_entries_7_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_normal && PmpPlugin_logic_entries_7_cfg_execute) && (PmpPlugin_logic_entries_7_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_normal && PmpPlugin_logic_entries_7_cfg_read) && (PmpPlugin_logic_entries_7_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_sharedCode && PmpPlugin_logic_entries_7_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_normal && PmpPlugin_logic_entries_7_cfg_write) && (PmpPlugin_logic_entries_7_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_sharedData && (PmpPlugin_logic_entries_7_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_napot_MATCH[2 : 2] = 1'b0;
@@ -34030,7 +34516,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_instructionCheck = (PmpPlugin_logic_entries_8_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_dataCheck = (PmpPlugin_logic_entries_8_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_8_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_8_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_8_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_8_cfg_read) && PmpPlugin_logic_entries_8_cfg_write) && (! PmpPlugin_logic_entries_8_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_8_cfg_read) && PmpPlugin_logic_entries_8_cfg_write) && PmpPlugin_logic_entries_8_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_8_cfg_read && PmpPlugin_logic_entries_8_cfg_write) && PmpPlugin_logic_entries_8_cfg_execute) && PmpPlugin_logic_entries_8_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_normal && PmpPlugin_logic_entries_8_cfg_execute) && (PmpPlugin_logic_entries_8_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_normal && PmpPlugin_logic_entries_8_cfg_read) && (PmpPlugin_logic_entries_8_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_sharedCode && PmpPlugin_logic_entries_8_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_normal && PmpPlugin_logic_entries_8_cfg_write) && (PmpPlugin_logic_entries_8_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_sharedData && (PmpPlugin_logic_entries_8_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_napot_MATCH[2 : 2] = 1'b0;
@@ -34044,7 +34538,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_instructionCheck = (PmpPlugin_logic_entries_9_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_dataCheck = (PmpPlugin_logic_entries_9_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_9_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_9_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_9_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_9_cfg_read) && PmpPlugin_logic_entries_9_cfg_write) && (! PmpPlugin_logic_entries_9_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_9_cfg_read) && PmpPlugin_logic_entries_9_cfg_write) && PmpPlugin_logic_entries_9_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_9_cfg_read && PmpPlugin_logic_entries_9_cfg_write) && PmpPlugin_logic_entries_9_cfg_execute) && PmpPlugin_logic_entries_9_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_normal && PmpPlugin_logic_entries_9_cfg_execute) && (PmpPlugin_logic_entries_9_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_normal && PmpPlugin_logic_entries_9_cfg_read) && (PmpPlugin_logic_entries_9_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_sharedCode && PmpPlugin_logic_entries_9_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_normal && PmpPlugin_logic_entries_9_cfg_write) && (PmpPlugin_logic_entries_9_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_sharedData && (PmpPlugin_logic_entries_9_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_napot_MATCH[2 : 2] = 1'b0;
@@ -34058,7 +34560,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_instructionCheck = (PmpPlugin_logic_entries_10_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_dataCheck = (PmpPlugin_logic_entries_10_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_10_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_10_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_10_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_10_cfg_read) && PmpPlugin_logic_entries_10_cfg_write) && (! PmpPlugin_logic_entries_10_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_10_cfg_read) && PmpPlugin_logic_entries_10_cfg_write) && PmpPlugin_logic_entries_10_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_10_cfg_read && PmpPlugin_logic_entries_10_cfg_write) && PmpPlugin_logic_entries_10_cfg_execute) && PmpPlugin_logic_entries_10_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_normal && PmpPlugin_logic_entries_10_cfg_execute) && (PmpPlugin_logic_entries_10_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_normal && PmpPlugin_logic_entries_10_cfg_read) && (PmpPlugin_logic_entries_10_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_sharedCode && PmpPlugin_logic_entries_10_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_normal && PmpPlugin_logic_entries_10_cfg_write) && (PmpPlugin_logic_entries_10_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_sharedData && (PmpPlugin_logic_entries_10_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_napot_MATCH[2 : 2] = 1'b0;
@@ -34072,7 +34582,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_instructionCheck = (PmpPlugin_logic_entries_11_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_dataCheck = (PmpPlugin_logic_entries_11_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_11_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_11_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_11_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_11_cfg_read) && PmpPlugin_logic_entries_11_cfg_write) && (! PmpPlugin_logic_entries_11_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_11_cfg_read) && PmpPlugin_logic_entries_11_cfg_write) && PmpPlugin_logic_entries_11_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_11_cfg_read && PmpPlugin_logic_entries_11_cfg_write) && PmpPlugin_logic_entries_11_cfg_execute) && PmpPlugin_logic_entries_11_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_normal && PmpPlugin_logic_entries_11_cfg_execute) && (PmpPlugin_logic_entries_11_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_normal && PmpPlugin_logic_entries_11_cfg_read) && (PmpPlugin_logic_entries_11_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_sharedCode && PmpPlugin_logic_entries_11_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_normal && PmpPlugin_logic_entries_11_cfg_write) && (PmpPlugin_logic_entries_11_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_sharedData && (PmpPlugin_logic_entries_11_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_napot_MATCH[2 : 2] = 1'b0;
@@ -34086,7 +34604,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_instructionCheck = (PmpPlugin_logic_entries_12_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_dataCheck = (PmpPlugin_logic_entries_12_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_12_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_12_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_12_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_12_cfg_read) && PmpPlugin_logic_entries_12_cfg_write) && (! PmpPlugin_logic_entries_12_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_12_cfg_read) && PmpPlugin_logic_entries_12_cfg_write) && PmpPlugin_logic_entries_12_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_12_cfg_read && PmpPlugin_logic_entries_12_cfg_write) && PmpPlugin_logic_entries_12_cfg_execute) && PmpPlugin_logic_entries_12_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_normal && PmpPlugin_logic_entries_12_cfg_execute) && (PmpPlugin_logic_entries_12_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_normal && PmpPlugin_logic_entries_12_cfg_read) && (PmpPlugin_logic_entries_12_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_sharedCode && PmpPlugin_logic_entries_12_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_normal && PmpPlugin_logic_entries_12_cfg_write) && (PmpPlugin_logic_entries_12_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_sharedData && (PmpPlugin_logic_entries_12_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_napot_MATCH[2 : 2] = 1'b0;
@@ -34100,7 +34626,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_instructionCheck = (PmpPlugin_logic_entries_13_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_dataCheck = (PmpPlugin_logic_entries_13_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_13_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_13_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_13_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_13_cfg_read) && PmpPlugin_logic_entries_13_cfg_write) && (! PmpPlugin_logic_entries_13_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_13_cfg_read) && PmpPlugin_logic_entries_13_cfg_write) && PmpPlugin_logic_entries_13_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_13_cfg_read && PmpPlugin_logic_entries_13_cfg_write) && PmpPlugin_logic_entries_13_cfg_execute) && PmpPlugin_logic_entries_13_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_normal && PmpPlugin_logic_entries_13_cfg_execute) && (PmpPlugin_logic_entries_13_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_normal && PmpPlugin_logic_entries_13_cfg_read) && (PmpPlugin_logic_entries_13_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_sharedCode && PmpPlugin_logic_entries_13_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_normal && PmpPlugin_logic_entries_13_cfg_write) && (PmpPlugin_logic_entries_13_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_sharedData && (PmpPlugin_logic_entries_13_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_napot_MATCH[2 : 2] = 1'b0;
@@ -34114,7 +34648,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_instructionCheck = (PmpPlugin_logic_entries_14_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_dataCheck = (PmpPlugin_logic_entries_14_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_14_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_14_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_14_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_14_cfg_read) && PmpPlugin_logic_entries_14_cfg_write) && (! PmpPlugin_logic_entries_14_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_14_cfg_read) && PmpPlugin_logic_entries_14_cfg_write) && PmpPlugin_logic_entries_14_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_14_cfg_read && PmpPlugin_logic_entries_14_cfg_write) && PmpPlugin_logic_entries_14_cfg_execute) && PmpPlugin_logic_entries_14_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_normal && PmpPlugin_logic_entries_14_cfg_execute) && (PmpPlugin_logic_entries_14_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_normal && PmpPlugin_logic_entries_14_cfg_read) && (PmpPlugin_logic_entries_14_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_sharedCode && PmpPlugin_logic_entries_14_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_normal && PmpPlugin_logic_entries_14_cfg_write) && (PmpPlugin_logic_entries_14_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_sharedData && (PmpPlugin_logic_entries_14_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_napot_MATCH[2 : 2] = 1'b0;
@@ -34128,8 +34670,16 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_instructionCheck = (PmpPlugin_logic_entries_15_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_dataCheck = (PmpPlugin_logic_entries_15_cfg_locked || FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_15_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_15_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_15_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_PERM_OK = FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_normalRwx;
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_NEED_HIT = ((FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort && 1'b1) || (FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort && (1'b0 || 1'b0)));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_15_cfg_read) && PmpPlugin_logic_entries_15_cfg_write) && (! PmpPlugin_logic_entries_15_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_15_cfg_read) && PmpPlugin_logic_entries_15_cfg_write) && PmpPlugin_logic_entries_15_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_15_cfg_read && PmpPlugin_logic_entries_15_cfg_write) && PmpPlugin_logic_entries_15_cfg_execute) && PmpPlugin_logic_entries_15_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_normal && PmpPlugin_logic_entries_15_cfg_execute) && (PmpPlugin_logic_entries_15_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_normal && PmpPlugin_logic_entries_15_cfg_read) && (PmpPlugin_logic_entries_15_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_sharedCode && PmpPlugin_logic_entries_15_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_normal && PmpPlugin_logic_entries_15_cfg_write) && (PmpPlugin_logic_entries_15_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_sharedData && (PmpPlugin_logic_entries_15_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_normalRwx);
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_0_logic_NEED_HIT = ((((FetchL1Plugin_logic_pmpPorts_0_logic_instructionShouldHitPort && 1'b1) || (FetchL1Plugin_logic_pmpPorts_0_logic_dataShouldHitPort && (1'b0 || 1'b0))) || (PmpPlugin_logic_mseccfg_mmwp && ((1'b1 || 1'b0) || 1'b0))) || (PmpPlugin_logic_mseccfg_mml && 1'b1));
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits = {fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_15_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_14_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_13_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_12_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_11_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_10_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_9_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_8_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_7_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_6_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_5_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_4_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_3_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_2_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_1_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_onEntries_0_HIT_ANY};
   assign _zz_FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits_bools_0 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits;
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits_bools_0 = _zz_FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits_bools_0[0];
@@ -34181,23 +34731,7 @@ end
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits_range_12_to_13 = (|{FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits_bools_13,FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits_bools_12});
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits_range_12_to_14 = (|{FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits_bools_14,FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits_bools_13,FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits_bools_12});
   assign FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh = _zz_FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[0];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_1 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[1];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_2 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[2];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_3 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[3];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_4 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[4];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_5 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[5];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_6 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[6];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_7 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[7];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_8 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[8];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_9 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[9];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_10 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[10];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_11 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[11];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_12 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[12];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_13 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[13];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_14 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[14];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_15 = FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_oh[15];
-  assign fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT = (((fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_NEED_HIT || _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_16[0]) && (! _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT_49[0])) && (! PrivilegedPlugin_logic_harts_0_debugMode));
+  assign fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT = (((fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_logic_NEED_HIT || (|FetchL1Plugin_logic_pmpPorts_0_logic_onCtrl_hits)) && (! _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_0_ACCESS_FAULT[0])) && (! PrivilegedPlugin_logic_harts_0_debugMode));
   assign FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort = (PmpPlugin_logic_instructionShouldHit || 1'b0);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort = (PmpPlugin_logic_dataShouldHit || 1'b0);
   always @(*) begin
@@ -34219,7 +34753,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_instructionCheck = (PmpPlugin_logic_entries_0_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_dataCheck = (PmpPlugin_logic_entries_0_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_0_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_0_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_0_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_0_cfg_read) && PmpPlugin_logic_entries_0_cfg_write) && (! PmpPlugin_logic_entries_0_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_0_cfg_read) && PmpPlugin_logic_entries_0_cfg_write) && PmpPlugin_logic_entries_0_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_0_cfg_read && PmpPlugin_logic_entries_0_cfg_write) && PmpPlugin_logic_entries_0_cfg_execute) && PmpPlugin_logic_entries_0_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_normal && PmpPlugin_logic_entries_0_cfg_execute) && (PmpPlugin_logic_entries_0_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_normal && PmpPlugin_logic_entries_0_cfg_read) && (PmpPlugin_logic_entries_0_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_sharedCode && PmpPlugin_logic_entries_0_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_normal && PmpPlugin_logic_entries_0_cfg_write) && (PmpPlugin_logic_entries_0_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_sharedData && (PmpPlugin_logic_entries_0_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_napot_MATCH[2 : 2] = 1'b1;
@@ -34233,7 +34775,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_instructionCheck = (PmpPlugin_logic_entries_1_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_dataCheck = (PmpPlugin_logic_entries_1_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_1_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_1_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_1_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_1_cfg_read) && PmpPlugin_logic_entries_1_cfg_write) && (! PmpPlugin_logic_entries_1_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_1_cfg_read) && PmpPlugin_logic_entries_1_cfg_write) && PmpPlugin_logic_entries_1_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_1_cfg_read && PmpPlugin_logic_entries_1_cfg_write) && PmpPlugin_logic_entries_1_cfg_execute) && PmpPlugin_logic_entries_1_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_normal && PmpPlugin_logic_entries_1_cfg_execute) && (PmpPlugin_logic_entries_1_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_normal && PmpPlugin_logic_entries_1_cfg_read) && (PmpPlugin_logic_entries_1_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_sharedCode && PmpPlugin_logic_entries_1_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_normal && PmpPlugin_logic_entries_1_cfg_write) && (PmpPlugin_logic_entries_1_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_sharedData && (PmpPlugin_logic_entries_1_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_napot_MATCH[2 : 2] = 1'b1;
@@ -34247,7 +34797,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_instructionCheck = (PmpPlugin_logic_entries_2_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_dataCheck = (PmpPlugin_logic_entries_2_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_2_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_2_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_2_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_2_cfg_read) && PmpPlugin_logic_entries_2_cfg_write) && (! PmpPlugin_logic_entries_2_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_2_cfg_read) && PmpPlugin_logic_entries_2_cfg_write) && PmpPlugin_logic_entries_2_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_2_cfg_read && PmpPlugin_logic_entries_2_cfg_write) && PmpPlugin_logic_entries_2_cfg_execute) && PmpPlugin_logic_entries_2_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_normal && PmpPlugin_logic_entries_2_cfg_execute) && (PmpPlugin_logic_entries_2_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_normal && PmpPlugin_logic_entries_2_cfg_read) && (PmpPlugin_logic_entries_2_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_sharedCode && PmpPlugin_logic_entries_2_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_normal && PmpPlugin_logic_entries_2_cfg_write) && (PmpPlugin_logic_entries_2_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_sharedData && (PmpPlugin_logic_entries_2_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_napot_MATCH[2 : 2] = 1'b1;
@@ -34261,7 +34819,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_instructionCheck = (PmpPlugin_logic_entries_3_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_dataCheck = (PmpPlugin_logic_entries_3_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_3_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_3_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_3_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_3_cfg_read) && PmpPlugin_logic_entries_3_cfg_write) && (! PmpPlugin_logic_entries_3_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_3_cfg_read) && PmpPlugin_logic_entries_3_cfg_write) && PmpPlugin_logic_entries_3_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_3_cfg_read && PmpPlugin_logic_entries_3_cfg_write) && PmpPlugin_logic_entries_3_cfg_execute) && PmpPlugin_logic_entries_3_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_normal && PmpPlugin_logic_entries_3_cfg_execute) && (PmpPlugin_logic_entries_3_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_normal && PmpPlugin_logic_entries_3_cfg_read) && (PmpPlugin_logic_entries_3_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_sharedCode && PmpPlugin_logic_entries_3_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_normal && PmpPlugin_logic_entries_3_cfg_write) && (PmpPlugin_logic_entries_3_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_sharedData && (PmpPlugin_logic_entries_3_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_napot_MATCH[2 : 2] = 1'b1;
@@ -34275,7 +34841,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_instructionCheck = (PmpPlugin_logic_entries_4_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_dataCheck = (PmpPlugin_logic_entries_4_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_4_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_4_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_4_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_4_cfg_read) && PmpPlugin_logic_entries_4_cfg_write) && (! PmpPlugin_logic_entries_4_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_4_cfg_read) && PmpPlugin_logic_entries_4_cfg_write) && PmpPlugin_logic_entries_4_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_4_cfg_read && PmpPlugin_logic_entries_4_cfg_write) && PmpPlugin_logic_entries_4_cfg_execute) && PmpPlugin_logic_entries_4_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_normal && PmpPlugin_logic_entries_4_cfg_execute) && (PmpPlugin_logic_entries_4_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_normal && PmpPlugin_logic_entries_4_cfg_read) && (PmpPlugin_logic_entries_4_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_sharedCode && PmpPlugin_logic_entries_4_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_normal && PmpPlugin_logic_entries_4_cfg_write) && (PmpPlugin_logic_entries_4_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_sharedData && (PmpPlugin_logic_entries_4_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_napot_MATCH[2 : 2] = 1'b1;
@@ -34289,7 +34863,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_instructionCheck = (PmpPlugin_logic_entries_5_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_dataCheck = (PmpPlugin_logic_entries_5_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_5_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_5_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_5_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_5_cfg_read) && PmpPlugin_logic_entries_5_cfg_write) && (! PmpPlugin_logic_entries_5_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_5_cfg_read) && PmpPlugin_logic_entries_5_cfg_write) && PmpPlugin_logic_entries_5_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_5_cfg_read && PmpPlugin_logic_entries_5_cfg_write) && PmpPlugin_logic_entries_5_cfg_execute) && PmpPlugin_logic_entries_5_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_normal && PmpPlugin_logic_entries_5_cfg_execute) && (PmpPlugin_logic_entries_5_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_normal && PmpPlugin_logic_entries_5_cfg_read) && (PmpPlugin_logic_entries_5_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_sharedCode && PmpPlugin_logic_entries_5_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_normal && PmpPlugin_logic_entries_5_cfg_write) && (PmpPlugin_logic_entries_5_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_sharedData && (PmpPlugin_logic_entries_5_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_napot_MATCH[2 : 2] = 1'b1;
@@ -34303,7 +34885,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_instructionCheck = (PmpPlugin_logic_entries_6_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_dataCheck = (PmpPlugin_logic_entries_6_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_6_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_6_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_6_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_6_cfg_read) && PmpPlugin_logic_entries_6_cfg_write) && (! PmpPlugin_logic_entries_6_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_6_cfg_read) && PmpPlugin_logic_entries_6_cfg_write) && PmpPlugin_logic_entries_6_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_6_cfg_read && PmpPlugin_logic_entries_6_cfg_write) && PmpPlugin_logic_entries_6_cfg_execute) && PmpPlugin_logic_entries_6_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_normal && PmpPlugin_logic_entries_6_cfg_execute) && (PmpPlugin_logic_entries_6_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_normal && PmpPlugin_logic_entries_6_cfg_read) && (PmpPlugin_logic_entries_6_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_sharedCode && PmpPlugin_logic_entries_6_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_normal && PmpPlugin_logic_entries_6_cfg_write) && (PmpPlugin_logic_entries_6_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_sharedData && (PmpPlugin_logic_entries_6_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_napot_MATCH[2 : 2] = 1'b1;
@@ -34317,7 +34907,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_instructionCheck = (PmpPlugin_logic_entries_7_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_dataCheck = (PmpPlugin_logic_entries_7_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_7_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_7_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_7_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_7_cfg_read) && PmpPlugin_logic_entries_7_cfg_write) && (! PmpPlugin_logic_entries_7_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_7_cfg_read) && PmpPlugin_logic_entries_7_cfg_write) && PmpPlugin_logic_entries_7_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_7_cfg_read && PmpPlugin_logic_entries_7_cfg_write) && PmpPlugin_logic_entries_7_cfg_execute) && PmpPlugin_logic_entries_7_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_normal && PmpPlugin_logic_entries_7_cfg_execute) && (PmpPlugin_logic_entries_7_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_normal && PmpPlugin_logic_entries_7_cfg_read) && (PmpPlugin_logic_entries_7_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_sharedCode && PmpPlugin_logic_entries_7_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_normal && PmpPlugin_logic_entries_7_cfg_write) && (PmpPlugin_logic_entries_7_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_sharedData && (PmpPlugin_logic_entries_7_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_napot_MATCH[2 : 2] = 1'b1;
@@ -34331,7 +34929,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_instructionCheck = (PmpPlugin_logic_entries_8_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_dataCheck = (PmpPlugin_logic_entries_8_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_8_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_8_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_8_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_8_cfg_read) && PmpPlugin_logic_entries_8_cfg_write) && (! PmpPlugin_logic_entries_8_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_8_cfg_read) && PmpPlugin_logic_entries_8_cfg_write) && PmpPlugin_logic_entries_8_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_8_cfg_read && PmpPlugin_logic_entries_8_cfg_write) && PmpPlugin_logic_entries_8_cfg_execute) && PmpPlugin_logic_entries_8_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_normal && PmpPlugin_logic_entries_8_cfg_execute) && (PmpPlugin_logic_entries_8_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_normal && PmpPlugin_logic_entries_8_cfg_read) && (PmpPlugin_logic_entries_8_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_sharedCode && PmpPlugin_logic_entries_8_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_normal && PmpPlugin_logic_entries_8_cfg_write) && (PmpPlugin_logic_entries_8_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_sharedData && (PmpPlugin_logic_entries_8_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_napot_MATCH[2 : 2] = 1'b1;
@@ -34345,7 +34951,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_instructionCheck = (PmpPlugin_logic_entries_9_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_dataCheck = (PmpPlugin_logic_entries_9_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_9_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_9_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_9_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_9_cfg_read) && PmpPlugin_logic_entries_9_cfg_write) && (! PmpPlugin_logic_entries_9_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_9_cfg_read) && PmpPlugin_logic_entries_9_cfg_write) && PmpPlugin_logic_entries_9_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_9_cfg_read && PmpPlugin_logic_entries_9_cfg_write) && PmpPlugin_logic_entries_9_cfg_execute) && PmpPlugin_logic_entries_9_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_normal && PmpPlugin_logic_entries_9_cfg_execute) && (PmpPlugin_logic_entries_9_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_normal && PmpPlugin_logic_entries_9_cfg_read) && (PmpPlugin_logic_entries_9_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_sharedCode && PmpPlugin_logic_entries_9_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_normal && PmpPlugin_logic_entries_9_cfg_write) && (PmpPlugin_logic_entries_9_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_sharedData && (PmpPlugin_logic_entries_9_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_napot_MATCH[2 : 2] = 1'b1;
@@ -34359,7 +34973,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_instructionCheck = (PmpPlugin_logic_entries_10_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_dataCheck = (PmpPlugin_logic_entries_10_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_10_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_10_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_10_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_10_cfg_read) && PmpPlugin_logic_entries_10_cfg_write) && (! PmpPlugin_logic_entries_10_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_10_cfg_read) && PmpPlugin_logic_entries_10_cfg_write) && PmpPlugin_logic_entries_10_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_10_cfg_read && PmpPlugin_logic_entries_10_cfg_write) && PmpPlugin_logic_entries_10_cfg_execute) && PmpPlugin_logic_entries_10_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_normal && PmpPlugin_logic_entries_10_cfg_execute) && (PmpPlugin_logic_entries_10_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_normal && PmpPlugin_logic_entries_10_cfg_read) && (PmpPlugin_logic_entries_10_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_sharedCode && PmpPlugin_logic_entries_10_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_normal && PmpPlugin_logic_entries_10_cfg_write) && (PmpPlugin_logic_entries_10_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_sharedData && (PmpPlugin_logic_entries_10_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_napot_MATCH[2 : 2] = 1'b1;
@@ -34373,7 +34995,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_instructionCheck = (PmpPlugin_logic_entries_11_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_dataCheck = (PmpPlugin_logic_entries_11_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_11_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_11_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_11_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_11_cfg_read) && PmpPlugin_logic_entries_11_cfg_write) && (! PmpPlugin_logic_entries_11_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_11_cfg_read) && PmpPlugin_logic_entries_11_cfg_write) && PmpPlugin_logic_entries_11_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_11_cfg_read && PmpPlugin_logic_entries_11_cfg_write) && PmpPlugin_logic_entries_11_cfg_execute) && PmpPlugin_logic_entries_11_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_normal && PmpPlugin_logic_entries_11_cfg_execute) && (PmpPlugin_logic_entries_11_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_normal && PmpPlugin_logic_entries_11_cfg_read) && (PmpPlugin_logic_entries_11_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_sharedCode && PmpPlugin_logic_entries_11_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_normal && PmpPlugin_logic_entries_11_cfg_write) && (PmpPlugin_logic_entries_11_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_sharedData && (PmpPlugin_logic_entries_11_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_napot_MATCH[2 : 2] = 1'b1;
@@ -34387,7 +35017,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_instructionCheck = (PmpPlugin_logic_entries_12_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_dataCheck = (PmpPlugin_logic_entries_12_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_12_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_12_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_12_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_12_cfg_read) && PmpPlugin_logic_entries_12_cfg_write) && (! PmpPlugin_logic_entries_12_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_12_cfg_read) && PmpPlugin_logic_entries_12_cfg_write) && PmpPlugin_logic_entries_12_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_12_cfg_read && PmpPlugin_logic_entries_12_cfg_write) && PmpPlugin_logic_entries_12_cfg_execute) && PmpPlugin_logic_entries_12_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_normal && PmpPlugin_logic_entries_12_cfg_execute) && (PmpPlugin_logic_entries_12_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_normal && PmpPlugin_logic_entries_12_cfg_read) && (PmpPlugin_logic_entries_12_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_sharedCode && PmpPlugin_logic_entries_12_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_normal && PmpPlugin_logic_entries_12_cfg_write) && (PmpPlugin_logic_entries_12_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_sharedData && (PmpPlugin_logic_entries_12_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_napot_MATCH[2 : 2] = 1'b1;
@@ -34401,7 +35039,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_instructionCheck = (PmpPlugin_logic_entries_13_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_dataCheck = (PmpPlugin_logic_entries_13_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_13_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_13_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_13_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_13_cfg_read) && PmpPlugin_logic_entries_13_cfg_write) && (! PmpPlugin_logic_entries_13_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_13_cfg_read) && PmpPlugin_logic_entries_13_cfg_write) && PmpPlugin_logic_entries_13_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_13_cfg_read && PmpPlugin_logic_entries_13_cfg_write) && PmpPlugin_logic_entries_13_cfg_execute) && PmpPlugin_logic_entries_13_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_normal && PmpPlugin_logic_entries_13_cfg_execute) && (PmpPlugin_logic_entries_13_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_normal && PmpPlugin_logic_entries_13_cfg_read) && (PmpPlugin_logic_entries_13_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_sharedCode && PmpPlugin_logic_entries_13_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_normal && PmpPlugin_logic_entries_13_cfg_write) && (PmpPlugin_logic_entries_13_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_sharedData && (PmpPlugin_logic_entries_13_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_napot_MATCH[2 : 2] = 1'b1;
@@ -34415,7 +35061,15 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_instructionCheck = (PmpPlugin_logic_entries_14_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_dataCheck = (PmpPlugin_logic_entries_14_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_14_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_14_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_14_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_normalRwx;
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_14_cfg_read) && PmpPlugin_logic_entries_14_cfg_write) && (! PmpPlugin_logic_entries_14_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_14_cfg_read) && PmpPlugin_logic_entries_14_cfg_write) && PmpPlugin_logic_entries_14_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_14_cfg_read && PmpPlugin_logic_entries_14_cfg_write) && PmpPlugin_logic_entries_14_cfg_execute) && PmpPlugin_logic_entries_14_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_normal && PmpPlugin_logic_entries_14_cfg_execute) && (PmpPlugin_logic_entries_14_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_normal && PmpPlugin_logic_entries_14_cfg_read) && (PmpPlugin_logic_entries_14_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_sharedCode && PmpPlugin_logic_entries_14_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_normal && PmpPlugin_logic_entries_14_cfg_write) && (PmpPlugin_logic_entries_14_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_sharedData && (PmpPlugin_logic_entries_14_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_normalRwx);
   always @(*) begin
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_napot_MATCH = fetch_logic_ctrls_1_down_FetchL1Plugin_logic_onAddress0_translationPort_keys_TRANSLATED;
     _zz_fetch_logic_ctrls_1_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_napot_MATCH[2 : 2] = 1'b1;
@@ -34429,8 +35083,16 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_instructionCheck = (PmpPlugin_logic_entries_15_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_dataCheck = (PmpPlugin_logic_entries_15_cfg_locked || FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort);
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_normalRwx = ((((! 1'b1) || PmpPlugin_logic_entries_15_cfg_execute) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_instructionCheck)) && ((((! 1'b0) || PmpPlugin_logic_entries_15_cfg_write) && ((! 1'b0) || PmpPlugin_logic_entries_15_cfg_read)) || (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_dataCheck)));
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_PERM_OK = FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_normalRwx;
-  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_NEED_HIT = ((FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort && 1'b1) || (FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort && (1'b0 || 1'b0)));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_15_cfg_read) && PmpPlugin_logic_entries_15_cfg_write) && (! PmpPlugin_logic_entries_15_cfg_locked));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_15_cfg_read) && PmpPlugin_logic_entries_15_cfg_write) && PmpPlugin_logic_entries_15_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_15_cfg_read && PmpPlugin_logic_entries_15_cfg_write) && PmpPlugin_logic_entries_15_cfg_execute) && PmpPlugin_logic_entries_15_cfg_locked);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_normal = (((! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_sharedData) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_sharedCode)) && (! FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_sharedConst));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_okExecute = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_normal && PmpPlugin_logic_entries_15_cfg_execute) && (PmpPlugin_logic_entries_15_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_sharedCode);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_okRead = (((((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_normal && PmpPlugin_logic_entries_15_cfg_read) && (PmpPlugin_logic_entries_15_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_sharedData) || ((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_sharedCode && PmpPlugin_logic_entries_15_cfg_execute) && (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_sharedConst);
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_okWrite = (((FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_normal && PmpPlugin_logic_entries_15_cfg_write) && (PmpPlugin_logic_entries_15_cfg_locked == (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))) || (FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_sharedData && (PmpPlugin_logic_entries_15_cfg_execute || (! FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort))));
+  assign FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_ok = ((((! 1'b1) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_okExecute) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_okRead)) && ((! 1'b0) || FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_okWrite));
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_PERM_OK = (PmpPlugin_logic_mseccfg_mml ? FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_mmlRwx_ok : FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_normalRwx);
+  assign fetch_logic_ctrls_0_down_FetchL1Plugin_logic_pmpPorts_1_logic_NEED_HIT = ((((FetchL1Plugin_logic_pmpPorts_1_logic_instructionShouldHitPort && 1'b1) || (FetchL1Plugin_logic_pmpPorts_1_logic_dataShouldHitPort && (1'b0 || 1'b0))) || (PmpPlugin_logic_mseccfg_mmwp && ((1'b1 || 1'b0) || 1'b0))) || (PmpPlugin_logic_mseccfg_mml && 1'b1));
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits = {fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_15_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_14_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_13_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_12_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_11_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_10_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_9_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_8_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_7_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_6_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_5_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_4_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_3_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_2_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_1_HIT_ANY,fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_onEntries_0_HIT_ANY};
   assign _zz_FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits_bools_0 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits;
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits_bools_0 = _zz_FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits_bools_0[0];
@@ -34482,23 +35144,7 @@ end
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits_range_12_to_13 = (|{FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits_bools_13,FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits_bools_12});
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits_range_12_to_14 = (|{FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits_bools_14,FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits_bools_13,FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits_bools_12});
   assign FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh = _zz_FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh;
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[0];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_1 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[1];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_2 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[2];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_3 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[3];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_4 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[4];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_5 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[5];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_6 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[6];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_7 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[7];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_8 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[8];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_9 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[9];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_10 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[10];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_11 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[11];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_12 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[12];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_13 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[13];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_14 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[14];
-  assign _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_15 = FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_oh[15];
-  assign fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT = (((fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_NEED_HIT || _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_16[0]) && (! _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT_49[0])) && (! PrivilegedPlugin_logic_harts_0_debugMode));
+  assign fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT = (((fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_logic_NEED_HIT || (|FetchL1Plugin_logic_pmpPorts_1_logic_onCtrl_hits)) && (! _zz_fetch_logic_ctrls_2_down_FetchL1Plugin_logic_pmpPorts_1_ACCESS_FAULT[0])) && (! PrivilegedPlugin_logic_harts_0_debugMode));
   assign LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort = (PmpPlugin_logic_instructionShouldHit || execute_ctrl2_down_AguPlugin_GUEST_lane0);
   assign LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort = (PmpPlugin_logic_dataShouldHit || execute_ctrl2_down_AguPlugin_GUEST_lane0);
   assign LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress = (execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0 >>> 2'd2);
@@ -34510,7 +35156,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_instructionCheck = (PmpPlugin_logic_entries_0_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_dataCheck = (PmpPlugin_logic_entries_0_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_0_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_0_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_0_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_0_cfg_read) && PmpPlugin_logic_entries_0_cfg_write) && (! PmpPlugin_logic_entries_0_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_0_cfg_read) && PmpPlugin_logic_entries_0_cfg_write) && PmpPlugin_logic_entries_0_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_0_cfg_read && PmpPlugin_logic_entries_0_cfg_write) && PmpPlugin_logic_entries_0_cfg_execute) && PmpPlugin_logic_entries_0_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_normal && PmpPlugin_logic_entries_0_cfg_execute) && (PmpPlugin_logic_entries_0_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_normal && PmpPlugin_logic_entries_0_cfg_read) && (PmpPlugin_logic_entries_0_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_sharedCode && PmpPlugin_logic_entries_0_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_normal && PmpPlugin_logic_entries_0_cfg_write) && (PmpPlugin_logic_entries_0_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_sharedData && (PmpPlugin_logic_entries_0_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_1_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_1_address);
@@ -34519,7 +35173,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_instructionCheck = (PmpPlugin_logic_entries_1_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_dataCheck = (PmpPlugin_logic_entries_1_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_1_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_1_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_1_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_1_cfg_read) && PmpPlugin_logic_entries_1_cfg_write) && (! PmpPlugin_logic_entries_1_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_1_cfg_read) && PmpPlugin_logic_entries_1_cfg_write) && PmpPlugin_logic_entries_1_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_1_cfg_read && PmpPlugin_logic_entries_1_cfg_write) && PmpPlugin_logic_entries_1_cfg_execute) && PmpPlugin_logic_entries_1_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_normal && PmpPlugin_logic_entries_1_cfg_execute) && (PmpPlugin_logic_entries_1_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_normal && PmpPlugin_logic_entries_1_cfg_read) && (PmpPlugin_logic_entries_1_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_sharedCode && PmpPlugin_logic_entries_1_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_normal && PmpPlugin_logic_entries_1_cfg_write) && (PmpPlugin_logic_entries_1_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_sharedData && (PmpPlugin_logic_entries_1_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_2_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_2_address);
@@ -34528,7 +35190,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_instructionCheck = (PmpPlugin_logic_entries_2_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_dataCheck = (PmpPlugin_logic_entries_2_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_2_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_2_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_2_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_2_cfg_read) && PmpPlugin_logic_entries_2_cfg_write) && (! PmpPlugin_logic_entries_2_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_2_cfg_read) && PmpPlugin_logic_entries_2_cfg_write) && PmpPlugin_logic_entries_2_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_2_cfg_read && PmpPlugin_logic_entries_2_cfg_write) && PmpPlugin_logic_entries_2_cfg_execute) && PmpPlugin_logic_entries_2_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_normal && PmpPlugin_logic_entries_2_cfg_execute) && (PmpPlugin_logic_entries_2_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_normal && PmpPlugin_logic_entries_2_cfg_read) && (PmpPlugin_logic_entries_2_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_sharedCode && PmpPlugin_logic_entries_2_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_normal && PmpPlugin_logic_entries_2_cfg_write) && (PmpPlugin_logic_entries_2_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_sharedData && (PmpPlugin_logic_entries_2_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_3_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_3_address);
@@ -34537,7 +35207,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_instructionCheck = (PmpPlugin_logic_entries_3_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_dataCheck = (PmpPlugin_logic_entries_3_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_3_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_3_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_3_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_3_cfg_read) && PmpPlugin_logic_entries_3_cfg_write) && (! PmpPlugin_logic_entries_3_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_3_cfg_read) && PmpPlugin_logic_entries_3_cfg_write) && PmpPlugin_logic_entries_3_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_3_cfg_read && PmpPlugin_logic_entries_3_cfg_write) && PmpPlugin_logic_entries_3_cfg_execute) && PmpPlugin_logic_entries_3_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_normal && PmpPlugin_logic_entries_3_cfg_execute) && (PmpPlugin_logic_entries_3_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_normal && PmpPlugin_logic_entries_3_cfg_read) && (PmpPlugin_logic_entries_3_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_sharedCode && PmpPlugin_logic_entries_3_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_normal && PmpPlugin_logic_entries_3_cfg_write) && (PmpPlugin_logic_entries_3_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_sharedData && (PmpPlugin_logic_entries_3_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_4_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_4_address);
@@ -34546,7 +35224,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_instructionCheck = (PmpPlugin_logic_entries_4_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_dataCheck = (PmpPlugin_logic_entries_4_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_4_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_4_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_4_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_4_cfg_read) && PmpPlugin_logic_entries_4_cfg_write) && (! PmpPlugin_logic_entries_4_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_4_cfg_read) && PmpPlugin_logic_entries_4_cfg_write) && PmpPlugin_logic_entries_4_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_4_cfg_read && PmpPlugin_logic_entries_4_cfg_write) && PmpPlugin_logic_entries_4_cfg_execute) && PmpPlugin_logic_entries_4_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_normal && PmpPlugin_logic_entries_4_cfg_execute) && (PmpPlugin_logic_entries_4_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_normal && PmpPlugin_logic_entries_4_cfg_read) && (PmpPlugin_logic_entries_4_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_sharedCode && PmpPlugin_logic_entries_4_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_normal && PmpPlugin_logic_entries_4_cfg_write) && (PmpPlugin_logic_entries_4_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_sharedData && (PmpPlugin_logic_entries_4_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_5_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_5_address);
@@ -34555,7 +35241,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_instructionCheck = (PmpPlugin_logic_entries_5_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_dataCheck = (PmpPlugin_logic_entries_5_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_5_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_5_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_5_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_5_cfg_read) && PmpPlugin_logic_entries_5_cfg_write) && (! PmpPlugin_logic_entries_5_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_5_cfg_read) && PmpPlugin_logic_entries_5_cfg_write) && PmpPlugin_logic_entries_5_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_5_cfg_read && PmpPlugin_logic_entries_5_cfg_write) && PmpPlugin_logic_entries_5_cfg_execute) && PmpPlugin_logic_entries_5_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_normal && PmpPlugin_logic_entries_5_cfg_execute) && (PmpPlugin_logic_entries_5_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_normal && PmpPlugin_logic_entries_5_cfg_read) && (PmpPlugin_logic_entries_5_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_sharedCode && PmpPlugin_logic_entries_5_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_normal && PmpPlugin_logic_entries_5_cfg_write) && (PmpPlugin_logic_entries_5_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_sharedData && (PmpPlugin_logic_entries_5_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_6_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_6_address);
@@ -34564,7 +35258,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_instructionCheck = (PmpPlugin_logic_entries_6_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_dataCheck = (PmpPlugin_logic_entries_6_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_6_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_6_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_6_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_6_cfg_read) && PmpPlugin_logic_entries_6_cfg_write) && (! PmpPlugin_logic_entries_6_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_6_cfg_read) && PmpPlugin_logic_entries_6_cfg_write) && PmpPlugin_logic_entries_6_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_6_cfg_read && PmpPlugin_logic_entries_6_cfg_write) && PmpPlugin_logic_entries_6_cfg_execute) && PmpPlugin_logic_entries_6_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_normal && PmpPlugin_logic_entries_6_cfg_execute) && (PmpPlugin_logic_entries_6_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_normal && PmpPlugin_logic_entries_6_cfg_read) && (PmpPlugin_logic_entries_6_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_sharedCode && PmpPlugin_logic_entries_6_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_normal && PmpPlugin_logic_entries_6_cfg_write) && (PmpPlugin_logic_entries_6_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_sharedData && (PmpPlugin_logic_entries_6_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_7_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_7_address);
@@ -34573,7 +35275,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_instructionCheck = (PmpPlugin_logic_entries_7_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_dataCheck = (PmpPlugin_logic_entries_7_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_7_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_7_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_7_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_7_cfg_read) && PmpPlugin_logic_entries_7_cfg_write) && (! PmpPlugin_logic_entries_7_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_7_cfg_read) && PmpPlugin_logic_entries_7_cfg_write) && PmpPlugin_logic_entries_7_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_7_cfg_read && PmpPlugin_logic_entries_7_cfg_write) && PmpPlugin_logic_entries_7_cfg_execute) && PmpPlugin_logic_entries_7_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_normal && PmpPlugin_logic_entries_7_cfg_execute) && (PmpPlugin_logic_entries_7_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_normal && PmpPlugin_logic_entries_7_cfg_read) && (PmpPlugin_logic_entries_7_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_sharedCode && PmpPlugin_logic_entries_7_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_normal && PmpPlugin_logic_entries_7_cfg_write) && (PmpPlugin_logic_entries_7_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_sharedData && (PmpPlugin_logic_entries_7_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_8_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_8_address);
@@ -34582,7 +35292,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_instructionCheck = (PmpPlugin_logic_entries_8_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_dataCheck = (PmpPlugin_logic_entries_8_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_8_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_8_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_8_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_8_cfg_read) && PmpPlugin_logic_entries_8_cfg_write) && (! PmpPlugin_logic_entries_8_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_8_cfg_read) && PmpPlugin_logic_entries_8_cfg_write) && PmpPlugin_logic_entries_8_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_8_cfg_read && PmpPlugin_logic_entries_8_cfg_write) && PmpPlugin_logic_entries_8_cfg_execute) && PmpPlugin_logic_entries_8_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_normal && PmpPlugin_logic_entries_8_cfg_execute) && (PmpPlugin_logic_entries_8_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_normal && PmpPlugin_logic_entries_8_cfg_read) && (PmpPlugin_logic_entries_8_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_sharedCode && PmpPlugin_logic_entries_8_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_normal && PmpPlugin_logic_entries_8_cfg_write) && (PmpPlugin_logic_entries_8_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_sharedData && (PmpPlugin_logic_entries_8_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_9_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_9_address);
@@ -34591,7 +35309,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_instructionCheck = (PmpPlugin_logic_entries_9_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_dataCheck = (PmpPlugin_logic_entries_9_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_9_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_9_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_9_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_9_cfg_read) && PmpPlugin_logic_entries_9_cfg_write) && (! PmpPlugin_logic_entries_9_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_9_cfg_read) && PmpPlugin_logic_entries_9_cfg_write) && PmpPlugin_logic_entries_9_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_9_cfg_read && PmpPlugin_logic_entries_9_cfg_write) && PmpPlugin_logic_entries_9_cfg_execute) && PmpPlugin_logic_entries_9_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_normal && PmpPlugin_logic_entries_9_cfg_execute) && (PmpPlugin_logic_entries_9_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_normal && PmpPlugin_logic_entries_9_cfg_read) && (PmpPlugin_logic_entries_9_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_sharedCode && PmpPlugin_logic_entries_9_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_normal && PmpPlugin_logic_entries_9_cfg_write) && (PmpPlugin_logic_entries_9_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_sharedData && (PmpPlugin_logic_entries_9_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_10_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_10_address);
@@ -34600,7 +35326,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_instructionCheck = (PmpPlugin_logic_entries_10_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_dataCheck = (PmpPlugin_logic_entries_10_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_10_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_10_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_10_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_10_cfg_read) && PmpPlugin_logic_entries_10_cfg_write) && (! PmpPlugin_logic_entries_10_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_10_cfg_read) && PmpPlugin_logic_entries_10_cfg_write) && PmpPlugin_logic_entries_10_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_10_cfg_read && PmpPlugin_logic_entries_10_cfg_write) && PmpPlugin_logic_entries_10_cfg_execute) && PmpPlugin_logic_entries_10_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_normal && PmpPlugin_logic_entries_10_cfg_execute) && (PmpPlugin_logic_entries_10_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_normal && PmpPlugin_logic_entries_10_cfg_read) && (PmpPlugin_logic_entries_10_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_sharedCode && PmpPlugin_logic_entries_10_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_normal && PmpPlugin_logic_entries_10_cfg_write) && (PmpPlugin_logic_entries_10_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_sharedData && (PmpPlugin_logic_entries_10_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_11_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_11_address);
@@ -34609,7 +35343,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_instructionCheck = (PmpPlugin_logic_entries_11_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_dataCheck = (PmpPlugin_logic_entries_11_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_11_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_11_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_11_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_11_cfg_read) && PmpPlugin_logic_entries_11_cfg_write) && (! PmpPlugin_logic_entries_11_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_11_cfg_read) && PmpPlugin_logic_entries_11_cfg_write) && PmpPlugin_logic_entries_11_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_11_cfg_read && PmpPlugin_logic_entries_11_cfg_write) && PmpPlugin_logic_entries_11_cfg_execute) && PmpPlugin_logic_entries_11_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_normal && PmpPlugin_logic_entries_11_cfg_execute) && (PmpPlugin_logic_entries_11_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_normal && PmpPlugin_logic_entries_11_cfg_read) && (PmpPlugin_logic_entries_11_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_sharedCode && PmpPlugin_logic_entries_11_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_normal && PmpPlugin_logic_entries_11_cfg_write) && (PmpPlugin_logic_entries_11_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_sharedData && (PmpPlugin_logic_entries_11_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_12_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_12_address);
@@ -34618,7 +35360,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_instructionCheck = (PmpPlugin_logic_entries_12_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_dataCheck = (PmpPlugin_logic_entries_12_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_12_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_12_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_12_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_12_cfg_read) && PmpPlugin_logic_entries_12_cfg_write) && (! PmpPlugin_logic_entries_12_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_12_cfg_read) && PmpPlugin_logic_entries_12_cfg_write) && PmpPlugin_logic_entries_12_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_12_cfg_read && PmpPlugin_logic_entries_12_cfg_write) && PmpPlugin_logic_entries_12_cfg_execute) && PmpPlugin_logic_entries_12_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_normal && PmpPlugin_logic_entries_12_cfg_execute) && (PmpPlugin_logic_entries_12_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_normal && PmpPlugin_logic_entries_12_cfg_read) && (PmpPlugin_logic_entries_12_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_sharedCode && PmpPlugin_logic_entries_12_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_normal && PmpPlugin_logic_entries_12_cfg_write) && (PmpPlugin_logic_entries_12_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_sharedData && (PmpPlugin_logic_entries_12_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_13_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_13_address);
@@ -34627,7 +35377,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_instructionCheck = (PmpPlugin_logic_entries_13_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_dataCheck = (PmpPlugin_logic_entries_13_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_13_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_13_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_13_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_13_cfg_read) && PmpPlugin_logic_entries_13_cfg_write) && (! PmpPlugin_logic_entries_13_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_13_cfg_read) && PmpPlugin_logic_entries_13_cfg_write) && PmpPlugin_logic_entries_13_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_13_cfg_read && PmpPlugin_logic_entries_13_cfg_write) && PmpPlugin_logic_entries_13_cfg_execute) && PmpPlugin_logic_entries_13_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_normal && PmpPlugin_logic_entries_13_cfg_execute) && (PmpPlugin_logic_entries_13_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_normal && PmpPlugin_logic_entries_13_cfg_read) && (PmpPlugin_logic_entries_13_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_sharedCode && PmpPlugin_logic_entries_13_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_normal && PmpPlugin_logic_entries_13_cfg_write) && (PmpPlugin_logic_entries_13_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_sharedData && (PmpPlugin_logic_entries_13_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_14_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_14_address);
@@ -34636,7 +35394,15 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_instructionCheck = (PmpPlugin_logic_entries_14_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_dataCheck = (PmpPlugin_logic_entries_14_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_14_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_14_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_14_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_normalRwx;
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_14_cfg_read) && PmpPlugin_logic_entries_14_cfg_write) && (! PmpPlugin_logic_entries_14_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_14_cfg_read) && PmpPlugin_logic_entries_14_cfg_write) && PmpPlugin_logic_entries_14_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_14_cfg_read && PmpPlugin_logic_entries_14_cfg_write) && PmpPlugin_logic_entries_14_cfg_execute) && PmpPlugin_logic_entries_14_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_normal && PmpPlugin_logic_entries_14_cfg_execute) && (PmpPlugin_logic_entries_14_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_normal && PmpPlugin_logic_entries_14_cfg_read) && (PmpPlugin_logic_entries_14_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_sharedCode && PmpPlugin_logic_entries_14_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_normal && PmpPlugin_logic_entries_14_cfg_write) && (PmpPlugin_logic_entries_14_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_sharedData && (PmpPlugin_logic_entries_14_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_normalRwx);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_napot_MATCH_lane0 = ((_zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_napot_MATCH_lane0[31 : 2] ^ execute_ctrl2_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_TRANSLATED_lane0[31 : 2]) & PmpPlugin_logic_entries_15_mask);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_napot_HIT_lane0 = (execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_napot_MATCH_lane0 == 30'h0);
   assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_tor_BIGGER_lane0 = (LsuCachelessPlugin_logic_pmpPort_logic_torCmpAddress < PmpPlugin_logic_entries_15_address);
@@ -34645,8 +35411,16 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_instructionCheck = (PmpPlugin_logic_entries_15_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_dataCheck = (PmpPlugin_logic_entries_15_cfg_locked || LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort);
   assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_normalRwx = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || PmpPlugin_logic_entries_15_cfg_execute) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_instructionCheck)) && ((((! execute_ctrl2_down_AguPlugin_STORE_lane0) || PmpPlugin_logic_entries_15_cfg_write) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || PmpPlugin_logic_entries_15_cfg_read)) || (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_dataCheck)));
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_PERM_OK_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_normalRwx;
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_NEED_HIT_lane0 = ((LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort && (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || (LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort && ((execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || execute_ctrl2_down_AguPlugin_STORE_lane0)));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_sharedData = (((! PmpPlugin_logic_entries_15_cfg_read) && PmpPlugin_logic_entries_15_cfg_write) && (! PmpPlugin_logic_entries_15_cfg_locked));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_sharedCode = (((! PmpPlugin_logic_entries_15_cfg_read) && PmpPlugin_logic_entries_15_cfg_write) && PmpPlugin_logic_entries_15_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_sharedConst = (((PmpPlugin_logic_entries_15_cfg_read && PmpPlugin_logic_entries_15_cfg_write) && PmpPlugin_logic_entries_15_cfg_execute) && PmpPlugin_logic_entries_15_cfg_locked);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_normal = (((! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_sharedData) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_sharedCode)) && (! LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_sharedConst));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_okExecute = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_normal && PmpPlugin_logic_entries_15_cfg_execute) && (PmpPlugin_logic_entries_15_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_sharedCode);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_okRead = (((((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_normal && PmpPlugin_logic_entries_15_cfg_read) && (PmpPlugin_logic_entries_15_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_sharedData) || ((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_sharedCode && PmpPlugin_logic_entries_15_cfg_execute) && (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_sharedConst);
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_okWrite = (((LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_normal && PmpPlugin_logic_entries_15_cfg_write) && (PmpPlugin_logic_entries_15_cfg_locked == (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))) || (LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_sharedData && (PmpPlugin_logic_entries_15_cfg_execute || (! LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort))));
+  assign LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_ok = ((((! (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_okExecute) && ((! (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_okRead)) && ((! execute_ctrl2_down_AguPlugin_STORE_lane0) || LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_okWrite));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_PERM_OK_lane0 = (PmpPlugin_logic_mseccfg_mml ? LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_mmlRwx_ok : LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_normalRwx);
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_NEED_HIT_lane0 = ((((LsuCachelessPlugin_logic_pmpPort_logic_instructionShouldHitPort && (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || (LsuCachelessPlugin_logic_pmpPort_logic_dataShouldHitPort && ((execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)) || execute_ctrl2_down_AguPlugin_STORE_lane0))) || (PmpPlugin_logic_mseccfg_mmwp && (((execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0) || (execute_ctrl2_down_AguPlugin_LOAD_lane0 || (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0))) || execute_ctrl2_down_AguPlugin_STORE_lane0))) || (PmpPlugin_logic_mseccfg_mml && (execute_ctrl2_down_AguPlugin_EXECUTE_lane0 && execute_ctrl2_down_AguPlugin_GUEST_lane0)));
   assign LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits = {execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_15_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_14_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_13_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_12_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_11_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_10_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_9_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_8_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_7_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_6_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_5_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_4_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_3_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_2_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_1_HIT_ANY_lane0,execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_onEntries_0_HIT_ANY_lane0};
   assign _zz_LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits_bools_0 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits;
   assign LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits_bools_0 = _zz_LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits_bools_0[0];
@@ -34698,23 +35472,7 @@ end
   assign LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits_range_12_to_13 = (|{LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits_bools_13,LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits_bools_12});
   assign LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits_range_12_to_14 = (|{LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits_bools_14,LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits_bools_13,LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits_bools_12});
   assign LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh = _zz_LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh;
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[0];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_1 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[1];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_2 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[2];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_3 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[3];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_4 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[4];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_5 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[5];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_6 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[6];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_7 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[7];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_8 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[8];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_9 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[9];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_10 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[10];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_11 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[11];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_12 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[12];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_13 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[13];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_14 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[14];
-  assign _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_15 = LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_oh[15];
-  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0 = (((execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_NEED_HIT_lane0 || _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_16[0]) && (! _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0_49[0])) && (! PrivilegedPlugin_logic_harts_0_debugMode));
+  assign execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0 = (((execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_logic_NEED_HIT_lane0 || (|LsuCachelessPlugin_logic_pmpPort_logic_onCtrl_hits)) && (! _zz_execute_ctrl2_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0[0])) && (! PrivilegedPlugin_logic_harts_0_debugMode));
   assign LsuCachelessPlugin_pmaBuilder_addressBits = LsuCachelessPlugin_logic_onPma_port_cmd_address;
   assign LsuCachelessPlugin_pmaBuilder_argsBits = {LsuCachelessPlugin_logic_onPma_port_cmd_size,LsuCachelessPlugin_logic_onPma_port_cmd_op};
   assign LsuCachelessPlugin_pmaBuilder_onTransfers_0_addressHit = _zz_LsuCachelessPlugin_pmaBuilder_onTransfers_0_addressHit[0];
@@ -36234,7 +36992,9 @@ end
   assign COMB_CSR_957 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h3bd);
   assign COMB_CSR_958 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h3be);
   assign COMB_CSR_959 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h3bf);
-  assign COMB_CSR_PmpPlugin_logic_allFilter = (|{(CsrAccessPlugin_logic_fsm_inject_csrAddress == _zz_COMB_CSR_PmpPlugin_logic_allFilter),(CsrAccessPlugin_logic_fsm_inject_csrAddress == _zz_COMB_CSR_PmpPlugin_logic_allFilter_1),(CsrAccessPlugin_logic_fsm_inject_csrAddress == _zz_COMB_CSR_PmpPlugin_logic_allFilter_2),(CsrAccessPlugin_logic_fsm_inject_csrAddress == _zz_COMB_CSR_PmpPlugin_logic_allFilter_3),_zz_COMB_CSR_PmpPlugin_logic_allFilter_4,_zz_COMB_CSR_PmpPlugin_logic_allFilter_6,_zz_COMB_CSR_PmpPlugin_logic_allFilter_8,_zz_COMB_CSR_PmpPlugin_logic_allFilter_10,_zz_COMB_CSR_PmpPlugin_logic_allFilter_12,_zz_COMB_CSR_PmpPlugin_logic_allFilter_14,_zz_COMB_CSR_PmpPlugin_logic_allFilter_16,_zz_COMB_CSR_PmpPlugin_logic_allFilter_18,_zz_COMB_CSR_PmpPlugin_logic_allFilter_20,_zz_COMB_CSR_PmpPlugin_logic_allFilter_22,_zz_COMB_CSR_PmpPlugin_logic_allFilter_24,_zz_COMB_CSR_PmpPlugin_logic_allFilter_26,_zz_COMB_CSR_PmpPlugin_logic_allFilter_28,_zz_COMB_CSR_PmpPlugin_logic_allFilter_30,_zz_COMB_CSR_PmpPlugin_logic_allFilter_32,_zz_COMB_CSR_PmpPlugin_logic_allFilter_34});
+  assign COMB_CSR_1863 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h747);
+  assign COMB_CSR_1879 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h757);
+  assign COMB_CSR_PmpPlugin_logic_allFilter = (|{(CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h3a3),_zz_COMB_CSR_PmpPlugin_logic_allFilter,_zz_COMB_CSR_PmpPlugin_logic_allFilter_1,_zz_COMB_CSR_PmpPlugin_logic_allFilter_2,_zz_COMB_CSR_PmpPlugin_logic_allFilter_3,_zz_COMB_CSR_PmpPlugin_logic_allFilter_4,_zz_COMB_CSR_PmpPlugin_logic_allFilter_6,_zz_COMB_CSR_PmpPlugin_logic_allFilter_8,_zz_COMB_CSR_PmpPlugin_logic_allFilter_10,_zz_COMB_CSR_PmpPlugin_logic_allFilter_12,_zz_COMB_CSR_PmpPlugin_logic_allFilter_14,_zz_COMB_CSR_PmpPlugin_logic_allFilter_16,_zz_COMB_CSR_PmpPlugin_logic_allFilter_18,_zz_COMB_CSR_PmpPlugin_logic_allFilter_20,_zz_COMB_CSR_PmpPlugin_logic_allFilter_22,_zz_COMB_CSR_PmpPlugin_logic_allFilter_24,_zz_COMB_CSR_PmpPlugin_logic_allFilter_26,_zz_COMB_CSR_PmpPlugin_logic_allFilter_28,_zz_COMB_CSR_PmpPlugin_logic_allFilter_30,_zz_COMB_CSR_PmpPlugin_logic_allFilter_32,_zz_COMB_CSR_PmpPlugin_logic_allFilter_34});
   assign COMB_CSR_2047 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h7ff);
   assign COMB_CSR_1972 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h7b4);
   assign COMB_CSR_1968 = (CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h7b0);
@@ -36273,56 +37033,58 @@ end
   assign COMB_CSR_PerformanceCounterPlugin_logic_csrFilter = (|{_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_2,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_4,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_6,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_8,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_10,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_12,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_14,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_16,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_18,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_20,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_22,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_24,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_26,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_28,_zz_COMB_CSR_PerformanceCounterPlugin_logic_csrFilter_30});
   assign COMB_CSR_CsrRamPlugin_csrMapper_selFilter = (|{(CsrAccessPlugin_logic_fsm_inject_csrAddress == _zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter),_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_1,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_2,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_3,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_4,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_5,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_6,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_7,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_9,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_11,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_13,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_15,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_17,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_19,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_21,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_23,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_25,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_27,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_29,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_31,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_33,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_35,_zz_COMB_CSR_CsrRamPlugin_csrMapper_selFilter_37});
   assign COMB_CSR_CsrAccessPlugin_logic_trapNextOnWriteFilter = (|{(CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h304),(CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h344),(CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h310),(CsrAccessPlugin_logic_fsm_inject_csrAddress == 12'h300)});
-  assign CsrAccessPlugin_logic_fsm_inject_implemented = (|{_zz_CsrAccessPlugin_logic_fsm_inject_implemented,COMB_CSR_CsrRamPlugin_csrMapper_selFilter,COMB_CSR_PerformanceCounterPlugin_logic_csrFilter,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_3,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_4,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_5,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_6,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_8,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_9,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_10,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_11,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_13,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_14,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_15,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_16,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_18,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_19,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_20,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_21,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_23,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_24,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_25,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_26,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_28,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_29,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_30,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_31,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_33,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_34,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_35,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_36,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_38,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_39,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_40,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_41,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_43,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_44,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_45,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_46,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_48,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_49,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_50,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_51,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_53,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_54,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_55,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_56,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_58,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_59,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_60,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_61,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_63,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_64,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_65,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_66,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_68,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_69,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_70,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_71});
+  assign CsrAccessPlugin_logic_fsm_inject_implemented = (|{_zz_CsrAccessPlugin_logic_fsm_inject_implemented,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_2,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_3,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_4,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_5,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_7,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_8,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_9,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_10,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_12,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_13,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_14,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_15,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_17,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_18,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_19,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_20,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_22,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_23,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_24,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_25,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_27,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_28,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_29,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_30,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_32,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_33,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_34,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_35,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_37,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_38,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_39,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_40,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_42,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_43,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_44,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_45,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_47,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_48,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_49,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_50,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_52,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_53,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_54,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_55,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_57,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_58,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_59,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_60,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_62,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_63,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_64,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_65,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_67,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_68,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_69,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_70,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_72,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_73,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_74,_zz_CsrAccessPlugin_logic_fsm_inject_implemented_75});
   assign CsrAccessPlugin_logic_fsm_inject_condImplemented = 1'b0;
   assign CsrAccessPlugin_logic_fsm_inject_onDecodeDo = ((execute_ctrl2_up_LANE_SEL_lane0 && execute_ctrl2_down_CsrAccessPlugin_SEL_lane0) && (CsrAccessPlugin_logic_fsm_stateReg == CsrAccessPlugin_logic_fsm_IDLE));
-  assign when_CsrAccessPlugin_l174 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_PmpPlugin_logic_allFilter);
-  assign when_CsrAccessPlugin_l174_1 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1972);
+  assign when_CsrAccessPlugin_l174 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1879);
+  assign when_CsrService_l138 = (! 1'b1);
+  assign when_CsrAccessPlugin_l174_1 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_PmpPlugin_logic_allFilter);
+  assign when_CsrAccessPlugin_l174_2 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1972);
   assign when_CsrService_l255 = (when_CsrService_l275 || _zz_when_CsrService_l255);
   assign when_CsrService_l256 = (! PrivilegedPlugin_logic_harts_0_debugMode);
-  assign when_CsrAccessPlugin_l174_2 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1968);
+  assign when_CsrAccessPlugin_l174_3 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1968);
   assign when_CsrService_l255_1 = (when_CsrService_l275 || _zz_when_CsrService_l255);
   assign when_CsrService_l256_1 = (! PrivilegedPlugin_logic_harts_0_debugMode);
-  assign when_CsrAccessPlugin_l174_3 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1969);
+  assign when_CsrAccessPlugin_l174_4 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1969);
   assign when_CsrService_l255_2 = (when_CsrService_l275 || _zz_when_CsrService_l255);
   assign when_CsrService_l256_2 = (! PrivilegedPlugin_logic_harts_0_debugMode);
-  assign when_CsrAccessPlugin_l174_4 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1970);
+  assign when_CsrAccessPlugin_l174_5 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1970);
   assign when_CsrService_l255_3 = (when_CsrService_l275 || _zz_when_CsrService_l255);
   assign when_CsrService_l256_3 = (! PrivilegedPlugin_logic_harts_0_debugMode);
-  assign when_CsrAccessPlugin_l174_5 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1971);
+  assign when_CsrAccessPlugin_l174_6 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1971);
   assign when_CsrService_l255_4 = (when_CsrService_l275 || _zz_when_CsrService_l255);
   assign when_CsrService_l256_4 = (! PrivilegedPlugin_logic_harts_0_debugMode);
-  assign when_CsrAccessPlugin_l174_6 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_3861);
+  assign when_CsrAccessPlugin_l174_7 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_3861);
   assign when_CsrService_l255_5 = (when_CsrService_l275 || _zz_when_CsrService_l255);
   assign when_CsrService_l256_5 = (! 1'b1);
-  assign when_CsrAccessPlugin_l174_7 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_UNAMED_2);
+  assign when_CsrAccessPlugin_l174_8 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_UNAMED_2);
   assign when_CsrService_l255_6 = (when_CsrService_l275 || _zz_when_CsrService_l255);
   assign when_CsrService_l256_6 = (! 1'b1);
-  assign when_CsrAccessPlugin_l174_8 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_778);
+  assign when_CsrAccessPlugin_l174_9 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_778);
   assign when_CsrService_l255_7 = (when_CsrService_l275 || _zz_when_CsrService_l255);
   assign when_CsrService_l256_7 = (! 1'b1);
-  assign when_CsrAccessPlugin_l174_9 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_794);
+  assign when_CsrAccessPlugin_l174_10 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_794);
   assign when_CsrService_l255_8 = (when_CsrService_l275 || _zz_when_CsrService_l255);
   assign when_CsrService_l256_8 = (! 1'b1);
-  assign when_CsrAccessPlugin_l174_10 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_3073);
+  assign when_CsrAccessPlugin_l174_11 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_3073);
   assign when_CsrService_l263 = (when_CsrService_l275 || _zz_when_CsrService_l255);
   assign when_CsrService_l264 = (! (PrivilegedPlugin_logic_harts_0_withMachinePrivilege || PrivilegedPlugin_logic_harts_0_m_counteren_tm));
-  assign when_CsrAccessPlugin_l174_11 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_3201);
+  assign when_CsrAccessPlugin_l174_12 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_3201);
   assign when_CsrService_l263_1 = (when_CsrService_l275 || _zz_when_CsrService_l255);
   assign when_CsrService_l264_1 = (! (PrivilegedPlugin_logic_harts_0_withMachinePrivilege || PrivilegedPlugin_logic_harts_0_m_counteren_tm));
-  assign when_CsrAccessPlugin_l174_12 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_UNAMED_3);
-  assign when_CsrService_l138 = (! 1'b1);
-  assign when_CsrAccessPlugin_l174_13 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1827);
+  assign when_CsrAccessPlugin_l174_13 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_UNAMED_3);
   assign when_CsrService_l138_1 = (! 1'b1);
-  assign when_CsrAccessPlugin_l174_14 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1828);
+  assign when_CsrAccessPlugin_l174_14 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1827);
   assign when_CsrService_l138_2 = (! 1'b1);
-  assign when_CsrAccessPlugin_l174_15 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_PerformanceCounterPlugin_logic_csrFilter);
+  assign when_CsrAccessPlugin_l174_15 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_1828);
+  assign when_CsrService_l138_3 = (! 1'b1);
+  assign when_CsrAccessPlugin_l174_16 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_PerformanceCounterPlugin_logic_csrFilter);
   assign when_PerformanceCounterPlugin_l396 = (CsrAccessPlugin_bus_decode_address[9 : 8] == 2'b00);
   assign when_PerformanceCounterPlugin_l400 = (! PerformanceCounterPlugin_logic_csrDecode_privOk);
   assign when_PerformanceCounterPlugin_l402 = (! PerformanceCounterPlugin_logic_csrDecode_mok);
-  assign when_CsrAccessPlugin_l174_16 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_CsrRamPlugin_csrMapper_selFilter);
-  assign when_CsrService_l138_3 = (! 1'b1);
-  assign when_CsrAccessPlugin_l174_17 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_CsrAccessPlugin_logic_trapNextOnWriteFilter);
+  assign when_CsrAccessPlugin_l174_17 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_CsrRamPlugin_csrMapper_selFilter);
+  assign when_CsrService_l138_4 = (! 1'b1);
+  assign when_CsrAccessPlugin_l174_18 = (CsrAccessPlugin_logic_fsm_inject_onDecodeDo && COMB_CSR_CsrAccessPlugin_logic_trapNextOnWriteFilter);
   assign CsrAccessPlugin_logic_fsm_inject_trap = (((! CsrAccessPlugin_logic_fsm_inject_implemented) || CsrAccessPlugin_bus_decode_exception) || CsrAccessPlugin_bus_decode_hostDenied);
   assign CsrAccessPlugin_bus_decode_read = CsrAccessPlugin_logic_fsm_inject_csrRead;
   assign CsrAccessPlugin_bus_decode_write = CsrAccessPlugin_logic_fsm_inject_csrWrite;
@@ -36484,19 +37246,20 @@ end
   assign CsrAccessPlugin_bus_read_address = CsrAccessPlugin_logic_fsm_interface_csrId;
   assign CsrAccessPlugin_bus_read_moving = (! CsrAccessPlugin_bus_read_halt);
   assign when_CsrAccessPlugin_l281 = (CsrAccessPlugin_logic_fsm_readLogic_onReadsDo && REG_CSR_CsrRamPlugin_csrMapper_selFilter);
-  assign CsrAccessPlugin_logic_fsm_readLogic_csrValue = (((((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_17 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_40) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_63 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_85)) | ((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_108 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_131) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_153 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_176))) | (((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_199 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_221) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_244 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_267)) | ((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_289 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_309) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_333 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_348)))) | ((((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_369 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_374) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_379 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_384)) | ((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_389 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_393) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_402 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_407))) | (((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_412 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_417) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_422 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_427)) | ((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_431 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_436) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_440 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_445)))));
+  assign CsrAccessPlugin_logic_fsm_readLogic_csrValue = (((((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_18 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_41) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_64 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_86)) | ((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_109 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_132) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_154 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_177))) | (((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_200 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_222) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_245 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_268)) | ((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_290 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_312) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_336 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_359)))) | ((((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_383 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_393) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_404 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_414)) | ((_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_425 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_436) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_447 | _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_457))) | (_zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_467 | (CsrRamPlugin_csrMapper_withRead ? CsrRamPlugin_csrMapper_read_data : 32'h0))));
   assign CsrAccessPlugin_bus_read_data = CsrAccessPlugin_logic_fsm_readLogic_csrValue;
   assign CsrAccessPlugin_bus_read_toWriteBits = CsrAccessPlugin_logic_fsm_readLogic_csrValue;
   assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue = REG_CSR_928;
   assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_1 = REG_CSR_929;
   assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_2 = REG_CSR_930;
   assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_3 = REG_CSR_931;
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_8 = REG_CSR_836;
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_10 = REG_CSR_772;
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_13 = REG_CSR_774;
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_14 = REG_CSR_800;
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_15 = REG_CSR_1827;
-  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_16 = REG_CSR_1828;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_4 = REG_CSR_1863;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_9 = REG_CSR_836;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_11 = REG_CSR_772;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_14 = REG_CSR_774;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_15 = REG_CSR_800;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_16 = REG_CSR_1827;
+  assign _zz_CsrAccessPlugin_logic_fsm_readLogic_csrValue_17 = REG_CSR_1828;
   assign _zz_when_CsrService_l255 = 1'b1;
   assign CsrAccessPlugin_bus_write_moving = (! CsrAccessPlugin_bus_write_halt);
   assign CsrAccessPlugin_logic_fsm_writeLogic_alu_mask = (CsrAccessPlugin_logic_fsm_interface_doImm ? _zz_CsrAccessPlugin_logic_fsm_writeLogic_alu_mask : CsrAccessPlugin_logic_fsm_interface_rs1);
@@ -36594,33 +37357,34 @@ end
   assign when_CsrAccessPlugin_l379_18 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_958);
   assign when_CsrAccessPlugin_l386_15 = ((|PmpPlugin_logic_entries_15_isLocked) == 1'b0);
   assign when_CsrAccessPlugin_l379_19 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_959);
-  assign when_CsrAccessPlugin_l379_20 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_2047);
+  assign when_CsrAccessPlugin_l379_20 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_1863);
+  assign when_CsrAccessPlugin_l379_21 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_2047);
   assign when_CsrAccessPlugin_l376 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesDo && REG_CSR_1972);
   assign when_PrivilegedPlugin_l286 = 1'b0;
   assign when_CsrAccessPlugin_l376_1 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesDo && REG_CSR_1968);
   assign _zz_PrivilegedPlugin_logic_harts_0_debug_dcsr_prv = CsrAccessPlugin_bus_write_bits[5];
   assign _zz_PrivilegedPlugin_logic_harts_0_debug_dcsr_prv_1 = CsrAccessPlugin_bus_write_bits[1 : 0];
   assign when_PrivilegedPlugin_l416 = ((_zz_PrivilegedPlugin_logic_harts_0_debug_dcsr_prv && (&_zz_PrivilegedPlugin_logic_harts_0_debug_dcsr_prv_1)) || (_zz_PrivilegedPlugin_logic_harts_0_debug_dcsr_prv_1 == 2'b10));
-  assign when_CsrAccessPlugin_l379_21 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_1968);
+  assign when_CsrAccessPlugin_l379_22 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_1968);
   assign when_CsrAccessPlugin_l376_2 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesDo && REG_CSR_1969);
-  assign when_CsrAccessPlugin_l379_22 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_1952);
+  assign when_CsrAccessPlugin_l379_23 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_1952);
   assign when_CsrAccessPlugin_l376_3 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesDo && REG_CSR_1953);
   assign when_CsrAccessPlugin_l376_4 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesDo && REG_CSR_1954);
-  assign when_CsrAccessPlugin_l379_23 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_768);
+  assign when_CsrAccessPlugin_l379_24 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_768);
   assign switch_PrivilegedPlugin_l677 = CsrAccessPlugin_bus_write_bits[12 : 11];
-  assign when_CsrAccessPlugin_l379_24 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_834);
-  assign when_CsrAccessPlugin_l379_25 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_836);
-  assign when_CsrAccessPlugin_l379_26 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_772);
-  assign when_CsrAccessPlugin_l379_27 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_778);
-  assign when_CsrAccessPlugin_l379_28 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_774);
+  assign when_CsrAccessPlugin_l379_25 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_834);
+  assign when_CsrAccessPlugin_l379_26 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_836);
+  assign when_CsrAccessPlugin_l379_27 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_772);
+  assign when_CsrAccessPlugin_l379_28 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_778);
+  assign when_CsrAccessPlugin_l379_29 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_774);
   assign when_CsrAccessPlugin_l376_5 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesDo && REG_CSR_PrivilegedPlugin_logic_readAnyWriteLegal_tvecFilter);
   assign when_PrivilegedPlugin_l1412 = ((CsrAccessPlugin_bus_write_address == 12'h305) && CsrAccessPlugin_bus_write_rawBits[0]);
   assign when_CsrAccessPlugin_l376_6 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesDo && REG_CSR_PrivilegedPlugin_logic_readAnyWriteLegal_epcFilter);
-  assign when_CsrAccessPlugin_l379_29 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_800);
-  assign when_CsrAccessPlugin_l379_30 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_803);
-  assign when_CsrAccessPlugin_l379_31 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_1827);
-  assign when_CsrAccessPlugin_l379_32 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_804);
-  assign when_CsrAccessPlugin_l379_33 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_1828);
+  assign when_CsrAccessPlugin_l379_30 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_800);
+  assign when_CsrAccessPlugin_l379_31 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_803);
+  assign when_CsrAccessPlugin_l379_32 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_1827);
+  assign when_CsrAccessPlugin_l379_33 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_804);
+  assign when_CsrAccessPlugin_l379_34 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesFireDo && REG_CSR_1828);
   assign when_CsrAccessPlugin_l376_7 = (CsrAccessPlugin_logic_fsm_writeLogic_onWritesDo && REG_CSR_PerformanceCounterPlugin_logic_csrFilter);
   assign when_PerformanceCounterPlugin_l432 = (! PerformanceCounterPlugin_logic_csrWrite_fired);
   assign when_PerformanceCounterPlugin_l434 = (! PerformanceCounterPlugin_logic_fsm_csrWriteCmd_ready);
@@ -39565,101 +40329,104 @@ end
   assign when_CsrAccessPlugin_l250 = (! CsrAccessPlugin_bus_decode_fence);
   always @(posedge clk or posedge reset) begin
     if(reset) begin
-      PmpPlugin_logic_entries_0_address <= 30'h3fffffff;
-      PmpPlugin_logic_entries_0_cfg_read <= 1'b1;
-      PmpPlugin_logic_entries_0_cfg_write <= 1'b1;
-      PmpPlugin_logic_entries_0_cfg_execute <= 1'b1;
-      PmpPlugin_logic_entries_0_cfg_kind <= 2'b11;
+      PmpPlugin_logic_mseccfg_mml <= 1'b0;
+      PmpPlugin_logic_mseccfg_mmwp <= 1'b1;
+      PmpPlugin_logic_mseccfg_rlb <= 1'b1;
+      PmpPlugin_logic_entries_0_address <= 30'h0;
+      PmpPlugin_logic_entries_0_cfg_read <= 1'b0;
+      PmpPlugin_logic_entries_0_cfg_write <= 1'b0;
+      PmpPlugin_logic_entries_0_cfg_execute <= 1'b0;
+      PmpPlugin_logic_entries_0_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_0_cfg_locked <= 1'b0;
       PmpPlugin_logic_entries_1_address <= 30'h0;
-      PmpPlugin_logic_entries_1_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_1_cfg_read <= 1'b0;
       PmpPlugin_logic_entries_1_cfg_write <= 1'b0;
       PmpPlugin_logic_entries_1_cfg_execute <= 1'b0;
+      PmpPlugin_logic_entries_1_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_1_cfg_locked <= 1'b0;
-      PmpPlugin_logic_entries_2_address <= 30'h0;
-      PmpPlugin_logic_entries_2_cfg_kind <= 2'b00;
-      PmpPlugin_logic_entries_2_cfg_read <= 1'b0;
+      PmpPlugin_logic_entries_2_address <= 30'h000020ff;
+      PmpPlugin_logic_entries_2_cfg_read <= 1'b1;
       PmpPlugin_logic_entries_2_cfg_write <= 1'b0;
-      PmpPlugin_logic_entries_2_cfg_execute <= 1'b0;
-      PmpPlugin_logic_entries_2_cfg_locked <= 1'b0;
+      PmpPlugin_logic_entries_2_cfg_execute <= 1'b1;
+      PmpPlugin_logic_entries_2_cfg_kind <= 2'b11;
+      PmpPlugin_logic_entries_2_cfg_locked <= 1'b1;
       PmpPlugin_logic_entries_3_address <= 30'h0;
-      PmpPlugin_logic_entries_3_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_3_cfg_read <= 1'b0;
       PmpPlugin_logic_entries_3_cfg_write <= 1'b0;
       PmpPlugin_logic_entries_3_cfg_execute <= 1'b0;
+      PmpPlugin_logic_entries_3_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_3_cfg_locked <= 1'b0;
       PmpPlugin_logic_entries_4_address <= 30'h0;
-      PmpPlugin_logic_entries_4_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_4_cfg_read <= 1'b0;
       PmpPlugin_logic_entries_4_cfg_write <= 1'b0;
       PmpPlugin_logic_entries_4_cfg_execute <= 1'b0;
+      PmpPlugin_logic_entries_4_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_4_cfg_locked <= 1'b0;
       PmpPlugin_logic_entries_5_address <= 30'h0;
-      PmpPlugin_logic_entries_5_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_5_cfg_read <= 1'b0;
       PmpPlugin_logic_entries_5_cfg_write <= 1'b0;
       PmpPlugin_logic_entries_5_cfg_execute <= 1'b0;
+      PmpPlugin_logic_entries_5_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_5_cfg_locked <= 1'b0;
       PmpPlugin_logic_entries_6_address <= 30'h0;
-      PmpPlugin_logic_entries_6_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_6_cfg_read <= 1'b0;
       PmpPlugin_logic_entries_6_cfg_write <= 1'b0;
       PmpPlugin_logic_entries_6_cfg_execute <= 1'b0;
+      PmpPlugin_logic_entries_6_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_6_cfg_locked <= 1'b0;
       PmpPlugin_logic_entries_7_address <= 30'h0;
-      PmpPlugin_logic_entries_7_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_7_cfg_read <= 1'b0;
       PmpPlugin_logic_entries_7_cfg_write <= 1'b0;
       PmpPlugin_logic_entries_7_cfg_execute <= 1'b0;
+      PmpPlugin_logic_entries_7_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_7_cfg_locked <= 1'b0;
       PmpPlugin_logic_entries_8_address <= 30'h0;
-      PmpPlugin_logic_entries_8_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_8_cfg_read <= 1'b0;
       PmpPlugin_logic_entries_8_cfg_write <= 1'b0;
       PmpPlugin_logic_entries_8_cfg_execute <= 1'b0;
+      PmpPlugin_logic_entries_8_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_8_cfg_locked <= 1'b0;
       PmpPlugin_logic_entries_9_address <= 30'h0;
-      PmpPlugin_logic_entries_9_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_9_cfg_read <= 1'b0;
       PmpPlugin_logic_entries_9_cfg_write <= 1'b0;
       PmpPlugin_logic_entries_9_cfg_execute <= 1'b0;
+      PmpPlugin_logic_entries_9_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_9_cfg_locked <= 1'b0;
-      PmpPlugin_logic_entries_10_address <= 30'h0;
-      PmpPlugin_logic_entries_10_cfg_kind <= 2'b00;
+      PmpPlugin_logic_entries_10_address <= 30'h10000000;
       PmpPlugin_logic_entries_10_cfg_read <= 1'b0;
       PmpPlugin_logic_entries_10_cfg_write <= 1'b0;
       PmpPlugin_logic_entries_10_cfg_execute <= 1'b0;
+      PmpPlugin_logic_entries_10_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_10_cfg_locked <= 1'b0;
-      PmpPlugin_logic_entries_11_address <= 30'h0;
-      PmpPlugin_logic_entries_11_cfg_kind <= 2'b00;
-      PmpPlugin_logic_entries_11_cfg_read <= 1'b0;
-      PmpPlugin_logic_entries_11_cfg_write <= 1'b0;
+      PmpPlugin_logic_entries_11_address <= 30'h14000000;
+      PmpPlugin_logic_entries_11_cfg_read <= 1'b1;
+      PmpPlugin_logic_entries_11_cfg_write <= 1'b1;
       PmpPlugin_logic_entries_11_cfg_execute <= 1'b0;
-      PmpPlugin_logic_entries_11_cfg_locked <= 1'b0;
+      PmpPlugin_logic_entries_11_cfg_kind <= 2'b01;
+      PmpPlugin_logic_entries_11_cfg_locked <= 1'b1;
       PmpPlugin_logic_entries_12_address <= 30'h0;
-      PmpPlugin_logic_entries_12_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_12_cfg_read <= 1'b0;
       PmpPlugin_logic_entries_12_cfg_write <= 1'b0;
       PmpPlugin_logic_entries_12_cfg_execute <= 1'b0;
+      PmpPlugin_logic_entries_12_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_12_cfg_locked <= 1'b0;
       PmpPlugin_logic_entries_13_address <= 30'h0;
-      PmpPlugin_logic_entries_13_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_13_cfg_read <= 1'b0;
       PmpPlugin_logic_entries_13_cfg_write <= 1'b0;
       PmpPlugin_logic_entries_13_cfg_execute <= 1'b0;
+      PmpPlugin_logic_entries_13_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_13_cfg_locked <= 1'b0;
       PmpPlugin_logic_entries_14_address <= 30'h0;
-      PmpPlugin_logic_entries_14_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_14_cfg_read <= 1'b0;
       PmpPlugin_logic_entries_14_cfg_write <= 1'b0;
       PmpPlugin_logic_entries_14_cfg_execute <= 1'b0;
+      PmpPlugin_logic_entries_14_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_14_cfg_locked <= 1'b0;
       PmpPlugin_logic_entries_15_address <= 30'h0;
-      PmpPlugin_logic_entries_15_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_15_cfg_read <= 1'b0;
       PmpPlugin_logic_entries_15_cfg_write <= 1'b0;
       PmpPlugin_logic_entries_15_cfg_execute <= 1'b0;
+      PmpPlugin_logic_entries_15_cfg_kind <= 2'b00;
       PmpPlugin_logic_entries_15_cfg_locked <= 1'b0;
       PrefetcherNextLinePlugin_logic_csr_disable <= 1'b0;
       early0_DivPlugin_logic_processing_cmdSent <= 1'b0;
@@ -39879,163 +40646,163 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_stateReg <= TrapPlugin_logic_harts_0_trap_fsm_RESET;
       CsrAccessPlugin_logic_fsm_stateReg <= CsrAccessPlugin_logic_fsm_IDLE;
     end else begin
-      if(when_PmpPlugin_l141) begin
+      if(when_PmpPlugin_l159) begin
         PmpPlugin_logic_entries_0_cfg_kind <= PmpPlugin_logic_entries_0_cfgNext_kind;
         PmpPlugin_logic_entries_0_cfg_read <= PmpPlugin_logic_entries_0_cfgNext_read;
         PmpPlugin_logic_entries_0_cfg_write <= PmpPlugin_logic_entries_0_cfgNext_write;
         PmpPlugin_logic_entries_0_cfg_execute <= PmpPlugin_logic_entries_0_cfgNext_execute;
         PmpPlugin_logic_entries_0_cfg_locked <= PmpPlugin_logic_entries_0_cfgNext_locked;
-        if(when_PmpPlugin_l143) begin
+        if(when_PmpPlugin_l161) begin
           PmpPlugin_logic_entries_0_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_1) begin
+      if(when_PmpPlugin_l159_1) begin
         PmpPlugin_logic_entries_1_cfg_kind <= PmpPlugin_logic_entries_1_cfgNext_kind;
         PmpPlugin_logic_entries_1_cfg_read <= PmpPlugin_logic_entries_1_cfgNext_read;
         PmpPlugin_logic_entries_1_cfg_write <= PmpPlugin_logic_entries_1_cfgNext_write;
         PmpPlugin_logic_entries_1_cfg_execute <= PmpPlugin_logic_entries_1_cfgNext_execute;
         PmpPlugin_logic_entries_1_cfg_locked <= PmpPlugin_logic_entries_1_cfgNext_locked;
-        if(when_PmpPlugin_l143_1) begin
+        if(when_PmpPlugin_l161_1) begin
           PmpPlugin_logic_entries_1_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_2) begin
+      if(when_PmpPlugin_l159_2) begin
         PmpPlugin_logic_entries_2_cfg_kind <= PmpPlugin_logic_entries_2_cfgNext_kind;
         PmpPlugin_logic_entries_2_cfg_read <= PmpPlugin_logic_entries_2_cfgNext_read;
         PmpPlugin_logic_entries_2_cfg_write <= PmpPlugin_logic_entries_2_cfgNext_write;
         PmpPlugin_logic_entries_2_cfg_execute <= PmpPlugin_logic_entries_2_cfgNext_execute;
         PmpPlugin_logic_entries_2_cfg_locked <= PmpPlugin_logic_entries_2_cfgNext_locked;
-        if(when_PmpPlugin_l143_2) begin
+        if(when_PmpPlugin_l161_2) begin
           PmpPlugin_logic_entries_2_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_3) begin
+      if(when_PmpPlugin_l159_3) begin
         PmpPlugin_logic_entries_3_cfg_kind <= PmpPlugin_logic_entries_3_cfgNext_kind;
         PmpPlugin_logic_entries_3_cfg_read <= PmpPlugin_logic_entries_3_cfgNext_read;
         PmpPlugin_logic_entries_3_cfg_write <= PmpPlugin_logic_entries_3_cfgNext_write;
         PmpPlugin_logic_entries_3_cfg_execute <= PmpPlugin_logic_entries_3_cfgNext_execute;
         PmpPlugin_logic_entries_3_cfg_locked <= PmpPlugin_logic_entries_3_cfgNext_locked;
-        if(when_PmpPlugin_l143_3) begin
+        if(when_PmpPlugin_l161_3) begin
           PmpPlugin_logic_entries_3_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_4) begin
+      if(when_PmpPlugin_l159_4) begin
         PmpPlugin_logic_entries_4_cfg_kind <= PmpPlugin_logic_entries_4_cfgNext_kind;
         PmpPlugin_logic_entries_4_cfg_read <= PmpPlugin_logic_entries_4_cfgNext_read;
         PmpPlugin_logic_entries_4_cfg_write <= PmpPlugin_logic_entries_4_cfgNext_write;
         PmpPlugin_logic_entries_4_cfg_execute <= PmpPlugin_logic_entries_4_cfgNext_execute;
         PmpPlugin_logic_entries_4_cfg_locked <= PmpPlugin_logic_entries_4_cfgNext_locked;
-        if(when_PmpPlugin_l143_4) begin
+        if(when_PmpPlugin_l161_4) begin
           PmpPlugin_logic_entries_4_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_5) begin
+      if(when_PmpPlugin_l159_5) begin
         PmpPlugin_logic_entries_5_cfg_kind <= PmpPlugin_logic_entries_5_cfgNext_kind;
         PmpPlugin_logic_entries_5_cfg_read <= PmpPlugin_logic_entries_5_cfgNext_read;
         PmpPlugin_logic_entries_5_cfg_write <= PmpPlugin_logic_entries_5_cfgNext_write;
         PmpPlugin_logic_entries_5_cfg_execute <= PmpPlugin_logic_entries_5_cfgNext_execute;
         PmpPlugin_logic_entries_5_cfg_locked <= PmpPlugin_logic_entries_5_cfgNext_locked;
-        if(when_PmpPlugin_l143_5) begin
+        if(when_PmpPlugin_l161_5) begin
           PmpPlugin_logic_entries_5_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_6) begin
+      if(when_PmpPlugin_l159_6) begin
         PmpPlugin_logic_entries_6_cfg_kind <= PmpPlugin_logic_entries_6_cfgNext_kind;
         PmpPlugin_logic_entries_6_cfg_read <= PmpPlugin_logic_entries_6_cfgNext_read;
         PmpPlugin_logic_entries_6_cfg_write <= PmpPlugin_logic_entries_6_cfgNext_write;
         PmpPlugin_logic_entries_6_cfg_execute <= PmpPlugin_logic_entries_6_cfgNext_execute;
         PmpPlugin_logic_entries_6_cfg_locked <= PmpPlugin_logic_entries_6_cfgNext_locked;
-        if(when_PmpPlugin_l143_6) begin
+        if(when_PmpPlugin_l161_6) begin
           PmpPlugin_logic_entries_6_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_7) begin
+      if(when_PmpPlugin_l159_7) begin
         PmpPlugin_logic_entries_7_cfg_kind <= PmpPlugin_logic_entries_7_cfgNext_kind;
         PmpPlugin_logic_entries_7_cfg_read <= PmpPlugin_logic_entries_7_cfgNext_read;
         PmpPlugin_logic_entries_7_cfg_write <= PmpPlugin_logic_entries_7_cfgNext_write;
         PmpPlugin_logic_entries_7_cfg_execute <= PmpPlugin_logic_entries_7_cfgNext_execute;
         PmpPlugin_logic_entries_7_cfg_locked <= PmpPlugin_logic_entries_7_cfgNext_locked;
-        if(when_PmpPlugin_l143_7) begin
+        if(when_PmpPlugin_l161_7) begin
           PmpPlugin_logic_entries_7_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_8) begin
+      if(when_PmpPlugin_l159_8) begin
         PmpPlugin_logic_entries_8_cfg_kind <= PmpPlugin_logic_entries_8_cfgNext_kind;
         PmpPlugin_logic_entries_8_cfg_read <= PmpPlugin_logic_entries_8_cfgNext_read;
         PmpPlugin_logic_entries_8_cfg_write <= PmpPlugin_logic_entries_8_cfgNext_write;
         PmpPlugin_logic_entries_8_cfg_execute <= PmpPlugin_logic_entries_8_cfgNext_execute;
         PmpPlugin_logic_entries_8_cfg_locked <= PmpPlugin_logic_entries_8_cfgNext_locked;
-        if(when_PmpPlugin_l143_8) begin
+        if(when_PmpPlugin_l161_8) begin
           PmpPlugin_logic_entries_8_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_9) begin
+      if(when_PmpPlugin_l159_9) begin
         PmpPlugin_logic_entries_9_cfg_kind <= PmpPlugin_logic_entries_9_cfgNext_kind;
         PmpPlugin_logic_entries_9_cfg_read <= PmpPlugin_logic_entries_9_cfgNext_read;
         PmpPlugin_logic_entries_9_cfg_write <= PmpPlugin_logic_entries_9_cfgNext_write;
         PmpPlugin_logic_entries_9_cfg_execute <= PmpPlugin_logic_entries_9_cfgNext_execute;
         PmpPlugin_logic_entries_9_cfg_locked <= PmpPlugin_logic_entries_9_cfgNext_locked;
-        if(when_PmpPlugin_l143_9) begin
+        if(when_PmpPlugin_l161_9) begin
           PmpPlugin_logic_entries_9_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_10) begin
+      if(when_PmpPlugin_l159_10) begin
         PmpPlugin_logic_entries_10_cfg_kind <= PmpPlugin_logic_entries_10_cfgNext_kind;
         PmpPlugin_logic_entries_10_cfg_read <= PmpPlugin_logic_entries_10_cfgNext_read;
         PmpPlugin_logic_entries_10_cfg_write <= PmpPlugin_logic_entries_10_cfgNext_write;
         PmpPlugin_logic_entries_10_cfg_execute <= PmpPlugin_logic_entries_10_cfgNext_execute;
         PmpPlugin_logic_entries_10_cfg_locked <= PmpPlugin_logic_entries_10_cfgNext_locked;
-        if(when_PmpPlugin_l143_10) begin
+        if(when_PmpPlugin_l161_10) begin
           PmpPlugin_logic_entries_10_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_11) begin
+      if(when_PmpPlugin_l159_11) begin
         PmpPlugin_logic_entries_11_cfg_kind <= PmpPlugin_logic_entries_11_cfgNext_kind;
         PmpPlugin_logic_entries_11_cfg_read <= PmpPlugin_logic_entries_11_cfgNext_read;
         PmpPlugin_logic_entries_11_cfg_write <= PmpPlugin_logic_entries_11_cfgNext_write;
         PmpPlugin_logic_entries_11_cfg_execute <= PmpPlugin_logic_entries_11_cfgNext_execute;
         PmpPlugin_logic_entries_11_cfg_locked <= PmpPlugin_logic_entries_11_cfgNext_locked;
-        if(when_PmpPlugin_l143_11) begin
+        if(when_PmpPlugin_l161_11) begin
           PmpPlugin_logic_entries_11_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_12) begin
+      if(when_PmpPlugin_l159_12) begin
         PmpPlugin_logic_entries_12_cfg_kind <= PmpPlugin_logic_entries_12_cfgNext_kind;
         PmpPlugin_logic_entries_12_cfg_read <= PmpPlugin_logic_entries_12_cfgNext_read;
         PmpPlugin_logic_entries_12_cfg_write <= PmpPlugin_logic_entries_12_cfgNext_write;
         PmpPlugin_logic_entries_12_cfg_execute <= PmpPlugin_logic_entries_12_cfgNext_execute;
         PmpPlugin_logic_entries_12_cfg_locked <= PmpPlugin_logic_entries_12_cfgNext_locked;
-        if(when_PmpPlugin_l143_12) begin
+        if(when_PmpPlugin_l161_12) begin
           PmpPlugin_logic_entries_12_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_13) begin
+      if(when_PmpPlugin_l159_13) begin
         PmpPlugin_logic_entries_13_cfg_kind <= PmpPlugin_logic_entries_13_cfgNext_kind;
         PmpPlugin_logic_entries_13_cfg_read <= PmpPlugin_logic_entries_13_cfgNext_read;
         PmpPlugin_logic_entries_13_cfg_write <= PmpPlugin_logic_entries_13_cfgNext_write;
         PmpPlugin_logic_entries_13_cfg_execute <= PmpPlugin_logic_entries_13_cfgNext_execute;
         PmpPlugin_logic_entries_13_cfg_locked <= PmpPlugin_logic_entries_13_cfgNext_locked;
-        if(when_PmpPlugin_l143_13) begin
+        if(when_PmpPlugin_l161_13) begin
           PmpPlugin_logic_entries_13_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_14) begin
+      if(when_PmpPlugin_l159_14) begin
         PmpPlugin_logic_entries_14_cfg_kind <= PmpPlugin_logic_entries_14_cfgNext_kind;
         PmpPlugin_logic_entries_14_cfg_read <= PmpPlugin_logic_entries_14_cfgNext_read;
         PmpPlugin_logic_entries_14_cfg_write <= PmpPlugin_logic_entries_14_cfgNext_write;
         PmpPlugin_logic_entries_14_cfg_execute <= PmpPlugin_logic_entries_14_cfgNext_execute;
         PmpPlugin_logic_entries_14_cfg_locked <= PmpPlugin_logic_entries_14_cfgNext_locked;
-        if(when_PmpPlugin_l143_14) begin
+        if(when_PmpPlugin_l161_14) begin
           PmpPlugin_logic_entries_14_cfg_write <= 1'b0;
         end
       end
-      if(when_PmpPlugin_l141_15) begin
+      if(when_PmpPlugin_l159_15) begin
         PmpPlugin_logic_entries_15_cfg_kind <= PmpPlugin_logic_entries_15_cfgNext_kind;
         PmpPlugin_logic_entries_15_cfg_read <= PmpPlugin_logic_entries_15_cfgNext_read;
         PmpPlugin_logic_entries_15_cfg_write <= PmpPlugin_logic_entries_15_cfgNext_write;
         PmpPlugin_logic_entries_15_cfg_execute <= PmpPlugin_logic_entries_15_cfgNext_execute;
         PmpPlugin_logic_entries_15_cfg_locked <= PmpPlugin_logic_entries_15_cfgNext_locked;
-        if(when_PmpPlugin_l143_15) begin
+        if(when_PmpPlugin_l161_15) begin
           PmpPlugin_logic_entries_15_cfg_write <= 1'b0;
         end
       end
@@ -40529,6 +41296,15 @@ end
         end
       end
       if(when_CsrAccessPlugin_l379_20) begin
+        if(PmpPlugin_logic_onMseccfg_mml) begin
+          PmpPlugin_logic_mseccfg_mml <= 1'b1;
+        end
+        if(PmpPlugin_logic_onMseccfg_mmwp) begin
+          PmpPlugin_logic_mseccfg_mmwp <= 1'b1;
+        end
+        PmpPlugin_logic_mseccfg_rlb <= (PmpPlugin_logic_onMseccfg_rlb && (! PmpPlugin_logic_onMseccfg_anyLocked));
+      end
+      if(when_CsrAccessPlugin_l379_21) begin
         PrefetcherNextLinePlugin_logic_csr_disable <= CsrAccessPlugin_bus_write_bits[0];
       end
       if(when_CsrAccessPlugin_l376_1) begin
@@ -40540,7 +41316,7 @@ end
           end
         end
       end
-      if(when_CsrAccessPlugin_l379_21) begin
+      if(when_CsrAccessPlugin_l379_22) begin
         PrivilegedPlugin_logic_harts_0_debug_dcsr_step <= CsrAccessPlugin_bus_write_bits[2];
         PrivilegedPlugin_logic_harts_0_debug_dcsr_stoptime <= CsrAccessPlugin_bus_write_bits[9];
         PrivilegedPlugin_logic_harts_0_debug_dcsr_stopcount <= CsrAccessPlugin_bus_write_bits[10];
@@ -40548,7 +41324,7 @@ end
         PrivilegedPlugin_logic_harts_0_debug_dcsr_ebreakm <= CsrAccessPlugin_bus_write_bits[15];
         PrivilegedPlugin_logic_harts_0_debug_dcsr_ebreaku <= CsrAccessPlugin_bus_write_bits[12];
       end
-      if(when_CsrAccessPlugin_l379_22) begin
+      if(when_CsrAccessPlugin_l379_23) begin
         PrivilegedPlugin_logic_harts_0_trigger_tselect_index <= CsrAccessPlugin_bus_write_bits[1 : 0];
       end
       if(when_CsrAccessPlugin_l376_3) begin
@@ -40616,7 +41392,7 @@ end
           end
         end
       end
-      if(when_CsrAccessPlugin_l379_23) begin
+      if(when_CsrAccessPlugin_l379_24) begin
         PrivilegedPlugin_logic_harts_0_m_status_mpie <= CsrAccessPlugin_bus_write_bits[7];
         PrivilegedPlugin_logic_harts_0_m_status_mie <= CsrAccessPlugin_bus_write_bits[3];
         if(when_CsrService_l275) begin
@@ -40634,47 +41410,47 @@ end
         PrivilegedPlugin_logic_harts_0_m_status_mprv <= CsrAccessPlugin_bus_write_bits[17];
         PrivilegedPlugin_logic_harts_0_m_status_tw <= CsrAccessPlugin_bus_write_bits[21];
       end
-      if(when_CsrAccessPlugin_l379_24) begin
+      if(when_CsrAccessPlugin_l379_25) begin
         PrivilegedPlugin_logic_harts_0_m_cause_interrupt <= CsrAccessPlugin_bus_write_bits[31];
         PrivilegedPlugin_logic_harts_0_m_cause_code <= CsrAccessPlugin_bus_write_bits[4 : 0];
       end
-      if(when_CsrAccessPlugin_l379_25) begin
+      if(when_CsrAccessPlugin_l379_26) begin
         PerformanceCounterPlugin_logic_interrupt_ip <= CsrAccessPlugin_bus_write_bits[13];
       end
-      if(when_CsrAccessPlugin_l379_26) begin
+      if(when_CsrAccessPlugin_l379_27) begin
         PrivilegedPlugin_logic_harts_0_m_ie_meie <= CsrAccessPlugin_bus_write_bits[11];
         PrivilegedPlugin_logic_harts_0_m_ie_mtie <= CsrAccessPlugin_bus_write_bits[7];
         PrivilegedPlugin_logic_harts_0_m_ie_msie <= CsrAccessPlugin_bus_write_bits[3];
         PerformanceCounterPlugin_logic_interrupt_ie <= CsrAccessPlugin_bus_write_bits[13];
       end
-      if(when_CsrAccessPlugin_l379_27) begin
+      if(when_CsrAccessPlugin_l379_28) begin
         PrivilegedPlugin_logic_harts_0_m_envcfg_fiom <= CsrAccessPlugin_bus_write_bits[0];
       end
-      if(when_CsrAccessPlugin_l379_28) begin
+      if(when_CsrAccessPlugin_l379_29) begin
         PrivilegedPlugin_logic_harts_0_m_counteren_tm <= CsrAccessPlugin_bus_write_bits[1];
         PerformanceCounterPlugin_logic_counters_cycle_mcounteren <= CsrAccessPlugin_bus_write_bits[0];
         PerformanceCounterPlugin_logic_counters_instret_mcounteren <= CsrAccessPlugin_bus_write_bits[2];
         PerformanceCounterPlugin_logic_counters_additionals_0_mcounteren <= CsrAccessPlugin_bus_write_bits[3];
         PerformanceCounterPlugin_logic_counters_additionals_1_mcounteren <= CsrAccessPlugin_bus_write_bits[4];
       end
-      if(when_CsrAccessPlugin_l379_29) begin
+      if(when_CsrAccessPlugin_l379_30) begin
         PerformanceCounterPlugin_logic_counters_cycle_mcountinhibit <= CsrAccessPlugin_bus_write_bits[0];
         PerformanceCounterPlugin_logic_counters_instret_mcountinhibit <= CsrAccessPlugin_bus_write_bits[2];
         PerformanceCounterPlugin_logic_counters_additionals_0_mcountinhibit <= CsrAccessPlugin_bus_write_bits[3];
         PerformanceCounterPlugin_logic_counters_additionals_1_mcountinhibit <= CsrAccessPlugin_bus_write_bits[4];
       end
-      if(when_CsrAccessPlugin_l379_30) begin
+      if(when_CsrAccessPlugin_l379_31) begin
         PerformanceCounterPlugin_logic_hpm_3_eventId <= CsrAccessPlugin_bus_write_bits[4 : 0];
       end
-      if(when_CsrAccessPlugin_l379_31) begin
+      if(when_CsrAccessPlugin_l379_32) begin
         PerformanceCounterPlugin_logic_counters_additionals_0_OF <= CsrAccessPlugin_bus_write_bits[31];
         PerformanceCounterPlugin_logic_counters_additionals_0_MINH <= CsrAccessPlugin_bus_write_bits[30];
         PerformanceCounterPlugin_logic_counters_additionals_0_UINH <= CsrAccessPlugin_bus_write_bits[28];
       end
-      if(when_CsrAccessPlugin_l379_32) begin
+      if(when_CsrAccessPlugin_l379_33) begin
         PerformanceCounterPlugin_logic_hpm_4_eventId <= CsrAccessPlugin_bus_write_bits[4 : 0];
       end
-      if(when_CsrAccessPlugin_l379_33) begin
+      if(when_CsrAccessPlugin_l379_34) begin
         PerformanceCounterPlugin_logic_counters_additionals_1_OF <= CsrAccessPlugin_bus_write_bits[31];
         PerformanceCounterPlugin_logic_counters_additionals_1_MINH <= CsrAccessPlugin_bus_write_bits[30];
         PerformanceCounterPlugin_logic_counters_additionals_1_UINH <= CsrAccessPlugin_bus_write_bits[28];
@@ -42314,6 +43090,8 @@ end
         REG_CSR_957 <= COMB_CSR_957;
         REG_CSR_958 <= COMB_CSR_958;
         REG_CSR_959 <= COMB_CSR_959;
+        REG_CSR_1863 <= COMB_CSR_1863;
+        REG_CSR_1879 <= COMB_CSR_1879;
         REG_CSR_PmpPlugin_logic_allFilter <= COMB_CSR_PmpPlugin_logic_allFilter;
         REG_CSR_2047 <= COMB_CSR_2047;
         REG_CSR_1972 <= COMB_CSR_1972;

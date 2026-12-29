@@ -25,6 +25,8 @@ _start:
   csrw mtvec, t0
   li   t0, 0x05ffffff            // entry 3: NAPOT, 0x10000000 to 0x1fffffff
   csrw pmpaddr3, t0
+  li   t0, 0x18000000            // entry 15, from the boot code: machine mode only
+  csrw pmpcfg3, t0
 
   // 1: user mode runs into a forbidden region. For each piece of code, each region and each
   //    instruction to start from: twice, first with an empty instruction cache.
@@ -125,6 +127,7 @@ _start:
   csrw pmpaddr7, t0
   li   t0, 0x08000800            // entries 5 and 7: TOR, all but this word, for machine mode only
   csrw pmpcfg1, t0
+  csrw pmpcfg3, zero             // entry 15 would match the other half
   li   t0, 0x14                  // entry 0: NA4, X; entry 3 is off
   csrw pmpcfg0, t0
   li   s2, 2
@@ -169,6 +172,8 @@ _start:
   bnez s4, 3b
   addi s2, s2, -1
   bnez s2, 2b
+  li   t0, 0x18000000
+  csrw pmpcfg3, t0
   csrw pmpcfg1, zero
 
   // 5: machine mode, locked entries: an upper half, and a lower half
@@ -434,14 +439,4 @@ locked_lower:
   ori  a0, a0, 2
   ret
 
-  .org 0x8080
-  /**
-   * The core's first instruction, at 0x8080.
-   */
-  .balign 4
-  .global boot
-  .type boot, @function
-boot:
-  lui  t0, %hi(_start)
-  jr   %lo(_start)(t0)
-  .size boot, .-boot
+#include "boot.S"

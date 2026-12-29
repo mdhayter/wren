@@ -81,8 +81,8 @@ Only the core and, on the Nexys Video, the main clock differ.
 | data cache | none, not an option | none: Kudu's own is switched off | none: left out of the netlist (`--with-lsu-l1` adds one) |
 | start of a load | | early loads don't apply to our addresses | one stage after the address |
 | **Protection, interrupts, debug** | | | |
-| PMP | 16 entries, 4 bytes and up, Smepmp | none | 16 entries, 4 bytes and up, no Smepmp |
-| PMP after reset | user mode reaches nothing | | user mode reaches everything |
+| PMP | 16 entries, 4 bytes and up, Smepmp | none | 16 entries, 4 bytes and up, Smepmp |
+| PMP after reset | only the ROM's first 2 KiB and the peripherals | | as Ibex |
 | interrupts | vectored only | direct only | direct or vectored |
 | non-maskable interrupt | yes | no | no |
 | debug through `rv_dm` | 4 hardware breakpoints | 2 hardware breakpoints | 4 hardware breakpoints |

@@ -116,14 +116,4 @@ irq_handler:
   j    .L_irq_load
   .size irq_handler, .-irq_handler
 
-  .org 0x8080
-  /**
-   * The core's first instruction, at 0x8080.
-   */
-  .balign 4
-  .global boot
-  .type boot, @function
-boot:
-  lui  t0, %hi(_start)
-  jr   %lo(_start)(t0)
-  .size boot, .-boot
+#include "boot.S"

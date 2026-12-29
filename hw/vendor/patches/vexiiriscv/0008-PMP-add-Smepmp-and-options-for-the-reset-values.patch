@@ -1,0 +1,189 @@
+From 2772ee45d21459711d152ceda7a951565fc72a46 Mon Sep 17 00:00:00 2001
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Mon, 28 Dec 2026 18:34:04 -0800
+Subject: [PATCH] PMP: add Smepmp, and options for the reset values
+
+--pmp-smepmp adds mseccfg, with MML, MMWP and RLB as in the Smepmp
+specification. mseccfgh reads zero on RV32.
+
+--pmp-reset and --pmp-reset-mseccfg set the PMP up after a reset, for a system
+which must start with most of the memory closed, also for machine mode. Without
+them nothing changes: entry 0 allows everything.
+---
+ src/main/scala/vexiiriscv/Param.scala         |  9 ++-
+ .../scala/vexiiriscv/memory/PmpPlugin.scala   | 73 ++++++++++++++++---
+ src/main/scala/vexiiriscv/riscv/Const.scala   |  2 +
+ 3 files changed, 74 insertions(+), 10 deletions(-)
+
+diff --git a/src/main/scala/vexiiriscv/Param.scala b/src/main/scala/vexiiriscv/Param.scala
+index 18a59839..db74072b 100644
+--- a/src/main/scala/vexiiriscv/Param.scala
++++ b/src/main/scala/vexiiriscv/Param.scala
+@@ -15,7 +15,7 @@ import vexiiriscv.execute.cfu.{CfuBusParameter, CfuPlugin, CfuPluginEncoding}
+ import vexiiriscv.execute.fpu.{FpuAddSharedParam, FpuMulParam}
+ import vexiiriscv.execute.lsu._
+ import vexiiriscv.fetch.{FetchCachelessAxi4Plugin, FetchCachelessPlugin, FetchCachelessWishbonePlugin, FetchL1Axi4Plugin, FetchL1Plugin, FetchL1WishbonePlugin, PrefetcherNextLinePlugin}
+-import vexiiriscv.memory.{MmuCtrlParameters, MmuPortParameter, MmuSpec, MmuStorageLevel, MmuStorageParameter, PmpParam, PmpPlugin, PmpPortParameter, ShadowMmuPlugin, TranslatedDBusAccessPlugin}
++import vexiiriscv.memory.{MmuCtrlParameters, MmuPortParameter, MmuSpec, MmuStorageLevel, MmuStorageParameter, PmpEntryReset, PmpParam, PmpPlugin, PmpPortParameter, ShadowMmuPlugin, TranslatedDBusAccessPlugin}
+ import vexiiriscv.misc._
+ import vexiiriscv.prediction.{LearnCmd, LearnPlugin}
+ import vexiiriscv.riscv.{FloatRegFile, IntRegFile}
+@@ -899,6 +899,13 @@ class ParamSimple() {
+       .text("Set PMP granularity in bytes; default: 4096.")
+     opt[Unit]("pmp-tor-disable").action { (v, c) => pmpParam.withTor = false }
+       .text("Disable PMP TOR support.")
++    opt[Unit]("pmp-smepmp").action { (v, c) => pmpParam.withSmepmp = true }
++      .text("Add the Smepmp extension (mseccfg) to the PMP.")
++    opt[Int]("pmp-reset-mseccfg").action { (v, c) => pmpParam.resetMseccfg = v }
++      .text("Reset value of mseccfg; default: 0.")
++    opt[Map[String, String]]("pmp-reset").unbounded().action { (v, c) =>
++      pmpParam.resetEntries += v("id").toInt -> PmpEntryReset(Integer.parseInt(v("cfg"), 16), BigInt(v("address"), 16))
++    }.text("Reset value of a PMP entry: id=<n>,cfg=<hex>,address=<hex>, as in pmpcfg and pmpaddr. The entries not given are then off. Default: entry 0 allows everything.")
+     opt[Unit]("with-rdtime").action { (v, c) => addISA("zicntr") }
+       .text("Enable the RDTIME counter extension.")
+     opt[Unit]("with-sstc").action { (v, c) => addISA("sstc") }
+diff --git a/src/main/scala/vexiiriscv/memory/PmpPlugin.scala b/src/main/scala/vexiiriscv/memory/PmpPlugin.scala
+index 6306ae79..a9349cf0 100644
+--- a/src/main/scala/vexiiriscv/memory/PmpPlugin.scala
++++ b/src/main/scala/vexiiriscv/memory/PmpPlugin.scala
+@@ -45,9 +45,17 @@ case class PmpParam(
+   var pmpSize: Int,
+   var granularity: Int,
+   var withTor: Boolean = true,
+-  var withNapot: Boolean = true
++  var withNapot: Boolean = true,
++  var withSmepmp: Boolean = false,
++  var resetMseccfg: Int = 0, // Bit 0 MML, bit 1 MMWP, bit 2 RLB
++  var resetEntries: Map[Int, PmpEntryReset] = Map() // The entries which aren't there are off. Empty => entry 0 allows everything
+ )
+ 
++/**
++ * cfg and address as software reads them from pmpcfg and pmpaddr
++ */
++case class PmpEntryReset(cfg : Int, address : BigInt)
++
+ /**
+  * This PMP implementation is quite regular, but allows the user to get ports which are pipelined (to improve FMax / timings)
+  */
+@@ -132,21 +140,39 @@ class PmpPlugin(val p : PmpParam) extends FiberPlugin with PmpService{
+     // In particular the granularityWidth-2 bit
+     val extraBit = granularity > 4
+ 
++    if(!p.withSmepmp) assert(p.resetMseccfg == 0)
++    val mseccfg = new Area {
++      val mml  = p.withSmepmp.mux(RegInit(Bool((p.resetMseccfg & 1) != 0)), False) // Machine mode lockdown
++      val mmwp = p.withSmepmp.mux(RegInit(Bool((p.resetMseccfg & 2) != 0)), False) // Machine mode whitelist policy
++      val rlb  = p.withSmepmp.mux(RegInit(Bool((p.resetMseccfg & 4) != 0)), False) // Rule locking bypass
++    }
++
+     // Generate all the PMP entries storage + CSR mapping
+     val entries = for(i <- 0 until pmpSize) yield new Area{
+       val isLocked = Bool()
+       val address = Reg(UInt(Global.PHYSICAL_WIDTH.get - granularityWidth + extraBit.toInt bits))
+       val cfg = Reg(Cfg())
+       val cfgNext = CombInit(cfg) // This allows to handle WARL (Write Any, Read Legal) on the CSRs
+-      when(!cfg.locked) {
++      val cfgLocked = cfg.locked && !mseccfg.rlb
++      // With MML, a new rule which allows machine mode to execute needs RLB
++      val execForMachine = cfgNext.locked && ((cfgNext.execute && !(cfgNext.read && cfgNext.write)) || (cfgNext.write && !cfgNext.read))
++      when(!cfgLocked && !(mseccfg.mml && !mseccfg.rlb && execForMachine)) {
+         cfg := cfgNext
+-        cfg.write clearWhen (!cfgNext.read)
++        cfg.write clearWhen (!cfgNext.read && !mseccfg.mml) // With MML, W without R is a shared region
+         if(!p.withTor) when(cfgNext.kind === 1) {cfg.kind := 0}
+         if(granularity > 4) when(cfgNext.kind === 2) {cfg.kind := 0}
+         if(!p.withNapot) when(cfgNext.kind === 3) {cfg.kind := 0}
+       }
+ 
+-      if(i == 0){
++      if(p.resetEntries.nonEmpty){
++        val reset = p.resetEntries.getOrElse(i, PmpEntryReset(0, 0))
++        address.init(U((reset.address >> (granularityWidth-2-extraBit.toInt)) & ((BigInt(1) << widthOf(address))-1), widthOf(address) bits))
++        cfg.read init(Bool((reset.cfg & 0x01) != 0))
++        cfg.write init(Bool((reset.cfg & 0x02) != 0))
++        cfg.execute init(Bool((reset.cfg & 0x04) != 0))
++        cfg.kind init((reset.cfg >> 3) & 3)
++        cfg.locked init(Bool((reset.cfg & 0x80) != 0))
++      } else if(i == 0){
+         // Allows software which is unaware of the PMP but uses the supervisor/user modes
+         // to get access to all the memory by default after reset
+         assert(p.withNapot)
+@@ -182,10 +208,23 @@ class PmpPlugin(val p : PmpParam) extends FiberPlugin with PmpService{
+     }
+ 
+     for(i <- 0 until pmpSize; self = entries(i)) {
+-      self.isLocked := self.cfg.locked || (i+1 != pmpSize).mux(entries(i+1).cfg.locked && entries(i+1).isTor , False)
++      self.isLocked := self.cfgLocked || (i+1 != pmpSize).mux(entries(i+1).cfgLocked && entries(i+1).isTor , False)
+     }
+ 
+-    val allFilter = CsrListFilter((0 to 15).map(_ + CSR.PMPADDR) ++ (0 to 3).filter(i => Riscv.XLEN.get == 32 || (i % 2) == 0).map(_ + CSR.PMPCFG))
++    val onMseccfg = p.withSmepmp generate new Area {
++      val anyLocked = entries.map(_.cfgLocked).orR
++      val mml, mmwp, rlb = False // What software writes
++      csr.read(CSR.MSECCFG, 0 -> mseccfg.mml, 1 -> mseccfg.mmwp, 2 -> mseccfg.rlb)
++      csr.write(CSR.MSECCFG, 0 -> mml, 1 -> mmwp, 2 -> rlb)
++      csr.onWrite(CSR.MSECCFG, true) {
++        mseccfg.mml setWhen (mml)    // These two are sticky
++        mseccfg.mmwp setWhen (mmwp)
++        mseccfg.rlb := rlb && !anyLocked
++      }
++      if(Riscv.XLEN.get == 32) csr.allowCsr(CSR.MSECCFGH) // Reads zero
++    }
++
++    val allFilter = CsrListFilter(p.withSmepmp.mux(List(CSR.MSECCFG), Nil) ++ (0 to 15).map(_ + CSR.PMPADDR) ++ (0 to 3).filter(i => Riscv.XLEN.get == 32 || (i % 2) == 0).map(_ + CSR.PMPCFG))
+     if(p.pmpSize > 0) csr.onDecode(allFilter) {
+       when(csr.bus.decode.write) {
+         csr.bus.decode.doTrap(TrapReason.NEXT)
+@@ -224,9 +263,22 @@ class PmpPlugin(val p : PmpParam) extends FiberPlugin with PmpService{
+         val dataCheck = e.cfg.locked || dataShouldHitPort
+         val normalRwx = (!ps.execute(permStage) || e.cfg.execute || !instructionCheck) &&
+                         (((!ps.write(permStage) || e.cfg.write) && (!ps.read(permStage) || e.cfg.read)) || !dataCheck)
+-        val PERM_OK = permStage.insert(normalRwx)
++        // With MML, L tells which rules are for machine mode, and there are shared ones
++        val mmlRwx = p.withSmepmp generate new Area {
++          import e.cfg.{read => r, write => w, execute => x, locked => l}
++          val sharedData = !r && w && !l   // Data: read, or read and write with X. Machine mode can always write
++          val sharedCode = !r && w && l    // Code. With X machine mode can also read it
++          val sharedConst = r && w && x && l // Only read
++          val normal = !sharedData && !sharedCode && !sharedConst
++          val okExecute = normal && x && l === !instructionShouldHitPort || sharedCode
++          val okRead    = normal && r && l === !dataShouldHitPort || sharedData || sharedCode && x && !dataShouldHitPort || sharedConst
++          val okWrite   = normal && w && l === !dataShouldHitPort || sharedData && (x || !dataShouldHitPort)
++          val ok = (!ps.execute(permStage) || okExecute) && (!ps.read(permStage) || okRead) && (!ps.write(permStage) || okWrite)
++        }
++        val PERM_OK = permStage.insert(p.withSmepmp.mux(mseccfg.mml.mux(mmlRwx.ok, normalRwx), normalRwx))
+       }
+-      val NEED_HIT = permStage.insert(instructionShouldHitPort && ps.execute(permStage) || dataShouldHitPort && (ps.read(permStage) || ps.write(permStage)))
++      val NEED_HIT = permStage.insert(instructionShouldHitPort && ps.execute(permStage) || dataShouldHitPort && (ps.read(permStage) || ps.write(permStage)) ||
++                                      mseccfg.mmwp && (ps.execute(permStage) || ps.read(permStage) || ps.write(permStage)) || mseccfg.mml && ps.execute(permStage))
+ 
+       val onCtrl = (p.pmpSize > 0) generate new Area{
+         import ps.rspStage._
+@@ -235,7 +287,10 @@ class PmpPlugin(val p : PmpParam) extends FiberPlugin with PmpService{
+         val reader = onEntries.reader(oh)
+         val entriesReader = entries.reader(oh)
+ 
+-        rsp.ACCESS_FAULT := (NEED_HIT || entriesReader(e => e.isLocked)) && !(reader(e => ps.rspStage(e.PERM_OK))) && !debugMode
++        rsp.ACCESS_FAULT := (p.withSmepmp match {
++          case false => (NEED_HIT || entriesReader(e => e.isLocked)) && !(reader(e => ps.rspStage(e.PERM_OK)))
++          case true => (NEED_HIT || hits.orR) && !(reader(e => ps.rspStage(e.PERM_OK)))
++        }) && !debugMode
+       }
+       if(p.pmpSize == 0) ps.rspStage(rsp.ACCESS_FAULT) := False
+     }
+diff --git a/src/main/scala/vexiiriscv/riscv/Const.scala b/src/main/scala/vexiiriscv/riscv/Const.scala
+index de0de0bf..3a2032f5 100644
+--- a/src/main/scala/vexiiriscv/riscv/Const.scala
++++ b/src/main/scala/vexiiriscv/riscv/Const.scala
+@@ -213,6 +213,8 @@ object CSR {
+   def MINSTRETCFGH = 0x722 // MRW Upper 32 bits of minstretcfg, RV32 only.
+   def MTOPI     = 0xFB0 // MRO Machine top interrupt.
+ 
++  def MSECCFG   = 0x747 // MRW Machine security configuration.
++  def MSECCFGH  = 0x757 // MRW Upper 32 bits of mseccfg, RV32 only.
+   val PMPCFG = 0x3a0
+   val PMPADDR = 0x3b0
+ 
+-- 
+2.53.0
+
