@@ -9,7 +9,7 @@ dv/run.sh      # lint and unit tests; about 1 minute
 
 ## The core
 - 32-bit, in order, two instructions at a time.
-- RV32IMC with Zba, Zbb, Zbc, Zbs, Zbkb and Zbkx, machine and user modes.
+- RV32IMC with Zcb, Zba, Zbb, Zbc, Zbs, Zbkb and Zbkx, machine and user modes.
 - PMP with 16 entries, 4 bytes and up, and Smepmp.
   After a reset it allows only the ROM's first 2 KiB and the peripherals, as Ibex's in Wren (`ibex_pmp_reset_pkg.sv`): software opens the rest first.
   The core fetches 8 bytes at a time, and checks each half (our patch): code up to a boundary runs, and the first instruction that needs a forbidden part traps.
@@ -70,7 +70,7 @@ It is a netlist, `hw/vendor/vexiiriscv/VexiiRiscv.v`, made by `util/gen-vexiiris
 - **PMP in debug mode.**
   Ibex keeps a halted core to the PMP's locked entries, except in the debug module's memory.
   This core ignores the PMP then.
-- Zcb, Zcmp, and Ibex's bit manipulation instructions that were never ratified, such as `crc32.w`.
+- Zcmp, and Ibex's bit manipulation instructions that were never ratified, such as `crc32.w`.
 
 ## Registers
 `data/rv_core_vexii.hjson` describes them.
@@ -95,6 +95,7 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
 - `../core_dv/test_smepmp.S`, as for `rv_core_kudu`: the PMP after a reset, and Smepmp.
   All 16 kinds of rule, with and without `mseccfg.MML`: a load, a store and a jump in each mode, and with `mstatus.MPRV`.
   What stays locked, and the bits of `mseccfg` that can't be cleared or set again.
+- `../core_dv/test_zcb.S`, as for `rv_core_kudu`: each Zcb instruction with all registers and offsets, against the 32-bit instruction that it stands for, and the reserved encodings.
 - `dv/test_debug.S`, with the bench as the debugger on `rv_dm`'s debug module: halts at random times that must not change the program's results, also in user mode, in the trap handler, in WFI and right after a reset.
   Registers, memory, single steps, four breakpoints, `EBREAK`, changed code, exceptions and bus errors in debug mode, and access with a locked PMP.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).

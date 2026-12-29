@@ -1,0 +1,121 @@
+From 3be872eb0eb27e2ae8596fc2425f57555d0adb95 Mon Sep 17 00:00:00 2001
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Mon, 28 Dec 2026 19:11:24 -0800
+Subject: [PATCH] Add the Zcb extension
+
+16-bit loads and stores of bytes and halfwords, sign and zero extension, NOT
+and MUL. The decompressor turns each into an instruction that the core has with
+Zbb, M and, for C.ZEXT.W on RV64, Zba. Without those extensions it is illegal.
+Tested on RV32.
+---
+ src/main/scala/vexiiriscv/Extensions.scala    |  1 +
+ .../vexiiriscv/decode/AlignerPlugin.scala     |  2 +-
+ src/main/scala/vexiiriscv/riscv/Misc.scala    |  1 +
+ .../scala/vexiiriscv/riscv/RiscvPlugin.scala  |  1 +
+ src/main/scala/vexiiriscv/riscv/Rvc.scala     | 30 ++++++++++++++++++-
+ 5 files changed, 33 insertions(+), 2 deletions(-)
+
+diff --git a/src/main/scala/vexiiriscv/Extensions.scala b/src/main/scala/vexiiriscv/Extensions.scala
+index 3837f94a..f7e7102e 100644
+--- a/src/main/scala/vexiiriscv/Extensions.scala
++++ b/src/main/scala/vexiiriscv/Extensions.scala
+@@ -105,6 +105,7 @@ object ExtensionList {
+     E("zbkx"),
+     E("zbs"),
+     E("zca"),
++    E("zcb").depend("zca"),
+     E("zcf").depend("c", "f"),
+     E("zcd").depend("c", "d"),
+     E("zfa").depend("f"),
+diff --git a/src/main/scala/vexiiriscv/decode/AlignerPlugin.scala b/src/main/scala/vexiiriscv/decode/AlignerPlugin.scala
+index 99804108..8165709e 100644
+--- a/src/main/scala/vexiiriscv/decode/AlignerPlugin.scala
++++ b/src/main/scala/vexiiriscv/decode/AlignerPlugin.scala
+@@ -187,7 +187,7 @@ class AlignerPlugin(fetchAt : Int,
+         lane.up(Decode.INSTRUCTION_RAW) := extractor.ctx.instruction
+         val isRvc = extractor.ctx.instruction(1 downto 0) =/= 3
+         val withRvc = Riscv.RVC.get generate new Area {
+-          val dec = RvcDecompressor(extractor.ctx.instruction, rvf = Riscv.RVF, rvd = Riscv.RVD, Riscv.XLEN)
++          val dec = RvcDecompressor(extractor.ctx.instruction, rvf = Riscv.RVF, rvd = Riscv.RVD, Riscv.XLEN, zcb = Riscv.RVZcb)
+           when(isRvc) {
+             lane.up(Decode.INSTRUCTION) := dec.inst
+             lane.up(Decode.DECOMPRESSION_FAULT) := dec.illegal
+diff --git a/src/main/scala/vexiiriscv/riscv/Misc.scala b/src/main/scala/vexiiriscv/riscv/Misc.scala
+index 5cd701c9..47f50cc7 100644
+--- a/src/main/scala/vexiiriscv/riscv/Misc.scala
++++ b/src/main/scala/vexiiriscv/riscv/Misc.scala
+@@ -12,6 +12,7 @@ object Riscv extends AreaObject {
+   val RVZibi = blocking[Boolean]
+   val RVZaamo, RVZalrsc = blocking[Boolean]
+   val RVZba, RVZbb, RVZbc, RVZbs = blocking[Boolean]
++  val RVZcb = blocking[Boolean]
+   val RVZfa, RVZfh, RVZfbfmin = blocking[Boolean]
+   val RVZcbm = blocking[Boolean]
+ 
+diff --git a/src/main/scala/vexiiriscv/riscv/RiscvPlugin.scala b/src/main/scala/vexiiriscv/riscv/RiscvPlugin.scala
+index 260997d9..9c072e19 100644
+--- a/src/main/scala/vexiiriscv/riscv/RiscvPlugin.scala
++++ b/src/main/scala/vexiiriscv/riscv/RiscvPlugin.scala
+@@ -33,6 +33,7 @@ class RiscvPlugin(var xlen : Int,
+     if(Riscv.RVZbb.isEmpty) Riscv.RVZbb.set(has("zbb"))
+     if(Riscv.RVZbc.isEmpty) Riscv.RVZbc.set(has("zbc"))
+     if(Riscv.RVZbs.isEmpty) Riscv.RVZbs.set(has("zbs"))
++    if(Riscv.RVZcb.isEmpty) Riscv.RVZcb.set(has("zcb"))
+     if(Riscv.RVZfa.isEmpty) Riscv.RVZfa.set(has("zfa"))
+     if(Riscv.RVZfh.isEmpty) Riscv.RVZfh.set(has("zfh"))
+     if(Riscv.RVZfbfmin.isEmpty) Riscv.RVZfbfmin.set(has("zfbfmin"))
+diff --git a/src/main/scala/vexiiriscv/riscv/Rvc.scala b/src/main/scala/vexiiriscv/riscv/Rvc.scala
+index bb5d2c6c..e932342e 100644
+--- a/src/main/scala/vexiiriscv/riscv/Rvc.scala
++++ b/src/main/scala/vexiiriscv/riscv/Rvc.scala
+@@ -18,7 +18,7 @@ object RvcDecompressor{
+     }.setDefinitionName("Decompressor"))
+   }
+ 
+-  def apply(i : Bits, rvf : Boolean, rvd : Boolean, xlen : Int): DecompressedInstruction ={
++  def apply(i : Bits, rvf : Boolean, rvd : Boolean, xlen : Int, zcb : Boolean = false): DecompressedInstruction ={
+     val ret = DecompressedInstruction()
+     ret.inst.assignDontCare()
+     ret.illegal := False
+@@ -62,6 +62,20 @@ object RvcDecompressor{
+       is(2){ret.inst := lwImm ## rch ## B"010" ## rcl ## B"0000011"} //C.LW -> lw rd', offset[6:2](rs1')
+       if(xlen == 32 && rvf) is(3){ret.inst := lwImm ## rch ##  B"010" ## rcl ## B"0000111"} // C.FLW
+       if(xlen == 64) is(3) {ret.inst := ldImm ## rch ##  B"011" ## rcl ## B"0000011"} // C.LD
++      if(zcb) is(4){ // Loads and stores of bytes and halfwords
++        val lbImm = B"0000000000" ## i(5) ## i(6)
++        val lhImm = B"0000000000" ## i(5) ## B"0"
++        switch(i(12 downto 10)){
++          default{ ret.illegal := True }
++          is(0){ret.inst := lbImm ## rch ## B"100" ## rcl ## B"0000011"} // C.LBU
++          is(1){ret.inst := lhImm ## rch ## !i(6) ## B"01" ## rcl ## B"0000011"} // C.LHU, C.LH
++          is(2){ret.inst := B"0000000" ## rcl ## rch ## B"000" ## lbImm(4 downto 0) ## B"0100011"} // C.SB
++          is(3){ // C.SH
++            ret.inst := B"0000000" ## rcl ## rch ## B"001" ## lhImm(4 downto 0) ## B"0100011"
++            ret.illegal setWhen(i(6))
++          }
++        }
++      }
+       if(rvd) is(5){ret.inst := sdImm(11 downto 5) ## rcl  ## rch ## B"011" ## sdImm(4 downto 0) ## B"0100111"} // C.FSD
+       is(6){ret.inst := swImm(11 downto 5) ## rcl  ## rch ## B"010" ## swImm(4 downto 0) ## B"0100011"} //C.SW -> sw rs2',offset[6:2](rs1')
+       if(xlen == 32 && rvf) is(7){ret.inst := swImm(11 downto 5) ## rcl  ## rch ## B"010" ## swImm(4 downto 0) ## B"0100111"} // C.FSW
+@@ -90,6 +104,20 @@ object RvcDecompressor{
+           (B"0000000" ## rcl ## rch ## funct ## rch ## opc) | sub
+         }
+         ret.inst := Seq(srli, srai, andi, rtype).read(U(i(11 downto 10)))
++        if(zcb) when(i(12 downto 10) === 7){
++          when(i(6 downto 5) === 2){ret.inst := B"0000001" ## rcl ## rch ## B"000" ## rch ## B"0110011"} // C.MUL
++          when(i(6 downto 5) === 3){
++            switch(i(4 downto 2)){
++              default{ ret.illegal := True }
++              is(0){ret.inst := B"000011111111" ## rch ## B"111" ## rch ## B"0010011"} // C.ZEXT.B -> andi rd', rd', 0xff
++              is(1){ret.inst := B"011000000100" ## rch ## B"001" ## rch ## B"0010011"} // C.SEXT.B
++              is(2){ret.inst := B"000010000000" ## rch ## B"100" ## rch ## (if(xlen == 32) B"0110011" else B"0111011")} // C.ZEXT.H
++              is(3){ret.inst := B"011000000101" ## rch ## B"001" ## rch ## B"0010011"} // C.SEXT.H
++              if(xlen == 64) is(4){ret.inst := B"000010000000" ## rch ## B"000" ## rch ## B"0111011"} // C.ZEXT.W -> add.uw rd', rd', x0
++              is(5){ret.inst := B"111111111111" ## rch ## B"100" ## rch ## B"0010011"} // C.NOT -> xori rd', rd', -1
++            }
++          }
++        }
+       }
+       is(13){ ret.inst := jImm(20) ## jImm(10 downto 1) ## jImm(11) ## jImm(19 downto 12) ## x0 ## B"1101111"}
+       is(14){ ret.inst := bImm(12) ## bImm(10 downto 5) ## x0 ## rch ## B"000" ## bImm(4 downto 1) ## bImm(11) ## B"1100011" }

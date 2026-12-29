@@ -4185,40 +4185,40 @@ module VexiiRiscv (
   wire       [0:0]    _zz_AlignerPlugin_logic_extractors_1_localMask_9;
   wire       [0:0]    _zz_AlignerPlugin_logic_extractors_1_localMask_10;
   wire       [0:0]    _zz_AlignerPlugin_logic_extractors_1_localMask_11;
-  wire       [4:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_22;
-  wire       [0:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23;
-  wire                _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_24;
-  wire       [31:0]   _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_25;
-  wire       [11:0]   _zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_21;
-  wire       [5:0]    _zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_21_1;
-  reg        [31:0]   _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_26;
-  wire       [1:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_27;
-  reg        [2:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28;
-  wire       [2:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_29;
-  wire       [6:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_30;
-  wire       [4:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_31;
-  wire                _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_32;
+  wire       [4:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_24;
+  wire       [0:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_25;
+  wire                _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_26;
+  wire       [31:0]   _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_27;
+  wire       [11:0]   _zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23;
+  wire       [5:0]    _zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23_1;
+  reg        [31:0]   _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28;
+  wire       [1:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_29;
+  reg        [2:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_30;
+  wire       [2:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_31;
+  wire       [6:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_32;
   wire       [4:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_33;
-  wire       [11:0]   _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_34;
-  wire       [11:0]   _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_35;
+  wire                _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_34;
+  wire       [4:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_35;
+  wire       [11:0]   _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_36;
+  wire       [11:0]   _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_37;
   wire       [1:0]    _zz__zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0_5;
   wire       [1:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_onBtb_pcLastSlice;
-  wire       [4:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_22;
-  wire       [0:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_23;
-  wire                _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_24;
-  wire       [31:0]   _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_25;
-  wire       [11:0]   _zz__zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_21;
-  wire       [5:0]    _zz__zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_21_1;
-  reg        [31:0]   _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_26;
-  wire       [1:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_27;
-  reg        [2:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28;
-  wire       [2:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_29;
-  wire       [6:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_30;
-  wire       [4:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_31;
-  wire                _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_32;
+  wire       [4:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_24;
+  wire       [0:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_25;
+  wire                _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_26;
+  wire       [31:0]   _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_27;
+  wire       [11:0]   _zz__zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_23;
+  wire       [5:0]    _zz__zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_23_1;
+  reg        [31:0]   _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28;
+  wire       [1:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_29;
+  reg        [2:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_30;
+  wire       [2:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_31;
+  wire       [6:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_32;
   wire       [4:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_33;
-  wire       [11:0]   _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_34;
-  wire       [11:0]   _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_35;
+  wire                _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_34;
+  wire       [4:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_35;
+  wire       [11:0]   _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_36;
+  wire       [11:0]   _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_37;
   wire       [1:0]    _zz__zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1_5;
   wire       [9:0]    _zz_decode_ctrls_0_up_Decode_DOP_ID_1;
   wire       [0:0]    _zz_decode_ctrls_0_up_Decode_DOP_ID_1_1;
@@ -13134,10 +13134,18 @@ module VexiiRiscv (
   wire       [4:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_20;
   wire       [4:0]    switch_Rvc_l55;
   wire                when_Rvc_l59;
-  wire                when_Rvc_l80;
-  wire       [31:0]   _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_21;
-  wire                when_Rvc_l101;
-  wire                when_Rvc_l114;
+  wire       [11:0]   _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_21;
+  wire       [11:0]   _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_22;
+  wire       [2:0]    switch_Rvc_l68;
+  wire                when_Rvc_l75;
+  wire                when_Rvc_l94;
+  wire       [31:0]   _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23;
+  wire                when_Rvc_l107;
+  wire                when_Rvc_l108;
+  wire                when_Rvc_l109;
+  wire       [2:0]    switch_Rvc_l110;
+  wire                when_Rvc_l129;
+  wire                when_Rvc_l142;
   wire       [1:0]    _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0;
   wire       [1:0]    _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0_1;
   wire                _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0_2;
@@ -13173,10 +13181,18 @@ module VexiiRiscv (
   wire       [4:0]    _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_20;
   wire       [4:0]    switch_Rvc_l55_1;
   wire                when_Rvc_l59_1;
-  wire                when_Rvc_l80_1;
-  wire       [31:0]   _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_21;
-  wire                when_Rvc_l101_1;
-  wire                when_Rvc_l114_1;
+  wire       [11:0]   _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_21;
+  wire       [11:0]   _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_22;
+  wire       [2:0]    switch_Rvc_l68_1;
+  wire                when_Rvc_l75_1;
+  wire                when_Rvc_l94_1;
+  wire       [31:0]   _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_23;
+  wire                when_Rvc_l107_1;
+  wire                when_Rvc_l108_1;
+  wire                when_Rvc_l109_1;
+  wire       [2:0]    switch_Rvc_l110_1;
+  wire                when_Rvc_l129_1;
+  wire                when_Rvc_l142_1;
   wire       [1:0]    _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1;
   wire       [1:0]    _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1_1;
   wire                _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1_2;
@@ -16897,18 +16913,18 @@ module VexiiRiscv (
   assign _zz_fetch_logic_ctrls_2_down_AlignerPlugin_logic_FETCH_LAST = (4'b0001 <<< fetch_logic_ctrls_2_down_Prediction_WORD_JUMP_SLICE);
   assign _zz_AlignerPlugin_logic_extractors_0_redo_8 = ((((_zz_AlignerPlugin_logic_extractors_0_redo ? _zz_AlignerPlugin_logic_extractors_0_redo_9 : _zz_AlignerPlugin_logic_extractors_0_redo_10) | (_zz_AlignerPlugin_logic_extractors_0_redo_1 ? _zz_AlignerPlugin_logic_extractors_0_redo_11 : _zz_AlignerPlugin_logic_extractors_0_redo_12)) | ((_zz_AlignerPlugin_logic_extractors_0_redo_2 ? _zz_AlignerPlugin_logic_extractors_0_redo_13 : _zz_AlignerPlugin_logic_extractors_0_redo_14) | (_zz_AlignerPlugin_logic_extractors_0_redo_3 ? _zz_AlignerPlugin_logic_extractors_0_redo_15 : _zz_AlignerPlugin_logic_extractors_0_redo_16))) | (((_zz_AlignerPlugin_logic_extractors_0_redo_4 ? _zz_AlignerPlugin_logic_extractors_0_redo_17 : _zz_AlignerPlugin_logic_extractors_0_redo_18) | (_zz_AlignerPlugin_logic_extractors_0_redo_5 ? _zz_AlignerPlugin_logic_extractors_0_redo_19 : _zz_AlignerPlugin_logic_extractors_0_redo_20)) | ((_zz_AlignerPlugin_logic_extractors_0_redo_6 ? _zz_AlignerPlugin_logic_extractors_0_redo_21 : _zz_AlignerPlugin_logic_extractors_0_redo_22) | (_zz_AlignerPlugin_logic_extractors_0_redo_7 ? _zz_AlignerPlugin_logic_extractors_0_redo_23 : _zz_AlignerPlugin_logic_extractors_0_redo_24))));
   assign _zz_AlignerPlugin_logic_extractors_1_redo_7 = ((((_zz_AlignerPlugin_logic_extractors_1_redo ? _zz_AlignerPlugin_logic_extractors_1_redo_8 : _zz_AlignerPlugin_logic_extractors_1_redo_9) | (_zz_AlignerPlugin_logic_extractors_1_redo_1 ? _zz_AlignerPlugin_logic_extractors_1_redo_10 : _zz_AlignerPlugin_logic_extractors_1_redo_11)) | ((_zz_AlignerPlugin_logic_extractors_1_redo_2 ? _zz_AlignerPlugin_logic_extractors_1_redo_12 : _zz_AlignerPlugin_logic_extractors_1_redo_13) | (_zz_AlignerPlugin_logic_extractors_1_redo_3 ? _zz_AlignerPlugin_logic_extractors_1_redo_14 : _zz_AlignerPlugin_logic_extractors_1_redo_15))) | (((_zz_AlignerPlugin_logic_extractors_1_redo_4 ? _zz_AlignerPlugin_logic_extractors_1_redo_16 : _zz_AlignerPlugin_logic_extractors_1_redo_17) | (_zz_AlignerPlugin_logic_extractors_1_redo_5 ? _zz_AlignerPlugin_logic_extractors_1_redo_18 : _zz_AlignerPlugin_logic_extractors_1_redo_19)) | (_zz_AlignerPlugin_logic_extractors_1_redo_6 ? AlignerPlugin_logic_scanners_7_redo : 1'b0)));
-  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_25 = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_9,AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2],12'h0};
-  assign _zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_21_1 = {AlignerPlugin_logic_extractors_0_ctx_instruction[12],AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2]};
-  assign _zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_21 = {6'd0, _zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_21_1};
-  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_34 = {4'b0000,AlignerPlugin_logic_extractors_0_ctx_instruction[8 : 7],AlignerPlugin_logic_extractors_0_ctx_instruction[12 : 9],2'b00};
-  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_35 = {4'b0000,AlignerPlugin_logic_extractors_0_ctx_instruction[8 : 7],AlignerPlugin_logic_extractors_0_ctx_instruction[12 : 9],2'b00};
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_27 = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_9,AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2],12'h0};
+  assign _zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23_1 = {AlignerPlugin_logic_extractors_0_ctx_instruction[12],AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2]};
+  assign _zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23 = {6'd0, _zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23_1};
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_36 = {4'b0000,AlignerPlugin_logic_extractors_0_ctx_instruction[8 : 7],AlignerPlugin_logic_extractors_0_ctx_instruction[12 : 9],2'b00};
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_37 = {4'b0000,AlignerPlugin_logic_extractors_0_ctx_instruction[8 : 7],AlignerPlugin_logic_extractors_0_ctx_instruction[12 : 9],2'b00};
   assign _zz__zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0_5 = {_zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0_4[0],_zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0_4[1]};
   assign _zz_AlignerPlugin_logic_feeder_lanes_0_onBtb_pcLastSlice = {1'd0, decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0};
-  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_25 = {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_9,AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2],12'h0};
-  assign _zz__zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_21_1 = {AlignerPlugin_logic_extractors_1_ctx_instruction[12],AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2]};
-  assign _zz__zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_21 = {6'd0, _zz__zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_21_1};
-  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_34 = {4'b0000,AlignerPlugin_logic_extractors_1_ctx_instruction[8 : 7],AlignerPlugin_logic_extractors_1_ctx_instruction[12 : 9],2'b00};
-  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_35 = {4'b0000,AlignerPlugin_logic_extractors_1_ctx_instruction[8 : 7],AlignerPlugin_logic_extractors_1_ctx_instruction[12 : 9],2'b00};
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_27 = {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_9,AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2],12'h0};
+  assign _zz__zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_23_1 = {AlignerPlugin_logic_extractors_1_ctx_instruction[12],AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2]};
+  assign _zz__zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_23 = {6'd0, _zz__zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_23_1};
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_36 = {4'b0000,AlignerPlugin_logic_extractors_1_ctx_instruction[8 : 7],AlignerPlugin_logic_extractors_1_ctx_instruction[12 : 9],2'b00};
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_37 = {4'b0000,AlignerPlugin_logic_extractors_1_ctx_instruction[8 : 7],AlignerPlugin_logic_extractors_1_ctx_instruction[12 : 9],2'b00};
   assign _zz__zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1_5 = {_zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1_4[0],_zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1_4[1]};
   assign _zz_decode_ctrls_0_up_Decode_DOP_ID_1_1 = decode_ctrls_0_up_LANE_SEL_0;
   assign _zz_decode_ctrls_0_up_Decode_DOP_ID_1 = {9'd0, _zz_decode_ctrls_0_up_Decode_DOP_ID_1_1};
@@ -17928,10 +17944,10 @@ module VexiiRiscv (
   assign _zz_execute_ctrl4_down_late1_ZbkxPlugin_logic_execute_XPERM8_lane1_13 = _zz_execute_ctrl4_down_late1_ZbkxPlugin_logic_execute_XPERM8_lane1_5[1 : 0];
   assign _zz_execute_ctrl4_down_late1_ZbkxPlugin_logic_execute_XPERM8_lane1_15 = _zz_execute_ctrl4_down_late1_ZbkxPlugin_logic_execute_XPERM8_lane1_4[1 : 0];
   assign _zz_fetch_logic_ctrls_2_down_AlignerPlugin_logic_FETCH_MASK_1 = fetch_logic_ctrls_2_down_Fetch_WORD_PC[2 : 1];
-  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_27 = AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 10];
-  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_29 = {AlignerPlugin_logic_extractors_0_ctx_instruction[12],AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 5]};
-  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_27 = AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 10];
-  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_29 = {AlignerPlugin_logic_extractors_1_ctx_instruction[12],AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 5]};
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_29 = AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 10];
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_31 = {AlignerPlugin_logic_extractors_0_ctx_instruction[12],AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 5]};
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_29 = AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 10];
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_31 = {AlignerPlugin_logic_extractors_1_ctx_instruction[12],AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 5]};
   assign _zz_PerformanceCounterPlugin_logic_commitCount_1 = {PerformanceCounterPlugin_logic_commitMask[1],PerformanceCounterPlugin_logic_commitMask[0]};
   assign _zz_DispatchPlugin_logic_candidates_1_age_1 = (DispatchPlugin_logic_candidates_0_ctx_valid && 1'b1);
   assign _zz_LsuCachelessPlugin_logic_onWb_rspShifted_1 = _zz_LsuCachelessPlugin_logic_onWb_rspShifted_2;
@@ -21185,20 +21201,20 @@ module VexiiRiscv (
   assign _zz_AlignerPlugin_logic_extractors_1_localMask_9 = AlignerPlugin_logic_scanners_5_checker_0_required;
   assign _zz_AlignerPlugin_logic_extractors_1_localMask_10 = AlignerPlugin_logic_scanners_6_checker_1_required;
   assign _zz_AlignerPlugin_logic_extractors_1_localMask_11 = AlignerPlugin_logic_scanners_6_checker_0_required;
-  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_22 = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_11,AlignerPlugin_logic_extractors_0_ctx_instruction[4 : 3]};
-  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23 = AlignerPlugin_logic_extractors_0_ctx_instruction[5];
-  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_24 = AlignerPlugin_logic_extractors_0_ctx_instruction[2];
-  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_30 = 7'h0;
-  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_31 = AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2];
-  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_32 = AlignerPlugin_logic_extractors_0_ctx_instruction[12];
-  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_33 = AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7];
-  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_22 = {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_11,AlignerPlugin_logic_extractors_1_ctx_instruction[4 : 3]};
-  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_23 = AlignerPlugin_logic_extractors_1_ctx_instruction[5];
-  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_24 = AlignerPlugin_logic_extractors_1_ctx_instruction[2];
-  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_30 = 7'h0;
-  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_31 = AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2];
-  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_32 = AlignerPlugin_logic_extractors_1_ctx_instruction[12];
-  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_33 = AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7];
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_24 = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_11,AlignerPlugin_logic_extractors_0_ctx_instruction[4 : 3]};
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_25 = AlignerPlugin_logic_extractors_0_ctx_instruction[5];
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_26 = AlignerPlugin_logic_extractors_0_ctx_instruction[2];
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_32 = 7'h0;
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_33 = AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2];
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_34 = AlignerPlugin_logic_extractors_0_ctx_instruction[12];
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_35 = AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7];
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_24 = {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_11,AlignerPlugin_logic_extractors_1_ctx_instruction[4 : 3]};
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_25 = AlignerPlugin_logic_extractors_1_ctx_instruction[5];
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_26 = AlignerPlugin_logic_extractors_1_ctx_instruction[2];
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_32 = 7'h0;
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_33 = AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2];
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_34 = AlignerPlugin_logic_extractors_1_ctx_instruction[12];
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_35 = AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7];
   assign _zz_decode_ctrls_1_down_RD_ENABLE_0_1 = 32'h00002010;
   assign _zz_decode_ctrls_1_down_RD_ENABLE_0_2 = 32'h00000050;
   assign _zz_decode_ctrls_1_down_RD_ENABLE_0_3 = 32'h00000028;
@@ -24570,46 +24586,46 @@ end
   end
 
   always @(*) begin
-    case(_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_27)
-      2'b00 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_26 = _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_21;
-      2'b01 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_26 = (_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_21 | 32'h40000000);
-      2'b10 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_26 = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_4,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b111,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,7'h13};
-      default : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_26 = ({7'h0,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_1,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,(AlignerPlugin_logic_extractors_0_ctx_instruction[12] ? 7'h3b : 7'h33)} | ((AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 5] == 2'b00) ? 32'h40000000 : 32'h0));
-    endcase
-  end
-
-  always @(*) begin
     case(_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_29)
-      3'b000 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28 = 3'b000;
-      3'b001 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28 = 3'b100;
-      3'b010 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28 = 3'b110;
-      3'b011 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28 = 3'b111;
-      3'b100 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28 = 3'b000;
-      3'b101 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28 = 3'b000;
-      3'b110 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28 = 3'b010;
-      default : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28 = 3'b011;
+      2'b00 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28 = _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23;
+      2'b01 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28 = (_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23 | 32'h40000000);
+      2'b10 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28 = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_4,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b111,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,7'h13};
+      default : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28 = ({7'h0,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_1,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_30,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,(AlignerPlugin_logic_extractors_0_ctx_instruction[12] ? 7'h3b : 7'h33)} | ((AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 5] == 2'b00) ? 32'h40000000 : 32'h0));
     endcase
   end
 
   always @(*) begin
-    case(_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_27)
-      2'b00 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_26 = _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_21;
-      2'b01 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_26 = (_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_21 | 32'h40000000);
-      2'b10 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_26 = {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_4,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b111,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,7'h13};
-      default : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_26 = ({7'h0,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_1,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,(AlignerPlugin_logic_extractors_1_ctx_instruction[12] ? 7'h3b : 7'h33)} | ((AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 5] == 2'b00) ? 32'h40000000 : 32'h0));
+    case(_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_31)
+      3'b000 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_30 = 3'b000;
+      3'b001 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_30 = 3'b100;
+      3'b010 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_30 = 3'b110;
+      3'b011 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_30 = 3'b111;
+      3'b100 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_30 = 3'b000;
+      3'b101 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_30 = 3'b000;
+      3'b110 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_30 = 3'b010;
+      default : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_30 = 3'b011;
     endcase
   end
 
   always @(*) begin
     case(_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_29)
-      3'b000 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28 = 3'b000;
-      3'b001 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28 = 3'b100;
-      3'b010 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28 = 3'b110;
-      3'b011 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28 = 3'b111;
-      3'b100 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28 = 3'b000;
-      3'b101 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28 = 3'b000;
-      3'b110 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28 = 3'b010;
-      default : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28 = 3'b011;
+      2'b00 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28 = _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_23;
+      2'b01 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28 = (_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_23 | 32'h40000000);
+      2'b10 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28 = {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_4,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b111,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,7'h13};
+      default : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28 = ({7'h0,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_1,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_30,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,(AlignerPlugin_logic_extractors_1_ctx_instruction[12] ? 7'h3b : 7'h33)} | ((AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 5] == 2'b00) ? 32'h40000000 : 32'h0));
+    endcase
+  end
+
+  always @(*) begin
+    case(_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_31)
+      3'b000 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_30 = 3'b000;
+      3'b001 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_30 = 3'b100;
+      3'b010 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_30 = 3'b110;
+      3'b011 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_30 = 3'b111;
+      3'b100 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_30 = 3'b000;
+      3'b101 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_30 = 3'b000;
+      3'b110 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_30 = 3'b010;
+      default : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_30 = 3'b011;
     endcase
   end
 
@@ -31628,6 +31644,24 @@ end
       5'h02 : begin
         AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_2,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b010,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_1,7'h03};
       end
+      5'h04 : begin
+        case(switch_Rvc_l68)
+          3'b000 : begin
+            AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_21,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b100,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_1,7'h03};
+          end
+          3'b001 : begin
+            AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_22,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,(! AlignerPlugin_logic_extractors_0_ctx_instruction[6]),2'b01,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_1,7'h03};
+          end
+          3'b010 : begin
+            AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {7'h0,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_1,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b000,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_21[4 : 0],7'h23};
+          end
+          3'b011 : begin
+            AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {7'h0,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_1,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b001,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_22[4 : 0],7'h23};
+          end
+          default : begin
+          end
+        endcase
+      end
       5'h06 : begin
         AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_2[11 : 5],_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_1,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b010,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_2[4 : 0],7'h23};
       end
@@ -31641,10 +31675,36 @@ end
         AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_4,5'h0,3'b000,AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7],7'h13};
       end
       5'h0b : begin
-        AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = ((AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7] == 5'h02) ? {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_11,AlignerPlugin_logic_extractors_0_ctx_instruction[4 : 3],_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_24,AlignerPlugin_logic_extractors_0_ctx_instruction[6],4'b0000,AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7],3'b000,AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7],7'h13} : {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_25[31 : 12],AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7],7'h37});
+        AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = ((AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7] == 5'h02) ? {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_11,AlignerPlugin_logic_extractors_0_ctx_instruction[4 : 3],_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_25,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_26,AlignerPlugin_logic_extractors_0_ctx_instruction[6],4'b0000,AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7],3'b000,AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7],7'h13} : {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_27[31 : 12],AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7],7'h37});
       end
       5'h0c : begin
-        AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_26;
+        AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_28;
+        if(when_Rvc_l107) begin
+          if(when_Rvc_l108) begin
+            AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {7'h01,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_1,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b000,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,7'h33};
+          end
+          if(when_Rvc_l109) begin
+            case(switch_Rvc_l110)
+              3'b000 : begin
+                AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {12'h0ff,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b111,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,7'h13};
+              end
+              3'b001 : begin
+                AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {12'h604,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b001,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,7'h13};
+              end
+              3'b010 : begin
+                AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {12'h080,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b100,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,7'h33};
+              end
+              3'b011 : begin
+                AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {12'h605,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b001,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,7'h13};
+              end
+              3'b101 : begin
+                AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {12'hfff,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b100,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,7'h13};
+              end
+              default : begin
+              end
+            endcase
+          end
+        end
       end
       5'h0d : begin
         AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_14[20],_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_14[10 : 1],_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_14[11],_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_14[19 : 12],_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_18,7'h6f};
@@ -31662,10 +31722,10 @@ end
         AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {4'b0000,AlignerPlugin_logic_extractors_0_ctx_instruction[3 : 2],AlignerPlugin_logic_extractors_0_ctx_instruction[12],AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 4],2'b00,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_20,3'b010,AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7],7'h03};
       end
       5'h14 : begin
-        AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = ((AlignerPlugin_logic_extractors_0_ctx_instruction[12 : 2] == 11'h400) ? 32'h00100073 : ((AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2] == 5'h0) ? {12'h0,AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7],3'b000,(AlignerPlugin_logic_extractors_0_ctx_instruction[12] ? _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_19 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_18),7'h67} : {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_30,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_31,(_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_32 ? _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_33 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_18),3'b000,AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7],7'h33}));
+        AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = ((AlignerPlugin_logic_extractors_0_ctx_instruction[12 : 2] == 11'h400) ? 32'h00100073 : ((AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2] == 5'h0) ? {12'h0,AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7],3'b000,(AlignerPlugin_logic_extractors_0_ctx_instruction[12] ? _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_19 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_18),7'h67} : {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_32,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_33,(_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_34 ? _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_35 : _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_18),3'b000,AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7],7'h33}));
       end
       5'h16 : begin
-        AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_34[11 : 5],AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2],_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_20,3'b010,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_35[4 : 0],7'h23};
+        AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_36[11 : 5],AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2],_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_20,3'b010,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_37[4 : 0],7'h23};
       end
       default : begin
       end
@@ -31682,6 +31742,24 @@ end
       end
       5'h02 : begin
       end
+      5'h04 : begin
+        case(switch_Rvc_l68)
+          3'b000 : begin
+          end
+          3'b001 : begin
+          end
+          3'b010 : begin
+          end
+          3'b011 : begin
+            if(when_Rvc_l75) begin
+              AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_illegal = 1'b1;
+            end
+          end
+          default : begin
+            AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_illegal = 1'b1;
+          end
+        endcase
+      end
       5'h06 : begin
       end
       5'h08 : begin
@@ -31691,11 +31769,30 @@ end
       5'h0a : begin
       end
       5'h0b : begin
-        if(when_Rvc_l80) begin
+        if(when_Rvc_l94) begin
           AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_illegal = 1'b1;
         end
       end
       5'h0c : begin
+        if(when_Rvc_l107) begin
+          if(when_Rvc_l109) begin
+            case(switch_Rvc_l110)
+              3'b000 : begin
+              end
+              3'b001 : begin
+              end
+              3'b010 : begin
+              end
+              3'b011 : begin
+              end
+              3'b101 : begin
+              end
+              default : begin
+                AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_illegal = 1'b1;
+              end
+            endcase
+          end
+        end
       end
       5'h0d : begin
       end
@@ -31706,12 +31803,12 @@ end
       5'h10 : begin
       end
       5'h12 : begin
-        if(when_Rvc_l101) begin
+        if(when_Rvc_l129) begin
           AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_illegal = 1'b1;
         end
       end
       5'h14 : begin
-        if(when_Rvc_l114) begin
+        if(when_Rvc_l142) begin
           AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_illegal = 1'b1;
         end
       end
@@ -31809,10 +31906,18 @@ end
   assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_20 = 5'h02;
   assign switch_Rvc_l55 = {AlignerPlugin_logic_extractors_0_ctx_instruction[1 : 0],AlignerPlugin_logic_extractors_0_ctx_instruction[15 : 13]};
   assign when_Rvc_l59 = (AlignerPlugin_logic_extractors_0_ctx_instruction[12 : 5] == 8'h0);
-  assign when_Rvc_l80 = ((AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2] == 5'h0) && (AlignerPlugin_logic_extractors_0_ctx_instruction[12] == 1'b0));
-  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_21 = {_zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_21,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b101,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,7'h13};
-  assign when_Rvc_l101 = (AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7] == 5'h0);
-  assign when_Rvc_l114 = (((AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7] == 5'h0) && (AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2] == 5'h0)) && (AlignerPlugin_logic_extractors_0_ctx_instruction[12] == 1'b0));
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_21 = {10'h0,AlignerPlugin_logic_extractors_0_ctx_instruction[5],AlignerPlugin_logic_extractors_0_ctx_instruction[6]};
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_22 = {10'h0,AlignerPlugin_logic_extractors_0_ctx_instruction[5],1'b0};
+  assign switch_Rvc_l68 = AlignerPlugin_logic_extractors_0_ctx_instruction[12 : 10];
+  assign when_Rvc_l75 = AlignerPlugin_logic_extractors_0_ctx_instruction[6];
+  assign when_Rvc_l94 = ((AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2] == 5'h0) && (AlignerPlugin_logic_extractors_0_ctx_instruction[12] == 1'b0));
+  assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23 = {_zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,3'b101,_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst,7'h13};
+  assign when_Rvc_l107 = (AlignerPlugin_logic_extractors_0_ctx_instruction[12 : 10] == 3'b111);
+  assign when_Rvc_l108 = (AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 5] == 2'b10);
+  assign when_Rvc_l109 = (AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 5] == 2'b11);
+  assign switch_Rvc_l110 = AlignerPlugin_logic_extractors_0_ctx_instruction[4 : 2];
+  assign when_Rvc_l129 = (AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7] == 5'h0);
+  assign when_Rvc_l142 = (((AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7] == 5'h0) && (AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2] == 5'h0)) && (AlignerPlugin_logic_extractors_0_ctx_instruction[12] == 1'b0));
   assign _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0 = AlignerPlugin_logic_extractors_0_localMask;
   assign _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0_1 = {_zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0[0],_zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0[1]};
   assign _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0_2 = _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0_1[0];
@@ -31878,6 +31983,24 @@ end
       5'h02 : begin
         AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_2,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b010,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_1,7'h03};
       end
+      5'h04 : begin
+        case(switch_Rvc_l68_1)
+          3'b000 : begin
+            AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_21,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b100,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_1,7'h03};
+          end
+          3'b001 : begin
+            AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_22,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,(! AlignerPlugin_logic_extractors_1_ctx_instruction[6]),2'b01,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_1,7'h03};
+          end
+          3'b010 : begin
+            AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {7'h0,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_1,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b000,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_21[4 : 0],7'h23};
+          end
+          3'b011 : begin
+            AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {7'h0,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_1,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b001,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_22[4 : 0],7'h23};
+          end
+          default : begin
+          end
+        endcase
+      end
       5'h06 : begin
         AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_2[11 : 5],_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_1,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b010,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_2[4 : 0],7'h23};
       end
@@ -31891,10 +32014,36 @@ end
         AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_4,5'h0,3'b000,AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7],7'h13};
       end
       5'h0b : begin
-        AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = ((AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7] == 5'h02) ? {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_11,AlignerPlugin_logic_extractors_1_ctx_instruction[4 : 3],_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_23,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_24,AlignerPlugin_logic_extractors_1_ctx_instruction[6],4'b0000,AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7],3'b000,AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7],7'h13} : {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_25[31 : 12],AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7],7'h37});
+        AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = ((AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7] == 5'h02) ? {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_11,AlignerPlugin_logic_extractors_1_ctx_instruction[4 : 3],_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_25,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_26,AlignerPlugin_logic_extractors_1_ctx_instruction[6],4'b0000,AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7],3'b000,AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7],7'h13} : {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_27[31 : 12],AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7],7'h37});
       end
       5'h0c : begin
-        AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_26;
+        AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_28;
+        if(when_Rvc_l107_1) begin
+          if(when_Rvc_l108_1) begin
+            AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {7'h01,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_1,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b000,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,7'h33};
+          end
+          if(when_Rvc_l109_1) begin
+            case(switch_Rvc_l110_1)
+              3'b000 : begin
+                AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {12'h0ff,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b111,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,7'h13};
+              end
+              3'b001 : begin
+                AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {12'h604,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b001,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,7'h13};
+              end
+              3'b010 : begin
+                AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {12'h080,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b100,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,7'h33};
+              end
+              3'b011 : begin
+                AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {12'h605,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b001,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,7'h13};
+              end
+              3'b101 : begin
+                AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {12'hfff,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b100,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,7'h13};
+              end
+              default : begin
+              end
+            endcase
+          end
+        end
       end
       5'h0d : begin
         AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_14[20],_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_14[10 : 1],_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_14[11],_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_14[19 : 12],_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_18,7'h6f};
@@ -31912,10 +32061,10 @@ end
         AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {4'b0000,AlignerPlugin_logic_extractors_1_ctx_instruction[3 : 2],AlignerPlugin_logic_extractors_1_ctx_instruction[12],AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 4],2'b00,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_20,3'b010,AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7],7'h03};
       end
       5'h14 : begin
-        AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = ((AlignerPlugin_logic_extractors_1_ctx_instruction[12 : 2] == 11'h400) ? 32'h00100073 : ((AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2] == 5'h0) ? {12'h0,AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7],3'b000,(AlignerPlugin_logic_extractors_1_ctx_instruction[12] ? _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_19 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_18),7'h67} : {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_30,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_31,(_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_32 ? _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_33 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_18),3'b000,AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7],7'h33}));
+        AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = ((AlignerPlugin_logic_extractors_1_ctx_instruction[12 : 2] == 11'h400) ? 32'h00100073 : ((AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2] == 5'h0) ? {12'h0,AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7],3'b000,(AlignerPlugin_logic_extractors_1_ctx_instruction[12] ? _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_19 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_18),7'h67} : {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_32,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_33,(_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_34 ? _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_35 : _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_18),3'b000,AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7],7'h33}));
       end
       5'h16 : begin
-        AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_34[11 : 5],AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2],_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_20,3'b010,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_35[4 : 0],7'h23};
+        AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst = {_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_36[11 : 5],AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2],_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_20,3'b010,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_37[4 : 0],7'h23};
       end
       default : begin
       end
@@ -31932,6 +32081,24 @@ end
       end
       5'h02 : begin
       end
+      5'h04 : begin
+        case(switch_Rvc_l68_1)
+          3'b000 : begin
+          end
+          3'b001 : begin
+          end
+          3'b010 : begin
+          end
+          3'b011 : begin
+            if(when_Rvc_l75_1) begin
+              AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_illegal = 1'b1;
+            end
+          end
+          default : begin
+            AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_illegal = 1'b1;
+          end
+        endcase
+      end
       5'h06 : begin
       end
       5'h08 : begin
@@ -31941,11 +32108,30 @@ end
       5'h0a : begin
       end
       5'h0b : begin
-        if(when_Rvc_l80_1) begin
+        if(when_Rvc_l94_1) begin
           AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_illegal = 1'b1;
         end
       end
       5'h0c : begin
+        if(when_Rvc_l107_1) begin
+          if(when_Rvc_l109_1) begin
+            case(switch_Rvc_l110_1)
+              3'b000 : begin
+              end
+              3'b001 : begin
+              end
+              3'b010 : begin
+              end
+              3'b011 : begin
+              end
+              3'b101 : begin
+              end
+              default : begin
+                AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_illegal = 1'b1;
+              end
+            endcase
+          end
+        end
       end
       5'h0d : begin
       end
@@ -31956,12 +32142,12 @@ end
       5'h10 : begin
       end
       5'h12 : begin
-        if(when_Rvc_l101_1) begin
+        if(when_Rvc_l129_1) begin
           AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_illegal = 1'b1;
         end
       end
       5'h14 : begin
-        if(when_Rvc_l114_1) begin
+        if(when_Rvc_l142_1) begin
           AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_illegal = 1'b1;
         end
       end
@@ -32059,10 +32245,18 @@ end
   assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_20 = 5'h02;
   assign switch_Rvc_l55_1 = {AlignerPlugin_logic_extractors_1_ctx_instruction[1 : 0],AlignerPlugin_logic_extractors_1_ctx_instruction[15 : 13]};
   assign when_Rvc_l59_1 = (AlignerPlugin_logic_extractors_1_ctx_instruction[12 : 5] == 8'h0);
-  assign when_Rvc_l80_1 = ((AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2] == 5'h0) && (AlignerPlugin_logic_extractors_1_ctx_instruction[12] == 1'b0));
-  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_21 = {_zz__zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_21,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b101,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,7'h13};
-  assign when_Rvc_l101_1 = (AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7] == 5'h0);
-  assign when_Rvc_l114_1 = (((AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7] == 5'h0) && (AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2] == 5'h0)) && (AlignerPlugin_logic_extractors_1_ctx_instruction[12] == 1'b0));
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_21 = {10'h0,AlignerPlugin_logic_extractors_1_ctx_instruction[5],AlignerPlugin_logic_extractors_1_ctx_instruction[6]};
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_22 = {10'h0,AlignerPlugin_logic_extractors_1_ctx_instruction[5],1'b0};
+  assign switch_Rvc_l68_1 = AlignerPlugin_logic_extractors_1_ctx_instruction[12 : 10];
+  assign when_Rvc_l75_1 = AlignerPlugin_logic_extractors_1_ctx_instruction[6];
+  assign when_Rvc_l94_1 = ((AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2] == 5'h0) && (AlignerPlugin_logic_extractors_1_ctx_instruction[12] == 1'b0));
+  assign _zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_23 = {_zz__zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst_23,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,3'b101,_zz_AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst,7'h13};
+  assign when_Rvc_l107_1 = (AlignerPlugin_logic_extractors_1_ctx_instruction[12 : 10] == 3'b111);
+  assign when_Rvc_l108_1 = (AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 5] == 2'b10);
+  assign when_Rvc_l109_1 = (AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 5] == 2'b11);
+  assign switch_Rvc_l110_1 = AlignerPlugin_logic_extractors_1_ctx_instruction[4 : 2];
+  assign when_Rvc_l129_1 = (AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7] == 5'h0);
+  assign when_Rvc_l142_1 = (((AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7] == 5'h0) && (AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2] == 5'h0)) && (AlignerPlugin_logic_extractors_1_ctx_instruction[12] == 1'b0));
   assign _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1 = AlignerPlugin_logic_extractors_1_localMask;
   assign _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1_1 = {_zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1[0],_zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1[1]};
   assign _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1_2 = _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1_1[0];

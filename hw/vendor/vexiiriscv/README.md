@@ -20,3 +20,4 @@ The patches:
 - `0007`: the PMP is checked for both halves of a fetch.
   Before, code in the second half ran although it was forbidden.
 - `0008`: Smepmp, and options for the PMP's values after a reset.
+- `0009`: the Zcb extension.

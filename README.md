@@ -61,7 +61,7 @@ Only the core and, on the Nexys Video, the main clock differ.
 | base | RV32IMC | RV32IMC | RV32IMC |
 | bit manipulation, ratified | Zba, Zbb, Zbc, Zbs, Zbkb, Zbkx | Zba, Zbb, Zbc, Zbs | Zba, Zbb, Zbc, Zbs, Zbkb, Zbkx |
 | bit manipulation, never ratified | most of the old draft (`OTEarlGrey`: all but Zbe) | none | none |
-| compressed | Zca, Zcb, Zcmp | Zca, Zcb | Zca |
+| compressed | Zca, Zcb, Zcmp | Zca, Zcb | Zca, Zcb |
 | switched off or left out | | atomics, CHERIoT mode | |
 | privilege modes | machine, user | machine, user | machine, user |
 | **Pipeline** | | | |
