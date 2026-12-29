@@ -1,0 +1,330 @@
+From 77b5b29869c28f310144f591ead11f7b79db6cae Mon Sep 17 00:00:00 2001
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Mon, 28 Dec 2026 18:22:46 -0800
+Subject: [PATCH] Instruction cache: check the PMP for each part of a fetch
+ word
+
+A fetch word can be wider than the PMP's granularity, for instance 8 bytes and
+4 bytes on RV32 with two instructions at a time. Only the address of the PC was
+checked, so the code after a boundary inside of the word ran although it was
+forbidden.
+
+Check each part of the word that the PMP can tell apart. If a part after the PC
+is forbidden, the instructions before it run, and the first one that needs it
+traps, with the address of the forbidden part in mtval. The aligner gets a trap
+flag for each slice for that. What comes after a predicted jump doesn't trap.
+
+The cacheless fetch still only checks the address of the PC.
+---
+ .../vexiiriscv/decode/AlignerPlugin.scala     |  8 +--
+ src/main/scala/vexiiriscv/fetch/Fetch.scala   |  1 +
+ .../fetch/FetchCachelessPlugin.scala          |  1 +
+ .../vexiiriscv/fetch/FetchL1Plugin.scala      | 67 ++++++++++++++-----
+ .../scala/vexiiriscv/memory/PmpPlugin.scala   | 13 ++--
+ .../scala/vexiiriscv/memory/Service.scala     |  3 +-
+ 6 files changed, 67 insertions(+), 26 deletions(-)
+
+diff --git a/src/main/scala/vexiiriscv/decode/AlignerPlugin.scala b/src/main/scala/vexiiriscv/decode/AlignerPlugin.scala
+index 0404ac1a..99804108 100644
+--- a/src/main/scala/vexiiriscv/decode/AlignerPlugin.scala
++++ b/src/main/scala/vexiiriscv/decode/AlignerPlugin.scala
+@@ -230,7 +230,7 @@ class AlignerPlugin(fetchAt : Int,
+       val mask = Reg(FETCH_MASK) init (0)
+       val last = Reg(FETCH_MASK) init (0)
+       val pc = Reg(Fetch.WORD_PC())
+-      val trap = Reg(Bool()) init (False)
++      val trap = Reg(Fetch.SLICES_TRAP) init (0)
+       val hm = Reg(HardMap(hmElements))
+ 
+       slices.data.assignFromBits(up(Fetch.WORD) ## data)
+@@ -256,7 +256,7 @@ class AlignerPlugin(fetchAt : Int,
+       when(up.isValid && up.isReady && !up.isCancel){
+         data := up(Fetch.WORD)
+         mask := up(FETCH_MASK) & ~usedMask.takeHigh(Fetch.SLICE_COUNT).andMask(downFire)
+-        trap := up(Global.TRAP)
++        trap := up(Fetch.SLICES_TRAP)
+         pc   := up(Fetch.WORD_PC)
+         last := up(FETCH_LAST)
+         for(e <- hmElements) hm(e).assignFrom(up(e))
+@@ -277,7 +277,7 @@ class AlignerPlugin(fetchAt : Int,
+         spec.ctx.instruction := OhMux.or(spec.first.map(_.oh).asBits, spec.first.map(e => slicesInstructions(e.sid)), true)
+         spec.ctx.pc := firstFromBuffer.mux(pc, up(Fetch.WORD_PC))
+         spec.ctx.pc(Fetch.SLICE_RANGE) := OHToUInt((0 until Fetch.SLICE_COUNT).map(off => spec.first.filter(_.sid % Fetch.SLICE_COUNT == off).map(_.oh).orR))
+-        spec.ctx.trap := firstFromBuffer && trap || !lastFromBuffer && up(Global.TRAP)
++        spec.ctx.trap := (spec.usage & (up(Fetch.SLICES_TRAP) ## trap)).orR
+         for (e <- firstSliceData) spec.ctx.hm(e).assignFrom(firstFromBuffer.mux(hm(e), up(e)))
+         for (e <- lastSliceData) spec.ctx.hm(e).assignFrom(lastFromBuffer.mux(hm(e), up(e)))
+       }
+@@ -310,7 +310,7 @@ class AlignerPlugin(fetchAt : Int,
+         spec.ctx.instruction := slicesInstructions(sid)
+         spec.ctx.pc := up(Fetch.WORD_PC)
+         spec.ctx.pc(Fetch.SLICE_RANGE) := sid
+-        spec.ctx.trap := up(Global.TRAP)
++        spec.ctx.trap := up(Fetch.SLICES_TRAP)(sid)
+         for (e <- firstSliceData) spec.ctx.hm(e).assignFrom(up(e))
+         for (e <- lastSliceData) spec.ctx.hm(e).assignFrom(up(e))
+       }
+diff --git a/src/main/scala/vexiiriscv/fetch/Fetch.scala b/src/main/scala/vexiiriscv/fetch/Fetch.scala
+index c4e4c65d..9386447a 100644
+--- a/src/main/scala/vexiiriscv/fetch/Fetch.scala
++++ b/src/main/scala/vexiiriscv/fetch/Fetch.scala
+@@ -21,6 +21,7 @@ object Fetch extends AreaObject {
+   val WORD = Payload(Bits(WORD_WIDTH bits))
+   val WORD_PC = Payload(Global.PC)
+   val PC_FAULT = Payload(Bool())
++  val SLICES_TRAP = Payload(Bits(SLICE_COUNT bits)) // Which slices of the word trap. The ones before a trap can be good
+   val ID = Payload(UInt(ID_WIDTH bits)) // Used to trace fetch transactions toward konata
+   val SLICE_ID = Payload(UInt(log2Up(SLICE_COUNT) bits)) // Fetched words are slits in 16 bits slices (RVC). SLICE_ID point to one slice
+ }
+diff --git a/src/main/scala/vexiiriscv/fetch/FetchCachelessPlugin.scala b/src/main/scala/vexiiriscv/fetch/FetchCachelessPlugin.scala
+index 5e90f498..f74a58a8 100644
+--- a/src/main/scala/vexiiriscv/fetch/FetchCachelessPlugin.scala
++++ b/src/main/scala/vexiiriscv/fetch/FetchCachelessPlugin.scala
+@@ -273,6 +273,7 @@ class FetchCachelessPlugin(var wordWidth : Int,
+       }
+ 
+       TRAP.clearWhen(!isValid || haltIt)
++      Fetch.SLICES_TRAP.setAllTo(TRAP)
+ 
+       haltWhen(haltIt)
+     }
+diff --git a/src/main/scala/vexiiriscv/fetch/FetchL1Plugin.scala b/src/main/scala/vexiiriscv/fetch/FetchL1Plugin.scala
+index f70c8fb5..67dee001 100644
+--- a/src/main/scala/vexiiriscv/fetch/FetchL1Plugin.scala
++++ b/src/main/scala/vexiiriscv/fetch/FetchL1Plugin.scala
+@@ -18,6 +18,7 @@ import Fetch._
+ import spinal.core.fiber.{Handle, Retainer}
+ import spinal.lib.system.tag.PmaRegion
+ import vexiiriscv.execute.lsu.LsuCommitProbe
++import vexiiriscv.prediction.{FetchWordPrediction, Prediction}
+ import vexiiriscv.riscv.{CSR, PrivilegeMode}
+ import vexiiriscv.schedule.ReschedulePlugin
+ 
+@@ -82,6 +83,7 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+     val sats = host.find[AddressTranslationService](_.isShadowMmu)
+     val priv = host[PrivilegedPlugin]
+     val ps = host[PmpService]
++    val withPrediction = host.get[FetchWordPrediction].nonEmpty
+     val pcs = host.get[PerformanceCounterService]
+     val prefetcher = host.get[PrefetcherPlugin].map(_.io)
+     val buildBefore = retains(pp.elaborationLock, ats.portsLock, sats.portsLock, ps.portsLock)
+@@ -412,7 +414,11 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+ 
+     val stpk = priv.implementHypervisor.mux(onAddress1.translationPort.keys, onAddress0.translationPort.keys)
+ 
+-    val pmpPort = ps.createPmpPort(
++    // The PMP can have a boundary inside of a fetch word, so check each part of the word that it can tell apart.
++    // For the ones before the PC nothing is fetched, their result isn't used.
++    val pmpPartBytes = if(ps.getPmpNum() == 0) Fetch.WORD_BYTES else Fetch.WORD_BYTES min ps.getPmpGranularity()
++    val pmpPartRange = log2Up(Fetch.WORD_BYTES)-1 downto log2Up(pmpPartBytes)
++    val pmpPorts = for(partId <- 0 until Fetch.WORD_BYTES/pmpPartBytes) yield ps.createPmpPort(
+       nodes = List.tabulate(ctrlAt+1)(pp.fetch(_).down),
+       physicalAddress = stpk.TRANSLATED,
+       forceCheck = _ => False,
+@@ -420,7 +426,12 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+       write = _ => False,
+       execute = _ => True,
+       portSpec = pmpPortParameter,
+-      storageSpec = null
++      storageSpec = null,
++      mapAddress = address => {
++        val part = CombInit(address)
++        if(pmpPartRange.nonEmpty) part(pmpPartRange) := partId
++        part
++      }
+     )
+ 
+     val cmd = new pp.Fetch(readAt) {
+@@ -577,38 +588,59 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+       assert(Global.HART_COUNT.get == 1) //Would require proper clearWhen(up.isCancel) and trapSent per hart
+       val trapSent = RegInit(False) setWhen (trapPort.valid) clearWhen (up.isCancel)
+ 
+-      trapPort.valid := False
++      val onPmp = new Area {
++        val faults = B(pmpPorts.map(p => apply(p.ACCESS_FAULT)))
++        val pcPart = if(pmpPartRange.nonEmpty) WORD_PC(pmpPartRange) else U(0, 0 bits)
++        val pcFault = if(pmpPartRange.nonEmpty) faults(pcPart) else faults(0)
++        // The parts after the one of the PC, up to the end of the word or to a predicted jump
++        val partSlices = pmpPartBytes / Fetch.SLICE_BYTES
++        val laterFaults = B(for(partId <- pmpPorts.indices) yield {
++          val used = withPrediction.mux(!Prediction.WORD_JUMPED || Prediction.WORD_JUMP_SLICE >= partId * partSlices, True)
++          if(partId == 0) False else faults(partId) && pcPart < partId && used
++        })
++        val laterOh = OHMasking.firstV2(laterFaults)
++        val laterMask = B(for(partId <- pmpPorts.indices) yield laterFaults.take(partId + 1).orR)
++      }
++
++      // wordTrap => The whole word traps. Else the instructions before the first forbidden part still run.
++      val wordTrap = False
++      trapPort.valid := wordTrap || onPmp.laterFaults.orR
++      // The trap which was sent came from the word which is still here, and its start is good.
++      val partSent = RegInit(False) setWhen (trapPort.valid && !wordTrap) clearWhen (up.isReady || up.isCancel)
+       trapPort.tval := Global.expendPc(Fetch.WORD_PC, Global.TVAL_WIDTH).asBits
++      if(pmpPartRange.nonEmpty) when(!wordTrap) {
++        trapPort.tval(log2Up(Fetch.WORD_BYTES)-1 downto 0) := B(OHToUInt(onPmp.laterOh) << log2Up(pmpPartBytes))
++      }
+       trapPort.tval2 := tpk.TRANSLATED.asBits.dropLow(2).resized
+       trapPort.hartId := Global.HART_ID
+-      trapPort.exception.assignDontCare()
+-      trapPort.code.assignDontCare()
++      trapPort.exception := True
++      trapPort.code := CSR.MCAUSE_ENUM.INSTRUCTION_ACCESS_FAULT
+       trapPort.arg.allowOverride() := 0
+ 
+       val allowRefill = !WAYS_HIT && !HAZARD
+       when(!WAYS_HIT || HAZARD) {
+-        trapPort.valid := True
++        wordTrap := True
+         trapPort.exception := False
+         trapPort.code := TrapReason.REDO
+       }
+ 
+-      when(dataAccessFault || pmaPort.rsp.fault || pmpPort.ACCESS_FAULT) {
++      when(dataAccessFault || pmaPort.rsp.fault || onPmp.pcFault) {
+         allowRefill := False
+-        trapPort.valid := True
++        wordTrap := True
+         trapPort.exception := True
+         trapPort.code := CSR.MCAUSE_ENUM.INSTRUCTION_ACCESS_FAULT
+       }
+ 
+       when(tpk.PAGE_FAULT) {
+         allowRefill := False
+-        trapPort.valid := True
++        wordTrap := True
+         trapPort.exception := True
+         trapPort.code := CSR.MCAUSE_ENUM.INSTRUCTION_PAGE_FAULT
+       }
+ 
+       when(tpk.ACCESS_FAULT) {
+         allowRefill := False
+-        trapPort.valid := True
++        wordTrap := True
+         trapPort.exception := True
+         trapPort.code := CSR.MCAUSE_ENUM.INSTRUCTION_ACCESS_FAULT
+       }
+@@ -619,20 +651,20 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+       if (priv.implementHypervisor) trapPort.arg(3 + ats.getStorageIdWidth(), sats.getStorageIdWidth() bits) := sats.getStorageId(shadowTranslationStorage)
+       when(tpk.REFILL) {
+         allowRefill := False
+-        trapPort.valid := True
++        wordTrap := True
+         trapPort.exception := False
+         trapPort.code := TrapReason.MMU_REFILL
+       }
+       when(tpk.HAZARD) {
+         allowRefill := False
+-        trapPort.valid := True
++        wordTrap := True
+         trapPort.exception := False
+         trapPort.code := TrapReason.REDO
+       }
+ 
+       when(Fetch.PC_FAULT) {
+         allowRefill := False
+-        trapPort.valid := True
++        wordTrap := True
+         trapPort.exception := True
+         trapPort.code := CSR.MCAUSE_ENUM.INSTRUCTION_ACCESS_FAULT
+         when(!tpk.BYPASS_TRANSLATION){
+@@ -643,14 +675,14 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+       if(priv.implementHypervisor) when(!(tpk.PAGE_FAULT || tpk.ACCESS_FAULT || tpk.REFILL || tpk.HAZARD)) {
+         when(stpk.PAGE_FAULT) {
+           allowRefill := False
+-          trapPort.valid := True
++          wordTrap := True
+           trapPort.exception := True
+           trapPort.code := CSR.MCAUSE_ENUM.INSTRUCTION_GUEST_PAGE_FAULT
+         }
+ 
+         when(stpk.ACCESS_FAULT) {
+           allowRefill := False
+-          trapPort.valid := True
++          wordTrap := True
+           trapPort.exception := True
+           trapPort.code := CSR.MCAUSE_ENUM.INSTRUCTION_ACCESS_FAULT
+         }
+@@ -658,7 +690,7 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+         when(stpk.REFILL) {
+           allowRefill := False
+           trapPort.exception := False
+-          trapPort.valid := True
++          wordTrap := True
+           trapPort.code := TrapReason.SMMU_REFILL
+         }
+ 
+@@ -678,6 +710,9 @@ class FetchL1Plugin(var translationStorageParameter: Any,
+       refill.seen.lineOfNextWord := (stpk.TRANSLATED + bytePerFetchWord)(refill.lineAddressRange)
+ 
+       TRAP := trapPort.valid || trapSent
++      SLICES_TRAP := B(for(sliceId <- 0 until Fetch.SLICE_COUNT) yield {
++        wordTrap || trapSent && !partSent || onPmp.laterMask(sliceId / onPmp.partSlices)
++      })
+ 
+       when(!isValid || trapSent){
+         trapPort.valid := False
+diff --git a/src/main/scala/vexiiriscv/memory/PmpPlugin.scala b/src/main/scala/vexiiriscv/memory/PmpPlugin.scala
+index 545b87f3..6306ae79 100644
+--- a/src/main/scala/vexiiriscv/memory/PmpPlugin.scala
++++ b/src/main/scala/vexiiriscv/memory/PmpPlugin.scala
+@@ -68,7 +68,8 @@ class PmpPlugin(val p : PmpParam) extends FiberPlugin with PmpService{
+                       write: NodeBaseApi => Bool,
+                       execute: NodeBaseApi => Bool,
+                       pp: PmpPortParameter,
+-                      rsp : PmpRsp){
++                      rsp : PmpRsp,
++                      mapAddress: UInt => UInt){
+     val permStage = stages(0)
+     val napotMatchStage = stages(pp.napotMatchAt)
+     val napotHitsStage = stages(pp.napotHitsAt)
+@@ -86,7 +87,8 @@ class PmpPlugin(val p : PmpParam) extends FiberPlugin with PmpService{
+                              write: NodeBaseApi => Bool,
+                              execute: NodeBaseApi => Bool,
+                              portSpec: Any,
+-                             storageSpec: Any): PmpRsp = {
++                             storageSpec: Any,
++                             mapAddress: UInt => UInt): PmpRsp = {
+     val pp = portSpec.asInstanceOf[PmpPortParameter]
+     portSpecs.addRet(
+       new PortSpec(
+@@ -97,7 +99,8 @@ class PmpPlugin(val p : PmpParam) extends FiberPlugin with PmpService{
+         write           = write,
+         execute         = execute,
+         pp              = pp,
+-        rsp             = new PmpRsp()
++        rsp             = new PmpRsp(),
++        mapAddress      = mapAddress
+       )
+     ).rsp
+   }
+@@ -203,11 +206,11 @@ class PmpPlugin(val p : PmpParam) extends FiberPlugin with PmpService{
+       import ps._
+       val instructionShouldHitPort = instructionShouldHit || ps.forceCheck(permStage)
+       val dataShouldHitPort = dataShouldHit || ps.forceCheck(permStage)
+-      val torCmpAddress = torCmpStage(ps.physicalAddress) >> granularityWidth
++      val torCmpAddress = mapAddress(torCmpStage(ps.physicalAddress)) >> granularityWidth
+       val TOR_SMALLER = new Array[Payload[Bool]](p.pmpSize)
+       val onEntries = for((e, id) <- entries.zipWithIndex) yield new Area{
+         val napot = p.withNapot generate new Area {
+-          val MATCH = napotMatchStage.insert(((e.address.dropLow(extraBit.toInt).asUInt << granularityWidth)(pRange) ^ napotMatchStage(ps.physicalAddress)(pRange)).asBits & e.mask)
++          val MATCH = napotMatchStage.insert(((e.address.dropLow(extraBit.toInt).asUInt << granularityWidth)(pRange) ^ mapAddress(napotMatchStage(ps.physicalAddress))(pRange)).asBits & e.mask)
+           val HIT = napotHitsStage.insert(napotHitsStage(MATCH) === 0)
+         }
+         val tor = p.withTor generate new Area{
+diff --git a/src/main/scala/vexiiriscv/memory/Service.scala b/src/main/scala/vexiiriscv/memory/Service.scala
+index dd4d01c6..e77d94ac 100644
+--- a/src/main/scala/vexiiriscv/memory/Service.scala
++++ b/src/main/scala/vexiiriscv/memory/Service.scala
+@@ -205,7 +205,8 @@ trait PmpService extends Area {
+                     write: NodeBaseApi => Bool,
+                     execute: NodeBaseApi => Bool,
+                     portSpec: Any,
+-                    storageSpec: Any): PmpRsp
++                    storageSpec: Any,
++                    mapAddress: UInt => UInt = address => address): PmpRsp // Check mapAddress(physicalAddress)
+   def getPmpNum() : Int
+   def getPmpGranularity(): Int
+ }
+-- 
+2.53.0
+

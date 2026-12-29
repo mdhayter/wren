@@ -17,3 +17,5 @@ The patches:
   The debug CSRs are illegal outside debug mode.
 - `0005`: an output that says that the core waits in WFI.
 - `0006`: an option for outputs for a crash dump.
+- `0007`: the PMP is checked for both halves of a fetch.
+  Before, code in the second half ran although it was forbidden.

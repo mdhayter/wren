@@ -11,6 +11,7 @@ dv/run.sh      # lint and unit tests; about 1 minute
 - 32-bit, in order, two instructions at a time.
 - RV32IMC with Zba, Zbb, Zbc, Zbs, Zbkb and Zbkx, machine and user modes.
 - PMP with 16 entries, 4 bytes and up.
+  The core fetches 8 bytes at a time, and checks each half (our patch): code up to a boundary runs, and the first instruction that needs a forbidden part traps.
   After reset it lets user mode reach everything; Ibex's lets it reach nothing.
 - Direct and vectored interrupts (`mtvec` mode 0 and 1).
 - Branch target buffer, GShare and return stack; a second ALU late in each lane, so that an instruction can use the result of a load without a stall.
@@ -87,6 +88,9 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
   Bus errors from before the enable are forgotten.
 - `dv/test_halt.S`: four double faults, one of them in an interrupt taken in the handler, and an integrity error, also while a debugger has halted the core.
   The core stops, nothing starts it again, and the crash dump stays.
+- `dv/test_pmp.S`: the PMP on fetches.
+  Code with instructions of 2 and 4 bytes, also across boundaries, from each start into regions at each word, of each kind.
+  Jumps away from a forbidden half, predicted or not, and locked entries in machine mode.
 - `dv/test_debug.S`, with the bench as the debugger on `rv_dm`'s debug module: halts at random times that must not change the program's results, also in user mode, in the trap handler, in WFI and right after a reset.
   Registers, memory, single steps, four breakpoints, `EBREAK`, changed code, exceptions and bus errors in debug mode, and access with a locked PMP.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).
