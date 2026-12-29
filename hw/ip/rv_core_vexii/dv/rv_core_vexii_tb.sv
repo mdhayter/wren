@@ -582,7 +582,7 @@ module rv_core_vexii_tb;
   initial begin
     string prog;
     logic [31:0] v;
-    int unsigned n, cycles = 0, limit = 2_000_000;
+    int unsigned n, cycles = 0, limit = 4_000_000;
     bit debug = 1'b0, halt = 1'b0;
 
     void'($value$plusargs("stall=%d", stall));

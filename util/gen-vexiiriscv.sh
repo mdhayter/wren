@@ -59,8 +59,8 @@ if [ $check = 1 ] && [ ! -s "$out/VexiiRiscv.v" ]; then
 fi
 
 args=(
-  # RV32IMC with Zcb and the ratified bit manipulation extensions, machine and user mode, PMP
-  --xlen 32 --with-isa "m,c,zcb,zba,zbb,zbc,zbs,zbkb,zbkx,u" --performance-counters 2
+  # RV32IMC with Zcb, Zcmp and the ratified bit manipulation extensions, machine and user mode, PMP
+  --xlen 32 --with-isa "m,c,zcb,zcmp,zba,zbb,zbc,zbs,zbkb,zbkx,u" --performance-counters 2
   --pmp-size 16 --pmp-granularity 4 --with-hart-id-input
   # Smepmp, and the PMP after reset, as in hw/wren/top/rtl/ibex_pmp_reset_pkg.sv.tpl: only the first
   # 2 KiB of ROM (code and constants) and the peripherals. All locked, but with RLB, so software can

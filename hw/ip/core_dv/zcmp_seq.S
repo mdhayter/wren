@@ -68,11 +68,19 @@ check_regs:
   .option pop
 
   .balign 4
-seq_sp:                          // for each two bytes of seq
+// The registers before the instruction at each two bytes of seq: five tables of SEQ_LEN / 2 words,
+// in this order. 0: not known. cm.popret starts again after a halt, with some registers loaded.
+seq_sp:
   .4byte stack_top, stack_top - 48, stack_top - 48, stack_top - 48, stack_top - 48, stack_top
   .4byte stack_top, stack_top - 64
 seq_a0:
   .4byte S0 + 12, S0 + 12, S0 + 12, S0 + 1, S0 + 1, S0 + 1, S0 + 1, S0 + 1
+seq_a1:
+  .4byte S0 + 13, S0 + 13, S0 + 13, S0 + 1, S0 + 1, S0 + 1, S0 + 1, S0 + 1
+seq_s2:
+  .4byte S0 + 2, S0 + 2, S0 + 2, S0 + 2, 0, S0 + 2, S0 + 2, S0 + 2
+seq_s3:
+  .4byte S0 + 3, S0 + 3, S0 + 3, S0 + 3, 0, S0 + 3, S0 + 3, S0 + 3
 seq_steps:                       // where single steps from seq go
   .4byte seq + 0x2, seq + 0x4, seq + 0x6, seq + 0x8, seq + 0xa, seq + 0xc, seq + 0xe
   .4byte seq_end

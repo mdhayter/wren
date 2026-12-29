@@ -9,7 +9,7 @@ dv/run.sh      # lint and unit tests; about 1 minute
 
 ## The core
 - 32-bit, in order, two instructions at a time.
-- RV32IMC with Zcb, Zba, Zbb, Zbc, Zbs, Zbkb and Zbkx, machine and user modes.
+- RV32IMC with Zcb, Zcmp, Zba, Zbb, Zbc, Zbs, Zbkb and Zbkx, machine and user modes.
 - PMP with 16 entries, 4 bytes and up, and Smepmp.
   After a reset it allows only the ROM's first 2 KiB and the peripherals, as Ibex's in Wren (`ibex_pmp_reset_pkg.sv`): software opens the rest first.
   The core fetches 8 bytes at a time, and checks each half (our patch): code up to a boundary runs, and the first instruction that needs a forbidden part traps.
@@ -70,7 +70,7 @@ It is a netlist, `hw/vendor/vexiiriscv/VexiiRiscv.v`, made by `util/gen-vexiiris
 - **PMP in debug mode.**
   Ibex keeps a halted core to the PMP's locked entries, except in the debug module's memory.
   This core ignores the PMP then.
-- Zcmp, and Ibex's bit manipulation instructions that were never ratified, such as `crc32.w`.
+- Ibex's bit manipulation instructions that were never ratified, such as `crc32.w`.
 
 ## Registers
 `data/rv_core_vexii.hjson` describes them.
@@ -98,8 +98,12 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
 - `../core_dv/test_zcb.S`, as for `rv_core_kudu`: each Zcb instruction with all registers and offsets, against the 32-bit instruction that it stands for, and the reserved encodings.
 - `../core_dv/test_zbk.S`, as for `rv_core_kudu`: Zbkb and Zbkx against the same worked out with shifts and logic, and the reserved encodings.
 - `../core_dv/test_minstret.S`, as for `rv_core_kudu`: the exact count of instructions, with branches, exceptions, failing loads and stores, and interrupts.
+- `../core_dv/test_zcmp.S`, as for `rv_core_kudu`: Zcmp against a model in software, with every register list, stack size and pair of registers, then with interrupts and access faults in the middle, and the reserved encodings.
+  `minstret` counts each as one instruction.
 - `dv/test_debug.S`, with the bench as the debugger on `rv_dm`'s debug module: halts at random times that must not change the program's results, also in user mode, in the trap handler, in WFI and right after a reset.
-  Registers, memory, single steps, four breakpoints, `EBREAK`, changed code, exceptions and bus errors in debug mode, and access with a locked PMP.
+  Halts and single steps among the Zcmp instructions of `../core_dv/zcmp_seq.S`, with `minstret`.
+  None is found with only the stack pointer or one register of a double move changed.
+  Registers, memory, single steps over other instructions, four breakpoints, `EBREAK`, changed code, exceptions and bus errors in debug mode, and access with a locked PMP.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).
 - The bench checks: no fetch before the enable, waiting requests don't change, and a loop in the cache doesn't read the bus.
   The core is never reported asleep with an access on a bus, before another one that nothing woke it for, or with a wake-up that has been there for more than a few cycles.

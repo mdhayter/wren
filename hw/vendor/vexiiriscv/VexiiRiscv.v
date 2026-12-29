@@ -4154,6 +4154,7 @@ module VexiiRiscv (
   wire       [0:0]    _zz_AlignerPlugin_logic_extractors_0_localMask_13;
   wire       [0:0]    _zz_AlignerPlugin_logic_extractors_0_localMask_14;
   wire       [0:0]    _zz_AlignerPlugin_logic_extractors_0_localMask_15;
+  wire       [0:0]    _zz_AlignerPlugin_logic_extractors_0_isZcmp;
   wire                _zz_AlignerPlugin_logic_extractors_1_usableMask;
   wire                _zz_AlignerPlugin_logic_extractors_1_usableMask_1;
   wire                _zz_AlignerPlugin_logic_extractors_1_usableMask_2;
@@ -4185,6 +4186,18 @@ module VexiiRiscv (
   wire       [0:0]    _zz_AlignerPlugin_logic_extractors_1_localMask_9;
   wire       [0:0]    _zz_AlignerPlugin_logic_extractors_1_localMask_10;
   wire       [0:0]    _zz_AlignerPlugin_logic_extractors_1_localMask_11;
+  wire       [0:0]    _zz_AlignerPlugin_logic_extractors_1_isZcmp;
+  wire       [8:0]    _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_3;
+  wire       [4:0]    _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_3_1;
+  wire       [4:0]    _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_3_2;
+  wire       [2:0]    _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_3_3;
+  wire       [11:0]   _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_4;
+  wire       [5:0]    _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_4_1;
+  wire       [3:0]    _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_4_2;
+  wire       [11:0]   _zz_AlignerPlugin_logic_zcmp_part_instruction_12;
+  wire       [3:0]    _zz_when_Rvc_l218;
+  wire       [3:0]    _zz_when_Rvc_l218_1;
+  wire       [0:0]    _zz_when_Rvc_l218_2;
   wire       [4:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_24;
   wire       [0:0]    _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_25;
   wire                _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_26;
@@ -4754,6 +4767,7 @@ module VexiiRiscv (
   wire       [0:0]    _zz_execute_ctrl0_up_DispatchPlugin_MAY_FLUSH_lane0;
   wire       [0:0]    _zz_execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_lane0;
   wire       [0:0]    _zz_execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_FROM_LANES_lane0;
+  wire       [0:0]    _zz_execute_ctrl0_up_Decode_ZCMP_MORE_lane0;
   wire       [0:0]    _zz_execute_ctrl0_up_DONT_FLUSH_PRECISE_3_lane0;
   wire       [0:0]    _zz_execute_ctrl0_up_DONT_FLUSH_PRECISE_4_lane0;
   wire       [0:0]    _zz_execute_ctrl0_up_TRAP_lane0;
@@ -4776,6 +4790,7 @@ module VexiiRiscv (
   wire       [0:0]    _zz_execute_ctrl0_up_DispatchPlugin_MAY_FLUSH_lane1;
   wire       [0:0]    _zz_execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_lane1;
   wire       [0:0]    _zz_execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_FROM_LANES_lane1;
+  wire       [0:0]    _zz_execute_ctrl0_up_Decode_ZCMP_MORE_lane1;
   wire       [0:0]    _zz_execute_ctrl0_up_DONT_FLUSH_PRECISE_3_lane1;
   wire       [0:0]    _zz_execute_ctrl0_up_DONT_FLUSH_PRECISE_4_lane1;
   wire       [0:0]    _zz_execute_ctrl0_up_TRAP_lane1;
@@ -5198,6 +5213,7 @@ module VexiiRiscv (
   wire                _zz_AlignerPlugin_logic_buffer_flushIt_7;
   wire                _zz_AlignerPlugin_logic_buffer_flushIt_8;
   wire                _zz_AlignerPlugin_logic_buffer_flushIt_9;
+  wire       [3:0]    _zz_AlignerPlugin_logic_zcmp_step;
   wire                _zz_AlignerPlugin_logic_extractors_0_ctx_instruction_1;
   wire       [31:0]   _zz_AlignerPlugin_logic_extractors_0_ctx_instruction_2;
   wire                _zz_AlignerPlugin_logic_extractors_0_ctx_instruction_3;
@@ -7116,9 +7132,10 @@ module VexiiRiscv (
   wire       [31:0]   _zz_PerformanceCounterPlugin_logic_counters_additionals_0_value_1;
   wire       [31:0]   _zz_PerformanceCounterPlugin_logic_counters_additionals_1_value_1;
   wire       [1:0]    _zz_PrivilegedPlugin_logic_harts_0_m_status_mpp;
-  wire                decode_ctrls_0_up_isValid;
   wire                fetch_logic_ctrls_0_up_isReady;
   wire                fetch_logic_ctrls_0_up_isValid;
+  wire                execute_ctrl4_down_Decode_ZCMP_MORE_lane1;
+  wire                execute_ctrl4_down_Decode_ZCMP_MORE_lane0;
   reg        [31:0]   execute_ctrl5_up_lane1_integer_WriteBackPlugin_logic_DATA_lane1;
   reg        [31:0]   execute_ctrl5_up_lane0_integer_WriteBackPlugin_logic_DATA_lane0;
   reg                 execute_ctrl5_up_COMMIT_lane1;
@@ -7126,9 +7143,11 @@ module VexiiRiscv (
   reg        [0:0]    execute_ctrl5_up_LANE_AGE_lane1;
   reg        [4:0]    execute_ctrl5_up_RD_PHYS_lane1;
   reg        [15:0]   execute_ctrl5_up_Decode_UOP_ID_lane1;
+  reg                 execute_ctrl5_up_Decode_ZCMP_MORE_lane1;
   reg        [0:0]    execute_ctrl5_up_LANE_AGE_lane0;
   reg        [4:0]    execute_ctrl5_up_RD_PHYS_lane0;
   reg        [15:0]   execute_ctrl5_up_Decode_UOP_ID_lane0;
+  reg                 execute_ctrl5_up_Decode_ZCMP_MORE_lane0;
   wire       [3:0]    execute_ctrl3_down_LsuCachelessPlugin_logic_onTrigger_HITS_lane0;
   wire                execute_ctrl3_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_HAZARD_lane0;
   wire                execute_ctrl3_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_REFILL_lane0;
@@ -7221,6 +7240,7 @@ module VexiiRiscv (
   wire                execute_ctrl3_down_early0_MulPlugin_SEL_lane0;
   wire                execute_ctrl3_down_early0_BranchPlugin_SEL_lane0;
   wire                execute_ctrl3_down_COMPLETED_lane1;
+  wire                execute_ctrl3_down_Decode_ZCMP_MORE_lane1;
   wire       [0:0]    execute_ctrl3_down_Decode_INSTRUCTION_SLICE_COUNT_lane1;
   wire       [11:0]   execute_ctrl3_down_Prediction_BRANCH_HISTORY_lane1;
   wire       [1:0]    execute_ctrl3_down_GSharePlugin_GSHARE_COUNTER_lane1_0;
@@ -7231,6 +7251,7 @@ module VexiiRiscv (
   wire       [3:0]    execute_ctrl3_down_Prediction_ALIGNED_SLICES_TAKEN_lane1;
   wire       [31:0]   execute_ctrl3_down_Prediction_ALIGNED_JUMPED_PC_lane1;
   wire                execute_ctrl3_down_Prediction_ALIGNED_JUMPED_lane1;
+  wire                execute_ctrl3_down_Decode_ZCMP_MORE_lane0;
   wire       [0:0]    execute_ctrl3_down_Decode_INSTRUCTION_SLICE_COUNT_lane0;
   wire       [11:0]   execute_ctrl3_down_Prediction_BRANCH_HISTORY_lane0;
   wire       [1:0]    execute_ctrl3_down_GSharePlugin_GSHARE_COUNTER_lane0_0;
@@ -7378,6 +7399,7 @@ module VexiiRiscv (
   reg        [15:0]   execute_ctrl4_up_Decode_UOP_ID_lane1;
   reg                 execute_ctrl4_up_TRAP_lane1;
   reg        [31:0]   execute_ctrl4_up_PC_lane1;
+  reg                 execute_ctrl4_up_Decode_ZCMP_MORE_lane1;
   reg        [0:0]    execute_ctrl4_up_Decode_INSTRUCTION_SLICE_COUNT_lane1;
   reg        [11:0]   execute_ctrl4_up_Prediction_BRANCH_HISTORY_lane1;
   reg        [1:0]    execute_ctrl4_up_GSharePlugin_GSHARE_COUNTER_lane1_0;
@@ -7393,6 +7415,7 @@ module VexiiRiscv (
   reg        [4:0]    execute_ctrl4_up_RD_PHYS_lane0;
   reg        [15:0]   execute_ctrl4_up_Decode_UOP_ID_lane0;
   reg        [31:0]   execute_ctrl4_up_PC_lane0;
+  reg                 execute_ctrl4_up_Decode_ZCMP_MORE_lane0;
   reg        [0:0]    execute_ctrl4_up_Decode_INSTRUCTION_SLICE_COUNT_lane0;
   reg        [11:0]   execute_ctrl4_up_Prediction_BRANCH_HISTORY_lane0;
   reg        [1:0]    execute_ctrl4_up_GSharePlugin_GSHARE_COUNTER_lane0_0;
@@ -7468,10 +7491,12 @@ module VexiiRiscv (
   wire                execute_ctrl2_down_late0_BarrelShifterPlugin_SEL_lane0;
   wire                execute_ctrl2_down_late0_IntAluPlugin_SEL_lane0;
   wire                execute_ctrl2_down_early0_MulPlugin_SEL_lane0;
+  wire                execute_ctrl2_down_Decode_ZCMP_MORE_lane1;
   wire       [1:0]    execute_ctrl2_down_GSharePlugin_GSHARE_COUNTER_lane1_0;
   wire       [1:0]    execute_ctrl2_down_GSharePlugin_GSHARE_COUNTER_lane1_1;
   wire       [1:0]    execute_ctrl2_down_GSharePlugin_GSHARE_COUNTER_lane1_2;
   wire       [1:0]    execute_ctrl2_down_GSharePlugin_GSHARE_COUNTER_lane1_3;
+  wire                execute_ctrl2_down_Decode_ZCMP_MORE_lane0;
   wire       [1:0]    execute_ctrl2_down_GSharePlugin_GSHARE_COUNTER_lane0_0;
   wire       [1:0]    execute_ctrl2_down_GSharePlugin_GSHARE_COUNTER_lane0_1;
   wire       [1:0]    execute_ctrl2_down_GSharePlugin_GSHARE_COUNTER_lane0_2;
@@ -7622,6 +7647,7 @@ module VexiiRiscv (
   reg        [15:0]   execute_ctrl3_up_Decode_UOP_ID_lane1;
   reg                 execute_ctrl3_up_TRAP_lane1;
   reg        [31:0]   execute_ctrl3_up_PC_lane1;
+  reg                 execute_ctrl3_up_Decode_ZCMP_MORE_lane1;
   reg        [0:0]    execute_ctrl3_up_Decode_INSTRUCTION_SLICE_COUNT_lane1;
   reg        [11:0]   execute_ctrl3_up_Prediction_BRANCH_HISTORY_lane1;
   reg        [1:0]    execute_ctrl3_up_GSharePlugin_GSHARE_COUNTER_lane1_0;
@@ -7639,6 +7665,7 @@ module VexiiRiscv (
   reg        [4:0]    execute_ctrl3_up_RS1_PHYS_lane0;
   reg        [15:0]   execute_ctrl3_up_Decode_UOP_ID_lane0;
   reg        [31:0]   execute_ctrl3_up_PC_lane0;
+  reg                 execute_ctrl3_up_Decode_ZCMP_MORE_lane0;
   reg        [0:0]    execute_ctrl3_up_Decode_INSTRUCTION_SLICE_COUNT_lane0;
   reg        [11:0]   execute_ctrl3_up_Prediction_BRANCH_HISTORY_lane0;
   reg        [1:0]    execute_ctrl3_up_GSharePlugin_GSHARE_COUNTER_lane0_0;
@@ -7654,6 +7681,7 @@ module VexiiRiscv (
   wire                execute_ctrl1_down_COMPLETED_lane1;
   wire       [4:0]    execute_ctrl1_down_RD_PHYS_lane1;
   wire       [15:0]   execute_ctrl1_down_Decode_UOP_ID_lane1;
+  wire                execute_ctrl1_down_Decode_ZCMP_MORE_lane1;
   wire       [0:0]    execute_ctrl1_down_Decode_INSTRUCTION_SLICE_COUNT_lane1;
   wire       [11:0]   execute_ctrl1_down_Prediction_BRANCH_HISTORY_lane1;
   wire       [1:0]    execute_ctrl1_down_GSharePlugin_GSHARE_COUNTER_lane1_0;
@@ -7667,6 +7695,7 @@ module VexiiRiscv (
   wire                execute_ctrl1_down_COMPLETED_lane0;
   wire       [4:0]    execute_ctrl1_down_RD_PHYS_lane0;
   wire       [15:0]   execute_ctrl1_down_Decode_UOP_ID_lane0;
+  wire                execute_ctrl1_down_Decode_ZCMP_MORE_lane0;
   wire       [0:0]    execute_ctrl1_down_Decode_INSTRUCTION_SLICE_COUNT_lane0;
   wire       [11:0]   execute_ctrl1_down_Prediction_BRANCH_HISTORY_lane0;
   wire       [1:0]    execute_ctrl1_down_GSharePlugin_GSHARE_COUNTER_lane0_0;
@@ -7855,6 +7884,7 @@ module VexiiRiscv (
   reg        [4:0]    execute_ctrl2_up_RS1_PHYS_lane1;
   reg        [15:0]   execute_ctrl2_up_Decode_UOP_ID_lane1;
   reg        [31:0]   execute_ctrl2_up_PC_lane1;
+  reg                 execute_ctrl2_up_Decode_ZCMP_MORE_lane1;
   reg        [0:0]    execute_ctrl2_up_Decode_INSTRUCTION_SLICE_COUNT_lane1;
   reg        [11:0]   execute_ctrl2_up_Prediction_BRANCH_HISTORY_lane1;
   reg        [1:0]    execute_ctrl2_up_GSharePlugin_GSHARE_COUNTER_lane1_0;
@@ -7871,6 +7901,7 @@ module VexiiRiscv (
   reg        [4:0]    execute_ctrl2_up_RS1_PHYS_lane0;
   reg        [15:0]   execute_ctrl2_up_Decode_UOP_ID_lane0;
   reg        [31:0]   execute_ctrl2_up_PC_lane0;
+  reg                 execute_ctrl2_up_Decode_ZCMP_MORE_lane0;
   reg        [0:0]    execute_ctrl2_up_Decode_INSTRUCTION_SLICE_COUNT_lane0;
   reg        [11:0]   execute_ctrl2_up_Prediction_BRANCH_HISTORY_lane0;
   reg        [1:0]    execute_ctrl2_up_GSharePlugin_GSHARE_COUNTER_lane0_0;
@@ -7887,6 +7918,7 @@ module VexiiRiscv (
   wire       [4:0]    execute_ctrl0_down_RD_PHYS_lane1;
   wire                execute_ctrl0_down_TRAP_lane1;
   wire       [31:0]   execute_ctrl0_down_PC_lane1;
+  wire                execute_ctrl0_down_Decode_ZCMP_MORE_lane1;
   wire       [0:0]    execute_ctrl0_down_Decode_INSTRUCTION_SLICE_COUNT_lane1;
   wire       [11:0]   execute_ctrl0_down_Prediction_BRANCH_HISTORY_lane1;
   wire       [1:0]    execute_ctrl0_down_GSharePlugin_GSHARE_COUNTER_lane1_0;
@@ -7903,6 +7935,7 @@ module VexiiRiscv (
   wire       [4:0]    execute_ctrl0_down_RD_PHYS_lane0;
   wire                execute_ctrl0_down_TRAP_lane0;
   wire       [31:0]   execute_ctrl0_down_PC_lane0;
+  wire                execute_ctrl0_down_Decode_ZCMP_MORE_lane0;
   wire       [0:0]    execute_ctrl0_down_Decode_INSTRUCTION_SLICE_COUNT_lane0;
   wire       [11:0]   execute_ctrl0_down_Prediction_BRANCH_HISTORY_lane0;
   wire       [1:0]    execute_ctrl0_down_GSharePlugin_GSHARE_COUNTER_lane0_0;
@@ -7922,6 +7955,7 @@ module VexiiRiscv (
   reg        [15:0]   execute_ctrl1_up_Decode_UOP_ID_lane1;
   reg                 execute_ctrl1_up_TRAP_lane1;
   reg        [31:0]   execute_ctrl1_up_PC_lane1;
+  reg                 execute_ctrl1_up_Decode_ZCMP_MORE_lane1;
   reg        [0:0]    execute_ctrl1_up_Decode_INSTRUCTION_SLICE_COUNT_lane1;
   reg        [11:0]   execute_ctrl1_up_Prediction_BRANCH_HISTORY_lane1;
   reg        [1:0]    execute_ctrl1_up_GSharePlugin_GSHARE_COUNTER_lane1_0;
@@ -7941,6 +7975,7 @@ module VexiiRiscv (
   reg        [15:0]   execute_ctrl1_up_Decode_UOP_ID_lane0;
   reg                 execute_ctrl1_up_TRAP_lane0;
   reg        [31:0]   execute_ctrl1_up_PC_lane0;
+  reg                 execute_ctrl1_up_Decode_ZCMP_MORE_lane0;
   reg        [0:0]    execute_ctrl1_up_Decode_INSTRUCTION_SLICE_COUNT_lane0;
   reg        [11:0]   execute_ctrl1_up_Prediction_BRANCH_HISTORY_lane0;
   reg        [1:0]    execute_ctrl1_up_GSharePlugin_GSHARE_COUNTER_lane0_0;
@@ -7964,6 +7999,8 @@ module VexiiRiscv (
   wire       [1:0]    decode_ctrls_0_down_GSharePlugin_GSHARE_COUNTER_1_2;
   wire       [1:0]    decode_ctrls_0_down_GSharePlugin_GSHARE_COUNTER_1_3;
   wire       [0:0]    decode_ctrls_0_down_Decode_INSTRUCTION_SLICE_COUNT_1;
+  wire                decode_ctrls_0_down_Decode_ZCMP_LOCK_1;
+  wire                decode_ctrls_0_down_Decode_ZCMP_MORE_1;
   wire       [31:0]   decode_ctrls_0_down_Decode_INSTRUCTION_RAW_1;
   wire                decode_ctrls_0_down_Decode_DECOMPRESSION_FAULT_1;
   wire       [31:0]   decode_ctrls_0_down_Decode_INSTRUCTION_1;
@@ -7978,6 +8015,8 @@ module VexiiRiscv (
   wire       [1:0]    decode_ctrls_0_down_GSharePlugin_GSHARE_COUNTER_0_2;
   wire       [1:0]    decode_ctrls_0_down_GSharePlugin_GSHARE_COUNTER_0_3;
   wire       [0:0]    decode_ctrls_0_down_Decode_INSTRUCTION_SLICE_COUNT_0;
+  wire                decode_ctrls_0_down_Decode_ZCMP_LOCK_0;
+  wire                decode_ctrls_0_down_Decode_ZCMP_MORE_0;
   wire       [31:0]   decode_ctrls_0_down_Decode_INSTRUCTION_RAW_0;
   wire                decode_ctrls_0_down_Decode_DECOMPRESSION_FAULT_0;
   wire       [31:0]   decode_ctrls_0_down_Decode_INSTRUCTION_0;
@@ -7999,6 +8038,8 @@ module VexiiRiscv (
   reg        [9:0]    decode_ctrls_1_up_Decode_DOP_ID_1;
   reg        [31:0]   decode_ctrls_1_up_PC_1;
   reg        [0:0]    decode_ctrls_1_up_Decode_INSTRUCTION_SLICE_COUNT_1;
+  reg                 decode_ctrls_1_up_Decode_ZCMP_LOCK_1;
+  reg                 decode_ctrls_1_up_Decode_ZCMP_MORE_1;
   reg        [31:0]   decode_ctrls_1_up_Decode_INSTRUCTION_RAW_1;
   reg                 decode_ctrls_1_up_Decode_DECOMPRESSION_FAULT_1;
   reg        [31:0]   decode_ctrls_1_up_Decode_INSTRUCTION_1;
@@ -8016,6 +8057,8 @@ module VexiiRiscv (
   reg        [9:0]    decode_ctrls_1_up_Decode_DOP_ID_0;
   reg        [31:0]   decode_ctrls_1_up_PC_0;
   reg        [0:0]    decode_ctrls_1_up_Decode_INSTRUCTION_SLICE_COUNT_0;
+  reg                 decode_ctrls_1_up_Decode_ZCMP_LOCK_0;
+  reg                 decode_ctrls_1_up_Decode_ZCMP_MORE_0;
   reg        [31:0]   decode_ctrls_1_up_Decode_INSTRUCTION_RAW_0;
   reg                 decode_ctrls_1_up_Decode_DECOMPRESSION_FAULT_0;
   reg        [31:0]   decode_ctrls_1_up_Decode_INSTRUCTION_0;
@@ -8569,8 +8612,10 @@ module VexiiRiscv (
   wire       [0:0]    execute_ctrl4_down_Decode_INSTRUCTION_SLICE_COUNT_lane1;
   wire       [0:0]    execute_ctrl4_down_Decode_INSTRUCTION_SLICE_COUNT_lane0;
   wire                execute_ctrl4_down_TRAP_lane1;
+  wire                execute_ctrl5_down_Decode_ZCMP_MORE_lane1;
   wire                execute_ctrl5_down_COMMIT_lane1;
   wire                execute_ctrl5_down_LANE_SEL_lane1;
+  wire                execute_ctrl5_down_Decode_ZCMP_MORE_lane0;
   wire                execute_ctrl5_down_COMMIT_lane0;
   wire                execute_ctrl5_down_isReady;
   wire                execute_ctrl5_down_LANE_SEL_lane0;
@@ -8585,6 +8630,7 @@ module VexiiRiscv (
   wire                decode_ctrls_0_down_LANE_SEL_0;
   reg                 decode_ctrls_0_LANE_SEL_0_bypass;
   wire                decode_ctrls_0_up_isMoving;
+  wire                decode_ctrls_0_up_isValid;
   reg        [3:0]    fetch_logic_ctrls_1_down_Prediction_WORD_SLICES_TAKEN;
   reg        [3:0]    fetch_logic_ctrls_1_down_Prediction_WORD_SLICES_BRANCH;
   wire       [11:0]   fetch_logic_ctrls_1_down_Prediction_BRANCH_HISTORY;
@@ -9098,6 +9144,7 @@ module VexiiRiscv (
   wire       [31:0]   execute_ctrl0_up_PC_lane1;
   wire                execute_ctrl0_up_DONT_FLUSH_PRECISE_4_lane1;
   wire                execute_ctrl0_up_DONT_FLUSH_PRECISE_3_lane1;
+  wire                execute_ctrl0_up_Decode_ZCMP_MORE_lane1;
   wire       [0:0]    execute_ctrl0_up_Decode_INSTRUCTION_SLICE_COUNT_lane1;
   wire                execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_FROM_LANES_lane1;
   wire                execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_lane1;
@@ -9137,6 +9184,7 @@ module VexiiRiscv (
   wire       [31:0]   execute_ctrl0_up_PC_lane0;
   wire                execute_ctrl0_up_DONT_FLUSH_PRECISE_4_lane0;
   wire                execute_ctrl0_up_DONT_FLUSH_PRECISE_3_lane0;
+  wire                execute_ctrl0_up_Decode_ZCMP_MORE_lane0;
   wire       [0:0]    execute_ctrl0_up_Decode_INSTRUCTION_SLICE_COUNT_lane0;
   wire                execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_FROM_LANES_lane0;
   wire                execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_lane0;
@@ -9164,6 +9212,7 @@ module VexiiRiscv (
   wire                decode_ctrls_1_down_DispatchPlugin_logic_hcs_0_onRs_0_ENABLES_0_1;
   wire                decode_ctrls_1_down_DONT_FLUSH_PRECISE_4_1;
   wire                decode_ctrls_1_down_DONT_FLUSH_PRECISE_3_1;
+  wire                decode_ctrls_1_down_Decode_ZCMP_MORE_1;
   wire                decode_ctrls_1_down_DispatchPlugin_DONT_FLUSH_FROM_LANES_1;
   wire                decode_ctrls_1_down_DispatchPlugin_DONT_FLUSH_1;
   wire                decode_ctrls_1_down_DispatchPlugin_MAY_FLUSH_1;
@@ -9190,6 +9239,7 @@ module VexiiRiscv (
   wire                decode_ctrls_1_down_DispatchPlugin_logic_hcs_0_onRs_0_ENABLES_0_0;
   wire                decode_ctrls_1_down_DONT_FLUSH_PRECISE_4_0;
   wire                decode_ctrls_1_down_DONT_FLUSH_PRECISE_3_0;
+  wire                decode_ctrls_1_down_Decode_ZCMP_MORE_0;
   wire                decode_ctrls_1_down_DispatchPlugin_DONT_FLUSH_FROM_LANES_0;
   wire                decode_ctrls_1_down_DispatchPlugin_DONT_FLUSH_0;
   wire                decode_ctrls_1_down_DispatchPlugin_MAY_FLUSH_0;
@@ -9232,6 +9282,7 @@ module VexiiRiscv (
   wire                decode_ctrls_1_down_Prediction_ALIGN_REDO_1;
   wire                decode_ctrls_1_down_Prediction_ALIGNED_JUMPED_1;
   wire       [31:0]   decode_ctrls_1_down_Decode_INSTRUCTION_RAW_1;
+  wire                decode_ctrls_1_down_Decode_ZCMP_LOCK_1;
   wire                decode_ctrls_1_down_Decode_VIRTUAL_1;
   wire                decode_ctrls_1_down_Decode_DECOMPRESSION_FAULT_1;
   wire                decode_ctrls_1_down_Decode_LEGAL_1;
@@ -9249,6 +9300,7 @@ module VexiiRiscv (
   wire                decode_ctrls_1_down_Prediction_ALIGN_REDO_0;
   wire                decode_ctrls_1_down_Prediction_ALIGNED_JUMPED_0;
   wire       [31:0]   decode_ctrls_1_down_Decode_INSTRUCTION_RAW_0;
+  wire                decode_ctrls_1_down_Decode_ZCMP_LOCK_0;
   wire                decode_ctrls_1_down_Decode_VIRTUAL_0;
   wire                decode_ctrls_1_down_Decode_DECOMPRESSION_FAULT_0;
   wire                decode_ctrls_1_down_Decode_LEGAL_0;
@@ -9492,6 +9544,8 @@ module VexiiRiscv (
   wire       [9:0]    decode_ctrls_0_up_Decode_DOP_ID_1;
   wire       [31:0]   decode_ctrls_0_up_PC_1;
   wire       [0:0]    decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1;
+  wire                decode_ctrls_0_up_Decode_ZCMP_LOCK_1;
+  wire                decode_ctrls_0_up_Decode_ZCMP_MORE_1;
   reg        [31:0]   decode_ctrls_0_up_Decode_INSTRUCTION_RAW_1;
   reg                 decode_ctrls_0_up_Decode_DECOMPRESSION_FAULT_1;
   reg        [31:0]   decode_ctrls_0_up_Decode_INSTRUCTION_1;
@@ -9500,7 +9554,7 @@ module VexiiRiscv (
   wire       [3:0]    decode_ctrls_0_up_Prediction_ALIGNED_SLICES_TAKEN_0;
   wire       [3:0]    decode_ctrls_0_up_Prediction_ALIGNED_SLICES_BRANCH_0;
   wire       [31:0]   decode_ctrls_0_up_Prediction_ALIGNED_JUMPED_PC_0;
-  wire                decode_ctrls_0_up_Prediction_ALIGNED_JUMPED_0;
+  reg                 decode_ctrls_0_up_Prediction_ALIGNED_JUMPED_0;
   wire                decode_ctrls_0_up_TRAP_0;
   wire       [1:0]    decode_ctrls_0_up_Prediction_WORD_JUMP_SLICE_0;
   wire                decode_ctrls_0_up_Prediction_WORD_JUMPED_0;
@@ -9516,6 +9570,8 @@ module VexiiRiscv (
   wire       [9:0]    decode_ctrls_0_up_Decode_DOP_ID_0;
   wire       [31:0]   decode_ctrls_0_up_PC_0;
   wire       [0:0]    decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0;
+  reg                 decode_ctrls_0_up_Decode_ZCMP_LOCK_0;
+  reg                 decode_ctrls_0_up_Decode_ZCMP_MORE_0;
   reg        [31:0]   decode_ctrls_0_up_Decode_INSTRUCTION_RAW_0;
   reg                 decode_ctrls_0_up_Decode_DECOMPRESSION_FAULT_0;
   reg        [31:0]   decode_ctrls_0_up_Decode_INSTRUCTION_0;
@@ -13015,6 +13071,20 @@ module VexiiRiscv (
   wire                AlignerPlugin_logic_scanners_7_checker_1_valid;
   wire                AlignerPlugin_logic_scanners_7_redo;
   wire                AlignerPlugin_logic_scanners_7_valid;
+  wire                AlignerPlugin_logic_zcmp_hits_0;
+  wire                AlignerPlugin_logic_zcmp_hits_1;
+  wire                AlignerPlugin_logic_zcmp_hits_2;
+  wire                AlignerPlugin_logic_zcmp_hits_3;
+  wire                AlignerPlugin_logic_zcmp_hits_4;
+  wire                AlignerPlugin_logic_zcmp_hits_5;
+  wire                AlignerPlugin_logic_zcmp_hits_6;
+  wire                AlignerPlugin_logic_zcmp_hits_7;
+  reg        [3:0]    AlignerPlugin_logic_zcmp_step;
+  wire                AlignerPlugin_logic_zcmp_busy;
+  wire                AlignerPlugin_logic_zcmp_active;
+  reg        [31:0]   AlignerPlugin_logic_zcmp_part_instruction;
+  reg                 AlignerPlugin_logic_zcmp_part_last;
+  reg                 AlignerPlugin_logic_zcmp_part_lock;
   wire       [7:0]    AlignerPlugin_logic_usedMask_0;
   wire       [7:0]    AlignerPlugin_logic_usedMask_1;
   wire       [7:0]    AlignerPlugin_logic_usedMask_2;
@@ -13048,6 +13118,8 @@ module VexiiRiscv (
   wire       [1:0]    AlignerPlugin_logic_extractors_0_localMask;
   wire       [7:0]    AlignerPlugin_logic_extractors_0_usageMask;
   reg                 AlignerPlugin_logic_extractors_0_valid;
+  reg                 AlignerPlugin_logic_extractors_0_consume;
+  wire                AlignerPlugin_logic_extractors_0_isZcmp;
   reg        [31:0]   AlignerPlugin_logic_extractors_0_ctx_pc;
   wire       [31:0]   AlignerPlugin_logic_extractors_0_ctx_instruction;
   wire       [9:0]    AlignerPlugin_logic_extractors_0_ctx_hm_Fetch_ID;
@@ -13062,7 +13134,8 @@ module VexiiRiscv (
   wire                AlignerPlugin_logic_extractors_0_ctx_hm_Prediction_WORD_JUMPED;
   wire       [1:0]    AlignerPlugin_logic_extractors_0_ctx_hm_Prediction_WORD_JUMP_SLICE;
   wire                AlignerPlugin_logic_extractors_0_ctx_trap;
-  wire                when_AlignerPlugin_l160;
+  wire                AlignerPlugin_logic_extractors_0_halt;
+  wire                when_AlignerPlugin_l172;
   wire                AlignerPlugin_logic_extractors_1_first;
   wire       [6:0]    AlignerPlugin_logic_extractors_1_usableMask;
   wire       [6:0]    _zz_AlignerPlugin_logic_extractors_1_usableMask_bools_0;
@@ -13090,6 +13163,8 @@ module VexiiRiscv (
   wire       [1:0]    AlignerPlugin_logic_extractors_1_localMask;
   wire       [7:0]    AlignerPlugin_logic_extractors_1_usageMask;
   reg                 AlignerPlugin_logic_extractors_1_valid;
+  wire                AlignerPlugin_logic_extractors_1_consume;
+  wire                AlignerPlugin_logic_extractors_1_isZcmp;
   reg        [31:0]   AlignerPlugin_logic_extractors_1_ctx_pc;
   reg        [31:0]   AlignerPlugin_logic_extractors_1_ctx_instruction;
   wire       [9:0]    AlignerPlugin_logic_extractors_1_ctx_hm_Fetch_ID;
@@ -13104,9 +13179,32 @@ module VexiiRiscv (
   reg                 AlignerPlugin_logic_extractors_1_ctx_hm_Prediction_WORD_JUMPED;
   wire       [1:0]    AlignerPlugin_logic_extractors_1_ctx_hm_Prediction_WORD_JUMP_SLICE;
   reg                 AlignerPlugin_logic_extractors_1_ctx_trap;
-  wire                when_AlignerPlugin_l160_1;
+  wire                AlignerPlugin_logic_extractors_1_halt;
+  wire                when_AlignerPlugin_l172_1;
+  wire       [1:0]    _zz_AlignerPlugin_logic_zcmp_part_instruction;
+  wire                _zz_AlignerPlugin_logic_zcmp_part_instruction_1;
+  wire                _zz_AlignerPlugin_logic_zcmp_part_lock;
+  wire       [3:0]    switch_Misc_l269_4;
+  reg        [3:0]    _zz_when_Rvc_l214;
+  wire       [3:0]    switch_Misc_l269_5;
+  reg        [3:0]    _zz_AlignerPlugin_logic_zcmp_part_instruction_2;
+  wire       [11:0]   _zz_AlignerPlugin_logic_zcmp_part_instruction_3;
+  wire       [11:0]   _zz_AlignerPlugin_logic_zcmp_part_instruction_4;
+  reg        [4:0]    _zz_AlignerPlugin_logic_zcmp_part_instruction_5;
+  wire       [4:0]    _zz_AlignerPlugin_logic_zcmp_part_instruction_6;
+  wire       [4:0]    _zz_AlignerPlugin_logic_zcmp_part_instruction_7;
+  wire       [4:0]    _zz_AlignerPlugin_logic_zcmp_part_instruction_8;
+  wire       [2:0]    _zz_AlignerPlugin_logic_zcmp_part_instruction_9;
+  wire       [4:0]    _zz_AlignerPlugin_logic_zcmp_part_instruction_10;
+  wire       [2:0]    _zz_AlignerPlugin_logic_zcmp_part_instruction_11;
+  wire                when_Rvc_l210;
+  wire                when_Rvc_l214;
+  wire                when_Rvc_l216;
+  wire                when_Rvc_l218;
+  wire                when_AlignerPlugin_l182;
+  wire                when_AlignerPlugin_l184;
   reg        [9:0]    AlignerPlugin_logic_feeder_harts_0_dopId;
-  wire                when_AlignerPlugin_l171;
+  wire                when_AlignerPlugin_l193;
   wire                AlignerPlugin_logic_feeder_lanes_0_valid;
   wire                AlignerPlugin_logic_feeder_lanes_0_isRvc;
   reg        [31:0]   AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst;
@@ -13154,6 +13252,7 @@ module VexiiRiscv (
   wire                _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0_5;
   wire       [1:0]    AlignerPlugin_logic_feeder_lanes_0_onBtb_pcLastSlice;
   wire                AlignerPlugin_logic_feeder_lanes_0_onBtb_didPrediction;
+  wire                when_AlignerPlugin_l247;
   wire                AlignerPlugin_logic_feeder_lanes_1_valid;
   wire                AlignerPlugin_logic_feeder_lanes_1_isRvc;
   reg        [31:0]   AlignerPlugin_logic_feeder_lanes_1_withRvc_dec_inst;
@@ -13218,13 +13317,13 @@ module VexiiRiscv (
   reg                 AlignerPlugin_logic_buffer_hm_Prediction_WORD_JUMPED;
   reg        [1:0]    AlignerPlugin_logic_buffer_hm_Prediction_WORD_JUMP_SLICE;
   wire       [127:0]  _zz_AlignerPlugin_logic_slices_data_0;
-  wire                when_AlignerPlugin_l240;
-  wire                when_AlignerPlugin_l241;
-  wire                when_AlignerPlugin_l241_1;
+  wire                when_AlignerPlugin_l276;
+  wire                when_AlignerPlugin_l277;
+  wire                when_AlignerPlugin_l277_1;
   wire                AlignerPlugin_logic_buffer_downFire;
   wire       [7:0]    AlignerPlugin_logic_buffer_usedMask;
   wire                AlignerPlugin_logic_buffer_haltUp;
-  wire                when_AlignerPlugin_l256;
+  wire                when_AlignerPlugin_l292;
   wire       [31:0]   LsuCachelessPlugin_logic_onPma_port_cmd_address;
   wire       [1:0]    LsuCachelessPlugin_logic_onPma_port_cmd_size;
   reg        [1:0]    LsuCachelessPlugin_logic_onPma_port_cmd_op;
@@ -13773,6 +13872,7 @@ module VexiiRiscv (
   wire                DispatchPlugin_logic_candidates_0_ctx_hm_DispatchPlugin_DONT_FLUSH;
   wire                DispatchPlugin_logic_candidates_0_ctx_hm_DispatchPlugin_DONT_FLUSH_FROM_LANES;
   wire       [0:0]    DispatchPlugin_logic_candidates_0_ctx_hm_Decode_INSTRUCTION_SLICE_COUNT;
+  wire                DispatchPlugin_logic_candidates_0_ctx_hm_Decode_ZCMP_MORE;
   wire                DispatchPlugin_logic_candidates_0_ctx_hm_DONT_FLUSH_PRECISE_3;
   wire                DispatchPlugin_logic_candidates_0_ctx_hm_DONT_FLUSH_PRECISE_4;
   wire       [31:0]   DispatchPlugin_logic_candidates_0_ctx_hm_PC;
@@ -13818,6 +13918,7 @@ module VexiiRiscv (
   wire                DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_DONT_FLUSH;
   wire                DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_DONT_FLUSH_FROM_LANES;
   wire       [0:0]    DispatchPlugin_logic_candidates_1_ctx_hm_Decode_INSTRUCTION_SLICE_COUNT;
+  wire                DispatchPlugin_logic_candidates_1_ctx_hm_Decode_ZCMP_MORE;
   wire                DispatchPlugin_logic_candidates_1_ctx_hm_DONT_FLUSH_PRECISE_3;
   wire                DispatchPlugin_logic_candidates_1_ctx_hm_DONT_FLUSH_PRECISE_4;
   wire       [31:0]   DispatchPlugin_logic_candidates_1_ctx_hm_PC;
@@ -13882,10 +13983,10 @@ module VexiiRiscv (
   wire       [0:0]    DispatchPlugin_logic_fenceChecker_olderInflights;
   wire                DispatchPlugin_logic_feeds_0_sending;
   reg                 DispatchPlugin_logic_feeds_0_sent;
-  wire                when_DispatchPlugin_l375;
+  wire                when_DispatchPlugin_l376;
   wire                DispatchPlugin_logic_feeds_1_sending;
   reg                 DispatchPlugin_logic_feeds_1_sent;
-  wire                when_DispatchPlugin_l375_1;
+  wire                when_DispatchPlugin_l376_1;
   wire       [1:0]    DispatchPlugin_logic_scheduler_eusFree_0;
   wire       [1:0]    DispatchPlugin_logic_scheduler_eusFree_1;
   wire       [1:0]    DispatchPlugin_logic_scheduler_eusFree_2;
@@ -13930,7 +14031,7 @@ module VexiiRiscv (
   wire                _zz_execute_ctrl0_up_LANE_AGE_lane0_1;
   wire                DispatchPlugin_logic_inserter_0_trap;
   wire       [7:0]    _zz_execute_ctrl0_up_GSharePlugin_GSHARE_COUNTER_lane0_0;
-  wire                when_DispatchPlugin_l447;
+  wire                when_DispatchPlugin_l448;
   wire       [3:0]    DispatchPlugin_logic_inserter_0_layerOhUnfiltred;
   wire       [0:0]    DispatchPlugin_logic_inserter_0_layer_0_0;
   wire                DispatchPlugin_logic_inserter_0_layer_0_1;
@@ -13942,7 +14043,7 @@ module VexiiRiscv (
   wire                _zz_execute_ctrl0_up_LANE_AGE_lane1_1;
   wire                DispatchPlugin_logic_inserter_1_trap;
   wire       [7:0]    _zz_execute_ctrl0_up_GSharePlugin_GSHARE_COUNTER_lane1_0;
-  wire                when_DispatchPlugin_l447_1;
+  wire                when_DispatchPlugin_l448_1;
   wire       [3:0]    DispatchPlugin_logic_inserter_1_layerOhUnfiltred;
   wire       [0:0]    DispatchPlugin_logic_inserter_1_layer_0_0;
   wire                DispatchPlugin_logic_inserter_1_layer_0_1;
@@ -14997,6 +15098,7 @@ module VexiiRiscv (
   reg        [3:0]    TrapPlugin_logic_harts_0_crsPorts_read_address;
   wire       [31:0]   TrapPlugin_logic_harts_0_crsPorts_read_data;
   wire                AlignerPlugin_logic_buffer_flushIt;
+  wire                when_AlignerPlugin_l303;
   wire                AlignerPlugin_logic_buffer_readers_0_firstFromBuffer;
   wire                AlignerPlugin_logic_buffer_readers_0_lastFromBuffer;
   wire       [7:0]    _zz_AlignerPlugin_logic_extractors_0_ctx_instruction;
@@ -15167,7 +15269,7 @@ module VexiiRiscv (
   wire                TrapPlugin_logic_harts_0_trap_fsm_triggerEbreak;
   reg                 TrapPlugin_logic_harts_0_trap_fsm_triggerEbreakReg;
   wire                TrapPlugin_logic_harts_0_trap_fsm_isGuestTarget;
-  wire                when_TrapPlugin_l970;
+  wire                when_TrapPlugin_l972;
   reg        [31:0]   TrapPlugin_logic_harts_0_trap_fsm_readed;
   wire       [2:0]    TrapPlugin_logic_harts_0_trap_fsm_xretPrivilege;
   wire                PcPlugin_logic_forcedSpawn;
@@ -16186,35 +16288,35 @@ module VexiiRiscv (
   wire                when_PerformanceCounterPlugin_l322;
   reg        [4:0]    TrapPlugin_logic_harts_0_trap_fsm_stateReg;
   reg        [4:0]    TrapPlugin_logic_harts_0_trap_fsm_stateNext;
-  wire                when_TrapPlugin_l581;
-  wire                when_TrapPlugin_l628;
+  wire                when_TrapPlugin_l583;
   wire                when_TrapPlugin_l630;
-  wire                when_TrapPlugin_l630_1;
-  wire                when_TrapPlugin_l630_2;
-  wire                when_TrapPlugin_l630_3;
-  wire                when_TrapPlugin_l639;
-  wire                when_TrapPlugin_l642;
-  reg                 when_TrapPlugin_l651;
+  wire                when_TrapPlugin_l632;
+  wire                when_TrapPlugin_l632_1;
+  wire                when_TrapPlugin_l632_2;
+  wire                when_TrapPlugin_l632_3;
+  wire                when_TrapPlugin_l641;
   wire                when_TrapPlugin_l644;
-  wire                when_TrapPlugin_l645;
+  reg                 when_TrapPlugin_l653;
   wire                when_TrapPlugin_l646;
-  wire                when_TrapPlugin_l650;
-  wire                when_TrapPlugin_l719;
+  wire                when_TrapPlugin_l647;
+  wire                when_TrapPlugin_l648;
+  wire                when_TrapPlugin_l652;
+  wire                when_TrapPlugin_l721;
   reg        [3:0]    _zz_TrapPlugin_logic_harts_0_crsPorts_write_address;
   reg        [3:0]    _zz_TrapPlugin_logic_harts_0_crsPorts_write_address_1;
   reg        [3:0]    _zz_TrapPlugin_logic_harts_0_crsPorts_read_address;
-  wire                when_TrapPlugin_l986;
+  wire                when_TrapPlugin_l988;
   reg        [31:0]   _zz_TrapPlugin_logic_harts_0_trap_pcPort_payload_pc;
-  wire                when_TrapPlugin_l997;
+  wire                when_TrapPlugin_l999;
   reg        [3:0]    _zz_TrapPlugin_logic_harts_0_crsPorts_read_address_1;
-  wire                when_TrapPlugin_l1106;
-  wire       [2:0]    switch_TrapPlugin_l1107;
-  wire                when_TrapPlugin_l1045;
-  wire                when_TrapPlugin_l1054;
-  wire                when_TrapPlugin_l1058;
-  wire                when_TrapPlugin_l1059;
-  wire                when_TrapPlugin_l1080;
-  wire                when_TrapPlugin_l565;
+  wire                when_TrapPlugin_l1108;
+  wire       [2:0]    switch_TrapPlugin_l1109;
+  wire                when_TrapPlugin_l1047;
+  wire                when_TrapPlugin_l1056;
+  wire                when_TrapPlugin_l1060;
+  wire                when_TrapPlugin_l1061;
+  wire                when_TrapPlugin_l1082;
+  wire                when_TrapPlugin_l567;
   reg        [1:0]    CsrAccessPlugin_logic_fsm_stateReg;
   reg        [1:0]    CsrAccessPlugin_logic_fsm_stateNext;
   wire                when_CsrAccessPlugin_l325;
@@ -16912,7 +17014,20 @@ module VexiiRiscv (
   assign _zz_execute_ctrl2_down_early1_BranchPlugin_pcCalc_PC_LAST_SLICE_lane1 = {30'd0, _zz_execute_ctrl2_down_early1_BranchPlugin_pcCalc_PC_LAST_SLICE_lane1_1};
   assign _zz_fetch_logic_ctrls_2_down_AlignerPlugin_logic_FETCH_LAST = (4'b0001 <<< fetch_logic_ctrls_2_down_Prediction_WORD_JUMP_SLICE);
   assign _zz_AlignerPlugin_logic_extractors_0_redo_8 = ((((_zz_AlignerPlugin_logic_extractors_0_redo ? _zz_AlignerPlugin_logic_extractors_0_redo_9 : _zz_AlignerPlugin_logic_extractors_0_redo_10) | (_zz_AlignerPlugin_logic_extractors_0_redo_1 ? _zz_AlignerPlugin_logic_extractors_0_redo_11 : _zz_AlignerPlugin_logic_extractors_0_redo_12)) | ((_zz_AlignerPlugin_logic_extractors_0_redo_2 ? _zz_AlignerPlugin_logic_extractors_0_redo_13 : _zz_AlignerPlugin_logic_extractors_0_redo_14) | (_zz_AlignerPlugin_logic_extractors_0_redo_3 ? _zz_AlignerPlugin_logic_extractors_0_redo_15 : _zz_AlignerPlugin_logic_extractors_0_redo_16))) | (((_zz_AlignerPlugin_logic_extractors_0_redo_4 ? _zz_AlignerPlugin_logic_extractors_0_redo_17 : _zz_AlignerPlugin_logic_extractors_0_redo_18) | (_zz_AlignerPlugin_logic_extractors_0_redo_5 ? _zz_AlignerPlugin_logic_extractors_0_redo_19 : _zz_AlignerPlugin_logic_extractors_0_redo_20)) | ((_zz_AlignerPlugin_logic_extractors_0_redo_6 ? _zz_AlignerPlugin_logic_extractors_0_redo_21 : _zz_AlignerPlugin_logic_extractors_0_redo_22) | (_zz_AlignerPlugin_logic_extractors_0_redo_7 ? _zz_AlignerPlugin_logic_extractors_0_redo_23 : _zz_AlignerPlugin_logic_extractors_0_redo_24))));
+  assign _zz_AlignerPlugin_logic_extractors_0_isZcmp = ((((_zz_AlignerPlugin_logic_extractors_0_redo ? AlignerPlugin_logic_zcmp_hits_0 : 1'b0) | (_zz_AlignerPlugin_logic_extractors_0_redo_1 ? AlignerPlugin_logic_zcmp_hits_1 : 1'b0)) | ((_zz_AlignerPlugin_logic_extractors_0_redo_2 ? AlignerPlugin_logic_zcmp_hits_2 : 1'b0) | (_zz_AlignerPlugin_logic_extractors_0_redo_3 ? AlignerPlugin_logic_zcmp_hits_3 : 1'b0))) | (((_zz_AlignerPlugin_logic_extractors_0_redo_4 ? AlignerPlugin_logic_zcmp_hits_4 : 1'b0) | (_zz_AlignerPlugin_logic_extractors_0_redo_5 ? AlignerPlugin_logic_zcmp_hits_5 : 1'b0)) | ((_zz_AlignerPlugin_logic_extractors_0_redo_6 ? AlignerPlugin_logic_zcmp_hits_6 : 1'b0) | (_zz_AlignerPlugin_logic_extractors_0_redo_7 ? AlignerPlugin_logic_zcmp_hits_7 : 1'b0))));
   assign _zz_AlignerPlugin_logic_extractors_1_redo_7 = ((((_zz_AlignerPlugin_logic_extractors_1_redo ? _zz_AlignerPlugin_logic_extractors_1_redo_8 : _zz_AlignerPlugin_logic_extractors_1_redo_9) | (_zz_AlignerPlugin_logic_extractors_1_redo_1 ? _zz_AlignerPlugin_logic_extractors_1_redo_10 : _zz_AlignerPlugin_logic_extractors_1_redo_11)) | ((_zz_AlignerPlugin_logic_extractors_1_redo_2 ? _zz_AlignerPlugin_logic_extractors_1_redo_12 : _zz_AlignerPlugin_logic_extractors_1_redo_13) | (_zz_AlignerPlugin_logic_extractors_1_redo_3 ? _zz_AlignerPlugin_logic_extractors_1_redo_14 : _zz_AlignerPlugin_logic_extractors_1_redo_15))) | (((_zz_AlignerPlugin_logic_extractors_1_redo_4 ? _zz_AlignerPlugin_logic_extractors_1_redo_16 : _zz_AlignerPlugin_logic_extractors_1_redo_17) | (_zz_AlignerPlugin_logic_extractors_1_redo_5 ? _zz_AlignerPlugin_logic_extractors_1_redo_18 : _zz_AlignerPlugin_logic_extractors_1_redo_19)) | (_zz_AlignerPlugin_logic_extractors_1_redo_6 ? AlignerPlugin_logic_scanners_7_redo : 1'b0)));
+  assign _zz_AlignerPlugin_logic_extractors_1_isZcmp = ((((_zz_AlignerPlugin_logic_extractors_1_redo ? AlignerPlugin_logic_zcmp_hits_1 : 1'b0) | (_zz_AlignerPlugin_logic_extractors_1_redo_1 ? AlignerPlugin_logic_zcmp_hits_2 : 1'b0)) | ((_zz_AlignerPlugin_logic_extractors_1_redo_2 ? AlignerPlugin_logic_zcmp_hits_3 : 1'b0) | (_zz_AlignerPlugin_logic_extractors_1_redo_3 ? AlignerPlugin_logic_zcmp_hits_4 : 1'b0))) | (((_zz_AlignerPlugin_logic_extractors_1_redo_4 ? AlignerPlugin_logic_zcmp_hits_5 : 1'b0) | (_zz_AlignerPlugin_logic_extractors_1_redo_5 ? AlignerPlugin_logic_zcmp_hits_6 : 1'b0)) | (_zz_AlignerPlugin_logic_extractors_1_redo_6 ? AlignerPlugin_logic_zcmp_hits_7 : 1'b0)));
+  assign _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_3 = ({4'd0,_zz__zz_AlignerPlugin_logic_zcmp_part_instruction_3_1} <<< 3'd4);
+  assign _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_3_1 = ({1'b0,_zz_AlignerPlugin_logic_zcmp_part_instruction_2} + _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_3_2);
+  assign _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_3_3 = {1'b0,AlignerPlugin_logic_extractors_0_ctx_instruction[3 : 2]};
+  assign _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_3_2 = {2'd0, _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_3_3};
+  assign _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_4_1 = ({2'd0,_zz__zz_AlignerPlugin_logic_zcmp_part_instruction_4_2} <<< 2'd2);
+  assign _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_4 = {6'd0, _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_4_1};
+  assign _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_4_2 = (_zz_when_Rvc_l214 - AlignerPlugin_logic_zcmp_step);
+  assign _zz_AlignerPlugin_logic_zcmp_part_instruction_12 = (12'h0 - _zz_AlignerPlugin_logic_zcmp_part_instruction_3);
+  assign _zz_when_Rvc_l218 = (_zz_when_Rvc_l214 + _zz_when_Rvc_l218_1);
+  assign _zz_when_Rvc_l218_2 = _zz_AlignerPlugin_logic_zcmp_part_lock;
+  assign _zz_when_Rvc_l218_1 = {3'd0, _zz_when_Rvc_l218_2};
   assign _zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_27 = {_zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_9,AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2],12'h0};
   assign _zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23_1 = {AlignerPlugin_logic_extractors_0_ctx_instruction[12],AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2]};
   assign _zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23 = {6'd0, _zz__zz_AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst_23_1};
@@ -16986,6 +17101,7 @@ module VexiiRiscv (
   assign _zz_execute_ctrl0_up_DispatchPlugin_MAY_FLUSH_lane0 = ((_zz_execute_ctrl0_up_LANE_AGE_lane0 ? DispatchPlugin_logic_candidates_0_ctx_hm_DispatchPlugin_MAY_FLUSH : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane0_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_MAY_FLUSH : 1'b0));
   assign _zz_execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_lane0 = ((_zz_execute_ctrl0_up_LANE_AGE_lane0 ? DispatchPlugin_logic_candidates_0_ctx_hm_DispatchPlugin_DONT_FLUSH : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane0_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_DONT_FLUSH : 1'b0));
   assign _zz_execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_FROM_LANES_lane0 = ((_zz_execute_ctrl0_up_LANE_AGE_lane0 ? DispatchPlugin_logic_candidates_0_ctx_hm_DispatchPlugin_DONT_FLUSH_FROM_LANES : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane0_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_DONT_FLUSH_FROM_LANES : 1'b0));
+  assign _zz_execute_ctrl0_up_Decode_ZCMP_MORE_lane0 = ((_zz_execute_ctrl0_up_LANE_AGE_lane0 ? DispatchPlugin_logic_candidates_0_ctx_hm_Decode_ZCMP_MORE : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane0_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_Decode_ZCMP_MORE : 1'b0));
   assign _zz_execute_ctrl0_up_DONT_FLUSH_PRECISE_3_lane0 = ((_zz_execute_ctrl0_up_LANE_AGE_lane0 ? DispatchPlugin_logic_candidates_0_ctx_hm_DONT_FLUSH_PRECISE_3 : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane0_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_DONT_FLUSH_PRECISE_3 : 1'b0));
   assign _zz_execute_ctrl0_up_DONT_FLUSH_PRECISE_4_lane0 = ((_zz_execute_ctrl0_up_LANE_AGE_lane0 ? DispatchPlugin_logic_candidates_0_ctx_hm_DONT_FLUSH_PRECISE_4 : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane0_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_DONT_FLUSH_PRECISE_4 : 1'b0));
   assign _zz_execute_ctrl0_up_TRAP_lane0 = ((_zz_execute_ctrl0_up_LANE_AGE_lane0 ? DispatchPlugin_logic_candidates_0_ctx_hm_TRAP : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane0_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_TRAP : 1'b0));
@@ -17008,6 +17124,7 @@ module VexiiRiscv (
   assign _zz_execute_ctrl0_up_DispatchPlugin_MAY_FLUSH_lane1 = ((_zz_execute_ctrl0_up_LANE_AGE_lane1 ? DispatchPlugin_logic_candidates_0_ctx_hm_DispatchPlugin_MAY_FLUSH : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane1_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_MAY_FLUSH : 1'b0));
   assign _zz_execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_lane1 = ((_zz_execute_ctrl0_up_LANE_AGE_lane1 ? DispatchPlugin_logic_candidates_0_ctx_hm_DispatchPlugin_DONT_FLUSH : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane1_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_DONT_FLUSH : 1'b0));
   assign _zz_execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_FROM_LANES_lane1 = ((_zz_execute_ctrl0_up_LANE_AGE_lane1 ? DispatchPlugin_logic_candidates_0_ctx_hm_DispatchPlugin_DONT_FLUSH_FROM_LANES : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane1_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_DONT_FLUSH_FROM_LANES : 1'b0));
+  assign _zz_execute_ctrl0_up_Decode_ZCMP_MORE_lane1 = ((_zz_execute_ctrl0_up_LANE_AGE_lane1 ? DispatchPlugin_logic_candidates_0_ctx_hm_Decode_ZCMP_MORE : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane1_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_Decode_ZCMP_MORE : 1'b0));
   assign _zz_execute_ctrl0_up_DONT_FLUSH_PRECISE_3_lane1 = ((_zz_execute_ctrl0_up_LANE_AGE_lane1 ? DispatchPlugin_logic_candidates_0_ctx_hm_DONT_FLUSH_PRECISE_3 : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane1_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_DONT_FLUSH_PRECISE_3 : 1'b0));
   assign _zz_execute_ctrl0_up_DONT_FLUSH_PRECISE_4_lane1 = ((_zz_execute_ctrl0_up_LANE_AGE_lane1 ? DispatchPlugin_logic_candidates_0_ctx_hm_DONT_FLUSH_PRECISE_4 : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane1_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_DONT_FLUSH_PRECISE_4 : 1'b0));
   assign _zz_execute_ctrl0_up_TRAP_lane1 = ((_zz_execute_ctrl0_up_LANE_AGE_lane1 ? DispatchPlugin_logic_candidates_0_ctx_hm_TRAP : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane1_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_TRAP : 1'b0));
@@ -17196,6 +17313,7 @@ module VexiiRiscv (
   assign _zz_BtbPlugin_logic_memWrite_payload_address_1 = (DecoderPlugin_logic_forgetPort_payload_pcOnLastSlice >>> 2'd3);
   assign _zz_BtbPlugin_logic_memRead_cmd_payload = (fetch_logic_ctrls_0_down_Fetch_WORD_PC >>> 2'd3);
   assign _zz_BtbPlugin_logic_ras_write_payload_data = (BtbPlugin_logic_applyIt_rasLogic_pushPc + 32'h00000002);
+  assign _zz_AlignerPlugin_logic_zcmp_step = (AlignerPlugin_logic_zcmp_step + 4'b0001);
   assign _zz_TrapPlugin_logic_harts_0_interrupt_privilegeTriggers_0_result_privilege = (_zz_TrapPlugin_logic_harts_0_interrupt_privilegeTriggers_0_result_id ? TrapPlugin_logic_harts_0_interrupt_privilegeTriggers_0_interrupts_0_privilege : TrapPlugin_logic_harts_0_interrupt_privilegeTriggers_0_interrupts_1_privilege);
   assign _zz_TrapPlugin_logic_harts_0_interrupt_privilegeTriggers_0_result_privilege_1 = (_zz_TrapPlugin_logic_harts_0_interrupt_privilegeTriggers_0_result_id_1 ? TrapPlugin_logic_harts_0_interrupt_privilegeTriggers_0_interrupts_2_privilege : TrapPlugin_logic_harts_0_interrupt_privilegeTriggers_0_interrupts_3_privilege);
   assign _zz_TrapPlugin_logic_harts_0_trap_pending_slices_1 = ((_zz_TrapPlugin_logic_harts_0_trap_pending_pc ? execute_ctrl4_down_Decode_INSTRUCTION_SLICE_COUNT_lane0 : 1'b0) | (_zz_TrapPlugin_logic_harts_0_trap_pending_pc_1 ? execute_ctrl4_down_Decode_INSTRUCTION_SLICE_COUNT_lane1 : 1'b0));
@@ -26175,7 +26293,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_RUNNING : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_COMPUTE : begin
-        if(!when_TrapPlugin_l639) begin
+        if(!when_TrapPlugin_l641) begin
           case(TrapPlugin_logic_harts_0_trap_pending_state_code)
             5'h0 : begin
             end
@@ -30648,7 +30766,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_XRET_EPC : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_XRET_APPLY : begin
-        if(when_TrapPlugin_l1106) begin
+        if(when_TrapPlugin_l1108) begin
           PrivilegedPlugin_logic_harts_0_xretAwayFromMachine = 1'b1;
         end
       end
@@ -30663,7 +30781,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_DPC_READ : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_RESUME : begin
-        if(when_TrapPlugin_l1080) begin
+        if(when_TrapPlugin_l1082) begin
           PrivilegedPlugin_logic_harts_0_xretAwayFromMachine = 1'b1;
         end
       end
@@ -31489,6 +31607,15 @@ end
   assign AlignerPlugin_logic_scanners_7_checker_1_valid = (AlignerPlugin_logic_scanners_7_checker_1_present || (! AlignerPlugin_logic_scanners_7_checker_1_required));
   assign AlignerPlugin_logic_scanners_7_redo = (|{AlignerPlugin_logic_scanners_7_checker_1_redo,AlignerPlugin_logic_scanners_7_checker_0_redo});
   assign AlignerPlugin_logic_scanners_7_valid = (AlignerPlugin_logic_scanners_7_checker_0_valid && ((&AlignerPlugin_logic_scanners_7_checker_1_valid) || (|{AlignerPlugin_logic_scanners_7_checker_1_redo,AlignerPlugin_logic_scanners_7_checker_0_redo})));
+  assign AlignerPlugin_logic_zcmp_hits_0 = ((AlignerPlugin_logic_slices_data_0[1 : 0] == 2'b10) && ((((AlignerPlugin_logic_slices_data_0[15 : 11] == 5'h17) && (! AlignerPlugin_logic_slices_data_0[8])) && (4'b0100 <= AlignerPlugin_logic_slices_data_0[7 : 4])) || (((AlignerPlugin_logic_slices_data_0[15 : 10] == 6'h2b) && AlignerPlugin_logic_slices_data_0[5]) && (AlignerPlugin_logic_slices_data_0[6] || (AlignerPlugin_logic_slices_data_0[9 : 7] != AlignerPlugin_logic_slices_data_0[4 : 2])))));
+  assign AlignerPlugin_logic_zcmp_hits_1 = ((AlignerPlugin_logic_slices_data_1[1 : 0] == 2'b10) && ((((AlignerPlugin_logic_slices_data_1[15 : 11] == 5'h17) && (! AlignerPlugin_logic_slices_data_1[8])) && (4'b0100 <= AlignerPlugin_logic_slices_data_1[7 : 4])) || (((AlignerPlugin_logic_slices_data_1[15 : 10] == 6'h2b) && AlignerPlugin_logic_slices_data_1[5]) && (AlignerPlugin_logic_slices_data_1[6] || (AlignerPlugin_logic_slices_data_1[9 : 7] != AlignerPlugin_logic_slices_data_1[4 : 2])))));
+  assign AlignerPlugin_logic_zcmp_hits_2 = ((AlignerPlugin_logic_slices_data_2[1 : 0] == 2'b10) && ((((AlignerPlugin_logic_slices_data_2[15 : 11] == 5'h17) && (! AlignerPlugin_logic_slices_data_2[8])) && (4'b0100 <= AlignerPlugin_logic_slices_data_2[7 : 4])) || (((AlignerPlugin_logic_slices_data_2[15 : 10] == 6'h2b) && AlignerPlugin_logic_slices_data_2[5]) && (AlignerPlugin_logic_slices_data_2[6] || (AlignerPlugin_logic_slices_data_2[9 : 7] != AlignerPlugin_logic_slices_data_2[4 : 2])))));
+  assign AlignerPlugin_logic_zcmp_hits_3 = ((AlignerPlugin_logic_slices_data_3[1 : 0] == 2'b10) && ((((AlignerPlugin_logic_slices_data_3[15 : 11] == 5'h17) && (! AlignerPlugin_logic_slices_data_3[8])) && (4'b0100 <= AlignerPlugin_logic_slices_data_3[7 : 4])) || (((AlignerPlugin_logic_slices_data_3[15 : 10] == 6'h2b) && AlignerPlugin_logic_slices_data_3[5]) && (AlignerPlugin_logic_slices_data_3[6] || (AlignerPlugin_logic_slices_data_3[9 : 7] != AlignerPlugin_logic_slices_data_3[4 : 2])))));
+  assign AlignerPlugin_logic_zcmp_hits_4 = ((AlignerPlugin_logic_slices_data_4[1 : 0] == 2'b10) && ((((AlignerPlugin_logic_slices_data_4[15 : 11] == 5'h17) && (! AlignerPlugin_logic_slices_data_4[8])) && (4'b0100 <= AlignerPlugin_logic_slices_data_4[7 : 4])) || (((AlignerPlugin_logic_slices_data_4[15 : 10] == 6'h2b) && AlignerPlugin_logic_slices_data_4[5]) && (AlignerPlugin_logic_slices_data_4[6] || (AlignerPlugin_logic_slices_data_4[9 : 7] != AlignerPlugin_logic_slices_data_4[4 : 2])))));
+  assign AlignerPlugin_logic_zcmp_hits_5 = ((AlignerPlugin_logic_slices_data_5[1 : 0] == 2'b10) && ((((AlignerPlugin_logic_slices_data_5[15 : 11] == 5'h17) && (! AlignerPlugin_logic_slices_data_5[8])) && (4'b0100 <= AlignerPlugin_logic_slices_data_5[7 : 4])) || (((AlignerPlugin_logic_slices_data_5[15 : 10] == 6'h2b) && AlignerPlugin_logic_slices_data_5[5]) && (AlignerPlugin_logic_slices_data_5[6] || (AlignerPlugin_logic_slices_data_5[9 : 7] != AlignerPlugin_logic_slices_data_5[4 : 2])))));
+  assign AlignerPlugin_logic_zcmp_hits_6 = ((AlignerPlugin_logic_slices_data_6[1 : 0] == 2'b10) && ((((AlignerPlugin_logic_slices_data_6[15 : 11] == 5'h17) && (! AlignerPlugin_logic_slices_data_6[8])) && (4'b0100 <= AlignerPlugin_logic_slices_data_6[7 : 4])) || (((AlignerPlugin_logic_slices_data_6[15 : 10] == 6'h2b) && AlignerPlugin_logic_slices_data_6[5]) && (AlignerPlugin_logic_slices_data_6[6] || (AlignerPlugin_logic_slices_data_6[9 : 7] != AlignerPlugin_logic_slices_data_6[4 : 2])))));
+  assign AlignerPlugin_logic_zcmp_hits_7 = ((AlignerPlugin_logic_slices_data_7[1 : 0] == 2'b10) && ((((AlignerPlugin_logic_slices_data_7[15 : 11] == 5'h17) && (! AlignerPlugin_logic_slices_data_7[8])) && (4'b0100 <= AlignerPlugin_logic_slices_data_7[7 : 4])) || (((AlignerPlugin_logic_slices_data_7[15 : 10] == 6'h2b) && AlignerPlugin_logic_slices_data_7[5]) && (AlignerPlugin_logic_slices_data_7[6] || (AlignerPlugin_logic_slices_data_7[9 : 7] != AlignerPlugin_logic_slices_data_7[4 : 2])))));
+  assign AlignerPlugin_logic_zcmp_busy = (AlignerPlugin_logic_zcmp_step != 4'b0000);
   assign AlignerPlugin_logic_usedMask_0 = 8'h0;
   assign AlignerPlugin_logic_extractors_0_first = 1'b1;
   assign AlignerPlugin_logic_extractors_0_usableMask = {(AlignerPlugin_logic_scanners_7_valid && _zz_AlignerPlugin_logic_extractors_0_usableMask),(AlignerPlugin_logic_scanners_6_valid && _zz_AlignerPlugin_logic_extractors_0_usableMask_1),(AlignerPlugin_logic_scanners_5_valid && _zz_AlignerPlugin_logic_extractors_0_usableMask_2),(AlignerPlugin_logic_scanners_4_valid && _zz_AlignerPlugin_logic_extractors_0_usableMask_3),(AlignerPlugin_logic_scanners_3_valid && _zz_AlignerPlugin_logic_extractors_0_usableMask_4),(AlignerPlugin_logic_scanners_2_valid && _zz_AlignerPlugin_logic_extractors_0_usableMask_5),(AlignerPlugin_logic_scanners_1_valid && _zz_AlignerPlugin_logic_extractors_0_usableMask_6),(AlignerPlugin_logic_scanners_0_valid && _zz_AlignerPlugin_logic_extractors_0_usableMask_7)};
@@ -31528,7 +31655,7 @@ end
   assign _zz_AlignerPlugin_logic_extractors_0_redo_7 = AlignerPlugin_logic_extractors_0_slicesOh[7];
   always @(*) begin
     AlignerPlugin_logic_extractors_0_redo = _zz_AlignerPlugin_logic_extractors_0_redo_8[0];
-    if(when_AlignerPlugin_l160) begin
+    if(when_AlignerPlugin_l172) begin
       AlignerPlugin_logic_extractors_0_redo = 1'b0;
     end
   end
@@ -31538,17 +31665,26 @@ end
   assign AlignerPlugin_logic_usedMask_1 = (AlignerPlugin_logic_usedMask_0 | AlignerPlugin_logic_extractors_0_usageMask);
   always @(*) begin
     AlignerPlugin_logic_extractors_0_valid = (|AlignerPlugin_logic_extractors_0_slicesOh);
-    if(when_AlignerPlugin_l160) begin
+    if(when_AlignerPlugin_l172) begin
       AlignerPlugin_logic_extractors_0_valid = 1'b0;
     end
-    if(when_AlignerPlugin_l240) begin
-      if(when_AlignerPlugin_l241) begin
+    if(when_AlignerPlugin_l276) begin
+      if(when_AlignerPlugin_l277) begin
         AlignerPlugin_logic_extractors_0_valid = 1'b0;
       end
     end
   end
 
-  assign when_AlignerPlugin_l160 = (AlignerPlugin_api_haltIt || (AlignerPlugin_api_singleFetch && (! AlignerPlugin_logic_extractors_0_first)));
+  always @(*) begin
+    AlignerPlugin_logic_extractors_0_consume = 1'b1;
+    if(when_AlignerPlugin_l182) begin
+      AlignerPlugin_logic_extractors_0_consume = 1'b0;
+    end
+  end
+
+  assign AlignerPlugin_logic_extractors_0_isZcmp = _zz_AlignerPlugin_logic_extractors_0_isZcmp[0];
+  assign AlignerPlugin_logic_extractors_0_halt = (AlignerPlugin_api_haltIt && (! AlignerPlugin_logic_zcmp_busy));
+  assign when_AlignerPlugin_l172 = (AlignerPlugin_logic_extractors_0_halt || (AlignerPlugin_api_singleFetch && (! AlignerPlugin_logic_extractors_0_first)));
   assign AlignerPlugin_logic_extractors_1_first = 1'b0;
   assign AlignerPlugin_logic_extractors_1_usableMask = {(AlignerPlugin_logic_scanners_7_valid && (! AlignerPlugin_logic_usedMask_1[7])),(AlignerPlugin_logic_scanners_6_valid && (! _zz_AlignerPlugin_logic_extractors_1_usableMask)),(AlignerPlugin_logic_scanners_5_valid && (! _zz_AlignerPlugin_logic_extractors_1_usableMask_1)),(AlignerPlugin_logic_scanners_4_valid && (! _zz_AlignerPlugin_logic_extractors_1_usableMask_2)),(AlignerPlugin_logic_scanners_3_valid && (! _zz_AlignerPlugin_logic_extractors_1_usableMask_3)),(AlignerPlugin_logic_scanners_2_valid && (! _zz_AlignerPlugin_logic_extractors_1_usableMask_4)),(AlignerPlugin_logic_scanners_1_valid && (! _zz_AlignerPlugin_logic_extractors_1_usableMask_5))};
   assign _zz_AlignerPlugin_logic_extractors_1_usableMask_bools_0 = AlignerPlugin_logic_extractors_1_usableMask;
@@ -31583,7 +31719,7 @@ end
   assign _zz_AlignerPlugin_logic_extractors_1_redo_6 = AlignerPlugin_logic_extractors_1_slicesOh[6];
   always @(*) begin
     AlignerPlugin_logic_extractors_1_redo = _zz_AlignerPlugin_logic_extractors_1_redo_7[0];
-    if(when_AlignerPlugin_l160_1) begin
+    if(when_AlignerPlugin_l172_1) begin
       AlignerPlugin_logic_extractors_1_redo = 1'b0;
     end
     if(PrivilegedPlugin_logic_harts_0_debug_injector_valid) begin
@@ -31596,11 +31732,14 @@ end
   assign AlignerPlugin_logic_usedMask_2 = (AlignerPlugin_logic_usedMask_1 | AlignerPlugin_logic_extractors_1_usageMask);
   always @(*) begin
     AlignerPlugin_logic_extractors_1_valid = (|AlignerPlugin_logic_extractors_1_slicesOh);
-    if(when_AlignerPlugin_l160_1) begin
+    if(when_AlignerPlugin_l172_1) begin
       AlignerPlugin_logic_extractors_1_valid = 1'b0;
     end
-    if(when_AlignerPlugin_l240) begin
-      if(when_AlignerPlugin_l241_1) begin
+    if(when_AlignerPlugin_l184) begin
+      AlignerPlugin_logic_extractors_1_valid = 1'b0;
+    end
+    if(when_AlignerPlugin_l276) begin
+      if(when_AlignerPlugin_l277_1) begin
         AlignerPlugin_logic_extractors_1_valid = 1'b0;
       end
     end
@@ -31609,8 +31748,220 @@ end
     end
   end
 
-  assign when_AlignerPlugin_l160_1 = (AlignerPlugin_api_haltIt || (AlignerPlugin_api_singleFetch && (! AlignerPlugin_logic_extractors_1_first)));
-  assign when_AlignerPlugin_l171 = (decode_ctrls_0_up_isFiring && 1'b1);
+  assign AlignerPlugin_logic_extractors_1_consume = 1'b1;
+  assign AlignerPlugin_logic_extractors_1_isZcmp = _zz_AlignerPlugin_logic_extractors_1_isZcmp[0];
+  assign AlignerPlugin_logic_extractors_1_halt = (AlignerPlugin_api_haltIt && (! AlignerPlugin_logic_zcmp_busy));
+  assign when_AlignerPlugin_l172_1 = (AlignerPlugin_logic_extractors_1_halt || (AlignerPlugin_api_singleFetch && (! AlignerPlugin_logic_extractors_1_first)));
+  assign AlignerPlugin_logic_zcmp_active = AlignerPlugin_logic_extractors_0_isZcmp;
+  assign _zz_AlignerPlugin_logic_zcmp_part_instruction = AlignerPlugin_logic_extractors_0_ctx_instruction[10 : 9];
+  assign _zz_AlignerPlugin_logic_zcmp_part_instruction_1 = (_zz_AlignerPlugin_logic_zcmp_part_instruction == 2'b00);
+  assign _zz_AlignerPlugin_logic_zcmp_part_lock = (_zz_AlignerPlugin_logic_zcmp_part_instruction == 2'b10);
+  assign switch_Misc_l269_4 = AlignerPlugin_logic_extractors_0_ctx_instruction[7 : 4];
+  always @(*) begin
+    _zz_when_Rvc_l214 = 4'bxxxx;
+    case(switch_Misc_l269_4)
+      4'b0100 : begin
+        _zz_when_Rvc_l214 = 4'b0001;
+      end
+      4'b0101 : begin
+        _zz_when_Rvc_l214 = 4'b0010;
+      end
+      4'b0110 : begin
+        _zz_when_Rvc_l214 = 4'b0011;
+      end
+      4'b0111 : begin
+        _zz_when_Rvc_l214 = 4'b0100;
+      end
+      4'b1000 : begin
+        _zz_when_Rvc_l214 = 4'b0101;
+      end
+      4'b1001 : begin
+        _zz_when_Rvc_l214 = 4'b0110;
+      end
+      4'b1010 : begin
+        _zz_when_Rvc_l214 = 4'b0111;
+      end
+      4'b1011 : begin
+        _zz_when_Rvc_l214 = 4'b1000;
+      end
+      4'b1100 : begin
+        _zz_when_Rvc_l214 = 4'b1001;
+      end
+      4'b1101 : begin
+        _zz_when_Rvc_l214 = 4'b1010;
+      end
+      4'b1110 : begin
+        _zz_when_Rvc_l214 = 4'b1011;
+      end
+      4'b1111 : begin
+        _zz_when_Rvc_l214 = 4'b1101;
+      end
+      default : begin
+      end
+    endcase
+  end
+
+  assign switch_Misc_l269_5 = AlignerPlugin_logic_extractors_0_ctx_instruction[7 : 4];
+  always @(*) begin
+    _zz_AlignerPlugin_logic_zcmp_part_instruction_2 = 4'bxxxx;
+    case(switch_Misc_l269_5)
+      4'b0100 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_2 = 4'b0001;
+      end
+      4'b0101 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_2 = 4'b0001;
+      end
+      4'b0110 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_2 = 4'b0001;
+      end
+      4'b0111 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_2 = 4'b0001;
+      end
+      4'b1000 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_2 = 4'b0010;
+      end
+      4'b1001 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_2 = 4'b0010;
+      end
+      4'b1010 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_2 = 4'b0010;
+      end
+      4'b1011 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_2 = 4'b0010;
+      end
+      4'b1100 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_2 = 4'b0011;
+      end
+      4'b1101 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_2 = 4'b0011;
+      end
+      4'b1110 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_2 = 4'b0011;
+      end
+      4'b1111 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_2 = 4'b0100;
+      end
+      default : begin
+      end
+    endcase
+  end
+
+  assign _zz_AlignerPlugin_logic_zcmp_part_instruction_3 = {3'd0, _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_3};
+  assign _zz_AlignerPlugin_logic_zcmp_part_instruction_4 = ((_zz_AlignerPlugin_logic_zcmp_part_instruction_1 ? 12'h0 : _zz_AlignerPlugin_logic_zcmp_part_instruction_3) - _zz__zz_AlignerPlugin_logic_zcmp_part_instruction_4);
+  always @(*) begin
+    _zz_AlignerPlugin_logic_zcmp_part_instruction_5 = 5'bxxxxx;
+    case(AlignerPlugin_logic_zcmp_step)
+      4'b0000 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_5 = 5'h01;
+      end
+      4'b0001 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_5 = 5'h08;
+      end
+      4'b0010 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_5 = 5'h09;
+      end
+      4'b0011 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_5 = 5'h12;
+      end
+      4'b0100 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_5 = 5'h13;
+      end
+      4'b0101 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_5 = 5'h14;
+      end
+      4'b0110 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_5 = 5'h15;
+      end
+      4'b0111 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_5 = 5'h16;
+      end
+      4'b1000 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_5 = 5'h17;
+      end
+      4'b1001 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_5 = 5'h18;
+      end
+      4'b1010 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_5 = 5'h19;
+      end
+      4'b1011 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_5 = 5'h1a;
+      end
+      4'b1100 : begin
+        _zz_AlignerPlugin_logic_zcmp_part_instruction_5 = 5'h1b;
+      end
+      default : begin
+      end
+    endcase
+  end
+
+  assign _zz_AlignerPlugin_logic_zcmp_part_instruction_6 = 5'h0;
+  assign _zz_AlignerPlugin_logic_zcmp_part_instruction_7 = 5'h02;
+  assign _zz_AlignerPlugin_logic_zcmp_part_instruction_8 = {4'b0101,AlignerPlugin_logic_zcmp_step[0]};
+  assign _zz_AlignerPlugin_logic_zcmp_part_instruction_9 = (AlignerPlugin_logic_zcmp_step[0] ? AlignerPlugin_logic_extractors_0_ctx_instruction[4 : 2] : AlignerPlugin_logic_extractors_0_ctx_instruction[9 : 7]);
+  assign _zz_AlignerPlugin_logic_zcmp_part_instruction_10 = {(_zz_AlignerPlugin_logic_zcmp_part_instruction_9[2 : 1] != 2'b00),(_zz_AlignerPlugin_logic_zcmp_part_instruction_9[2 : 1] == 2'b00),_zz_AlignerPlugin_logic_zcmp_part_instruction_9};
+  assign _zz_AlignerPlugin_logic_zcmp_part_instruction_11 = 3'b010;
+  always @(*) begin
+    AlignerPlugin_logic_zcmp_part_last = 1'b0;
+    if(when_Rvc_l210) begin
+      AlignerPlugin_logic_zcmp_part_last = AlignerPlugin_logic_zcmp_step[0];
+    end else begin
+      if(!when_Rvc_l214) begin
+        if(!when_Rvc_l216) begin
+          if(when_Rvc_l218) begin
+            AlignerPlugin_logic_zcmp_part_last = (! AlignerPlugin_logic_extractors_0_ctx_instruction[10]);
+          end else begin
+            AlignerPlugin_logic_zcmp_part_last = 1'b1;
+          end
+        end
+      end
+    end
+  end
+
+  always @(*) begin
+    AlignerPlugin_logic_zcmp_part_lock = 1'b0;
+    if(when_Rvc_l210) begin
+      AlignerPlugin_logic_zcmp_part_lock = AlignerPlugin_logic_zcmp_step[0];
+    end else begin
+      if(!when_Rvc_l214) begin
+        if(!when_Rvc_l216) begin
+          if(when_Rvc_l218) begin
+            AlignerPlugin_logic_zcmp_part_lock = _zz_AlignerPlugin_logic_zcmp_part_lock;
+          end else begin
+            AlignerPlugin_logic_zcmp_part_lock = 1'b1;
+          end
+        end
+      end
+    end
+  end
+
+  assign when_Rvc_l210 = (! AlignerPlugin_logic_extractors_0_ctx_instruction[12]);
+  always @(*) begin
+    if(when_Rvc_l210) begin
+      AlignerPlugin_logic_zcmp_part_instruction = (AlignerPlugin_logic_extractors_0_ctx_instruction[6] ? {12'h0,_zz_AlignerPlugin_logic_zcmp_part_instruction_10,3'b000,_zz_AlignerPlugin_logic_zcmp_part_instruction_8,7'h13} : {12'h0,_zz_AlignerPlugin_logic_zcmp_part_instruction_8,3'b000,_zz_AlignerPlugin_logic_zcmp_part_instruction_10,7'h13});
+    end else begin
+      if(when_Rvc_l214) begin
+        AlignerPlugin_logic_zcmp_part_instruction = (_zz_AlignerPlugin_logic_zcmp_part_instruction_1 ? {_zz_AlignerPlugin_logic_zcmp_part_instruction_4[11 : 5],_zz_AlignerPlugin_logic_zcmp_part_instruction_5,_zz_AlignerPlugin_logic_zcmp_part_instruction_7,_zz_AlignerPlugin_logic_zcmp_part_instruction_11,_zz_AlignerPlugin_logic_zcmp_part_instruction_4[4 : 0],7'h23} : {_zz_AlignerPlugin_logic_zcmp_part_instruction_4,_zz_AlignerPlugin_logic_zcmp_part_instruction_7,_zz_AlignerPlugin_logic_zcmp_part_instruction_11,_zz_AlignerPlugin_logic_zcmp_part_instruction_5,7'h03});
+      end else begin
+        if(when_Rvc_l216) begin
+          AlignerPlugin_logic_zcmp_part_instruction = {12'h0,_zz_AlignerPlugin_logic_zcmp_part_instruction_6,3'b000,5'h0a,7'h13};
+        end else begin
+          if(when_Rvc_l218) begin
+            AlignerPlugin_logic_zcmp_part_instruction = {(_zz_AlignerPlugin_logic_zcmp_part_instruction_1 ? _zz_AlignerPlugin_logic_zcmp_part_instruction_12 : _zz_AlignerPlugin_logic_zcmp_part_instruction_3),_zz_AlignerPlugin_logic_zcmp_part_instruction_7,3'b000,_zz_AlignerPlugin_logic_zcmp_part_instruction_7,7'h13};
+          end else begin
+            AlignerPlugin_logic_zcmp_part_instruction = {12'h0,5'h01,3'b000,_zz_AlignerPlugin_logic_zcmp_part_instruction_6,7'h67};
+          end
+        end
+      end
+    end
+  end
+
+  assign when_Rvc_l214 = (AlignerPlugin_logic_zcmp_step < _zz_when_Rvc_l214);
+  assign when_Rvc_l216 = (_zz_AlignerPlugin_logic_zcmp_part_lock && (AlignerPlugin_logic_zcmp_step == _zz_when_Rvc_l214));
+  assign when_Rvc_l218 = (AlignerPlugin_logic_zcmp_step == _zz_when_Rvc_l218);
+  assign when_AlignerPlugin_l182 = (AlignerPlugin_logic_zcmp_active && (! AlignerPlugin_logic_zcmp_part_last));
+  assign when_AlignerPlugin_l184 = (AlignerPlugin_logic_zcmp_active || AlignerPlugin_logic_extractors_1_isZcmp);
+  assign when_AlignerPlugin_l193 = (decode_ctrls_0_up_isFiring && 1'b1);
   assign AlignerPlugin_logic_feeder_lanes_0_valid = AlignerPlugin_logic_extractors_0_valid;
   assign decode_ctrls_0_up_LANE_SEL_0 = AlignerPlugin_logic_feeder_lanes_0_valid;
   always @(*) begin
@@ -31618,12 +31969,18 @@ end
     if(AlignerPlugin_logic_feeder_lanes_0_isRvc) begin
       decode_ctrls_0_up_Decode_INSTRUCTION_0 = AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_inst;
     end
+    if(AlignerPlugin_logic_zcmp_active) begin
+      decode_ctrls_0_up_Decode_INSTRUCTION_0 = AlignerPlugin_logic_zcmp_part_instruction;
+    end
   end
 
   always @(*) begin
     decode_ctrls_0_up_Decode_DECOMPRESSION_FAULT_0 = 1'b0;
     if(AlignerPlugin_logic_feeder_lanes_0_isRvc) begin
       decode_ctrls_0_up_Decode_DECOMPRESSION_FAULT_0 = AlignerPlugin_logic_feeder_lanes_0_withRvc_dec_illegal;
+    end
+    if(AlignerPlugin_logic_zcmp_active) begin
+      decode_ctrls_0_up_Decode_DECOMPRESSION_FAULT_0 = 1'b0;
     end
   end
 
@@ -31918,6 +32275,20 @@ end
   assign switch_Rvc_l110 = AlignerPlugin_logic_extractors_0_ctx_instruction[4 : 2];
   assign when_Rvc_l129 = (AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7] == 5'h0);
   assign when_Rvc_l142 = (((AlignerPlugin_logic_extractors_0_ctx_instruction[11 : 7] == 5'h0) && (AlignerPlugin_logic_extractors_0_ctx_instruction[6 : 2] == 5'h0)) && (AlignerPlugin_logic_extractors_0_ctx_instruction[12] == 1'b0));
+  always @(*) begin
+    decode_ctrls_0_up_Decode_ZCMP_MORE_0 = 1'b0;
+    if(AlignerPlugin_logic_zcmp_active) begin
+      decode_ctrls_0_up_Decode_ZCMP_MORE_0 = (! AlignerPlugin_logic_zcmp_part_last);
+    end
+  end
+
+  always @(*) begin
+    decode_ctrls_0_up_Decode_ZCMP_LOCK_0 = 1'b0;
+    if(AlignerPlugin_logic_zcmp_active) begin
+      decode_ctrls_0_up_Decode_ZCMP_LOCK_0 = AlignerPlugin_logic_zcmp_part_lock;
+    end
+  end
+
   assign _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0 = AlignerPlugin_logic_extractors_0_localMask;
   assign _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0_1 = {_zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0[0],_zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0[1]};
   assign _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0_2 = _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0_1[0];
@@ -31945,7 +32316,14 @@ end
   assign decode_ctrls_0_up_TRAP_0 = AlignerPlugin_logic_extractors_0_ctx_trap;
   assign AlignerPlugin_logic_feeder_lanes_0_onBtb_pcLastSlice = (decode_ctrls_0_up_PC_0[2 : 1] + _zz_AlignerPlugin_logic_feeder_lanes_0_onBtb_pcLastSlice);
   assign AlignerPlugin_logic_feeder_lanes_0_onBtb_didPrediction = (decode_ctrls_0_up_Prediction_WORD_JUMP_SLICE_0 <= AlignerPlugin_logic_feeder_lanes_0_onBtb_pcLastSlice);
-  assign decode_ctrls_0_up_Prediction_ALIGNED_JUMPED_0 = (decode_ctrls_0_up_Prediction_WORD_JUMPED_0 && AlignerPlugin_logic_feeder_lanes_0_onBtb_didPrediction);
+  always @(*) begin
+    decode_ctrls_0_up_Prediction_ALIGNED_JUMPED_0 = (decode_ctrls_0_up_Prediction_WORD_JUMPED_0 && AlignerPlugin_logic_feeder_lanes_0_onBtb_didPrediction);
+    if(when_AlignerPlugin_l247) begin
+      decode_ctrls_0_up_Prediction_ALIGNED_JUMPED_0 = 1'b0;
+    end
+  end
+
+  assign when_AlignerPlugin_l247 = (AlignerPlugin_logic_zcmp_active && (! AlignerPlugin_logic_zcmp_part_last));
   assign decode_ctrls_0_up_Prediction_ALIGNED_JUMPED_PC_0 = decode_ctrls_0_up_Prediction_WORD_JUMP_PC_0;
   assign decode_ctrls_0_up_Prediction_ALIGNED_SLICES_BRANCH_0 = decode_ctrls_0_up_Prediction_WORD_SLICES_BRANCH_0;
   assign decode_ctrls_0_up_Prediction_ALIGNED_SLICES_TAKEN_0 = decode_ctrls_0_up_Prediction_WORD_SLICES_TAKEN_0;
@@ -32257,6 +32635,8 @@ end
   assign switch_Rvc_l110_1 = AlignerPlugin_logic_extractors_1_ctx_instruction[4 : 2];
   assign when_Rvc_l129_1 = (AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7] == 5'h0);
   assign when_Rvc_l142_1 = (((AlignerPlugin_logic_extractors_1_ctx_instruction[11 : 7] == 5'h0) && (AlignerPlugin_logic_extractors_1_ctx_instruction[6 : 2] == 5'h0)) && (AlignerPlugin_logic_extractors_1_ctx_instruction[12] == 1'b0));
+  assign decode_ctrls_0_up_Decode_ZCMP_MORE_1 = 1'b0;
+  assign decode_ctrls_0_up_Decode_ZCMP_LOCK_1 = 1'b0;
   assign _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1 = AlignerPlugin_logic_extractors_1_localMask;
   assign _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1_1 = {_zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1[0],_zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1[1]};
   assign _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1_2 = _zz_decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1_1[0];
@@ -32301,14 +32681,14 @@ end
   assign AlignerPlugin_logic_slices_data_7 = _zz_AlignerPlugin_logic_slices_data_0[127 : 112];
   assign AlignerPlugin_logic_slices_mask = {(fetch_logic_ctrls_2_down_isValid ? fetch_logic_ctrls_2_down_AlignerPlugin_logic_FETCH_MASK : 4'b0000),AlignerPlugin_logic_buffer_mask};
   assign AlignerPlugin_logic_slices_last = {fetch_logic_ctrls_2_down_AlignerPlugin_logic_FETCH_LAST,AlignerPlugin_logic_buffer_last};
-  assign when_AlignerPlugin_l240 = (! fetch_logic_ctrls_2_down_valid);
-  assign when_AlignerPlugin_l241 = (AlignerPlugin_logic_extractors_0_usageMask[7 : 4] != 4'b0000);
-  assign when_AlignerPlugin_l241_1 = (AlignerPlugin_logic_extractors_1_usageMask[7 : 4] != 4'b0000);
+  assign when_AlignerPlugin_l276 = (! fetch_logic_ctrls_2_down_valid);
+  assign when_AlignerPlugin_l277 = (AlignerPlugin_logic_extractors_0_usageMask[7 : 4] != 4'b0000);
+  assign when_AlignerPlugin_l277_1 = (AlignerPlugin_logic_extractors_1_usageMask[7 : 4] != 4'b0000);
   assign AlignerPlugin_logic_buffer_downFire = (decode_ctrls_0_up_isReady || decode_ctrls_0_up_isCancel);
-  assign AlignerPlugin_logic_buffer_usedMask = ((AlignerPlugin_logic_extractors_0_valid ? AlignerPlugin_logic_extractors_0_usageMask : 8'h0) | (AlignerPlugin_logic_extractors_1_valid ? AlignerPlugin_logic_extractors_1_usageMask : 8'h0));
+  assign AlignerPlugin_logic_buffer_usedMask = (((AlignerPlugin_logic_extractors_0_valid && AlignerPlugin_logic_extractors_0_consume) ? AlignerPlugin_logic_extractors_0_usageMask : 8'h0) | ((AlignerPlugin_logic_extractors_1_valid && AlignerPlugin_logic_extractors_1_consume) ? AlignerPlugin_logic_extractors_1_usageMask : 8'h0));
   assign AlignerPlugin_logic_buffer_haltUp = ((|(AlignerPlugin_logic_buffer_mask & (~ (AlignerPlugin_logic_buffer_downFire ? AlignerPlugin_logic_buffer_usedMask[3 : 0] : 4'b0000)))) || AlignerPlugin_api_haltIt);
   assign fetch_logic_ctrls_2_down_ready = ((! fetch_logic_ctrls_2_down_valid) || (! AlignerPlugin_logic_buffer_haltUp));
-  assign when_AlignerPlugin_l256 = ((fetch_logic_ctrls_2_down_isValid && fetch_logic_ctrls_2_down_isReady) && (! fetch_logic_ctrls_2_down_isCancel));
+  assign when_AlignerPlugin_l292 = ((fetch_logic_ctrls_2_down_isValid && fetch_logic_ctrls_2_down_isReady) && (! fetch_logic_ctrls_2_down_isCancel));
   assign execute_ctrl0_down_AguPlugin_SIZE_lane0 = _zz_execute_ctrl0_down_AguPlugin_SIZE_lane0[1:0];
   always @(*) begin
     execute_ctrl2_down_LsuCachelessPlugin_logic_onFirst_WRITE_DATA_lane0 = 32'bxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx;
@@ -33336,7 +33716,7 @@ end
   assign decode_ctrls_1_down_RD_PHYS_0 = _zz_decode_ctrls_1_down_RD_PHYS_0[4 : 0];
   assign decode_ctrls_1_down_Decode_LEGAL_0 = ((|{_zz_decode_ctrls_1_down_Decode_LEGAL_0,_zz_decode_ctrls_1_down_Decode_LEGAL_0_4,_zz_decode_ctrls_1_down_Decode_LEGAL_0_8,_zz_decode_ctrls_1_down_Decode_LEGAL_0_12,_zz_decode_ctrls_1_down_Decode_LEGAL_0_16,_zz_decode_ctrls_1_down_Decode_LEGAL_0_20,_zz_decode_ctrls_1_down_Decode_LEGAL_0_24,_zz_decode_ctrls_1_down_Decode_LEGAL_0_28,_zz_decode_ctrls_1_down_Decode_LEGAL_0_33,_zz_decode_ctrls_1_down_Decode_LEGAL_0_38,_zz_decode_ctrls_1_down_Decode_LEGAL_0_43,_zz_decode_ctrls_1_down_Decode_LEGAL_0_48,_zz_decode_ctrls_1_down_Decode_LEGAL_0_54,_zz_decode_ctrls_1_down_Decode_LEGAL_0_59,_zz_decode_ctrls_1_down_Decode_LEGAL_0_64,_zz_decode_ctrls_1_down_Decode_LEGAL_0_69,_zz_decode_ctrls_1_down_Decode_LEGAL_0_75,_zz_decode_ctrls_1_down_Decode_LEGAL_0_80,_zz_decode_ctrls_1_down_Decode_LEGAL_0_85,_zz_decode_ctrls_1_down_Decode_LEGAL_0_90,_zz_decode_ctrls_1_down_Decode_LEGAL_0_96,_zz_decode_ctrls_1_down_Decode_LEGAL_0_101,_zz_decode_ctrls_1_down_Decode_LEGAL_0_106,_zz_decode_ctrls_1_down_Decode_LEGAL_0_111,_zz_decode_ctrls_1_down_Decode_LEGAL_0_117,_zz_decode_ctrls_1_down_Decode_LEGAL_0_122,_zz_decode_ctrls_1_down_Decode_LEGAL_0_127,_zz_decode_ctrls_1_down_Decode_LEGAL_0_132,_zz_decode_ctrls_1_down_Decode_LEGAL_0_138,_zz_decode_ctrls_1_down_Decode_LEGAL_0_143,_zz_decode_ctrls_1_down_Decode_LEGAL_0_148,_zz_decode_ctrls_1_down_Decode_LEGAL_0_153,_zz_decode_ctrls_1_down_Decode_LEGAL_0_159,_zz_decode_ctrls_1_down_Decode_LEGAL_0_164,_zz_decode_ctrls_1_down_Decode_LEGAL_0_169,_zz_decode_ctrls_1_down_Decode_LEGAL_0_174,_zz_decode_ctrls_1_down_Decode_LEGAL_0_180,_zz_decode_ctrls_1_down_Decode_LEGAL_0_185,_zz_decode_ctrls_1_down_Decode_LEGAL_0_190,_zz_decode_ctrls_1_down_Decode_LEGAL_0_195}) && (! decode_ctrls_1_down_Decode_DECOMPRESSION_FAULT_0));
   assign decode_ctrls_1_down_Decode_VIRTUAL_0 = 1'b0;
-  assign DecoderPlugin_logic_laneLogic_0_interruptPending = DecoderPlugin_logic_interrupt_buffered[0];
+  assign DecoderPlugin_logic_laneLogic_0_interruptPending = (DecoderPlugin_logic_interrupt_buffered[0] && (! decode_ctrls_1_down_Decode_ZCMP_LOCK_0));
   always @(*) begin
     DecoderPlugin_logic_laneLogic_0_trapPort_valid = 1'b0;
     if(when_DecoderPlugin_l248) begin
@@ -33408,7 +33788,7 @@ end
   assign decode_ctrls_1_down_RD_PHYS_1 = _zz_decode_ctrls_1_down_RD_PHYS_1[4 : 0];
   assign decode_ctrls_1_down_Decode_LEGAL_1 = ((|{_zz_decode_ctrls_1_down_Decode_LEGAL_1,_zz_decode_ctrls_1_down_Decode_LEGAL_1_4,_zz_decode_ctrls_1_down_Decode_LEGAL_1_8,_zz_decode_ctrls_1_down_Decode_LEGAL_1_12,_zz_decode_ctrls_1_down_Decode_LEGAL_1_16,_zz_decode_ctrls_1_down_Decode_LEGAL_1_20,_zz_decode_ctrls_1_down_Decode_LEGAL_1_24,_zz_decode_ctrls_1_down_Decode_LEGAL_1_28,_zz_decode_ctrls_1_down_Decode_LEGAL_1_33,_zz_decode_ctrls_1_down_Decode_LEGAL_1_38,_zz_decode_ctrls_1_down_Decode_LEGAL_1_43,_zz_decode_ctrls_1_down_Decode_LEGAL_1_48,_zz_decode_ctrls_1_down_Decode_LEGAL_1_54,_zz_decode_ctrls_1_down_Decode_LEGAL_1_59,_zz_decode_ctrls_1_down_Decode_LEGAL_1_64,_zz_decode_ctrls_1_down_Decode_LEGAL_1_69,_zz_decode_ctrls_1_down_Decode_LEGAL_1_75,_zz_decode_ctrls_1_down_Decode_LEGAL_1_80,_zz_decode_ctrls_1_down_Decode_LEGAL_1_85,_zz_decode_ctrls_1_down_Decode_LEGAL_1_90,_zz_decode_ctrls_1_down_Decode_LEGAL_1_96,_zz_decode_ctrls_1_down_Decode_LEGAL_1_101,_zz_decode_ctrls_1_down_Decode_LEGAL_1_106,_zz_decode_ctrls_1_down_Decode_LEGAL_1_111,_zz_decode_ctrls_1_down_Decode_LEGAL_1_117,_zz_decode_ctrls_1_down_Decode_LEGAL_1_122,_zz_decode_ctrls_1_down_Decode_LEGAL_1_127,_zz_decode_ctrls_1_down_Decode_LEGAL_1_132,_zz_decode_ctrls_1_down_Decode_LEGAL_1_138,_zz_decode_ctrls_1_down_Decode_LEGAL_1_143,_zz_decode_ctrls_1_down_Decode_LEGAL_1_148,_zz_decode_ctrls_1_down_Decode_LEGAL_1_153,_zz_decode_ctrls_1_down_Decode_LEGAL_1_159,_zz_decode_ctrls_1_down_Decode_LEGAL_1_164,_zz_decode_ctrls_1_down_Decode_LEGAL_1_169,_zz_decode_ctrls_1_down_Decode_LEGAL_1_174,_zz_decode_ctrls_1_down_Decode_LEGAL_1_180,_zz_decode_ctrls_1_down_Decode_LEGAL_1_185,_zz_decode_ctrls_1_down_Decode_LEGAL_1_190,_zz_decode_ctrls_1_down_Decode_LEGAL_1_195}) && (! decode_ctrls_1_down_Decode_DECOMPRESSION_FAULT_1));
   assign decode_ctrls_1_down_Decode_VIRTUAL_1 = 1'b0;
-  assign DecoderPlugin_logic_laneLogic_1_interruptPending = DecoderPlugin_logic_interrupt_buffered[0];
+  assign DecoderPlugin_logic_laneLogic_1_interruptPending = (DecoderPlugin_logic_interrupt_buffered[0] && (! decode_ctrls_1_down_Decode_ZCMP_LOCK_1));
   always @(*) begin
     DecoderPlugin_logic_laneLogic_1_trapPort_valid = 1'b0;
     if(when_DecoderPlugin_l248_1) begin
@@ -33537,10 +33917,10 @@ end
   assign DispatchPlugin_logic_candidates_1_fenceOlderHazards = (DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_FENCE_OLDER && (DispatchPlugin_logic_fenceChecker_olderInflights[0] || (|(DispatchPlugin_logic_candidates_0_ctx_valid && 1'b1))));
   always @(*) begin
     decode_ctrls_1_down_ready = 1'b1;
-    if(when_DispatchPlugin_l375) begin
+    if(when_DispatchPlugin_l376) begin
       decode_ctrls_1_down_ready = 1'b0;
     end
-    if(when_DispatchPlugin_l375_1) begin
+    if(when_DispatchPlugin_l376_1) begin
       decode_ctrls_1_down_ready = 1'b0;
     end
   end
@@ -33571,6 +33951,7 @@ end
   assign DispatchPlugin_logic_candidates_0_ctx_hm_DispatchPlugin_DONT_FLUSH = decode_ctrls_1_down_DispatchPlugin_DONT_FLUSH_0;
   assign DispatchPlugin_logic_candidates_0_ctx_hm_DispatchPlugin_DONT_FLUSH_FROM_LANES = decode_ctrls_1_down_DispatchPlugin_DONT_FLUSH_FROM_LANES_0;
   assign DispatchPlugin_logic_candidates_0_ctx_hm_Decode_INSTRUCTION_SLICE_COUNT = decode_ctrls_1_down_Decode_INSTRUCTION_SLICE_COUNT_0;
+  assign DispatchPlugin_logic_candidates_0_ctx_hm_Decode_ZCMP_MORE = decode_ctrls_1_down_Decode_ZCMP_MORE_0;
   assign DispatchPlugin_logic_candidates_0_ctx_hm_DONT_FLUSH_PRECISE_3 = decode_ctrls_1_down_DONT_FLUSH_PRECISE_3_0;
   assign DispatchPlugin_logic_candidates_0_ctx_hm_DONT_FLUSH_PRECISE_4 = decode_ctrls_1_down_DONT_FLUSH_PRECISE_4_0;
   assign DispatchPlugin_logic_candidates_0_ctx_hm_PC = decode_ctrls_1_down_PC_0;
@@ -33590,7 +33971,7 @@ end
   assign DispatchPlugin_logic_candidates_0_ctx_hm_DispatchPlugin_logic_hcs_2_onRs_1_ENABLES_0 = decode_ctrls_1_down_DispatchPlugin_logic_hcs_2_onRs_1_ENABLES_0_0;
   assign DispatchPlugin_logic_candidates_0_ctx_hm_DispatchPlugin_logic_hcs_3_onRs_0_ENABLES_0 = decode_ctrls_1_down_DispatchPlugin_logic_hcs_3_onRs_0_ENABLES_0_0;
   assign DispatchPlugin_logic_candidates_0_ctx_hm_DispatchPlugin_logic_hcs_3_onRs_1_ENABLES_0 = decode_ctrls_1_down_DispatchPlugin_logic_hcs_3_onRs_1_ENABLES_0_0;
-  assign when_DispatchPlugin_l375 = ((decode_ctrls_1_up_LANE_SEL_0 && (! DispatchPlugin_logic_feeds_0_sent)) && (! DispatchPlugin_logic_candidates_0_fire));
+  assign when_DispatchPlugin_l376 = ((decode_ctrls_1_up_LANE_SEL_0 && (! DispatchPlugin_logic_feeds_0_sent)) && (! DispatchPlugin_logic_candidates_0_fire));
   assign DispatchPlugin_logic_feeds_1_sending = DispatchPlugin_logic_candidates_1_fire;
   assign DispatchPlugin_logic_candidates_1_cancel = decode_ctrls_1_lane1_upIsCancel;
   assign DispatchPlugin_logic_candidates_1_ctx_valid = ((decode_ctrls_1_up_isValid && decode_ctrls_1_up_LANE_SEL_1) && (! DispatchPlugin_logic_feeds_1_sent));
@@ -33617,6 +33998,7 @@ end
   assign DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_DONT_FLUSH = decode_ctrls_1_down_DispatchPlugin_DONT_FLUSH_1;
   assign DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_DONT_FLUSH_FROM_LANES = decode_ctrls_1_down_DispatchPlugin_DONT_FLUSH_FROM_LANES_1;
   assign DispatchPlugin_logic_candidates_1_ctx_hm_Decode_INSTRUCTION_SLICE_COUNT = decode_ctrls_1_down_Decode_INSTRUCTION_SLICE_COUNT_1;
+  assign DispatchPlugin_logic_candidates_1_ctx_hm_Decode_ZCMP_MORE = decode_ctrls_1_down_Decode_ZCMP_MORE_1;
   assign DispatchPlugin_logic_candidates_1_ctx_hm_DONT_FLUSH_PRECISE_3 = decode_ctrls_1_down_DONT_FLUSH_PRECISE_3_1;
   assign DispatchPlugin_logic_candidates_1_ctx_hm_DONT_FLUSH_PRECISE_4 = decode_ctrls_1_down_DONT_FLUSH_PRECISE_4_1;
   assign DispatchPlugin_logic_candidates_1_ctx_hm_PC = decode_ctrls_1_down_PC_1;
@@ -33636,7 +34018,7 @@ end
   assign DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_logic_hcs_2_onRs_1_ENABLES_0 = decode_ctrls_1_down_DispatchPlugin_logic_hcs_2_onRs_1_ENABLES_0_1;
   assign DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_logic_hcs_3_onRs_0_ENABLES_0 = decode_ctrls_1_down_DispatchPlugin_logic_hcs_3_onRs_0_ENABLES_0_1;
   assign DispatchPlugin_logic_candidates_1_ctx_hm_DispatchPlugin_logic_hcs_3_onRs_1_ENABLES_0 = decode_ctrls_1_down_DispatchPlugin_logic_hcs_3_onRs_1_ENABLES_0_1;
-  assign when_DispatchPlugin_l375_1 = ((decode_ctrls_1_up_LANE_SEL_1 && (! DispatchPlugin_logic_feeds_1_sent)) && (! DispatchPlugin_logic_candidates_1_fire));
+  assign when_DispatchPlugin_l376_1 = ((decode_ctrls_1_up_LANE_SEL_1 && (! DispatchPlugin_logic_feeds_1_sent)) && (! DispatchPlugin_logic_candidates_1_fire));
   assign DispatchPlugin_logic_scheduler_eusFree_0 = 2'b11;
   assign DispatchPlugin_logic_scheduler_hartFree_0 = 1'b1;
   assign DispatchPlugin_logic_scheduler_arbiters_0_candHazard = 1'b0;
@@ -33708,7 +34090,7 @@ end
   assign execute_ctrl0_up_DispatchPlugin_FENCE_OLDER_lane0 = _zz_execute_ctrl0_up_DispatchPlugin_FENCE_OLDER_lane0[0];
   always @(*) begin
     execute_ctrl0_up_DispatchPlugin_MAY_FLUSH_lane0 = _zz_execute_ctrl0_up_DispatchPlugin_MAY_FLUSH_lane0[0];
-    if(when_DispatchPlugin_l447) begin
+    if(when_DispatchPlugin_l448) begin
       execute_ctrl0_up_DispatchPlugin_MAY_FLUSH_lane0 = 1'b0;
     end
   end
@@ -33716,6 +34098,7 @@ end
   assign execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_lane0 = _zz_execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_lane0[0];
   assign execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_FROM_LANES_lane0 = _zz_execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_FROM_LANES_lane0[0];
   assign execute_ctrl0_up_Decode_INSTRUCTION_SLICE_COUNT_lane0 = ((_zz_execute_ctrl0_up_LANE_AGE_lane0 ? DispatchPlugin_logic_candidates_0_ctx_hm_Decode_INSTRUCTION_SLICE_COUNT : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane0_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_Decode_INSTRUCTION_SLICE_COUNT : 1'b0));
+  assign execute_ctrl0_up_Decode_ZCMP_MORE_lane0 = _zz_execute_ctrl0_up_Decode_ZCMP_MORE_lane0[0];
   assign execute_ctrl0_up_DONT_FLUSH_PRECISE_3_lane0 = _zz_execute_ctrl0_up_DONT_FLUSH_PRECISE_3_lane0[0];
   assign execute_ctrl0_up_DONT_FLUSH_PRECISE_4_lane0 = _zz_execute_ctrl0_up_DONT_FLUSH_PRECISE_4_lane0[0];
   assign execute_ctrl0_up_PC_lane0 = ((_zz_execute_ctrl0_up_LANE_AGE_lane0 ? DispatchPlugin_logic_candidates_0_ctx_hm_PC : 32'h0) | (_zz_execute_ctrl0_up_LANE_AGE_lane0_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_PC : 32'h0));
@@ -33727,7 +34110,7 @@ end
   assign execute_ctrl0_up_RS2_PHYS_lane0 = ((_zz_execute_ctrl0_up_LANE_AGE_lane0 ? DispatchPlugin_logic_candidates_0_ctx_hm_RS2_PHYS : 5'h0) | (_zz_execute_ctrl0_up_LANE_AGE_lane0_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_RS2_PHYS : 5'h0));
   always @(*) begin
     execute_ctrl0_up_RD_ENABLE_lane0 = _zz_execute_ctrl0_up_RD_ENABLE_lane0[0];
-    if(when_DispatchPlugin_l447) begin
+    if(when_DispatchPlugin_l448) begin
       execute_ctrl0_up_RD_ENABLE_lane0 = 1'b0;
     end
   end
@@ -33741,7 +34124,7 @@ end
   assign execute_ctrl0_up_DispatchPlugin_logic_hcs_2_onRs_1_ENABLES_0_lane0 = _zz_execute_ctrl0_up_DispatchPlugin_logic_hcs_2_onRs_1_ENABLES_0_lane0[0];
   assign execute_ctrl0_up_DispatchPlugin_logic_hcs_3_onRs_0_ENABLES_0_lane0 = _zz_execute_ctrl0_up_DispatchPlugin_logic_hcs_3_onRs_0_ENABLES_0_lane0[0];
   assign execute_ctrl0_up_DispatchPlugin_logic_hcs_3_onRs_1_ENABLES_0_lane0 = _zz_execute_ctrl0_up_DispatchPlugin_logic_hcs_3_onRs_1_ENABLES_0_lane0[0];
-  assign when_DispatchPlugin_l447 = ((! execute_ctrl0_up_LANE_SEL_lane0) || DispatchPlugin_logic_inserter_0_trap);
+  assign when_DispatchPlugin_l448 = ((! execute_ctrl0_up_LANE_SEL_lane0) || DispatchPlugin_logic_inserter_0_trap);
   assign execute_ctrl0_up_LANE_AGE_lane0 = ((_zz_execute_ctrl0_up_LANE_AGE_lane0 ? DispatchPlugin_logic_candidates_0_age : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane0_1 ? DispatchPlugin_logic_candidates_1_age : 1'b0));
   assign execute_ctrl0_up_COMPLETED_lane0 = DispatchPlugin_logic_inserter_0_trap;
   assign DispatchPlugin_logic_inserter_0_layerOhUnfiltred = ((_zz_execute_ctrl0_up_LANE_AGE_lane0 ? DispatchPlugin_logic_scheduler_arbiters_0_layerOh : 4'b0000) | (_zz_execute_ctrl0_up_LANE_AGE_lane0_1 ? DispatchPlugin_logic_scheduler_arbiters_1_layerOh : 4'b0000));
@@ -33771,7 +34154,7 @@ end
   assign execute_ctrl0_up_DispatchPlugin_FENCE_OLDER_lane1 = _zz_execute_ctrl0_up_DispatchPlugin_FENCE_OLDER_lane1[0];
   always @(*) begin
     execute_ctrl0_up_DispatchPlugin_MAY_FLUSH_lane1 = _zz_execute_ctrl0_up_DispatchPlugin_MAY_FLUSH_lane1[0];
-    if(when_DispatchPlugin_l447_1) begin
+    if(when_DispatchPlugin_l448_1) begin
       execute_ctrl0_up_DispatchPlugin_MAY_FLUSH_lane1 = 1'b0;
     end
   end
@@ -33779,6 +34162,7 @@ end
   assign execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_lane1 = _zz_execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_lane1[0];
   assign execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_FROM_LANES_lane1 = _zz_execute_ctrl0_up_DispatchPlugin_DONT_FLUSH_FROM_LANES_lane1[0];
   assign execute_ctrl0_up_Decode_INSTRUCTION_SLICE_COUNT_lane1 = ((_zz_execute_ctrl0_up_LANE_AGE_lane1 ? DispatchPlugin_logic_candidates_0_ctx_hm_Decode_INSTRUCTION_SLICE_COUNT : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane1_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_Decode_INSTRUCTION_SLICE_COUNT : 1'b0));
+  assign execute_ctrl0_up_Decode_ZCMP_MORE_lane1 = _zz_execute_ctrl0_up_Decode_ZCMP_MORE_lane1[0];
   assign execute_ctrl0_up_DONT_FLUSH_PRECISE_3_lane1 = _zz_execute_ctrl0_up_DONT_FLUSH_PRECISE_3_lane1[0];
   assign execute_ctrl0_up_DONT_FLUSH_PRECISE_4_lane1 = _zz_execute_ctrl0_up_DONT_FLUSH_PRECISE_4_lane1[0];
   assign execute_ctrl0_up_PC_lane1 = ((_zz_execute_ctrl0_up_LANE_AGE_lane1 ? DispatchPlugin_logic_candidates_0_ctx_hm_PC : 32'h0) | (_zz_execute_ctrl0_up_LANE_AGE_lane1_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_PC : 32'h0));
@@ -33790,7 +34174,7 @@ end
   assign execute_ctrl0_up_RS2_PHYS_lane1 = ((_zz_execute_ctrl0_up_LANE_AGE_lane1 ? DispatchPlugin_logic_candidates_0_ctx_hm_RS2_PHYS : 5'h0) | (_zz_execute_ctrl0_up_LANE_AGE_lane1_1 ? DispatchPlugin_logic_candidates_1_ctx_hm_RS2_PHYS : 5'h0));
   always @(*) begin
     execute_ctrl0_up_RD_ENABLE_lane1 = _zz_execute_ctrl0_up_RD_ENABLE_lane1[0];
-    if(when_DispatchPlugin_l447_1) begin
+    if(when_DispatchPlugin_l448_1) begin
       execute_ctrl0_up_RD_ENABLE_lane1 = 1'b0;
     end
   end
@@ -33804,7 +34188,7 @@ end
   assign execute_ctrl0_up_DispatchPlugin_logic_hcs_2_onRs_1_ENABLES_0_lane1 = _zz_execute_ctrl0_up_DispatchPlugin_logic_hcs_2_onRs_1_ENABLES_0_lane1[0];
   assign execute_ctrl0_up_DispatchPlugin_logic_hcs_3_onRs_0_ENABLES_0_lane1 = _zz_execute_ctrl0_up_DispatchPlugin_logic_hcs_3_onRs_0_ENABLES_0_lane1[0];
   assign execute_ctrl0_up_DispatchPlugin_logic_hcs_3_onRs_1_ENABLES_0_lane1 = _zz_execute_ctrl0_up_DispatchPlugin_logic_hcs_3_onRs_1_ENABLES_0_lane1[0];
-  assign when_DispatchPlugin_l447_1 = ((! execute_ctrl0_up_LANE_SEL_lane1) || DispatchPlugin_logic_inserter_1_trap);
+  assign when_DispatchPlugin_l448_1 = ((! execute_ctrl0_up_LANE_SEL_lane1) || DispatchPlugin_logic_inserter_1_trap);
   assign execute_ctrl0_up_LANE_AGE_lane1 = ((_zz_execute_ctrl0_up_LANE_AGE_lane1 ? DispatchPlugin_logic_candidates_0_age : 1'b0) | (_zz_execute_ctrl0_up_LANE_AGE_lane1_1 ? DispatchPlugin_logic_candidates_1_age : 1'b0));
   assign execute_ctrl0_up_COMPLETED_lane1 = DispatchPlugin_logic_inserter_1_trap;
   assign DispatchPlugin_logic_inserter_1_layerOhUnfiltred = ((_zz_execute_ctrl0_up_LANE_AGE_lane1 ? DispatchPlugin_logic_scheduler_arbiters_0_layerOh : 4'b0000) | (_zz_execute_ctrl0_up_LANE_AGE_lane1_1 ? DispatchPlugin_logic_scheduler_arbiters_1_layerOh : 4'b0000));
@@ -35990,6 +36374,7 @@ end
   assign CsrRamPlugin_csrMapper_write_data = CsrAccessPlugin_bus_write_bits;
   assign when_CsrRamPlugin_l96 = ((CsrRamPlugin_csrMapper_doWrite && (! CsrRamPlugin_csrMapper_fired)) && (! CsrRamPlugin_csrMapper_write_ready));
   assign AlignerPlugin_logic_buffer_flushIt = (|{(DecoderPlugin_logic_laneLogic_1_flushPort_valid && 1'b1),(DecoderPlugin_logic_laneLogic_0_flushPort_valid && _zz_AlignerPlugin_logic_buffer_flushIt),(PrivilegedPlugin_logic_harts_0_trigger_pcBreaks_1_flushPort_valid && _zz_AlignerPlugin_logic_buffer_flushIt_1),_zz_AlignerPlugin_logic_buffer_flushIt_2,_zz_AlignerPlugin_logic_buffer_flushIt_3,_zz_AlignerPlugin_logic_buffer_flushIt_4,_zz_AlignerPlugin_logic_buffer_flushIt_5,_zz_AlignerPlugin_logic_buffer_flushIt_6,_zz_AlignerPlugin_logic_buffer_flushIt_7,_zz_AlignerPlugin_logic_buffer_flushIt_8,_zz_AlignerPlugin_logic_buffer_flushIt_9});
+  assign when_AlignerPlugin_l303 = ((decode_ctrls_0_up_isValid && decode_ctrls_0_up_isReady) && AlignerPlugin_logic_zcmp_active);
   assign AlignerPlugin_logic_buffer_readers_0_firstFromBuffer = (|{_zz_AlignerPlugin_logic_extractors_0_redo_3,_zz_AlignerPlugin_logic_extractors_0_redo_2,_zz_AlignerPlugin_logic_extractors_0_redo_1,_zz_AlignerPlugin_logic_extractors_0_redo});
   assign AlignerPlugin_logic_buffer_readers_0_lastFromBuffer = ({AlignerPlugin_logic_extractors_0_usageMask[7],AlignerPlugin_logic_extractors_0_usageMask[6],AlignerPlugin_logic_extractors_0_usageMask[5],AlignerPlugin_logic_extractors_0_usageMask[4]} == 4'b0000);
   assign _zz_AlignerPlugin_logic_extractors_0_ctx_instruction = {_zz_AlignerPlugin_logic_extractors_0_redo_7,_zz_AlignerPlugin_logic_extractors_0_redo_6,_zz_AlignerPlugin_logic_extractors_0_redo_5,_zz_AlignerPlugin_logic_extractors_0_redo_4,_zz_AlignerPlugin_logic_extractors_0_redo_3,_zz_AlignerPlugin_logic_extractors_0_redo_2,_zz_AlignerPlugin_logic_extractors_0_redo_1,_zz_AlignerPlugin_logic_extractors_0_redo};
@@ -36431,7 +36816,7 @@ end
   assign TrapPlugin_logic_harts_0_trap_exception_code = TrapPlugin_logic_harts_0_trap_pending_state_code;
   assign _zz_TrapPlugin_logic_harts_0_trap_exception_targetPrivilege = (PrivilegedPlugin_logic_harts_0_privilege | 3'b001);
   assign TrapPlugin_logic_harts_0_trap_exception_targetPrivilege = (($signed(_zz_TrapPlugin_logic_harts_0_trap_exception_targetPrivilege) < $signed(TrapPlugin_logic_harts_0_trap_exception_exceptionTargetPrivilegeUncapped)) ? TrapPlugin_logic_harts_0_trap_exception_exceptionTargetPrivilegeUncapped : _zz_TrapPlugin_logic_harts_0_trap_exception_targetPrivilege);
-  assign PrivilegedPlugin_logic_harts_0_commitMask = {(((execute_ctrl5_down_LANE_SEL_lane1 && execute_ctrl5_down_isReady) && (! execute_lane1_ctrls_5_downIsCancel)) && execute_ctrl5_down_COMMIT_lane1),(((execute_ctrl5_down_LANE_SEL_lane0 && execute_ctrl5_down_isReady) && (! execute_lane0_ctrls_5_downIsCancel)) && execute_ctrl5_down_COMMIT_lane0)};
+  assign PrivilegedPlugin_logic_harts_0_commitMask = {((((execute_ctrl5_down_LANE_SEL_lane1 && execute_ctrl5_down_isReady) && (! execute_lane1_ctrls_5_downIsCancel)) && execute_ctrl5_down_COMMIT_lane1) && (! execute_ctrl5_down_Decode_ZCMP_MORE_lane1)),((((execute_ctrl5_down_LANE_SEL_lane0 && execute_ctrl5_down_isReady) && (! execute_lane0_ctrls_5_downIsCancel)) && execute_ctrl5_down_COMMIT_lane0) && (! execute_ctrl5_down_Decode_ZCMP_MORE_lane0))};
   assign TrapPlugin_logic_harts_0_trap_trigger_oh = {(((execute_ctrl4_down_LANE_SEL_lane1 && execute_ctrl4_down_isReady) && (! execute_lane1_ctrls_4_downIsCancel)) && execute_ctrl4_down_TRAP_lane1),(((execute_ctrl4_down_LANE_SEL_lane0 && execute_ctrl4_down_isReady) && (! execute_lane0_ctrls_4_downIsCancel)) && execute_ctrl4_down_TRAP_lane0)};
   assign TrapPlugin_logic_harts_0_trap_trigger_valid = (|TrapPlugin_logic_harts_0_trap_trigger_oh);
   assign _zz_TrapPlugin_logic_harts_0_trap_pending_pc = TrapPlugin_logic_harts_0_trap_trigger_oh[0];
@@ -36615,7 +37000,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_RUNNING : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_COMPUTE : begin
-        if(!when_TrapPlugin_l639) begin
+        if(!when_TrapPlugin_l641) begin
           case(TrapPlugin_logic_harts_0_trap_pending_state_code)
             5'h0 : begin
               TrapPlugin_logic_harts_0_trap_pcPort_valid = 1'b1;
@@ -36687,7 +37072,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_RUNNING : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_COMPUTE : begin
-        if(!when_TrapPlugin_l639) begin
+        if(!when_TrapPlugin_l641) begin
           case(TrapPlugin_logic_harts_0_trap_pending_state_code)
             5'h0 : begin
               TrapPlugin_logic_harts_0_trap_pcPort_payload_pc = TrapPlugin_logic_harts_0_trap_pending_pc;
@@ -36806,7 +37191,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_RUNNING : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_COMPUTE : begin
-        if(!when_TrapPlugin_l639) begin
+        if(!when_TrapPlugin_l641) begin
           case(TrapPlugin_logic_harts_0_trap_pending_state_code)
             5'h0 : begin
             end
@@ -36966,7 +37351,7 @@ end
 
   assign TrapPlugin_logic_harts_0_trap_fsm_triggerEbreak = (((! TrapPlugin_logic_harts_0_trap_pending_state_exception) && (TrapPlugin_logic_harts_0_trap_pending_state_code == 5'h03)) && (! (|{(TrapPlugin_logic_harts_0_trap_pending_state_tval[3] && (! PrivilegedPlugin_logic_harts_0_trigger_slots_3_tdata1_doEbreak)),(TrapPlugin_logic_harts_0_trap_pending_state_tval[2] && (! PrivilegedPlugin_logic_harts_0_trigger_slots_2_tdata1_doEbreak)),(TrapPlugin_logic_harts_0_trap_pending_state_tval[1] && (! PrivilegedPlugin_logic_harts_0_trigger_slots_1_tdata1_doEbreak)),(TrapPlugin_logic_harts_0_trap_pending_state_tval[0] && (! PrivilegedPlugin_logic_harts_0_trigger_slots_0_tdata1_doEbreak))})));
   assign TrapPlugin_logic_harts_0_trap_fsm_isGuestTarget = TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_targetPrivilege[2];
-  assign when_TrapPlugin_l970 = (TrapPlugin_logic_harts_0_crsPorts_read_valid && TrapPlugin_logic_harts_0_crsPorts_read_ready);
+  assign when_TrapPlugin_l972 = (TrapPlugin_logic_harts_0_crsPorts_read_valid && TrapPlugin_logic_harts_0_crsPorts_read_ready);
   always @(*) begin
     PrivilegedPlugin_logic_harts_0_debug_bus_exception = 1'b0;
     case(TrapPlugin_logic_harts_0_trap_fsm_stateReg)
@@ -36999,7 +37384,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG_WAIT : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG : begin
-        if(!when_TrapPlugin_l1054) begin
+        if(!when_TrapPlugin_l1056) begin
           PrivilegedPlugin_logic_harts_0_debug_bus_exception = (TrapPlugin_logic_harts_0_trap_pending_state_exception && (TrapPlugin_logic_harts_0_trap_exception_code != 5'h03));
         end
       end
@@ -37044,7 +37429,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG_WAIT : begin
       end
       TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG : begin
-        if(!when_TrapPlugin_l1054) begin
+        if(!when_TrapPlugin_l1056) begin
           PrivilegedPlugin_logic_harts_0_debug_bus_ebreak = (TrapPlugin_logic_harts_0_trap_pending_state_exception && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03));
         end
       end
@@ -39460,6 +39845,8 @@ end
   assign decode_ctrls_0_down_Decode_INSTRUCTION_0 = decode_ctrls_0_up_Decode_INSTRUCTION_0;
   assign decode_ctrls_0_down_Decode_DECOMPRESSION_FAULT_0 = decode_ctrls_0_up_Decode_DECOMPRESSION_FAULT_0;
   assign decode_ctrls_0_down_Decode_INSTRUCTION_RAW_0 = decode_ctrls_0_up_Decode_INSTRUCTION_RAW_0;
+  assign decode_ctrls_0_down_Decode_ZCMP_MORE_0 = decode_ctrls_0_up_Decode_ZCMP_MORE_0;
+  assign decode_ctrls_0_down_Decode_ZCMP_LOCK_0 = decode_ctrls_0_up_Decode_ZCMP_LOCK_0;
   assign decode_ctrls_0_down_Decode_INSTRUCTION_SLICE_COUNT_0 = decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_0;
   assign decode_ctrls_0_down_PC_0 = decode_ctrls_0_up_PC_0;
   assign decode_ctrls_0_down_Decode_DOP_ID_0 = decode_ctrls_0_up_Decode_DOP_ID_0;
@@ -39478,6 +39865,8 @@ end
   assign decode_ctrls_0_down_Decode_INSTRUCTION_1 = decode_ctrls_0_up_Decode_INSTRUCTION_1;
   assign decode_ctrls_0_down_Decode_DECOMPRESSION_FAULT_1 = decode_ctrls_0_up_Decode_DECOMPRESSION_FAULT_1;
   assign decode_ctrls_0_down_Decode_INSTRUCTION_RAW_1 = decode_ctrls_0_up_Decode_INSTRUCTION_RAW_1;
+  assign decode_ctrls_0_down_Decode_ZCMP_MORE_1 = decode_ctrls_0_up_Decode_ZCMP_MORE_1;
+  assign decode_ctrls_0_down_Decode_ZCMP_LOCK_1 = decode_ctrls_0_up_Decode_ZCMP_LOCK_1;
   assign decode_ctrls_0_down_Decode_INSTRUCTION_SLICE_COUNT_1 = decode_ctrls_0_up_Decode_INSTRUCTION_SLICE_COUNT_1;
   assign decode_ctrls_0_down_PC_1 = decode_ctrls_0_up_PC_1;
   assign decode_ctrls_0_down_Decode_DOP_ID_1 = decode_ctrls_0_up_Decode_DOP_ID_1;
@@ -39498,6 +39887,8 @@ end
   assign decode_ctrls_1_down_Decode_INSTRUCTION_0 = decode_ctrls_1_up_Decode_INSTRUCTION_0;
   assign decode_ctrls_1_down_Decode_DECOMPRESSION_FAULT_0 = decode_ctrls_1_up_Decode_DECOMPRESSION_FAULT_0;
   assign decode_ctrls_1_down_Decode_INSTRUCTION_RAW_0 = decode_ctrls_1_up_Decode_INSTRUCTION_RAW_0;
+  assign decode_ctrls_1_down_Decode_ZCMP_MORE_0 = decode_ctrls_1_up_Decode_ZCMP_MORE_0;
+  assign decode_ctrls_1_down_Decode_ZCMP_LOCK_0 = decode_ctrls_1_up_Decode_ZCMP_LOCK_0;
   assign decode_ctrls_1_down_Decode_INSTRUCTION_SLICE_COUNT_0 = decode_ctrls_1_up_Decode_INSTRUCTION_SLICE_COUNT_0;
   assign decode_ctrls_1_down_PC_0 = decode_ctrls_1_up_PC_0;
   assign decode_ctrls_1_down_Decode_DOP_ID_0 = decode_ctrls_1_up_Decode_DOP_ID_0;
@@ -39515,6 +39906,8 @@ end
   assign decode_ctrls_1_down_Decode_INSTRUCTION_1 = decode_ctrls_1_up_Decode_INSTRUCTION_1;
   assign decode_ctrls_1_down_Decode_DECOMPRESSION_FAULT_1 = decode_ctrls_1_up_Decode_DECOMPRESSION_FAULT_1;
   assign decode_ctrls_1_down_Decode_INSTRUCTION_RAW_1 = decode_ctrls_1_up_Decode_INSTRUCTION_RAW_1;
+  assign decode_ctrls_1_down_Decode_ZCMP_MORE_1 = decode_ctrls_1_up_Decode_ZCMP_MORE_1;
+  assign decode_ctrls_1_down_Decode_ZCMP_LOCK_1 = decode_ctrls_1_up_Decode_ZCMP_LOCK_1;
   assign decode_ctrls_1_down_Decode_INSTRUCTION_SLICE_COUNT_1 = decode_ctrls_1_up_Decode_INSTRUCTION_SLICE_COUNT_1;
   assign decode_ctrls_1_down_PC_1 = decode_ctrls_1_up_PC_1;
   assign decode_ctrls_1_down_Decode_DOP_ID_1 = decode_ctrls_1_up_Decode_DOP_ID_1;
@@ -39548,6 +39941,7 @@ end
   assign execute_ctrl0_down_GSharePlugin_GSHARE_COUNTER_lane0_3 = execute_ctrl0_up_GSharePlugin_GSHARE_COUNTER_lane0_3;
   assign execute_ctrl0_down_Prediction_BRANCH_HISTORY_lane0 = execute_ctrl0_up_Prediction_BRANCH_HISTORY_lane0;
   assign execute_ctrl0_down_Decode_INSTRUCTION_SLICE_COUNT_lane0 = execute_ctrl0_up_Decode_INSTRUCTION_SLICE_COUNT_lane0;
+  assign execute_ctrl0_down_Decode_ZCMP_MORE_lane0 = execute_ctrl0_up_Decode_ZCMP_MORE_lane0;
   assign execute_ctrl0_down_PC_lane0 = execute_ctrl0_up_PC_lane0;
   assign execute_ctrl0_down_TRAP_lane0 = execute_ctrl0_up_TRAP_lane0;
   assign execute_ctrl0_down_Decode_UOP_ID_lane0 = execute_ctrl0_up_Decode_UOP_ID_lane0;
@@ -39568,6 +39962,7 @@ end
   assign execute_ctrl0_down_GSharePlugin_GSHARE_COUNTER_lane1_3 = execute_ctrl0_up_GSharePlugin_GSHARE_COUNTER_lane1_3;
   assign execute_ctrl0_down_Prediction_BRANCH_HISTORY_lane1 = execute_ctrl0_up_Prediction_BRANCH_HISTORY_lane1;
   assign execute_ctrl0_down_Decode_INSTRUCTION_SLICE_COUNT_lane1 = execute_ctrl0_up_Decode_INSTRUCTION_SLICE_COUNT_lane1;
+  assign execute_ctrl0_down_Decode_ZCMP_MORE_lane1 = execute_ctrl0_up_Decode_ZCMP_MORE_lane1;
   assign execute_ctrl0_down_PC_lane1 = execute_ctrl0_up_PC_lane1;
   assign execute_ctrl0_down_TRAP_lane1 = execute_ctrl0_up_TRAP_lane1;
   assign execute_ctrl0_down_Decode_UOP_ID_lane1 = execute_ctrl0_up_Decode_UOP_ID_lane1;
@@ -39589,6 +39984,7 @@ end
   assign execute_ctrl1_down_GSharePlugin_GSHARE_COUNTER_lane0_3 = execute_ctrl1_up_GSharePlugin_GSHARE_COUNTER_lane0_3;
   assign execute_ctrl1_down_Prediction_BRANCH_HISTORY_lane0 = execute_ctrl1_up_Prediction_BRANCH_HISTORY_lane0;
   assign execute_ctrl1_down_Decode_INSTRUCTION_SLICE_COUNT_lane0 = execute_ctrl1_up_Decode_INSTRUCTION_SLICE_COUNT_lane0;
+  assign execute_ctrl1_down_Decode_ZCMP_MORE_lane0 = execute_ctrl1_up_Decode_ZCMP_MORE_lane0;
   assign execute_ctrl1_down_PC_lane0 = execute_ctrl1_up_PC_lane0;
   assign execute_ctrl1_down_TRAP_lane0 = execute_ctrl1_up_TRAP_lane0;
   assign execute_ctrl1_down_Decode_UOP_ID_lane0 = execute_ctrl1_up_Decode_UOP_ID_lane0;
@@ -39609,6 +40005,7 @@ end
   assign execute_ctrl1_down_GSharePlugin_GSHARE_COUNTER_lane1_3 = execute_ctrl1_up_GSharePlugin_GSHARE_COUNTER_lane1_3;
   assign execute_ctrl1_down_Prediction_BRANCH_HISTORY_lane1 = execute_ctrl1_up_Prediction_BRANCH_HISTORY_lane1;
   assign execute_ctrl1_down_Decode_INSTRUCTION_SLICE_COUNT_lane1 = execute_ctrl1_up_Decode_INSTRUCTION_SLICE_COUNT_lane1;
+  assign execute_ctrl1_down_Decode_ZCMP_MORE_lane1 = execute_ctrl1_up_Decode_ZCMP_MORE_lane1;
   assign execute_ctrl1_down_PC_lane1 = execute_ctrl1_up_PC_lane1;
   assign execute_ctrl1_down_TRAP_lane1 = execute_ctrl1_up_TRAP_lane1;
   assign execute_ctrl1_down_Decode_UOP_ID_lane1 = execute_ctrl1_up_Decode_UOP_ID_lane1;
@@ -39631,6 +40028,7 @@ end
   assign execute_ctrl2_down_GSharePlugin_GSHARE_COUNTER_lane0_3 = execute_ctrl2_up_GSharePlugin_GSHARE_COUNTER_lane0_3;
   assign execute_ctrl2_down_Prediction_BRANCH_HISTORY_lane0 = execute_ctrl2_up_Prediction_BRANCH_HISTORY_lane0;
   assign execute_ctrl2_down_Decode_INSTRUCTION_SLICE_COUNT_lane0 = execute_ctrl2_up_Decode_INSTRUCTION_SLICE_COUNT_lane0;
+  assign execute_ctrl2_down_Decode_ZCMP_MORE_lane0 = execute_ctrl2_up_Decode_ZCMP_MORE_lane0;
   assign execute_ctrl2_down_PC_lane0 = execute_ctrl2_up_PC_lane0;
   assign execute_ctrl2_down_Decode_UOP_ID_lane0 = execute_ctrl2_up_Decode_UOP_ID_lane0;
   assign execute_ctrl2_down_RS1_PHYS_lane0 = execute_ctrl2_up_RS1_PHYS_lane0;
@@ -39648,6 +40046,7 @@ end
   assign execute_ctrl2_down_GSharePlugin_GSHARE_COUNTER_lane1_3 = execute_ctrl2_up_GSharePlugin_GSHARE_COUNTER_lane1_3;
   assign execute_ctrl2_down_Prediction_BRANCH_HISTORY_lane1 = execute_ctrl2_up_Prediction_BRANCH_HISTORY_lane1;
   assign execute_ctrl2_down_Decode_INSTRUCTION_SLICE_COUNT_lane1 = execute_ctrl2_up_Decode_INSTRUCTION_SLICE_COUNT_lane1;
+  assign execute_ctrl2_down_Decode_ZCMP_MORE_lane1 = execute_ctrl2_up_Decode_ZCMP_MORE_lane1;
   assign execute_ctrl2_down_PC_lane1 = execute_ctrl2_up_PC_lane1;
   assign execute_ctrl2_down_TRAP_lane1 = execute_ctrl2_up_TRAP_lane1;
   assign execute_ctrl2_down_Decode_UOP_ID_lane1 = execute_ctrl2_up_Decode_UOP_ID_lane1;
@@ -39840,6 +40239,7 @@ end
   assign execute_ctrl3_down_GSharePlugin_GSHARE_COUNTER_lane0_3 = execute_ctrl3_up_GSharePlugin_GSHARE_COUNTER_lane0_3;
   assign execute_ctrl3_down_Prediction_BRANCH_HISTORY_lane0 = execute_ctrl3_up_Prediction_BRANCH_HISTORY_lane0;
   assign execute_ctrl3_down_Decode_INSTRUCTION_SLICE_COUNT_lane0 = execute_ctrl3_up_Decode_INSTRUCTION_SLICE_COUNT_lane0;
+  assign execute_ctrl3_down_Decode_ZCMP_MORE_lane0 = execute_ctrl3_up_Decode_ZCMP_MORE_lane0;
   assign execute_ctrl3_down_PC_lane0 = execute_ctrl3_up_PC_lane0;
   assign execute_ctrl3_down_Decode_UOP_ID_lane0 = execute_ctrl3_up_Decode_UOP_ID_lane0;
   assign execute_ctrl3_down_RS1_PHYS_lane0 = execute_ctrl3_up_RS1_PHYS_lane0;
@@ -39857,6 +40257,7 @@ end
   assign execute_ctrl3_down_GSharePlugin_GSHARE_COUNTER_lane1_3 = execute_ctrl3_up_GSharePlugin_GSHARE_COUNTER_lane1_3;
   assign execute_ctrl3_down_Prediction_BRANCH_HISTORY_lane1 = execute_ctrl3_up_Prediction_BRANCH_HISTORY_lane1;
   assign execute_ctrl3_down_Decode_INSTRUCTION_SLICE_COUNT_lane1 = execute_ctrl3_up_Decode_INSTRUCTION_SLICE_COUNT_lane1;
+  assign execute_ctrl3_down_Decode_ZCMP_MORE_lane1 = execute_ctrl3_up_Decode_ZCMP_MORE_lane1;
   assign execute_ctrl3_down_PC_lane1 = execute_ctrl3_up_PC_lane1;
   assign execute_ctrl3_down_TRAP_lane1 = execute_ctrl3_up_TRAP_lane1;
   assign execute_ctrl3_down_Decode_UOP_ID_lane1 = execute_ctrl3_up_Decode_UOP_ID_lane1;
@@ -39999,6 +40400,7 @@ end
   assign execute_ctrl4_down_GSharePlugin_GSHARE_COUNTER_lane0_3 = execute_ctrl4_up_GSharePlugin_GSHARE_COUNTER_lane0_3;
   assign execute_ctrl4_down_Prediction_BRANCH_HISTORY_lane0 = execute_ctrl4_up_Prediction_BRANCH_HISTORY_lane0;
   assign execute_ctrl4_down_Decode_INSTRUCTION_SLICE_COUNT_lane0 = execute_ctrl4_up_Decode_INSTRUCTION_SLICE_COUNT_lane0;
+  assign execute_ctrl4_down_Decode_ZCMP_MORE_lane0 = execute_ctrl4_up_Decode_ZCMP_MORE_lane0;
   assign execute_ctrl4_down_PC_lane0 = execute_ctrl4_up_PC_lane0;
   assign execute_ctrl4_down_Decode_UOP_ID_lane0 = execute_ctrl4_up_Decode_UOP_ID_lane0;
   assign execute_ctrl4_down_RD_PHYS_lane0 = execute_ctrl4_up_RD_PHYS_lane0;
@@ -40014,6 +40416,7 @@ end
   assign execute_ctrl4_down_GSharePlugin_GSHARE_COUNTER_lane1_3 = execute_ctrl4_up_GSharePlugin_GSHARE_COUNTER_lane1_3;
   assign execute_ctrl4_down_Prediction_BRANCH_HISTORY_lane1 = execute_ctrl4_up_Prediction_BRANCH_HISTORY_lane1;
   assign execute_ctrl4_down_Decode_INSTRUCTION_SLICE_COUNT_lane1 = execute_ctrl4_up_Decode_INSTRUCTION_SLICE_COUNT_lane1;
+  assign execute_ctrl4_down_Decode_ZCMP_MORE_lane1 = execute_ctrl4_up_Decode_ZCMP_MORE_lane1;
   assign execute_ctrl4_down_PC_lane1 = execute_ctrl4_up_PC_lane1;
   assign execute_ctrl4_down_TRAP_lane1 = execute_ctrl4_up_TRAP_lane1;
   assign execute_ctrl4_down_Decode_UOP_ID_lane1 = execute_ctrl4_up_Decode_UOP_ID_lane1;
@@ -40144,10 +40547,12 @@ end
   assign execute_ctrl4_down_LsuCachelessPlugin_WITH_RSP_lane0 = execute_ctrl4_up_LsuCachelessPlugin_WITH_RSP_lane0;
   assign execute_ctrl5_up_ready = execute_ctrl5_down_isReady;
   assign execute_ctrl5_down_LANE_SEL_lane0 = execute_ctrl5_up_LANE_SEL_lane0;
+  assign execute_ctrl5_down_Decode_ZCMP_MORE_lane0 = execute_ctrl5_up_Decode_ZCMP_MORE_lane0;
   assign execute_ctrl5_down_Decode_UOP_ID_lane0 = execute_ctrl5_up_Decode_UOP_ID_lane0;
   assign execute_ctrl5_down_RD_PHYS_lane0 = execute_ctrl5_up_RD_PHYS_lane0;
   assign execute_ctrl5_down_LANE_AGE_lane0 = execute_ctrl5_up_LANE_AGE_lane0;
   assign execute_ctrl5_down_LANE_SEL_lane1 = execute_ctrl5_up_LANE_SEL_lane1;
+  assign execute_ctrl5_down_Decode_ZCMP_MORE_lane1 = execute_ctrl5_up_Decode_ZCMP_MORE_lane1;
   assign execute_ctrl5_down_Decode_UOP_ID_lane1 = execute_ctrl5_up_Decode_UOP_ID_lane1;
   assign execute_ctrl5_down_RD_PHYS_lane1 = execute_ctrl5_up_RD_PHYS_lane1;
   assign execute_ctrl5_down_LANE_AGE_lane1 = execute_ctrl5_up_LANE_AGE_lane1;
@@ -40260,15 +40665,15 @@ end
         if(TrapPlugin_logic_harts_0_trap_trigger_valid) begin
           TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_COMPUTE;
         end
-        if(when_TrapPlugin_l581) begin
+        if(when_TrapPlugin_l583) begin
           TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_DPC_READ;
         end
       end
       TrapPlugin_logic_harts_0_trap_fsm_COMPUTE : begin
-        if(when_TrapPlugin_l639) begin
+        if(when_TrapPlugin_l641) begin
           TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_TRAP_TVAL;
-          if(when_TrapPlugin_l642) begin
-            if(when_TrapPlugin_l651) begin
+          if(when_TrapPlugin_l644) begin
+            if(when_TrapPlugin_l653) begin
               TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_TRAP_EPC;
             end
           end else begin
@@ -40280,7 +40685,7 @@ end
               TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_RUNNING;
             end
             5'h01 : begin
-              if(when_TrapPlugin_l719) begin
+              if(when_TrapPlugin_l721) begin
                 TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_XRET_EPC;
               end
             end
@@ -40335,7 +40740,7 @@ end
         end
       end
       TrapPlugin_logic_harts_0_trap_fsm_TRAP_WAIT : begin
-        if(when_TrapPlugin_l986) begin
+        if(when_TrapPlugin_l988) begin
           TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_TRAP_APPLY;
         end
       end
@@ -40359,7 +40764,7 @@ end
         end
       end
       TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG_WAIT : begin
-        if(when_TrapPlugin_l1045) begin
+        if(when_TrapPlugin_l1047) begin
           TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG;
         end
       end
@@ -40375,7 +40780,7 @@ end
         TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_RUNNING;
       end
       default : begin
-        if(when_TrapPlugin_l565) begin
+        if(when_TrapPlugin_l567) begin
           TrapPlugin_logic_harts_0_trap_fsm_stateNext = TrapPlugin_logic_harts_0_trap_fsm_RUNNING;
         end
       end
@@ -40385,34 +40790,34 @@ end
     end
   end
 
-  assign when_TrapPlugin_l581 = ((! PrivilegedPlugin_logic_harts_0_hartRunning) && PrivilegedPlugin_logic_harts_0_debug_doResume);
-  assign when_TrapPlugin_l628 = ((! TrapPlugin_logic_harts_0_trap_pending_state_exception) && (TrapPlugin_logic_harts_0_trap_pending_state_code == 5'h03));
-  assign when_TrapPlugin_l630 = TrapPlugin_logic_harts_0_trap_pending_state_tval[0];
-  assign when_TrapPlugin_l630_1 = TrapPlugin_logic_harts_0_trap_pending_state_tval[1];
-  assign when_TrapPlugin_l630_2 = TrapPlugin_logic_harts_0_trap_pending_state_tval[2];
-  assign when_TrapPlugin_l630_3 = TrapPlugin_logic_harts_0_trap_pending_state_tval[3];
-  assign when_TrapPlugin_l639 = ((TrapPlugin_logic_harts_0_trap_pending_state_exception || TrapPlugin_logic_harts_0_trap_fsm_triggerEbreak) || TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_interrupt);
-  assign when_TrapPlugin_l642 = (! PrivilegedPlugin_logic_harts_0_debugMode);
+  assign when_TrapPlugin_l583 = ((! PrivilegedPlugin_logic_harts_0_hartRunning) && PrivilegedPlugin_logic_harts_0_debug_doResume);
+  assign when_TrapPlugin_l630 = ((! TrapPlugin_logic_harts_0_trap_pending_state_exception) && (TrapPlugin_logic_harts_0_trap_pending_state_code == 5'h03));
+  assign when_TrapPlugin_l632 = TrapPlugin_logic_harts_0_trap_pending_state_tval[0];
+  assign when_TrapPlugin_l632_1 = TrapPlugin_logic_harts_0_trap_pending_state_tval[1];
+  assign when_TrapPlugin_l632_2 = TrapPlugin_logic_harts_0_trap_pending_state_tval[2];
+  assign when_TrapPlugin_l632_3 = TrapPlugin_logic_harts_0_trap_pending_state_tval[3];
+  assign when_TrapPlugin_l641 = ((TrapPlugin_logic_harts_0_trap_pending_state_exception || TrapPlugin_logic_harts_0_trap_fsm_triggerEbreak) || TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_interrupt);
+  assign when_TrapPlugin_l644 = (! PrivilegedPlugin_logic_harts_0_debugMode);
   always @(*) begin
-    when_TrapPlugin_l651 = 1'b0;
-    if(when_TrapPlugin_l644) begin
-      if(when_TrapPlugin_l645) begin
-        when_TrapPlugin_l651 = 1'b1;
+    when_TrapPlugin_l653 = 1'b0;
+    if(when_TrapPlugin_l646) begin
+      if(when_TrapPlugin_l647) begin
+        when_TrapPlugin_l653 = 1'b1;
       end
-      if(when_TrapPlugin_l646) begin
-        when_TrapPlugin_l651 = 1'b1;
+      if(when_TrapPlugin_l648) begin
+        when_TrapPlugin_l653 = 1'b1;
       end
     end
-    if(when_TrapPlugin_l650) begin
-      when_TrapPlugin_l651 = 1'b1;
+    if(when_TrapPlugin_l652) begin
+      when_TrapPlugin_l653 = 1'b1;
     end
   end
 
-  assign when_TrapPlugin_l644 = ((TrapPlugin_logic_harts_0_trap_pending_state_exception && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03)) || TrapPlugin_logic_harts_0_trap_fsm_triggerEbreak);
-  assign when_TrapPlugin_l645 = (($signed(PrivilegedPlugin_logic_harts_0_privilege) == $signed(3'b011)) && PrivilegedPlugin_logic_harts_0_debug_dcsr_ebreakm);
-  assign when_TrapPlugin_l646 = (($signed(PrivilegedPlugin_logic_harts_0_privilege) == $signed(3'b000)) && PrivilegedPlugin_logic_harts_0_debug_dcsr_ebreaku);
-  assign when_TrapPlugin_l650 = (TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_interrupt && PrivilegedPlugin_logic_harts_0_debug_doHalt);
-  assign when_TrapPlugin_l719 = (! TrapPlugin_api_harts_0_holdPrivChange);
+  assign when_TrapPlugin_l646 = ((TrapPlugin_logic_harts_0_trap_pending_state_exception && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03)) || TrapPlugin_logic_harts_0_trap_fsm_triggerEbreak);
+  assign when_TrapPlugin_l647 = (($signed(PrivilegedPlugin_logic_harts_0_privilege) == $signed(3'b011)) && PrivilegedPlugin_logic_harts_0_debug_dcsr_ebreakm);
+  assign when_TrapPlugin_l648 = (($signed(PrivilegedPlugin_logic_harts_0_privilege) == $signed(3'b000)) && PrivilegedPlugin_logic_harts_0_debug_dcsr_ebreaku);
+  assign when_TrapPlugin_l652 = (TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_interrupt && PrivilegedPlugin_logic_harts_0_debug_doHalt);
+  assign when_TrapPlugin_l721 = (! TrapPlugin_api_harts_0_holdPrivChange);
   always @(*) begin
     _zz_TrapPlugin_logic_harts_0_crsPorts_write_address = 4'b1001;
     case(TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_targetPrivilege)
@@ -40446,16 +40851,16 @@ end
     endcase
   end
 
-  assign when_TrapPlugin_l986 = (! TrapPlugin_api_harts_0_holdPrivChange);
+  assign when_TrapPlugin_l988 = (! TrapPlugin_api_harts_0_holdPrivChange);
   always @(*) begin
     _zz_TrapPlugin_logic_harts_0_trap_pcPort_payload_pc = TrapPlugin_logic_harts_0_trap_fsm_readed;
     _zz_TrapPlugin_logic_harts_0_trap_pcPort_payload_pc[0] = 1'b0;
-    if(when_TrapPlugin_l997) begin
+    if(when_TrapPlugin_l999) begin
       _zz_TrapPlugin_logic_harts_0_trap_pcPort_payload_pc[7 : 2] = {1'd0, TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_code};
     end
   end
 
-  assign when_TrapPlugin_l997 = (TrapPlugin_logic_harts_0_trap_fsm_readed[0] && TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_interrupt);
+  assign when_TrapPlugin_l999 = (TrapPlugin_logic_harts_0_trap_fsm_readed[0] && TrapPlugin_logic_harts_0_trap_fsm_buffer_trap_interrupt);
   always @(*) begin
     _zz_TrapPlugin_logic_harts_0_crsPorts_read_address_1 = 4'b1001;
     case(TrapPlugin_logic_harts_0_trap_fsm_xretPrivilege)
@@ -40467,14 +40872,14 @@ end
     endcase
   end
 
-  assign when_TrapPlugin_l1106 = ($signed(TrapPlugin_logic_harts_0_trap_pending_xret_targetPrivilege) != $signed(3'b011));
-  assign switch_TrapPlugin_l1107 = TrapPlugin_logic_harts_0_trap_pending_state_arg[2 : 0];
-  assign when_TrapPlugin_l1045 = (! TrapPlugin_api_harts_0_holdPrivChange);
-  assign when_TrapPlugin_l1054 = (! PrivilegedPlugin_logic_harts_0_debugMode);
-  assign when_TrapPlugin_l1058 = (TrapPlugin_logic_harts_0_trap_pending_state_exception && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03));
-  assign when_TrapPlugin_l1059 = ((! TrapPlugin_logic_harts_0_trap_pending_state_exception) && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03));
-  assign when_TrapPlugin_l1080 = ($signed(PrivilegedPlugin_logic_harts_0_debug_dcsr_prv) != $signed(3'b011));
-  assign when_TrapPlugin_l565 = (&TrapPlugin_logic_harts_0_trap_fsm_resetToRunConditions_0);
+  assign when_TrapPlugin_l1108 = ($signed(TrapPlugin_logic_harts_0_trap_pending_xret_targetPrivilege) != $signed(3'b011));
+  assign switch_TrapPlugin_l1109 = TrapPlugin_logic_harts_0_trap_pending_state_arg[2 : 0];
+  assign when_TrapPlugin_l1047 = (! TrapPlugin_api_harts_0_holdPrivChange);
+  assign when_TrapPlugin_l1056 = (! PrivilegedPlugin_logic_harts_0_debugMode);
+  assign when_TrapPlugin_l1060 = (TrapPlugin_logic_harts_0_trap_pending_state_exception && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03));
+  assign when_TrapPlugin_l1061 = ((! TrapPlugin_logic_harts_0_trap_pending_state_exception) && (TrapPlugin_logic_harts_0_trap_exception_code == 5'h03));
+  assign when_TrapPlugin_l1082 = ($signed(PrivilegedPlugin_logic_harts_0_debug_dcsr_prv) != $signed(3'b011));
+  assign when_TrapPlugin_l567 = (&TrapPlugin_logic_harts_0_trap_fsm_resetToRunConditions_0);
   assign CrashDumpPlugin_logic_harts_0_xret = (TrapPlugin_logic_harts_0_trap_fsm_stateReg == TrapPlugin_logic_harts_0_trap_fsm_XRET_APPLY);
   always @(*) begin
     CsrAccessPlugin_logic_fsm_stateNext = CsrAccessPlugin_logic_fsm_stateReg;
@@ -40652,6 +41057,7 @@ end
       PrefetcherNextLinePlugin_logic_unbuffered_rValid <= 1'b0;
       BtbPlugin_logic_ras_ptr_push <= 2'b00;
       BtbPlugin_logic_ras_ptr_pop <= 2'b11;
+      AlignerPlugin_logic_zcmp_step <= 4'b0000;
       AlignerPlugin_logic_feeder_harts_0_dopId <= 10'h0;
       AlignerPlugin_logic_buffer_mask <= 4'b0000;
       AlignerPlugin_logic_buffer_last <= 4'b0000;
@@ -41122,14 +41528,14 @@ end
         PrefetcherNextLinePlugin_logic_unbuffered_rValid <= PrefetcherNextLinePlugin_logic_unbuffered_valid;
       end
       BtbPlugin_logic_ras_ptr_push <= (_zz_BtbPlugin_logic_ras_ptr_push - _zz_BtbPlugin_logic_ras_ptr_push_3);
-      if(when_AlignerPlugin_l171) begin
+      if(when_AlignerPlugin_l193) begin
         AlignerPlugin_logic_feeder_harts_0_dopId <= (decode_ctrls_0_down_Decode_DOP_ID_1 + 10'h001);
       end
       if(AlignerPlugin_logic_buffer_downFire) begin
         AlignerPlugin_logic_buffer_mask <= (AlignerPlugin_logic_buffer_mask & (~ AlignerPlugin_logic_buffer_usedMask[3 : 0]));
         AlignerPlugin_logic_buffer_last <= (AlignerPlugin_logic_buffer_last & (~ AlignerPlugin_logic_buffer_usedMask[3 : 0]));
       end
-      if(when_AlignerPlugin_l256) begin
+      if(when_AlignerPlugin_l292) begin
         AlignerPlugin_logic_buffer_mask <= (fetch_logic_ctrls_2_down_AlignerPlugin_logic_FETCH_MASK & (~ (AlignerPlugin_logic_buffer_downFire ? AlignerPlugin_logic_buffer_usedMask[7 : 4] : 4'b0000)));
         AlignerPlugin_logic_buffer_trap <= fetch_logic_ctrls_2_down_Fetch_SLICES_TRAP;
         AlignerPlugin_logic_buffer_last <= fetch_logic_ctrls_2_down_AlignerPlugin_logic_FETCH_LAST;
@@ -41375,9 +41781,13 @@ end
       if(CsrAccessPlugin_bus_write_moving) begin
         CsrRamPlugin_csrMapper_fired <= 1'b0;
       end
+      if(when_AlignerPlugin_l303) begin
+        AlignerPlugin_logic_zcmp_step <= (AlignerPlugin_logic_zcmp_part_last ? 4'b0000 : _zz_AlignerPlugin_logic_zcmp_step);
+      end
       if(AlignerPlugin_logic_buffer_flushIt) begin
         AlignerPlugin_logic_buffer_mask <= 4'b0000;
         AlignerPlugin_logic_buffer_last <= 4'b0000;
+        AlignerPlugin_logic_zcmp_step <= 4'b0000;
       end
       TrapPlugin_logic_harts_0_interrupt_validBuffer <= TrapPlugin_logic_harts_0_interrupt_valid;
       PcPlugin_logic_harts_0_holdReg <= PcPlugin_logic_harts_0_holdComb;
@@ -41858,24 +42268,24 @@ end
         TrapPlugin_logic_harts_0_trap_fsm_RUNNING : begin
         end
         TrapPlugin_logic_harts_0_trap_fsm_COMPUTE : begin
-          if(when_TrapPlugin_l628) begin
-            if(when_TrapPlugin_l630) begin
+          if(when_TrapPlugin_l630) begin
+            if(when_TrapPlugin_l632) begin
               PrivilegedPlugin_logic_harts_0_trigger_slots_0_tdata1_hit <= 1'b1;
             end
-            if(when_TrapPlugin_l630_1) begin
+            if(when_TrapPlugin_l632_1) begin
               PrivilegedPlugin_logic_harts_0_trigger_slots_1_tdata1_hit <= 1'b1;
             end
-            if(when_TrapPlugin_l630_2) begin
+            if(when_TrapPlugin_l632_2) begin
               PrivilegedPlugin_logic_harts_0_trigger_slots_2_tdata1_hit <= 1'b1;
             end
-            if(when_TrapPlugin_l630_3) begin
+            if(when_TrapPlugin_l632_3) begin
               PrivilegedPlugin_logic_harts_0_trigger_slots_3_tdata1_hit <= 1'b1;
             end
           end
           TrapPlugin_logic_harts_0_trap_fsm_trapEnterDebug <= 1'b0;
-          if(when_TrapPlugin_l639) begin
-            if(when_TrapPlugin_l642) begin
-              if(when_TrapPlugin_l651) begin
+          if(when_TrapPlugin_l641) begin
+            if(when_TrapPlugin_l644) begin
+              if(when_TrapPlugin_l653) begin
                 TrapPlugin_logic_harts_0_trap_fsm_trapEnterDebug <= 1'b1;
               end
             end
@@ -41884,10 +42294,10 @@ end
               5'h0 : begin
                 `ifndef SYNTHESIS
                   `ifdef FORMAL
-                    assert((! TrapPlugin_logic_harts_0_trap_fsm_buffer_i_valid)); // TrapPlugin.scala:L713
+                    assert((! TrapPlugin_logic_harts_0_trap_fsm_buffer_i_valid)); // TrapPlugin.scala:L715
                   `else
                     if(!(! TrapPlugin_logic_harts_0_trap_fsm_buffer_i_valid)) begin
-                      $display("FAILURE "); // TrapPlugin.scala:L713
+                      $display("FAILURE "); // TrapPlugin.scala:L715
                       $finish;
                     end
                   `endif
@@ -41913,10 +42323,10 @@ end
               default : begin
                 `ifndef SYNTHESIS
                   `ifdef FORMAL
-                    assert(1'b0); // TrapPlugin.scala:L782
+                    assert(1'b0); // TrapPlugin.scala:L784
                   `else
                     if(!1'b0) begin
-                      $display("FAILURE Unexpected trap reason"); // TrapPlugin.scala:L782
+                      $display("FAILURE Unexpected trap reason"); // TrapPlugin.scala:L784
                       $finish;
                     end
                   `endif
@@ -41955,7 +42365,7 @@ end
         end
         TrapPlugin_logic_harts_0_trap_fsm_XRET_APPLY : begin
           PrivilegedPlugin_logic_harts_0_privilege <= TrapPlugin_logic_harts_0_trap_pending_xret_targetPrivilege;
-          case(switch_TrapPlugin_l1107)
+          case(switch_TrapPlugin_l1109)
             3'b011 : begin
               PrivilegedPlugin_logic_harts_0_m_status_mpp <= 2'b00;
               PrivilegedPlugin_logic_harts_0_m_status_mie <= PrivilegedPlugin_logic_harts_0_m_status_mpie;
@@ -41972,7 +42382,7 @@ end
         TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG_WAIT : begin
         end
         TrapPlugin_logic_harts_0_trap_fsm_ENTER_DEBUG : begin
-          if(when_TrapPlugin_l1054) begin
+          if(when_TrapPlugin_l1056) begin
             PrivilegedPlugin_logic_harts_0_debug_dcsr_cause <= 3'b000;
             if(PrivilegedPlugin_logic_harts_0_debug_dcsr_step) begin
               PrivilegedPlugin_logic_harts_0_debug_dcsr_cause <= 3'b100;
@@ -41980,10 +42390,10 @@ end
             if(PrivilegedPlugin_logic_harts_0_debug_bus_haltReq) begin
               PrivilegedPlugin_logic_harts_0_debug_dcsr_cause <= 3'b011;
             end
-            if(when_TrapPlugin_l1058) begin
+            if(when_TrapPlugin_l1060) begin
               PrivilegedPlugin_logic_harts_0_debug_dcsr_cause <= 3'b001;
             end
-            if(when_TrapPlugin_l1059) begin
+            if(when_TrapPlugin_l1061) begin
               PrivilegedPlugin_logic_harts_0_debug_dcsr_cause <= 3'b010;
             end
             PrivilegedPlugin_logic_harts_0_debug_dcsr_prv <= PrivilegedPlugin_logic_harts_0_privilege;
@@ -42130,7 +42540,7 @@ end
     if(BtbPlugin_logic_ras_readIt) begin
       BtbPlugin_logic_ras_read <= BtbPlugin_logic_ras_mem_stack_spinal_port0;
     end
-    if(when_AlignerPlugin_l256) begin
+    if(when_AlignerPlugin_l292) begin
       AlignerPlugin_logic_buffer_data <= fetch_logic_ctrls_2_down_Fetch_WORD;
       AlignerPlugin_logic_buffer_pc <= fetch_logic_ctrls_2_down_Fetch_WORD_PC;
       AlignerPlugin_logic_buffer_hm_Fetch_ID <= fetch_logic_ctrls_2_down_Fetch_ID;
@@ -42282,7 +42692,7 @@ end
       TrapPlugin_logic_harts_0_trap_fsm_buffer_i_targetPrivilege <= TrapPlugin_logic_harts_0_interrupt_targetPrivilege;
     end
     TrapPlugin_logic_harts_0_trap_fsm_jumpTarget <= (TrapPlugin_logic_harts_0_trap_pending_pc + _zz_TrapPlugin_logic_harts_0_trap_fsm_jumpTarget);
-    if(when_TrapPlugin_l970) begin
+    if(when_TrapPlugin_l972) begin
       TrapPlugin_logic_harts_0_trap_fsm_readed <= TrapPlugin_logic_harts_0_crsPorts_read_data;
     end
     CsrAccessPlugin_logic_fsm_interface_read <= ((execute_ctrl2_down_CsrAccessPlugin_SEL_lane0 && (! CsrAccessPlugin_logic_fsm_inject_trap)) && CsrAccessPlugin_logic_fsm_inject_csrRead);
@@ -42499,6 +42909,8 @@ end
       decode_ctrls_1_up_Decode_INSTRUCTION_0 <= decode_ctrls_0_down_Decode_INSTRUCTION_0;
       decode_ctrls_1_up_Decode_DECOMPRESSION_FAULT_0 <= decode_ctrls_0_down_Decode_DECOMPRESSION_FAULT_0;
       decode_ctrls_1_up_Decode_INSTRUCTION_RAW_0 <= decode_ctrls_0_down_Decode_INSTRUCTION_RAW_0;
+      decode_ctrls_1_up_Decode_ZCMP_MORE_0 <= decode_ctrls_0_down_Decode_ZCMP_MORE_0;
+      decode_ctrls_1_up_Decode_ZCMP_LOCK_0 <= decode_ctrls_0_down_Decode_ZCMP_LOCK_0;
       decode_ctrls_1_up_Decode_INSTRUCTION_SLICE_COUNT_0 <= decode_ctrls_0_down_Decode_INSTRUCTION_SLICE_COUNT_0;
       decode_ctrls_1_up_PC_0 <= decode_ctrls_0_down_PC_0;
       decode_ctrls_1_up_Decode_DOP_ID_0 <= decode_ctrls_0_down_Decode_DOP_ID_0;
@@ -42517,6 +42929,8 @@ end
       decode_ctrls_1_up_Decode_INSTRUCTION_1 <= decode_ctrls_0_down_Decode_INSTRUCTION_1;
       decode_ctrls_1_up_Decode_DECOMPRESSION_FAULT_1 <= decode_ctrls_0_down_Decode_DECOMPRESSION_FAULT_1;
       decode_ctrls_1_up_Decode_INSTRUCTION_RAW_1 <= decode_ctrls_0_down_Decode_INSTRUCTION_RAW_1;
+      decode_ctrls_1_up_Decode_ZCMP_MORE_1 <= decode_ctrls_0_down_Decode_ZCMP_MORE_1;
+      decode_ctrls_1_up_Decode_ZCMP_LOCK_1 <= decode_ctrls_0_down_Decode_ZCMP_LOCK_1;
       decode_ctrls_1_up_Decode_INSTRUCTION_SLICE_COUNT_1 <= decode_ctrls_0_down_Decode_INSTRUCTION_SLICE_COUNT_1;
       decode_ctrls_1_up_PC_1 <= decode_ctrls_0_down_PC_1;
       decode_ctrls_1_up_Decode_DOP_ID_1 <= decode_ctrls_0_down_Decode_DOP_ID_1;
@@ -42547,6 +42961,7 @@ end
       execute_ctrl1_up_GSharePlugin_GSHARE_COUNTER_lane0_3 <= execute_ctrl0_down_GSharePlugin_GSHARE_COUNTER_lane0_3;
       execute_ctrl1_up_Prediction_BRANCH_HISTORY_lane0 <= execute_ctrl0_down_Prediction_BRANCH_HISTORY_lane0;
       execute_ctrl1_up_Decode_INSTRUCTION_SLICE_COUNT_lane0 <= execute_ctrl0_down_Decode_INSTRUCTION_SLICE_COUNT_lane0;
+      execute_ctrl1_up_Decode_ZCMP_MORE_lane0 <= execute_ctrl0_down_Decode_ZCMP_MORE_lane0;
       execute_ctrl1_up_PC_lane0 <= execute_ctrl0_down_PC_lane0;
       execute_ctrl1_up_TRAP_lane0 <= execute_ctrl0_down_TRAP_lane0;
       execute_ctrl1_up_Decode_UOP_ID_lane0 <= execute_ctrl0_down_Decode_UOP_ID_lane0;
@@ -42568,6 +42983,7 @@ end
       execute_ctrl1_up_GSharePlugin_GSHARE_COUNTER_lane1_3 <= execute_ctrl0_down_GSharePlugin_GSHARE_COUNTER_lane1_3;
       execute_ctrl1_up_Prediction_BRANCH_HISTORY_lane1 <= execute_ctrl0_down_Prediction_BRANCH_HISTORY_lane1;
       execute_ctrl1_up_Decode_INSTRUCTION_SLICE_COUNT_lane1 <= execute_ctrl0_down_Decode_INSTRUCTION_SLICE_COUNT_lane1;
+      execute_ctrl1_up_Decode_ZCMP_MORE_lane1 <= execute_ctrl0_down_Decode_ZCMP_MORE_lane1;
       execute_ctrl1_up_PC_lane1 <= execute_ctrl0_down_PC_lane1;
       execute_ctrl1_up_TRAP_lane1 <= execute_ctrl0_down_TRAP_lane1;
       execute_ctrl1_up_Decode_UOP_ID_lane1 <= execute_ctrl0_down_Decode_UOP_ID_lane1;
@@ -42592,6 +43008,7 @@ end
       execute_ctrl2_up_GSharePlugin_GSHARE_COUNTER_lane0_3 <= execute_ctrl1_down_GSharePlugin_GSHARE_COUNTER_lane0_3;
       execute_ctrl2_up_Prediction_BRANCH_HISTORY_lane0 <= execute_ctrl1_down_Prediction_BRANCH_HISTORY_lane0;
       execute_ctrl2_up_Decode_INSTRUCTION_SLICE_COUNT_lane0 <= execute_ctrl1_down_Decode_INSTRUCTION_SLICE_COUNT_lane0;
+      execute_ctrl2_up_Decode_ZCMP_MORE_lane0 <= execute_ctrl1_down_Decode_ZCMP_MORE_lane0;
       execute_ctrl2_up_PC_lane0 <= execute_ctrl1_down_PC_lane0;
       execute_ctrl2_up_TRAP_lane0 <= execute_ctrl1_down_TRAP_lane0;
       execute_ctrl2_up_Decode_UOP_ID_lane0 <= execute_ctrl1_down_Decode_UOP_ID_lane0;
@@ -42612,6 +43029,7 @@ end
       execute_ctrl2_up_GSharePlugin_GSHARE_COUNTER_lane1_3 <= execute_ctrl1_down_GSharePlugin_GSHARE_COUNTER_lane1_3;
       execute_ctrl2_up_Prediction_BRANCH_HISTORY_lane1 <= execute_ctrl1_down_Prediction_BRANCH_HISTORY_lane1;
       execute_ctrl2_up_Decode_INSTRUCTION_SLICE_COUNT_lane1 <= execute_ctrl1_down_Decode_INSTRUCTION_SLICE_COUNT_lane1;
+      execute_ctrl2_up_Decode_ZCMP_MORE_lane1 <= execute_ctrl1_down_Decode_ZCMP_MORE_lane1;
       execute_ctrl2_up_PC_lane1 <= execute_ctrl1_down_PC_lane1;
       execute_ctrl2_up_TRAP_lane1 <= execute_ctrl1_down_TRAP_lane1;
       execute_ctrl2_up_Decode_UOP_ID_lane1 <= execute_ctrl1_down_Decode_UOP_ID_lane1;
@@ -42811,6 +43229,7 @@ end
       execute_ctrl3_up_GSharePlugin_GSHARE_COUNTER_lane0_3 <= execute_ctrl2_down_GSharePlugin_GSHARE_COUNTER_lane0_3;
       execute_ctrl3_up_Prediction_BRANCH_HISTORY_lane0 <= execute_ctrl2_down_Prediction_BRANCH_HISTORY_lane0;
       execute_ctrl3_up_Decode_INSTRUCTION_SLICE_COUNT_lane0 <= execute_ctrl2_down_Decode_INSTRUCTION_SLICE_COUNT_lane0;
+      execute_ctrl3_up_Decode_ZCMP_MORE_lane0 <= execute_ctrl2_down_Decode_ZCMP_MORE_lane0;
       execute_ctrl3_up_PC_lane0 <= execute_ctrl2_down_PC_lane0;
       execute_ctrl3_up_TRAP_lane0 <= execute_ctrl2_down_TRAP_lane0;
       execute_ctrl3_up_Decode_UOP_ID_lane0 <= execute_ctrl2_down_Decode_UOP_ID_lane0;
@@ -42831,6 +43250,7 @@ end
       execute_ctrl3_up_GSharePlugin_GSHARE_COUNTER_lane1_3 <= execute_ctrl2_down_GSharePlugin_GSHARE_COUNTER_lane1_3;
       execute_ctrl3_up_Prediction_BRANCH_HISTORY_lane1 <= execute_ctrl2_down_Prediction_BRANCH_HISTORY_lane1;
       execute_ctrl3_up_Decode_INSTRUCTION_SLICE_COUNT_lane1 <= execute_ctrl2_down_Decode_INSTRUCTION_SLICE_COUNT_lane1;
+      execute_ctrl3_up_Decode_ZCMP_MORE_lane1 <= execute_ctrl2_down_Decode_ZCMP_MORE_lane1;
       execute_ctrl3_up_PC_lane1 <= execute_ctrl2_down_PC_lane1;
       execute_ctrl3_up_TRAP_lane1 <= execute_ctrl2_down_TRAP_lane1;
       execute_ctrl3_up_Decode_UOP_ID_lane1 <= execute_ctrl2_down_Decode_UOP_ID_lane1;
@@ -42997,6 +43417,7 @@ end
       execute_ctrl4_up_GSharePlugin_GSHARE_COUNTER_lane0_3 <= execute_ctrl3_down_GSharePlugin_GSHARE_COUNTER_lane0_3;
       execute_ctrl4_up_Prediction_BRANCH_HISTORY_lane0 <= execute_ctrl3_down_Prediction_BRANCH_HISTORY_lane0;
       execute_ctrl4_up_Decode_INSTRUCTION_SLICE_COUNT_lane0 <= execute_ctrl3_down_Decode_INSTRUCTION_SLICE_COUNT_lane0;
+      execute_ctrl4_up_Decode_ZCMP_MORE_lane0 <= execute_ctrl3_down_Decode_ZCMP_MORE_lane0;
       execute_ctrl4_up_PC_lane0 <= execute_ctrl3_down_PC_lane0;
       execute_ctrl4_up_TRAP_lane0 <= execute_ctrl3_down_TRAP_lane0;
       execute_ctrl4_up_Decode_UOP_ID_lane0 <= execute_ctrl3_down_Decode_UOP_ID_lane0;
@@ -43015,6 +43436,7 @@ end
       execute_ctrl4_up_GSharePlugin_GSHARE_COUNTER_lane1_3 <= execute_ctrl3_down_GSharePlugin_GSHARE_COUNTER_lane1_3;
       execute_ctrl4_up_Prediction_BRANCH_HISTORY_lane1 <= execute_ctrl3_down_Prediction_BRANCH_HISTORY_lane1;
       execute_ctrl4_up_Decode_INSTRUCTION_SLICE_COUNT_lane1 <= execute_ctrl3_down_Decode_INSTRUCTION_SLICE_COUNT_lane1;
+      execute_ctrl4_up_Decode_ZCMP_MORE_lane1 <= execute_ctrl3_down_Decode_ZCMP_MORE_lane1;
       execute_ctrl4_up_PC_lane1 <= execute_ctrl3_down_PC_lane1;
       execute_ctrl4_up_TRAP_lane1 <= execute_ctrl3_down_TRAP_lane1;
       execute_ctrl4_up_Decode_UOP_ID_lane1 <= execute_ctrl3_down_Decode_UOP_ID_lane1;
@@ -43163,10 +43585,12 @@ end
       execute_ctrl4_up_LsuCachelessPlugin_logic_onFork_SKIP_lane0 <= execute_ctrl3_down_LsuCachelessPlugin_logic_onFork_SKIP_lane0;
     end
     if(execute_ctrl4_down_isReady) begin
+      execute_ctrl5_up_Decode_ZCMP_MORE_lane0 <= execute_ctrl4_down_Decode_ZCMP_MORE_lane0;
       execute_ctrl5_up_Decode_UOP_ID_lane0 <= execute_ctrl4_down_Decode_UOP_ID_lane0;
       execute_ctrl5_up_RD_ENABLE_lane0 <= execute_ctrl4_down_RD_ENABLE_lane0;
       execute_ctrl5_up_RD_PHYS_lane0 <= execute_ctrl4_down_RD_PHYS_lane0;
       execute_ctrl5_up_LANE_AGE_lane0 <= execute_ctrl4_down_LANE_AGE_lane0;
+      execute_ctrl5_up_Decode_ZCMP_MORE_lane1 <= execute_ctrl4_down_Decode_ZCMP_MORE_lane1;
       execute_ctrl5_up_Decode_UOP_ID_lane1 <= execute_ctrl4_down_Decode_UOP_ID_lane1;
       execute_ctrl5_up_RD_ENABLE_lane1 <= execute_ctrl4_down_RD_ENABLE_lane1;
       execute_ctrl5_up_RD_PHYS_lane1 <= execute_ctrl4_down_RD_PHYS_lane1;

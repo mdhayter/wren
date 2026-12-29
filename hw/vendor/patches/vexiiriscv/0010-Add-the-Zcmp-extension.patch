@@ -1,0 +1,329 @@
+From d55046927c2be295fee34e57f7d14fa9d77eeec2 Mon Sep 17 00:00:00 2001
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Mon, 28 Dec 2026 19:46:18 -0800
+Subject: [PATCH] Add the Zcmp extension
+
+CM.PUSH, CM.POP, CM.POPRET, CM.POPRETZ, CM.MVA01S and CM.MVSA01. The aligner
+keeps the instruction for several cycles and sends one 32 bits instruction after
+the other through the first decode lane, all with the PC of the Zcmp instruction.
+
+- An interrupt or a halt before the stack pointer changes makes the instruction
+  start again. Between that change and the return there is none, nor between the
+  two moves or after the li a0, 0 of CM.POPRETZ, which have to be atomic.
+- Only the last part can be predicted as a jump, so returns are predicted.
+- Single steps, and the count of instructions, see one instruction.
+Tested on RV32.
+---
+ src/main/scala/vexiiriscv/Extensions.scala    |  1 +
+ .../vexiiriscv/decode/AlignerPlugin.scala     | 47 +++++++++++-
+ src/main/scala/vexiiriscv/decode/Decode.scala |  4 +
+ .../vexiiriscv/decode/DecoderPlugin.scala     |  2 +-
+ .../scala/vexiiriscv/misc/TrapPlugin.scala    |  4 +-
+ src/main/scala/vexiiriscv/riscv/Misc.scala    |  1 +
+ .../scala/vexiiriscv/riscv/RiscvPlugin.scala  |  1 +
+ src/main/scala/vexiiriscv/riscv/Rvc.scala     | 76 +++++++++++++++++++
+ .../vexiiriscv/schedule/DispatchPlugin.scala  |  3 +-
+ 9 files changed, 133 insertions(+), 6 deletions(-)
+
+diff --git a/src/main/scala/vexiiriscv/Extensions.scala b/src/main/scala/vexiiriscv/Extensions.scala
+index f7e7102e..9392da71 100644
+--- a/src/main/scala/vexiiriscv/Extensions.scala
++++ b/src/main/scala/vexiiriscv/Extensions.scala
+@@ -106,6 +106,7 @@ object ExtensionList {
+     E("zbs"),
+     E("zca"),
+     E("zcb").depend("zca"),
++    E("zcmp").depend("zca"),
+     E("zcf").depend("c", "f"),
+     E("zcd").depend("c", "d"),
+     E("zfa").depend("f"),
+diff --git a/src/main/scala/vexiiriscv/decode/AlignerPlugin.scala b/src/main/scala/vexiiriscv/decode/AlignerPlugin.scala
+index 8165709e..cb306ade 100644
+--- a/src/main/scala/vexiiriscv/decode/AlignerPlugin.scala
++++ b/src/main/scala/vexiiriscv/decode/AlignerPlugin.scala
+@@ -9,7 +9,7 @@ import vexiiriscv.{Global, decode}
+ import vexiiriscv.fetch.{Fetch, FetchPipelinePlugin}
+ import vexiiriscv.misc.PipelineService
+ import vexiiriscv.prediction.{FetchWordPrediction, Prediction}
+-import vexiiriscv.riscv.{INSTRUCTION_SIZE, Riscv, RvcDecompressor}
++import vexiiriscv.riscv.{INSTRUCTION_SIZE, Riscv, RvcDecompressor, ZcmpSplitter}
+ import vexiiriscv.schedule.{Ages, ReschedulePlugin}
+ 
+ import scala.collection.mutable
+@@ -141,6 +141,15 @@ class AlignerPlugin(fetchAt : Int,
+       val valid = checker.head.valid && (checker.tail.map(_.valid).andR || checker.map(_.redo).orR)
+     }
+ 
++    // Zcmp: each instruction becomes several, which leave one by one through the first lane.
++    val zcmp = Riscv.RVZcmp.get generate new Area {
++      val hits = (0 until scannerSlices).map(sid => ZcmpSplitter.hit(slices.data(sid)))
++      val step = Reg(UInt(ZcmpSplitter.stepWidth bits)) init(0)
++      val busy = step =/= 0
++      val active = Bool() // The first extractor has one
++      val part = ZcmpSplitter()
++    }
++
+     val usedMask = Vec.fill(Decode.LANES.get+1)(Bits(scannerSlices bits))
+     usedMask(0) := 0
+     // The extractors will scan the slices for the firsts available instructions.
+@@ -155,15 +164,28 @@ class AlignerPlugin(fetchAt : Int,
+       usedMask(eid+1) := usedMask(eid) | usageMask
+ 
+       val valid = slicesOh.orR
++      val consume = True // Else the instruction stays for its next part
++      val isZcmp = Riscv.RVZcmp.get generate MuxOH.or(slicesOh, usableSliceRange.map(sid => zcmp.hits(sid)), true)
+       val ctx = slices.readCtx(usableSliceRange, slicesOh, usageMask)
+ 
+-      when(api.haltIt || api.singleFetch && !first) {
++      val halt = Riscv.RVZcmp.get.mux[Bool](api.haltIt && !zcmp.busy, api.haltIt) // Single steps go over a whole instruction
++      when(halt || api.singleFetch && !first) {
+         valid := False
+         redo := False
+         if(!withBuffer) usageMask := 0
+       }
+     }
+ 
++    if(Riscv.RVZcmp) {
++      zcmp.active := extractors(0).isZcmp
++      zcmp.part.assignFrom(extractors(0).ctx.instruction, zcmp.step)
++      extractors(0).consume clearWhen(zcmp.active && !zcmp.part.last)
++      // Nothing beside a part, and a Zcmp instruction waits until it is the first.
++      for(e <- extractors.tail) when(zcmp.active || e.isZcmp) {
++        e.valid := False
++      }
++    }
++
+     // The feeders will propagate the extractors to the decoder pipeline lanes
+     val feeder = new Area{
+       val harts = for (hartId <- Global.hartsIds) yield new Area {
+@@ -197,6 +219,17 @@ class AlignerPlugin(fetchAt : Int,
+           lane.up(Decode.INSTRUCTION_RAW)(Decode.INSTRUCTION_WIDTH - 1 downto 16) := 0 //To match spike
+         }
+ 
++        val withZcmp = Riscv.RVZcmp.get generate new Area {
++          lane.up(Decode.ZCMP_MORE) := False
++          lane.up(Decode.ZCMP_LOCK) := False
++          if(laneId == 0) when(zcmp.active) {
++            lane.up(Decode.INSTRUCTION) := zcmp.part.instruction
++            lane.up(Decode.DECOMPRESSION_FAULT) := False
++            lane.up(Decode.ZCMP_MORE) := !zcmp.part.last
++            lane.up(Decode.ZCMP_LOCK) := zcmp.part.lock
++          }
++        }
++
+         lane.up(Decode.INSTRUCTION_SLICE_COUNT) := OHToUInt(OHMasking.lastV2(extractor.localMask))
+         lane.up(Global.PC)              := extractor.ctx.pc
+         lane.up(Decode.DOP_ID)          := (laneId match {
+@@ -211,6 +244,9 @@ class AlignerPlugin(fetchAt : Int,
+ //          val afterPrediction = pcLastSlice > lane.up(Prediction.WORD_JUMP_SLICE)
+           val didPrediction = /*!afterPrediction && */ pcLastSlice >= lane.up(Prediction.WORD_JUMP_SLICE)
+           lane.up(Prediction.ALIGNED_JUMPED) := lane.up(Prediction.WORD_JUMPED) && didPrediction
++          if(Riscv.RVZcmp && laneId == 0) when(zcmp.active && !zcmp.part.last){ // Only the last one can be a jump
++            lane.up(Prediction.ALIGNED_JUMPED) := False
++          }
+           lane.up(Prediction.ALIGNED_JUMPED_PC) := lane.up(Prediction.WORD_JUMP_PC)
+ //          lane.up(lane.LANE_SEL) clearWhen(lane.up(Prediction.WORD_JUMPED) && afterPrediction)
+           lane.up(Prediction.ALIGNED_SLICES_BRANCH) := lane.up(Prediction.WORD_SLICES_BRANCH)
+@@ -244,7 +280,7 @@ class AlignerPlugin(fetchAt : Int,
+       }
+ 
+       val downFire = downNode.isReady || downNode.isCancel
+-      val usedMask = extractors.map(e => e.usageMask.andMask(e.valid)).reduce(_ | _)
++      val usedMask = extractors.map(e => e.usageMask.andMask(e.valid && e.consume)).reduce(_ | _)
+ 
+       val haltUp = (mask & ~ usedMask.dropHigh(Fetch.SLICE_COUNT).andMask(downFire)).orR || api.haltIt
+       up.ready := !up.valid || !haltUp
+@@ -264,9 +300,13 @@ class AlignerPlugin(fetchAt : Int,
+ 
+       val age = Ages.DECODE - Ages.STAGE
+       val flushIt = host[ReschedulePlugin].isFlushedAt(age, U(0), U(0)).getOrElse(False)
++      if(Riscv.RVZcmp) when(downNode.isValid && downNode.isReady && zcmp.active) {
++        zcmp.step := zcmp.part.last.mux(U(0), zcmp.step + 1)
++      }
+       when(flushIt/* && !(downNode.isValid && !downNode.isReady)*/) {
+         mask := 0
+         last := 0
++        if(Riscv.RVZcmp) zcmp.step := 0
+       }
+ 
+       val readers = for(spec <- slices.readCtxs) yield new Area{
+@@ -325,6 +365,7 @@ class AlignerPlugin(fetchAt : Int,
+         ext.redo := False
+         ext.ctx.trap := False
+         ext.ctx.instruction := port.payload
++        if(Riscv.RVZcmp && Decode.LANES.get == 1) zcmp.active := False
+         if (withBtb) {
+           ext.ctx.hm(Prediction.WORD_JUMPED) := False
+         }
+diff --git a/src/main/scala/vexiiriscv/decode/Decode.scala b/src/main/scala/vexiiriscv/decode/Decode.scala
+index e00f64f1..ef17a881 100644
+--- a/src/main/scala/vexiiriscv/decode/Decode.scala
++++ b/src/main/scala/vexiiriscv/decode/Decode.scala
+@@ -37,6 +37,10 @@ object Decode extends AreaObject {
+   def INSTRUCTION_SLICE_COUNT_MAX = INSTRUCTION_WIDTH / Fetch.SLICE_WIDTH
+   def INSTRUCTION_SLICE_COUNT_WIDTH = log2Up(INSTRUCTION_SLICE_COUNT_MAX)
+   val INSTRUCTION_SLICE_COUNT = Payload(UInt(INSTRUCTION_SLICE_COUNT_WIDTH bits)) // minus one => RVC => 0, normal => 1
++
++  // Only with Zcmp, whose instructions are split into several by the AlignerPlugin
++  val ZCMP_MORE = Payload(Bool()) // More parts of the same instruction follow
++  val ZCMP_LOCK = Payload(Bool()) // No interrupt between the part before and this one
+ }
+ 
+ case class AccessKeys(rfa : RfAccess, physWidth : Int, rfMapping : Seq[RegfileSpec]) extends Area{
+diff --git a/src/main/scala/vexiiriscv/decode/DecoderPlugin.scala b/src/main/scala/vexiiriscv/decode/DecoderPlugin.scala
+index 3680b86e..ea8f81f1 100644
+--- a/src/main/scala/vexiiriscv/decode/DecoderPlugin.scala
++++ b/src/main/scala/vexiiriscv/decode/DecoderPlugin.scala
+@@ -203,7 +203,7 @@ class DecoderPlugin(var decodeAt : Int) extends FiberPlugin with DecoderService
+       val decodingCtx = new DecodingCtx(this.down, LEGAL)
+       decodingLogics.foreach(_(decodingCtx))
+ 
+-      val interruptPending = interrupt.buffered(Global.HART_ID)
++      val interruptPending = interrupt.buffered(Global.HART_ID) && !Riscv.RVZcmp.get.mux[Bool](Decode.ZCMP_LOCK, False)
+       val trapPort = ts.newTrap(dpp.getAge(decodeAt), Decode.LANES)
+       trapPort.valid := False
+       trapPort.exception := True
+diff --git a/src/main/scala/vexiiriscv/misc/TrapPlugin.scala b/src/main/scala/vexiiriscv/misc/TrapPlugin.scala
+index 2feccdc2..dc914f53 100644
+--- a/src/main/scala/vexiiriscv/misc/TrapPlugin.scala
++++ b/src/main/scala/vexiiriscv/misc/TrapPlugin.scala
+@@ -424,7 +424,9 @@ class TrapPlugin(val trapAt : Int, val recordHtinst : Boolean) extends FiberPlug
+         // Detect when an instruction which did a trap reach the commit point.
+         val trigger = new Area {
+           val lanes = host.list[ExecuteLanePlugin] //This is a bit pessimistic, as a given lane may not be able to trap, but the synthesis should be able to take care of that.
+-          csr.commitMask := B(for (self <- lanes; sn = self.execute(trapAt+1).down) yield sn.isFiring && sn(COMMIT))
++          csr.commitMask := B(for (self <- lanes; sn = self.execute(trapAt+1).down) yield {
++            sn.isFiring && sn(COMMIT) && !Riscv.RVZcmp.get.mux[Bool](sn(Decode.ZCMP_MORE), False) // Zcmp: one instruction
++          })
+           val oh = B(for (self <- lanes; sn = self.execute(trapAt).down) yield sn.isFiring && sn(TRAP))
+           val valid = oh.orR
+           val reader = lanes.map(_.execute(trapAt).down).reader(oh, true)
+diff --git a/src/main/scala/vexiiriscv/riscv/Misc.scala b/src/main/scala/vexiiriscv/riscv/Misc.scala
+index 47f50cc7..fc3ce916 100644
+--- a/src/main/scala/vexiiriscv/riscv/Misc.scala
++++ b/src/main/scala/vexiiriscv/riscv/Misc.scala
+@@ -13,6 +13,7 @@ object Riscv extends AreaObject {
+   val RVZaamo, RVZalrsc = blocking[Boolean]
+   val RVZba, RVZbb, RVZbc, RVZbs = blocking[Boolean]
+   val RVZcb = blocking[Boolean]
++  val RVZcmp = blocking[Boolean]
+   val RVZfa, RVZfh, RVZfbfmin = blocking[Boolean]
+   val RVZcbm = blocking[Boolean]
+ 
+diff --git a/src/main/scala/vexiiriscv/riscv/RiscvPlugin.scala b/src/main/scala/vexiiriscv/riscv/RiscvPlugin.scala
+index 9c072e19..7ccf348f 100644
+--- a/src/main/scala/vexiiriscv/riscv/RiscvPlugin.scala
++++ b/src/main/scala/vexiiriscv/riscv/RiscvPlugin.scala
+@@ -34,6 +34,7 @@ class RiscvPlugin(var xlen : Int,
+     if(Riscv.RVZbc.isEmpty) Riscv.RVZbc.set(has("zbc"))
+     if(Riscv.RVZbs.isEmpty) Riscv.RVZbs.set(has("zbs"))
+     if(Riscv.RVZcb.isEmpty) Riscv.RVZcb.set(has("zcb"))
++    if(Riscv.RVZcmp.isEmpty) Riscv.RVZcmp.set(has("zcmp"))
+     if(Riscv.RVZfa.isEmpty) Riscv.RVZfa.set(has("zfa"))
+     if(Riscv.RVZfh.isEmpty) Riscv.RVZfh.set(has("zfh"))
+     if(Riscv.RVZfbfmin.isEmpty) Riscv.RVZfbfmin.set(has("zfbfmin"))
+diff --git a/src/main/scala/vexiiriscv/riscv/Rvc.scala b/src/main/scala/vexiiriscv/riscv/Rvc.scala
+index e932342e..09b4a5cd 100644
+--- a/src/main/scala/vexiiriscv/riscv/Rvc.scala
++++ b/src/main/scala/vexiiriscv/riscv/Rvc.scala
+@@ -150,3 +150,79 @@ object RvcDecompressor{
+     ret
+   }
+ }
++
++/**
++ * Splits a Zcmp instruction into 32 bits instructions: the loads or stores (ra first, at the lowest address), then li a0, 0
++ * for cm.popretz, the change of the stack pointer and the return; or two moves. The moves could leave side by side, but the
++ * gain is thought too small for the added complexity. Until the stack pointer has changed, the Zcmp instruction can start
++ * again. The two moves are atomic, and so is what comes after the loads of a cm.popret or cm.popretz.
++ */
++object ZcmpSplitter{
++  val stepWidth = 4
++
++  // Is it a Zcmp instruction, and not a reserved encoding
++  def hit(i : Bits) : Bool = {
++    val stack = i(15 downto 11) === B"10111" && !i(8) && i(7 downto 4).asUInt >= 4
++    val move = i(15 downto 10) === B"101011" && i(5) && (i(6) || i(9 downto 7) =/= i(4 downto 2))
++    i(1 downto 0) === 2 && (stack || move)
++  }
++}
++
++case class ZcmpSplitter() extends Bundle{
++  val instruction = Bits(32 bits)
++  val last = Bool()
++  val lock = Bool() // No interrupt between the instruction before and this one
++
++  def assignFrom(i : Bits, step : UInt) = new Area{
++    val regBytes = Riscv.XLEN.get / 8
++    val regBits = log2Up(regBytes)
++    val op = i(10 downto 9)
++    val isPush = op === 0
++    val isRetZero = op === 2
++    val isRet = i(10)
++
++    def regCount(list : Int) = if(list == 15) 13 else list - 3
++    val lists = 4 to 15
++    val count = i(7 downto 4).asUInt.muxListDc(lists.map(l => l -> U(regCount(l), 4 bits)))
++    val stackSpace = i(7 downto 4).asUInt.muxListDc(lists.map(l => l -> U((regCount(l) * regBytes + 15) / 16, 4 bits)))
++    val adjust = ((stackSpace +^ i(3 downto 2).asUInt) << 4).resize(12 bits)
++    val offset = (isPush ? U(0, 12 bits) | adjust) - ((count - step) << regBits).resize(12 bits)
++
++    // ra, s0 to s11
++    val reg = step.muxListDc((0 to 12).map(e => e -> B(e match {
++      case 0 => 1
++      case 1 => 8
++      case 2 => 9
++      case _ => 15 + e
++    }, 5 bits)))
++    def sReg(that : Bits) = B(that(2 downto 1) =/= 0) ## B(that(2 downto 1) === 0) ## that
++    def addi(rd : Bits, rs1 : Bits, imm : Bits) = imm ## rs1 ## B"000" ## rd ## B"0010011"
++    val x0 = B"00000"
++    val ra = B"00001"
++    val sp = B"00010"
++    val a0 = B"01010"
++    val a01 = B"0101" ## step(0)
++    val sx = sReg(step(0) ? i(4 downto 2) | i(9 downto 7))
++    val width = B(regBits, 3 bits)
++
++    last := False
++    lock := False
++    when(!i(12)) {
++      instruction := i(6) ? addi(a01, sx, B(0, 12 bits)) | addi(sx, a01, B(0, 12 bits))
++      last := step(0)
++      lock := step(0)
++    } elsewhen(step < count) {
++      instruction := isPush ? (offset(11 downto 5) ## reg ## sp ## width ## offset(4 downto 0) ## B"0100011") | (offset ## sp ## width ## reg ## B"0000011")
++    } elsewhen(isRetZero && step === count) {
++      instruction := addi(a0, x0, B(0, 12 bits))
++    } elsewhen(step === count + U(isRetZero)) {
++      instruction := addi(sp, sp, (isPush ? (U(0, 12 bits) - adjust) | adjust).asBits)
++      last := !isRet
++      lock := isRetZero
++    } otherwise {
++      instruction := B(0, 12 bits) ## ra ## B"000" ## x0 ## B"1100111" // jalr x0, 0(ra)
++      last := True
++      lock := True
++    }
++  }
++}
+diff --git a/src/main/scala/vexiiriscv/schedule/DispatchPlugin.scala b/src/main/scala/vexiiriscv/schedule/DispatchPlugin.scala
+index e13e0b42..f498d4af 100644
+--- a/src/main/scala/vexiiriscv/schedule/DispatchPlugin.scala
++++ b/src/main/scala/vexiiriscv/schedule/DispatchPlugin.scala
+@@ -12,7 +12,7 @@ import vexiiriscv.decode.{AccessKeys, Decode, DecodePipelinePlugin, DecoderServi
+ import vexiiriscv.execute.{Execute, ExecuteLanePlugin, ExecuteLaneService, ExecutePipelinePlugin, LaneLayer, UopLayerSpec}
+ import vexiiriscv.misc.{CommitService, InflightService, PerformanceCounterService, PipelineBuilderPlugin, TrapService}
+ import vexiiriscv.regfile.RegfileService
+-import vexiiriscv.riscv.{MicroOp, RD, RegfileSpec, RfAccess, RfRead, RfResource}
++import vexiiriscv.riscv.{MicroOp, RD, RegfileSpec, RfAccess, RfRead, RfResource, Riscv}
+ 
+ import scala.collection.mutable
+ import scala.collection.mutable.ArrayBuffer
+@@ -102,6 +102,7 @@ class DispatchPlugin(var dispatchAt : Int,
+     hmKeys.add(DONT_FLUSH)
+     hmKeys.add(DONT_FLUSH_FROM_LANES)
+     hmKeys.add(Decode.INSTRUCTION_SLICE_COUNT)
++    if(Riscv.RVZcmp) hmKeys.add(Decode.ZCMP_MORE)
+     dp.addMicroOpDecodingDefault(MAY_FLUSH, False)
+     dp.addMicroOpDecodingDefault(DONT_FLUSH, False)
+     dp.addMicroOpDecodingDefault(DONT_FLUSH_FROM_LANES, False)

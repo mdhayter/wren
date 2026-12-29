@@ -11,6 +11,10 @@
   // General purpose registers as the debug module numbers them, and CSRs
   localparam logic [15:0] Gpr      = 16'h1000;
   localparam logic [15:0] A0       = Gpr + 16'd10;
+  localparam logic [15:0] A1       = Gpr + 16'd11;
+  localparam logic [15:0] Sp       = Gpr + 16'd2;
+  localparam logic [15:0] S2       = Gpr + 16'd18;
+  localparam logic [15:0] S3       = Gpr + 16'd19;
   localparam logic [15:0] S0       = Gpr + 16'd8;
   localparam logic [15:0] T0       = Gpr + 16'd5;
   localparam logic [15:0] Dcsr     = 16'h07b0;
@@ -19,6 +23,7 @@
   localparam logic [15:0] Tdata1   = 16'h07a1;
   localparam logic [15:0] Tdata2   = 16'h07a2;
   localparam logic [15:0] Mscratch = 16'h0340;
+  localparam logic [15:0] Minstret = 16'h0b02;
 
   localparam logic [2:0] CauseEbreak = 3'd1, CauseTrigger = 3'd2;
   localparam logic [2:0] CauseHaltReq = 3'd3, CauseStep = 3'd4;
@@ -305,6 +310,69 @@
     resume();
   endtask
 
+  // A word of one of the program's tables
+  function automatic logic [31:0] table_word(int unsigned sym, int unsigned i);
+    return u_fast.mem[((symbol(sym) - MemBase) >> 2) + i];
+  endfunction
+
+  // If the halted core is in seq (core_dv/zcmp_seq.S), are the registers right for the instruction
+  // that comes next? n: the instruction's place in seq, SeqWords if elsewhere.
+  localparam int unsigned SeqWords = 8;
+  task automatic check_seq(output int unsigned n);
+    logic [15:0] regs [5] = '{Sp, A0, A1, S2, S3};
+    logic [31:0] pc, want;
+    read_reg(Dpc, pc);
+    n = SeqWords;
+    if (pc < symbol(11) || pc >= symbol(11) + 2 * SeqWords) return;
+    n = (pc - symbol(11)) >> 1;
+    foreach (regs[i]) begin
+      want = table_word(12, i * SeqWords + n);
+      if (want == '0) continue;
+      check_reg(regs[i], want,
+                $sformatf("register %04x before instruction %0d of seq", regs[i], n));
+    end
+  endtask
+
+  // Halts and single steps among Zcmp instructions
+  task automatic test_zcmp();
+    logic [31:0] v, pc;
+    int unsigned n, in_seq = 0;
+    int unsigned hits [SeqWords] = '{default: 0};
+    for (int i = 0; i < 1000 && in_seq < 100; i++) begin
+      wait_random(200);
+      halt();
+      check_halt(CauseHaltReq, "halt among Zcmp instructions");
+      check_seq(n);
+      if (n < SeqWords) begin
+        hits[n]++;
+        in_seq++;
+      end
+      resume();
+    end
+    $display("halts before each instruction of seq: %p", hits);
+    check(in_seq == 100, "halts in seq");
+
+    halt();
+    read_reg(Dcsr, v);
+    write_reg(Dcsr, v | 32'h404);  // single steps; don't count instructions in debug mode
+    pc = '0;
+    for (int i = 0; i < 200 && pc != symbol(11); i++) begin
+      step("step to seq");
+      read_reg(Dpc, pc);
+    end
+    expect_eq(pc, symbol(11), "start of seq");
+    for (int unsigned i = 0; i < SeqWords; i++) begin
+      check_seq(n);
+      expect_eq(n, i, "place in seq");
+      write_reg(Minstret, '0);
+      step("step in seq");
+      check_reg(Minstret, 32'd1, $sformatf("minstret after instruction %0d of seq", i));
+      check_reg(Dpc, table_word(13, i), $sformatf("step %0d in seq", i));
+    end
+    write_reg(Dcsr, v);
+    resume();
+  endtask
+
   task automatic debugger_tests();
     logic [31:0] v, w, pc;
     int unsigned n;
@@ -377,6 +445,7 @@
     end
     check_reg(Gpr + 16'd6, 32'd6, "t1 after the steps");
     check_reg(Gpr + 16'd28, 32'd5, "t3 after the steps");
+    check_reg(Gpr + 16'd10, 32'd0, "a0 after the steps");
     // The trap turned interrupts off.
     read_reg(16'h0300, v);
     write_reg(16'h0300, v | 32'h8);
@@ -433,6 +502,9 @@
       resume();
     end
     bench_phase = 5;
+    wait_phase(6);
+    test_zcmp();
+    bench_phase = 6;
     for (int i = 0; i < 20000 && !done; i++) @(posedge clk);
     check(done && code == 0, $sformatf("program exit code %0d", $signed(code)));
 

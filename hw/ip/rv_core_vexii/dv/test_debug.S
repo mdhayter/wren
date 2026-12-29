@@ -23,9 +23,13 @@
   .4byte step_ecall              // 8
   .4byte step_end                // 9
   .4byte data                    // 10
-  .4byte 0, 0, 0, 0, 0
+  .4byte seq                     // 11: these three from core_dv's zcmp_seq.S
+  .4byte seq_sp                  // 12
+  .4byte seq_steps               // 13
+  .4byte 0, 0
   // 16: where single steps from step_seq go; from the ECALL on after the bench skips it
-  .4byte step_1, step_3, step_5, step_6, step_7, step_8, step_ecall, trap, step_11, step_end, 0
+  .4byte step_1, step_3, step_5, step_6, step_7, step_8, step_ecall, trap, step_11, step_12
+  .4byte step_13, step_14, step_15, step_16, step_17, step_18, step_end, 0
 
   .global _start
   .type _start, @function
@@ -158,9 +162,26 @@ break_here:
   li   t1, 5
   bltu t0, t1, 1b
   li   t0, 0x20000
-  csrr t1, mstatus
+  csrrc t1, mstatus, t0
   and  t1, t1, t0
   beqz t1, .L_fail
+
+  // 8: Zcmp instructions. The debugger never finds one with only the stack pointer or one register
+  //    of a double move changed.
+  li   a7, 8
+  li   t0, 6
+  sw   t0, 0x50(s8)
+1:
+  call set_regs
+  la   ra, seq + 0xa
+  la   t6, seq_end
+  j    seq
+seq_end:
+  call check_regs
+  li   s8, BENCH
+  lw   t0, 0x54(s8)
+  li   t1, 6
+  bltu t0, t1, 1b
 
   li   a7, 0
 .L_fail:
@@ -179,10 +200,10 @@ break_here:
   .balign 4
   .type work, @function
 work:
-  addi sp, sp, -16
-  sw   ra, 0(sp)
-  sw   s0, 4(sp)
-  sw   s1, 8(sp)
+  .option push
+  .option arch, +c, +zcmp
+  cm.push {ra, s0-s1}, -16
+  .option pop
   li   s0, 12
   la   s1, data
 1:
@@ -246,21 +267,27 @@ break_d:
   .option norvc
   ecall                          // back in machine mode
   .option pop
-  lw   ra, 0(sp)
-  lw   s0, 4(sp)
-  lw   s1, 8(sp)
-  addi sp, sp, 16
-  ret
+  .option push
+  .option arch, +c, +zcmp
+  cm.popret {ra, s0-s1}, 16
+  .option pop
   .size work, .-work
 
   /**
    * @param[in,out] a0 is inverted.
+   * Clobbers a1.
    */
   .balign 4
   .type leaf, @function
 leaf:
-  not  a0, a0
-  ret
+  .option push
+  .option arch, +c, +zcmp
+  cm.push {ra, s0-s4}, -48
+  cm.mvsa01 s3, s4
+  not  s3, s3
+  cm.mva01s s3, s4
+  cm.popret {ra, s0-s4}, 48
+  .option pop
   .size leaf, .-leaf
 
   .option norvc
@@ -316,6 +343,23 @@ step_10:
   fence.i
 step_11:
   csrr t3, mhartid
+step_12:                         // Zcmp instructions, whose parts aren't steps
+  auipc ra, 0
+step_13:
+  addi ra, ra, 20                // to step_end
+  .option arch, +c, +zcmp
+step_14:
+  cm.push {ra, s0-s3}, -32
+step_15:
+  cm.mvsa01 s0, s1
+step_16:
+  cm.pop {ra, s0-s3}, 32
+step_17:
+  cm.push {ra, s0-s11}, -64
+step_18:
+  cm.popretz {ra, s0-s11}, 64
+  .option norvc
+  .balign 4
 step_end:
   j    step_end
   .size step_seq, .-step_seq
@@ -386,5 +430,7 @@ call_count:    .4byte 0
 data:          .zero 68
   .zero 256
 stack:
+  .equ stack_top, stack
 
+#include "zcmp_seq.S"
 #include "boot.S"
