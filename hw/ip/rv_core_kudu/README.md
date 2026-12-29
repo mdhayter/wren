@@ -4,7 +4,7 @@ Microsoft's CHERIoT-Kudu core as plain RV32IMC (CHERIoT off), with `kudu_icache`
 It takes the place of `rv_core_ibex` in a top; it is a block of its own, with its own registers.
 
 ```sh
-dv/run.sh      # lint and unit tests; about 30 s
+dv/run.sh      # lint and unit tests; about a minute
 ```
 
 ## Design
@@ -12,6 +12,13 @@ dv/run.sh      # lint and unit tests; about 30 s
   FENCE.I empties the cache.
   The debug module's memory is never cached.
 - **Data:** a 32-bit TL-UL host, one access at a time.
+- **PMP:** as in `rv_core_ibex`, with the same parameters (`PMPEnable`, `PMPGranularity`, `PMPNumRegions` and the reset values).
+  Kudu has the registers, and `kudu_pmp` checks both halves of each fetch and each data access.
+  It has the rules of Ibex's `ibex_pmp`, but compares the address of a fetch only once for both halves.
+  A forbidden access doesn't reach the bus.
+  When a program changes the PMP, the core fetches again what follows.
+  In debug mode the locked entries still count, except in the debug module's memory, as on Ibex.
+  A misaligned access has two parts, and the allowed one is made even if the other is forbidden, as on Ibex.
 - **Start:** no fetch leaves the block until pwrmgr enables the core.
   After an integrity error or a double fault the core never fetches again until reset.
 - **Integrity:** the control bits of every response are checked, but not the data.
@@ -53,13 +60,21 @@ The core file is `microsoft:ip:kudu_tracer`; a test bench depends on it, the des
 `dv/rv_core_kudu_tb.sv`: two memories (1 and 5 cycles), the block's registers and the bench as a second host on them.
 The programs run with the pipeline and the cache off and on, without and with 40% random stalls.
 One model is without `CrashDump`, and one without `HaltDoubleFault`.
-- `dv/test_block.S`: hart ID, `FPGA_INFO`, 60 interrupts of the three kinds, WFI, sleep with the wake-up 1 to 200 cycles later, bus errors on load, store and fetch, 11 debug requests, one of them out of sleep (through a jump with nothing after it, as in `rv_dm`), code in both memories with the cache switched on and off, alerts, an exception in debug mode, the crash dump (asleep, in a loop, stuck in a load, after one exception and after a double fault).
+- `dv/test_block.S`: hart ID, `FPGA_INFO`, 60 interrupts of the three kinds, 64 among writes of PMP registers, WFI, sleep with the wake-up 1 to 200 cycles later, bus errors on load, store and fetch, 11 debug requests, one of them out of sleep (through a jump with nothing after it, as in `rv_dm`), code in both memories with the cache switched on and off, alerts, exceptions in debug mode, the PMP in debug mode and with misaligned accesses, the crash dump (asleep, in a loop, stuck in a load, after one exception and after a double fault).
 - `dv/test_halt.S`: four double faults, one of them in an interrupt taken in the handler, and an integrity error: the core stops, nothing starts it again, and the crash dump stays.
+- `../core_dv/test_pmp.S`, as for `rv_core_vexii`: the PMP on fetches.
+  Code with instructions of 2 and 4 bytes, also across boundaries, from each start into regions at each word, of each kind.
+  Jumps away from a forbidden half, predicted or not, and locked entries in machine mode.
+  A change of the rules counts from the next instruction on, and user mode can't make one.
+- `../core_dv/test_smepmp.S`, as for `rv_core_vexii`: the PMP after a reset, and Smepmp.
+  All 16 kinds of rule, with and without `mseccfg.MML`: a load, a store and a jump in each mode, and with `mstatus.MPRV`.
+  What stays locked, and the bits of `mseccfg` that can't be cleared or set again.
 - `../kudu_icache/dv/test_icache.S`: rewritten code, the uncached region, fetch errors.
+- `dv/kudu_pmp_tb.sv`: `kudu_pmp` gives the same answers as Pavona's copy of `ibex_pmp`, for a million random sets of rules and accesses with each granularity of 4, 8 and 16 bytes.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).
 - The bench checks: no fetch before the enable, waiting requests don't change, and a loop in the cache doesn't read the bus.
   The core is never reported asleep with an access on a bus, before another one that nothing woke it for, or with a wake-up that has been there for more than a few cycles.
   After a corrupted fetch response, data response or register access it checks the alert, `ERR_STATUS` and that fetching stops.
-- `dv/check_trace.py` follows the program through each trace: addresses, instruction words (the program's, or stored by it earlier), register values, traps, interrupts and debug entries.
+- `dv/check_trace.py` follows the first three programs through each trace: addresses, instruction words (the program's, or stored by it earlier), register values, traps, interrupts and debug entries.
 - `sw/device/lib/dif/dif_rv_core_kudu_unittest.cc` tests the DIF on a register model, on the host.
-- Not tested: user mode, a debugger, other bus hosts writing to code or data, the timer interrupt's synchroniser (everything here has one clock), the range of return prediction (it only changes the speed).
+- Not tested: a debugger, other bus hosts writing to code or data, the timer interrupt's synchroniser (everything here has one clock), the range of return prediction (it only changes the speed).

@@ -123,7 +123,6 @@ module ls_pipeline import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; 
   logic               waw_fifo_wvalid;
   logic [5:0]         waw_fifo_wdata, waw_fifo_rdata;
                    
-  logic            data_pmp_err;
                    
   logic [11:0]     ira_imm12, irb_imm12;
   logic [31:0]     ira_ls_addr, irb_ls_addr;
@@ -279,8 +278,6 @@ module ls_pipeline import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; 
   //
   // LSU
   // 
-  assign data_pmp_err = 1'b0;
-
   load_store_unit #(.CHERIoTEn(CHERIoTEn), .RV32A(RV32A)) load_store_unit_i (
     .clk_i                 (clk_i             ),
     .rst_ni                (rst_ni            ),
@@ -298,7 +295,7 @@ module ls_pipeline import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; 
     .data_rdata_i          (data_rdata_i      ),
     .data_err_i            (data_err_i        ),
     .data_sc_fail_i        (data_sc_fail_i    ),
-    .data_pmp_err_i        (data_pmp_err      ),
+    .data_pmp_err_i        (data_pmp_err_i    ),
     .lsu_req_i             (lsu_req           ),      
     .lsu_req_done_o        (lsu_req_done      ),
     .lsu_req_info_i        (lsu_req_info      ),

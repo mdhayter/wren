@@ -15,9 +15,7 @@ ${top.upper()} = pavona_top(
 % if core != "rv_core_ibex":
     # What the test ROM does for the core.
     test_rom_core = str(Label("//hw/top_${top}/sw:test_rom_core")),
-% if core == "rv_core_vexii":
     core_has_pmp = True,
-% endif
 % endif
     # Execution environments by role, for pavona_test_envs().
     # fpga_test_rom names both boards: a test asking for the role runs on each.

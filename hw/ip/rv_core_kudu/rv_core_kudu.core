@@ -19,11 +19,14 @@ filesets:
       - lowrisc:ip:lc_ctrl_pkg
       # Only for the types of the signals to pwrmgr and rstmgr.
       - lowrisc:ip:rv_core_ibex_pkg
+      # The types of the PMP registers.
+      - lowrisc:ibex:ibex_pkg
       - lowrisc:ip:kudu_icache
       - microsoft:ip:kudu
     files:
       - rtl/rv_core_kudu_reg_pkg.sv
       - rtl/rv_core_kudu_cfg_reg_top.sv
+      - rtl/kudu_pmp.sv
       - rtl/rv_core_kudu.sv
     file_type: systemVerilogSource
 

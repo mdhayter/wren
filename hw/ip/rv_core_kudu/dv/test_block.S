@@ -134,6 +134,33 @@ _start:
   bne  t0, t1, .L_fail
   csrci mstatus, 8
 
+  // 13: an interrupt 2 to 65 cycles later, among writes of a PMP register, after which the core
+  //     fetches again: every instruction runs once.
+  li   a7, 13
+  li   s0, 2
+  li   s1, 66
+2:
+  slli t0, s0, 4
+  ori  t0, t0, 4                 // external interrupt
+  addi s3, s11, 1
+  li   s2, 0
+  csrsi mstatus, 8
+  sw   t0, 0x24(s8)
+  .rept 16
+  csrw pmpaddr12, s2
+  addi s2, s2, 1
+  .endr
+1:
+  bne  s11, s3, 1b
+  csrci mstatus, 8
+  li   t0, 16
+  bne  s2, t0, .L_fail
+  csrr t0, pmpaddr12
+  addi t0, t0, 1
+  bne  t0, s2, .L_fail
+  addi s0, s0, 1
+  bne  s0, s1, 2b
+
   // 4: bus errors: load, store, fetch from an address with no device; the simulation window
   li   a7, 4
   li   s5, 0x90000000
@@ -163,7 +190,9 @@ _start:
 
   // 5: debug request: halts at DmHaltAddr; an exception there goes to DmExceptionAddr, which
   //    returns with dret; 10 times. On the way it goes through the jump at 0x300, whose next word
-  //    can't be fetched, as rv_dm's commands do.
+  //    can't be fetched, as rv_dm's commands do. Locked PMP entries forbid everything in the debug
+  //    module's page, which doesn't count in debug mode, and a word elsewhere, which does: the
+  //    exception is an ECALL or a load of that word.
   li   a7, 5
   la   t0, dbg_code
   la   t1, .L_dbg_end
@@ -178,6 +207,13 @@ _start:
   li   t3, 0x5140006f            // j to dbg_back, from 0x300 to 0x814
   sw   t3, 0(t2)
   lw   t3, 0(t2)
+  li   t0, (0x80030000 + 0x7ff) / 4  // NAPOT, 4 KiB
+  csrw pmpaddr0, t0
+  la   a5, locked_word
+  srli t0, a5, 2
+  csrw pmpaddr1, t0
+  li   t0, 0x9098                // NA4 and NAPOT, locked
+  csrw pmpcfg0, t0
   li   s4, 0                     // debug entries
   li   s3, 0                     // jumps at 0x300
   li   s2, 0                     // exceptions in debug mode
@@ -202,6 +238,51 @@ _start:
   sub  t0, t0, s1
   li   t1, 1
   bne  t0, t1, .L_fail
+
+  // 12: misaligned accesses with a forbidden second or first half: the address of the forbidden
+  //     part, and no part of the forbidden word is written. The allowed half is, as on Ibex.
+  li   a7, 12
+  li   s6, 5
+  la   s10, 1f
+  lw   t0, -2(a5)
+  j    .L_fail
+1:
+  csrr t0, mtval
+  bne  t0, a5, .L_fail
+  la   s10, 1f
+  lw   t0, 2(a5)
+  j    .L_fail
+1:
+  csrr t0, mtval
+  addi t1, a5, 2
+  bne  t0, t1, .L_fail
+  li   s6, 7
+  li   t2, 0x11223344
+  la   s10, 1f
+  sw   t2, -2(a5)
+  nop
+  nop
+  nop
+  j    .L_fail
+1:
+  csrr t0, mtval
+  bne  t0, a5, .L_fail
+  la   s10, 1f
+  sw   t2, 2(a5)
+  nop
+  nop
+  nop
+  j    .L_fail
+1:
+  csrr t0, mtval
+  bne  t0, t1, .L_fail
+  lw   t0, -4(a5)
+  li   t1, 0x33440000
+  bne  t0, t1, .L_fail
+  lw   t0, 4(a5)
+  li   t1, 0x00001122
+  bne  t0, t1, .L_fail
+  li   s6, 0
 
   // 6: code in the slow memory, calling back into the fast one; responses must stay in order.
   //    Cache on and off in turn.
@@ -597,6 +678,7 @@ crash_trap:
 
   /**
    * Copied to DmHaltAddr, where the core starts in debug mode. DmExceptionAddr is 8 bytes on.
+   * @param[in] a5 a word that the PMP forbids.
    * @param[in,out] s2 exceptions, s3 jumps at 0x300, s4 debug entries.
    */
   .balign 4
@@ -609,6 +691,11 @@ dbg_code:
   dret
 .L_dbg_back:                        // 0x14
   addi s3, s3, 1
+  andi t0, s3, 1
+  beqz t0, 1f
+  lw   t0, 0(a5)
+  addi s2, s2, 100               // not reached
+1:
   ecall
 .L_dbg_main:
   csrw dscratch0, t0
@@ -638,3 +725,9 @@ slow_code:
   ret
   .size slow_code, .-slow_code
 .L_slow_end:
+
+  .4byte 0
+locked_word:                     // from step 5 on
+  .4byte 0, 0
+
+#include "boot.S"

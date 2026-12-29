@@ -56,7 +56,7 @@ filesets:
       - lowrisc:tlul:headers
       - lowrisc:systems:top_${top}_pkg
       - lowrisc:wren_constants:jtag_id_pkg
-% if core == "rv_core_ibex":
+% if core != "rv_core_vexii":
       - lowrisc:constants:top_${top}_ibex_pmp_reset_pkg
 % endif
       - lowrisc:${top}_constants:top_pkg

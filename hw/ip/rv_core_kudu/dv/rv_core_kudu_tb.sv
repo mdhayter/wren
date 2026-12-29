@@ -24,8 +24,8 @@
 //                260 after 100 cycles, hold the data port's responses back for 300, and store the
 //                crash dump meanwhile
 //                264 does a double fault stop the core (HaltDoubleFault). For test_halt.S: 268
-//                which scenario, 26c counts writes, 270 to 27c address and PC of the first and the
-//                second exception
+//                which scenario (test_smepmp.S: 1 after its reset), 26c counts writes,
+//                270 to 27c address and PC of the first and the second exception
 //   0x411f_0000  the block's registers
 // Options: +icache=0/1 (ICACHE_CTRL before the start), +stall=<percent>. +halt=1: the program is
 // test_halt.S.
@@ -73,6 +73,25 @@ module rv_core_kudu_tb;
   lc_ctrl_pkg::lc_tx_t cpu_en = lc_ctrl_pkg::Off;
   logic                corrupt_fetch = 1'b0, corrupt_data = 1'b0, corrupt_reg = 1'b0;
 
+  // After a reset the PMP allows the 2 KiB with the first instruction, and the bench's registers:
+  // entries 2 and 11, as in Wren (ibex_pmp_reset_pkg).
+  localparam logic [31:0] BootBase = MemBase + 32'h8000;
+  typedef ibex_pkg::pmp_cfg_t pmp_cfgs_t[16];
+  typedef logic [33:0]        pmp_addrs_t[16];
+  function automatic pmp_cfgs_t pmp_cfg_rst();
+    pmp_cfgs_t cfgs = '{default: '0};
+    cfgs[2]  = '{lock: 1'b1, mode: ibex_pkg::PMP_MODE_NAPOT, exec: 1'b1, write: 1'b0, read: 1'b1};
+    cfgs[11] = '{lock: 1'b1, mode: ibex_pkg::PMP_MODE_TOR, exec: 1'b0, write: 1'b1, read: 1'b1};
+    return cfgs;
+  endfunction
+  function automatic pmp_addrs_t pmp_addr_rst();
+    pmp_addrs_t addrs = '{default: '0};
+    addrs[2]  = {2'b00, BootBase + 32'h3fc};
+    addrs[10] = {2'b00, RegBase};
+    addrs[11] = {2'b00, RegBase + 32'h1000};
+    return addrs;
+  endfunction
+
   rv_core_kudu #(
     .DmBaseAddr     (32'h8003_0000),
     .DmAddrMask     (32'h0000_0fff),
@@ -81,13 +100,17 @@ module rv_core_kudu_tb;
     .RetPredictBase (MemBase),
     .RetPredictLimit(32'ha001_0000),
     .PipeLine       (`PIPELINE),
+    .PMPEnable      (1'b1),
+    .PMPRstCfg      (pmp_cfg_rst()),
+    .PMPRstAddr     (pmp_addr_rst()),
+    .PMPRstMsecCfg  ('{rlb: 1'b1, mmwp: 1'b1, mml: 1'b0}),
     .CrashDump      (`CRASH_DUMP),
     .HaltDoubleFault(`HALT)
   ) dut (
     .clk_i          (clk),
     .rst_ni         (rst_n),
     .hart_id_i      (32'd5),
-    .boot_addr_i    (MemBase),
+    .boot_addr_i    (BootBase),
     .corei_tl_h_o   (corei_h2d),
     .corei_tl_h_i   (corei_d2h),
     .cored_tl_h_o   (cored_h2d),
@@ -501,9 +524,17 @@ module rv_core_kudu_tb;
       $finish;
     end
 
-    while (!done && cycles < limit) begin
-      @(posedge clk);
-      cycles++;
+    forever begin
+      while (!done && cycles < limit) begin
+        @(posedge clk);
+        cycles++;
+      end
+      // A program can ask for a reset, once, and then sees it in scenario.
+      if (code != 32'h100 || scenario != 0) break;
+      scenario = 1;
+      done     = 1'b0;
+      restart();
+      access(1'b1, RV_CORE_KUDU_ICACHE_CTRL_OFFSET, icache, v);
     end
     check(done && code == 0, $sformatf("program exit code %0d after %0d cycles, %0d bus fetches",
                                        $signed(code), cycles, fetches));

@@ -8,7 +8,8 @@ The block itself is described in the [README](../README.md).
 - 32-bit, in order, dual issue, 5 stages in the configuration used here.
 - RV32IMC with Zba, Zbb, Zbc and Zbs, M and U modes.
   It can also have the A extension and CHERIoT, both off here.
-- No PMP, no NMI.
+- PMP with Smepmp: the registers are in Kudu, unused there until our patch, and the block has a checker with Ibex's rules (`kudu_pmp`).
+- No NMI.
 
 ## The core's signals, against `rv_core_ibex`
 | Ibex | Kudu |
@@ -38,7 +39,7 @@ The block starts from Kudu's `KuduCfg1` and changes:
 
 Kudu fetches ahead, so it reads past the end of ROM into the debug module's memory, and past SRAM and flash.
 Bus errors on words that are never executed do no harm.
-The debug module's memory is never cached: a debugger changes that code without a FENCE.I, and Kudu doesn't say when it is in debug mode.
+The debug module's memory is never cached: a debugger changes that code without a FENCE.I.
 
 ## Software
 - **Traps:** every interrupt and exception enters at the `mtvec` base.
@@ -57,7 +58,8 @@ The debug module's memory is never cached: a debugger changes that code without 
   | 5 | dummy instructions | data-independent timing |
 
 - **The cache** is switched on by the block's `ICACHE_CTRL` register.
-- **PMP:** access to its CSRs is an illegal instruction.
+- **PMP:** as Ibex's, also after a reset, when it allows only the ROM's first 2 KiB and the peripherals.
+  Without the parameter `PMPEnable`, access to its CSRs is an illegal instruction.
 - **CRC32:** Ibex's `crc32.b` and `crc32.w` don't exist.
 - **Performance counters:** Kudu's documentation says only the cycle counter works.
 

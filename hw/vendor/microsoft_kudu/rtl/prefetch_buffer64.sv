@@ -56,7 +56,7 @@ module prefetch_buffer64 import super_pkg::*; #(
   input  logic          instr_gnt_i,
   output logic [31:0]   instr_addr_o,
   input  logic [63:0]   instr_rdata_i,
-  input  logic          instr_err_i,
+  input  logic [1:0]    instr_err_i,        // for each 32 bits
   input  logic          instr_rvalid_i,
 
   // Prefetch Buffer Status
@@ -89,7 +89,8 @@ module prefetch_buffer64 import super_pkg::*; #(
   logic                in_rdata_align64;
 
   logic [63:0]         instr_rdata_in;
-  logic                instr_err_in;
+  logic [63:0]         instr_rdata_ok;
+  logic [1:0]          instr_err_in;
   logic                instr_rvalid_in;
 
   logic                apply_alt_ok;
@@ -101,8 +102,11 @@ module prefetch_buffer64 import super_pkg::*; #(
 
   assign busy_o = (|rdata_outstanding_q) | instr_req_o;
 
+  // Bad data reads as 0, see fetch_fifo64
+  assign instr_rdata_ok = instr_rdata_i & ~{{32{instr_err_i[1]}}, {32{instr_err_i[0]}}};
+
   if (RdataBypass) begin : gen_rdata_bypass
-    assign instr_rdata_in  = instr_rdata_i;
+    assign instr_rdata_in  = instr_rdata_ok;
     assign instr_rvalid_in = instr_rvalid_i;
     assign instr_err_in    = instr_err_i;
   end else begin : gen_no_rdata_bypass
@@ -110,9 +114,9 @@ module prefetch_buffer64 import super_pkg::*; #(
       if (!rst_ni) begin
         instr_rdata_in  <= 64'h0;
         instr_rvalid_in <= 1'b0;
-        instr_err_in    <= 1'b0;
+        instr_err_in    <= 2'b00;
       end else begin
-        instr_rdata_in  <= instr_rdata_i;
+        instr_rdata_in  <= instr_rdata_ok;
         instr_rvalid_in <= instr_rvalid_i;
         instr_err_in    <= instr_err_i;
       end

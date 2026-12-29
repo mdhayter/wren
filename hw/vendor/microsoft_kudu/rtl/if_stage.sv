@@ -46,7 +46,7 @@ module if_stage import super_pkg::*; #(
   input  logic             instr_gnt_i,
   input  logic             instr_rvalid_i,
   input  logic [63:0]      instr_rdata_i,
-  input  logic             instr_err_i,
+  input  logic [1:0]       instr_err_i,
                            
   // output of ID stage    
   input  logic [1:0]       ds_rdy_i,

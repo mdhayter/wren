@@ -14,6 +14,8 @@
 // - Fetch is held back until pwrmgr enables the core, and stops for good after an integrity error
 //   or a double fault.
 // - pwrmgr sees the core asleep when it waits in WFI and has no fetch in flight.
+// - The PMP is as Ibex's: Kudu has its registers, and kudu_pmp here checks each fetch and each data
+//   access. A forbidden one doesn't reach the bus.
 // - Kudu has no non-maskable interrupt, and no outputs for internal errors.
 // - With RVFI defined, kudu_top writes an instruction trace, trace_kudu_core.log (core file
 //   microsoft:ip:kudu_tracer).
@@ -33,6 +35,13 @@ module rv_core_kudu
   parameter int unsigned RetPredictBase  = 32'h0000_0000,
   parameter int unsigned RetPredictLimit = 32'hFFFF_F000,
   parameter bit          PipeLine        = 1'b0,
+  // Physical memory protection, with Smepmp. As rv_core_ibex's parameters.
+  parameter bit          PMPEnable       = 1'b0,
+  parameter int unsigned PMPGranularity  = 0,
+  parameter int unsigned PMPNumRegions   = 16,
+  parameter ibex_pkg::pmp_cfg_t PMPRstCfg[16] = ibex_pkg::PmpCfgRst,
+  parameter logic [33:0] PMPRstAddr[16]  = ibex_pkg::PmpAddrRst,
+  parameter ibex_pkg::pmp_mseccfg_t PMPRstMsecCfg = ibex_pkg::PmpMseccfgRst,
   // Give rstmgr the crash dump; without, zeros.
   parameter bit          CrashDump       = 1'b1,
   // Stop the core after a double fault, until a reset; without, it goes on.
@@ -94,6 +103,14 @@ module rv_core_kudu
     c.RALimitLo  = {1'b0, RetPredictBase[31:12]};
     c.RALimitHi  = {1'b0, RetPredictLimit[31:12]};
     return c;
+  endfunction
+
+  // Kudu's package has the same types as Ibex's, under other names.
+  function automatic logic [15:0][5:0] pmp_rst_cfg();
+    for (int unsigned i = 0; i < 16; i++) pmp_rst_cfg[i] = PMPRstCfg[i];
+  endfunction
+  function automatic logic [15:0][33:0] pmp_rst_addr();
+    for (int unsigned i = 0; i < 16; i++) pmp_rst_addr[i] = PMPRstAddr[i];
   endfunction
 
   ///////////////
@@ -163,20 +180,33 @@ module rv_core_kudu
     .q_o(irq_timer)
   );
 
-  logic        instr_req, instr_gnt, instr_rvalid, instr_err;
+  logic        instr_req, instr_gnt, instr_rvalid;
+  logic [1:0]  instr_err;
   logic [31:0] instr_addr;
   logic [63:0] instr_rdata;
   logic        data_req, data_gnt, data_rvalid, data_we, data_err;
+  logic        data_pmp_err;
+  logic [1:0]  instr_pmp_err;
   logic [3:0]  data_be;
   logic [31:0] data_addr, data_wdata, data_rdata;
   logic        fencei, core_sleep;
-  logic        debug_req;
+  logic        debug_req, debug_mode;
+  csr_pkg::pmp_cfg_t     pmp_cfg [PMPNumRegions];
+  logic [33:0]           pmp_addr[PMPNumRegions];
+  csr_pkg::pmp_mseccfg_t pmp_mseccfg;
+  csr_pkg::priv_lvl_e    priv_mode_instr, priv_mode_data;
   logic        exc_taken, mret;
   ibex_pkg::crash_dump_t crash_dump;
 
   kudu_top #(
-    .CHERIoTEn(1'b0),
-    .CFG      (core_cfg())
+    .CHERIoTEn     (1'b0),
+    .CFG           (core_cfg()),
+    .PMPEnable     (PMPEnable),
+    .PMPGranularity(PMPGranularity),
+    .PMPNumRegions (PMPNumRegions),
+    .PMPRstCfg     (pmp_rst_cfg()),
+    .PMPRstAddr    (pmp_rst_addr()),
+    .PMPRstMseccfg (PMPRstMsecCfg)
   ) u_core (
     .clk_i,
     .rst_ni,
@@ -203,6 +233,14 @@ module rv_core_kudu
     .data_rdata_i     (data_rdata),
     .data_err_i       (data_err),
     .data_sc_fail_i   (1'b0),
+    .data_pmp_err_i   (data_pmp_err),
+
+    .pmp_cfg_o        (pmp_cfg),
+    .pmp_addr_o       (pmp_addr),
+    .pmp_mseccfg_o    (pmp_mseccfg),
+    .priv_mode_instr_o(priv_mode_instr),
+    .priv_mode_data_o (priv_mode_data),
+    .debug_mode_o     (debug_mode),
 
     .tsmap_cs_o       (),
     .tsmap_addr_o     (),
@@ -290,6 +328,57 @@ module rv_core_kudu
     assign crash_dump_o      = '0;
   end
 
+  /////////
+  // PMP //
+  /////////
+
+  if (PMPEnable) begin : gen_pmp
+    // A fetch is checked in the cycle after its grant, when its address is in a register, with the
+    // privilege mode and the PMP registers of that cycle. If those change, the core throws away
+    // what it has fetched. Each half of a fetch is checked by itself.
+    logic [31:3]        fetch_addr_q;
+    ibex_pkg::pmp_cfg_t csr_cfg[PMPNumRegions];
+
+    always_ff @(posedge clk_i or negedge rst_ni) begin
+      if (!rst_ni) begin
+        fetch_addr_q <= '0;
+      end else if (instr_req && instr_gnt) begin
+        fetch_addr_q <= instr_addr[31:3];
+      end
+    end
+
+    for (genvar i = 0; i < PMPNumRegions; i++) begin : gen_cfg
+      assign csr_cfg[i] = ibex_pkg::pmp_cfg_t'(pmp_cfg[i]);
+    end
+
+    kudu_pmp #(
+      .DmBaseAddr    (DmBaseAddr),
+      .DmAddrMask    (DmAddrMask),
+      .PMPGranularity(PMPGranularity),
+      .PMPNumRegions (PMPNumRegions)
+    ) u_pmp (
+      .csr_pmp_cfg_i    (csr_cfg),
+      .csr_pmp_addr_i   (pmp_addr),
+      .csr_pmp_mseccfg_i(ibex_pkg::pmp_mseccfg_t'(pmp_mseccfg)),
+      .debug_mode_i     (debug_mode),
+      .fetch_priv_mode_i(ibex_pkg::priv_lvl_e'(priv_mode_instr)),
+      .fetch_addr_i     (fetch_addr_q),
+      .fetch_err_o      (instr_pmp_err),
+      .data_priv_mode_i (ibex_pkg::priv_lvl_e'(priv_mode_data)),
+      .data_addr_i      (data_addr),
+      .data_we_i        (data_we),
+      .data_err_o       (data_pmp_err)
+    );
+  end else begin : gen_no_pmp
+    logic unused_pmp;
+    always_comb begin
+      unused_pmp = ^{pmp_mseccfg, priv_mode_instr, priv_mode_data, debug_mode};
+      for (int unsigned i = 0; i < PMPNumRegions; i++) unused_pmp ^= ^{pmp_cfg[i], pmp_addr[i]};
+    end
+    assign instr_pmp_err = '0;
+    assign data_pmp_err  = 1'b0;
+  end
+
   ///////////
   // Fetch //
   ///////////
@@ -317,6 +406,7 @@ module rv_core_kudu
     .core_req_i   (instr_req && fetch_enable),
     .core_gnt_o   (cache_gnt),
     .core_addr_i  (instr_addr),
+    .core_deny_i  (instr_pmp_err),
     .core_rvalid_o(cache_rvalid),
     .core_rdata_o (instr_rdata),
     .core_err_o   (instr_err),
@@ -391,7 +481,7 @@ module rv_core_kudu
   ) u_dbus_adapter (
     .clk_i,
     .rst_ni,
-    .req_i       (data_req),
+    .req_i       (data_req && !data_pmp_err),
     .gnt_o       (data_gnt),
     .addr_i      (data_addr),
     .we_i        (data_we),
@@ -529,8 +619,9 @@ module rv_core_kudu
   `ASSERT_KNOWN(CoredTlOAValidKnown_A, cored_tl_h_o.a_valid)
   `ASSERT_KNOWN(AlertsKnown_A, alert_tx_o)
 
-  // TL-UL does not allow a request to be withdrawn or changed while it waits.
-  `ASSERT(DataReqHeld_A, data_req && !data_gnt |=>
+  // TL-UL does not allow a request to be withdrawn or changed while it waits. One that the PMP
+  // forbids doesn't get there.
+  `ASSERT(DataReqHeld_A, data_req && !data_pmp_err && !data_gnt |=>
           data_req && $stable({data_we, data_be, data_addr, data_wdata}))
   `ASSERT(FetchReqHeld_A, ibus_req && !ibus_gnt |=> ibus_req && $stable(ibus_addr))
 

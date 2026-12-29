@@ -8,7 +8,7 @@ The core is in the block [`rv_core_kudu`](../ip/rv_core_kudu/README.md), and its
 The [main README](../../README.md#measurements) has the measurements.
 
 Differences that software sees:
-- Kudu has no physical memory protection (PMP) and takes all interrupts and exceptions at one address.
+- Kudu takes all interrupts and exceptions at one address.
 - The test ROM switches the instruction cache on, through a register of the core's block.
 
 `dv/rom_test/run.sh` runs a small program from ROM in the Verilator model, without Pavona's software.

@@ -81,8 +81,8 @@ Only the core and, on the Nexys Video, the main clock differ.
 | data cache | none, not an option | none: Kudu's own is switched off | none: left out of the netlist (`--with-lsu-l1` adds one) |
 | start of a load | | early loads don't apply to our addresses | one stage after the address |
 | **Protection, interrupts, debug** | | | |
-| PMP | 16 entries, 4 bytes and up, Smepmp | none | 16 entries, 4 bytes and up, Smepmp |
-| PMP after reset | only the ROM's first 2 KiB and the peripherals | | as Ibex |
+| PMP | 16 entries, 4 bytes and up, Smepmp | as Ibex: its registers and rules | 16 entries, 4 bytes and up, Smepmp |
+| PMP after reset | only the ROM's first 2 KiB and the peripherals | as Ibex | as Ibex |
 | interrupts | vectored only | direct only | direct or vectored |
 | non-maskable interrupt | yes | no | no |
 | debug through `rv_dm` | 4 hardware breakpoints | 2 hardware breakpoints | 4 hardware breakpoints |
@@ -138,7 +138,7 @@ CoreMark validated every run.
   The wrapper (`rv_core_*`) connects the core to the crossbar and to `rv_dm`, so these rows have all that differs between the tops.
 - The Genesys 2 hasn't been measured.
   CoreMark follows the main clock, so it should score higher there on `wren` and `cactuswren`, whose clocks are higher.
-- Ibex's and VexiiRiscv's LUTs include their PMP; Kudu has none.
+- The LUTs include the PMP, but Kudu's were measured before it had one.
   Kudu's multiplier is built from LUTs.
   VexiiRiscv's block RAM is also for the branch prediction and the registers.
 - The clocks have little to spare: 0.23 ns on `wren`, 0.42 ns on `cactuswren` and 0.45 ns on `giantwren`.
@@ -278,13 +278,13 @@ With more than one FT232H attached, add `-c "adapter serial <serial>"` before th
 
 Committed (the sources):
 - `hw/wren/`, what the Wren tops share:
-  - `top/`: templates of the top's own files, in the layout of the top's directory: its description and crossbars (`data/`), `BUILD` files, `defs.bzl`, `.core` files, lint waivers and the Verilator testbench.
+  - `top/`: templates of the top's own files, in the layout of the top's directory: its description and crossbars (`data/`), `BUILD` files, `defs.bzl`, `.core` files, the PMP's reset values, lint waivers and the Verilator testbench.
     The core's block is in `data/<core>.hjson.inc`;
   - `templates/`: the chip level (`chiplevel.sv.tpl`) and the top level;
   - `data/*.xdc`, `rtl/`, `util/`: the boards' pins and clocks, the clock generator, Vivado hooks and OpenOCD configurations, with the `.core` files that give them to FuseSoC;
   - `sw/`: device libraries, test pinout, the boards' FTDI pins, and the tests of Wren's own blocks;
-- `hw/ip/`: Wren's own blocks: the USB host, the core blocks of Kudu and VexiiRiscv, and Kudu's instruction cache;
-- `hw/top_wren/`, `hw/top_cactuswren/` and `hw/top_giantwren/`: what only one top has: its seed, Ibex's PMP reset values or Kudu's ROM test, and links to shared files that its cores and topgen look for there;
+- `hw/ip/`: Wren's own blocks: the USB host, the core blocks of Kudu and VexiiRiscv, and Kudu's instruction cache; `core_dv/` has the test programs that both core blocks run;
+- `hw/top_wren/`, `hw/top_cactuswren/` and `hw/top_giantwren/`: what only one top has: its seed or Kudu's ROM test, and links to shared files that its cores and topgen look for there;
 - `hw/vendor/`: other projects' hardware; `util/gen-vexiiriscv.sh` makes VexiiRiscv's netlist there;
 - `util/wren_boards.py`: the tops with their cores, and the boards with their clocks and USB connections.
   The chip level and the software both take their clocks from it;

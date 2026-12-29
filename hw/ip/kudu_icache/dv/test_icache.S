@@ -132,3 +132,8 @@ buf:  .zero 256
   .type buf2, @object
 buf2: .zero 16
   .size buf2, .-buf2
+
+// For rv_core_kudu, which starts there and must open its PMP. kudu_icache's own bench has no PMP.
+#ifdef BOOT_PAGE_ONLY
+#include "boot.S"
+#endif

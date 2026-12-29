@@ -53,6 +53,7 @@ struct Fetch {
   uint32_t addr;
   uint32_t ver;
   uint64_t cyc;
+  int deny;  // a bit for each word that the core may not have
 };
 struct Beat {
   uint32_t data;
@@ -102,7 +103,7 @@ int main(int argc, char **argv) {
   std::deque<Beat> bus;
   uint64_t n_rsp = 0, n_hit = 0, n_miss = 0, n_inval = 0, n_inval_busy = 0,
            n_err_first = 0, n_err_second = 0, n_unc = 0, n_direct = 0,
-           n_full = 0, n_off = 0, n_b2b = 0, n_slow = 0;
+           n_full = 0, n_off = 0, n_b2b = 0, n_slow = 0, n_deny_direct = 0;
   bool last_rv = false;
   auto fail = [&](const char *m, uint64_t c) {
     printf("FAIL seed %u cycle %lu: %s\n", seed, c, m);
@@ -110,7 +111,8 @@ int main(int argc, char **argv) {
   };
   // 0x3000-0x3fff is uncached. In the page at 0x50000, bus errors come from the
   // second word of some lines and from the first word of others. In the
-  // uncached page also from both.
+  // uncached page also from both. At random, one or both words of a fetch are
+  // denied, whatever their address: also in lines that are in the cache.
   auto is_unc = [](uint32_t a) { return (a & ~0xfffu) == 0x3000; };
   auto is_err = [](uint32_t a) {
     uint32_t word = a & 0xffff0f3cu;
@@ -124,6 +126,7 @@ int main(int argc, char **argv) {
   d.enable_i = 1;
   d.inval_i = 0;
   d.core_req_i = 0;
+  d.core_deny_i = 0;
   d.bus_gnt_i = 0;
   d.bus_rvalid_i = 0;
   d.bus_err_i = 0;
@@ -140,6 +143,7 @@ int main(int argc, char **argv) {
   uint32_t addr = 0, pc = 0;
   int gnt_p = 100, lat = 1, req_p = 100, inv_pm = 0, jump_p = 10;
   uint64_t last_due = 0, stuck = 0;
+  int deny = 0;  // of the fetch granted in the last cycle
   for (uint64_t c = 0; c < cycles; c++) {
     if (c % 5000 == 0) {  // a new kind of traffic
       gnt_p = kGntPct[rng() % 4];
@@ -185,6 +189,8 @@ int main(int argc, char **argv) {
     }
     d.core_req_i = req;
     d.core_addr_i = addr;
+    // Only looked at in the cycle after a grant
+    d.core_deny_i = !q.empty() && q.back().cyc + 1 == c ? deny : rng() & 3;
 
     // Bus answers in order, at most one word per cycle, never in the cycle of
     // its grant
@@ -209,23 +215,20 @@ int main(int argc, char **argv) {
       q.pop_front();
       uint32_t a = f.addr & ~7u;
       bool err_first = is_err(a), err_second = is_err(a + 4);
-      // In the uncached page a single bad word isn't an error, but reads as 0.
-      bool err = is_unc(a) ? err_first && err_second : err_first || err_second;
+      int err = f.deny | err_first | err_second << 1;
       if (d.core_err_o != err) {
-        fail("wrong error flag", c);
+        fail("wrong error flags", c);
       }
-      if (!err) {
-        for (int w = 0; w < 2; w++) {
-          uint32_t got = d.core_rdata_o >> (32 * w);
-          bool ok = is_err(a + 4 * w) && got == 0;
-          for (uint32_t v = f.ver; v <= ver && !ok && !is_err(a + 4 * w); v++) {
-            ok = got == hash32(a + 4 * w, v);
-          }
-          // f.ver is the version at the grant: older data is a stale hit or a
-          // stale fill
-          if (!ok) {
-            fail("wrong or stale data", c);
-          }
+      for (int w = 0; w < 2; w++) {
+        uint32_t got = d.core_rdata_o >> (32 * w);
+        bool ok = err >> w & 1;
+        for (uint32_t v = f.ver; v <= ver && !ok; v++) {
+          ok = got == hash32(a + 4 * w, v);
+        }
+        // f.ver is the version at the grant: older data is a stale hit or a
+        // stale fill
+        if (!ok) {
+          fail("wrong or stale data", c);
         }
       }
       n_rsp++;
@@ -233,6 +236,7 @@ int main(int argc, char **argv) {
       n_err_second += err_second;
       if (f.cyc + 1 == c) {
         n_direct++;
+        n_deny_direct += f.deny != 0;
       }
       if (last_rv && f.cyc + 1 == c) {
         n_b2b++;
@@ -253,7 +257,8 @@ int main(int argc, char **argv) {
       n_full++;
     }
     if (d.core_gnt_o) {
-      q.push_back({addr, ver, c});
+      deny = pct(8) ? 1 + static_cast<int>(rng() % 3) : 0;
+      q.push_back({addr, ver, c, deny});
       req = false;
       n_unc += is_unc(addr);
       n_off += !d.enable_i;
@@ -267,6 +272,14 @@ int main(int argc, char **argv) {
     if (d.bus_gnt_i) {
       if (d.bus_addr_o & 3) {
         fail("bus address not aligned", c);
+      }
+      bool wanted = false;
+      for (const Fetch &f : q) {
+        int bit = d.bus_addr_o >> 2 & 1;
+        wanted |= f.addr >> 3 == d.bus_addr_o >> 3 && !(f.deny >> bit & 1);
+      }
+      if (!wanted) {
+        fail("a bus read for no fetch, or for a denied word", c);
       }
       uint64_t due = c + 1 + (lat > 1 ? rng() % lat : 0);
       if (due <= last_due) {
@@ -292,12 +305,12 @@ int main(int argc, char **argv) {
       "seed %u: %lu responses, hits %lu, misses %lu, 1-cycle %lu (back to back "
       "%lu), errors in the first word %lu, in the second %lu, "
       "uncached %lu, cache off %lu, invalidations %lu (%lu with reads in "
-      "flight), full %lu, slow reads %lu\n",
+      "flight), full %lu, slow reads %lu, denied in the cache %lu\n",
       seed, n_rsp, n_hit, n_miss, n_direct, n_b2b, n_err_first, n_err_second,
-      n_unc, n_off, n_inval, n_inval_busy, n_full, n_slow);
+      n_unc, n_off, n_inval, n_inval_busy, n_full, n_slow, n_deny_direct);
   // The test means nothing if it did not reach these
   if (!n_hit || !n_miss || !n_b2b || !n_err_first || !n_err_second || !n_unc ||
-      !n_off || !n_inval_busy || !n_full || !n_slow) {
+      !n_off || !n_inval_busy || !n_full || !n_slow || !n_deny_direct) {
     fail("a case was never reached", cycles);
   }
   printf("PASS\n");

@@ -66,6 +66,7 @@ package super_pkg;
   typedef struct packed {
     logic valid;
     logic csrw;
+    logic pmpw;     // CSR write that changes the PMP
     logic mret;
     logic dret;
     logic wfi;

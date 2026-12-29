@@ -53,7 +53,7 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
   logic        cheri_pmode;
   logic        cheri_asr_vio, cheri_perm_vio, cheri_bound_vio;
   logic        is_csr, is_csr_wr;
-  logic        csr_wr, cscr_wr, csr_is_mie, csr_cpu_ctrl;
+  logic        csr_wr, cscr_wr, csr_is_mie, csr_cpu_ctrl, csr_is_pmp;
 
   assign cheri_pmode = CHERIoTEn & cheri_pmode_i;
 
@@ -131,7 +131,8 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
                          sysctl.mret  | sysctl.fencei);
 
   // assign sysctl.csrw   = is_csr_wr;
-  assign sysctl.csrw   = is_csr_wr & csr_is_mie | csr_cpu_ctrl;
+  assign sysctl.pmpw   = is_csr_wr & csr_is_pmp;
+  assign sysctl.csrw   = is_csr_wr & csr_is_mie | csr_cpu_ctrl | sysctl.pmpw;
   assign sysctl.mret   = mret_insn; 
   assign sysctl.dret   = dret_insn; 
   assign sysctl.wfi    = wfi_insn; 
@@ -174,6 +175,7 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
     csr_wr              = 1'b0;
     csr_is_mie          = 1'b0;
     csr_cpu_ctrl        = 1'b0;
+    csr_is_pmp          = 1'b0;
 
     unique case (opcode)
 
@@ -467,6 +469,8 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
           csr_wr       = ~(instr[13] && (rs1 == 0));  
           csr_is_mie   = (csr_num_e'(instr[31:20]) == CSR_MSTATUS) || (csr_num_e'(instr[31:20]) == CSR_MIE);
           csr_cpu_ctrl = (csr_num_e'(instr[31:20]) == CSR_CPUCTRL); 
+          csr_is_pmp   = (instr[31:20] inside {[CSR_PMPCFG0:CSR_PMPCFG3], [CSR_PMPADDR0:CSR_PMPADDR15]}) ||
+                         (csr_num_e'(instr[31:20]) == CSR_MSECCFG);
           pl_type      = PL_LS;
           rf_ren_a     = ~instr[14];
           rf_we        = 1'b1;   // CSR instructions use rd==0 for read-only

@@ -47,7 +47,7 @@ module fetch_fifo64 import super_pkg::*; #(
   // input from memory fetch side
   input  logic                in_valid_i,
   input  logic [63:0]         in_rdata_i,
-  input  logic                in_err_i,
+  input  logic [1:0]          in_err_i,      // for each half; its data must be 0 then
   input  logic                in_rdata_align64_i,
 
   // aligned instruction output
@@ -113,7 +113,7 @@ module fetch_fifo64 import super_pkg::*; #(
 
   // index 0 is used for output
   logic [DEPTH-1:0] [64:0]  rdata_d,   rdata_q;
-  logic [DEPTH-1:0]         err_d,     err_q;
+  logic [DEPTH-1:0] [1:0]   err_d,     err_q;
   logic [DEPTH-1:0]         valid_d,   valid_q;
   logic [DEPTH-1:0]         lowest_free_entry;
   logic [DEPTH-1:0]         valid_pushed, valid_popped;
@@ -147,12 +147,13 @@ module fetch_fifo64 import super_pkg::*; #(
   logic [1:0]   cancel_alt;
 
   logic [DEPTH-1:0][64:0] alt_rd_rdata;
-  logic [DEPTH-1:0]       alt_rd_valid, alt_rd_err;
+  logic [DEPTH-1:0]       alt_rd_valid;
+  logic [DEPTH-1:0][1:0]  alt_rd_err;
   logic [31:0]            alt_rd_nxt_addr;
 
   logic [DEPTH-1:0] valid_alt_popped;
   logic [DEPTH-1:0] [64:0]  rdata_alt_d;
-  logic [DEPTH-1:0]         err_alt_d;
+  logic [DEPTH-1:0] [1:0]   err_alt_d;
 
   /////////////////
   // Output port //
@@ -175,7 +176,7 @@ module fetch_fifo64 import super_pkg::*; #(
   assign out_instr1_o.is_comp   = out_is_comp[1];
   assign out_instr1_o.is_branch = out_is_branch[1];
   assign out_instr1_o.is_jal    = out_is_jal[1];
-  assign out_instr1_o.errs      = ir_errs_t'({4'h0, fetch_err[1]});
+  assign out_instr1_o.errs      = ir_errs_t'({5'h0, fetch_err[1]});
   assign out_instr1_o.ferr2w    = fetch_err2w[1];
 
   assign out_instr1_o.ptaken    = 1'b0;
@@ -209,27 +210,33 @@ module fetch_fifo64 import super_pkg::*; #(
 
   assign instr_xfr = out_valid_o & out_ready_i;
 
-  logic first_word_err, second_word_err;
+  // Errors are for 32 bits: only an instruction that needs the bad part has one. Bad parts read as 0,
+  // so there are 16-bit instructions in them, and nothing depends on their data.
+  logic [7:0] err_flag;        // for each 16 bits of rdata128
+  logic [2:0] instr1_addr16;
+
+  for (genvar i = 0; i < 4; i++) begin : gen_err_flag
+    assign err_flag[i]   = valid_q[0] ? err_q[0][i/2] : in_err_i[i/2];
+    assign err_flag[i+4] = valid_q[1] ? err_q[1][i/2] : in_err_i[i/2];
+  end
+
+  assign instr1_addr16  = {1'b0, instr_addr16} + (comp_flag[instr_addr16] ? 3'd1 : 3'd2);
+  // For a 32-bit instruction, also the error of its second half
+  assign fetch_err2w[0] = ~comp_flag[instr_addr16] & err_flag[{1'b0, instr_addr16} + 3'd1];
+  assign fetch_err2w[1] = ~comp_flag[instr1_addr16] & err_flag[instr1_addr16 + 3'd1];
+  assign fetch_err[0]   = err_flag[instr_addr16]  | fetch_err2w[0];
+  assign fetch_err[1]   = err_flag[instr1_addr16] | fetch_err2w[1];
 
   always_comb begin
-
-    // after 1st word err, delination is lost so we really only need to send one instruction out 
-    // so that the EX stages can trap properly.
-    first_word_err  = 0;
-    second_word_err = 0;
 
     // Unaligned fetch is still only experimental
     // note we don't completely handle fetch_err for unalignedFetch case here yet
     // if unalignedFetch is actually used then need to find a solution
     if ((~in_valid_i & ~valid_q[1] & valid_q[0]) | (in_valid_i & ~valid_q[0])) begin   // 1 entry available
-      first_word_err = (~valid_q[0] & in_err_i) || (valid_q[0] & err_q[0]);
-
       // const_fetch: if current fetch_pc is at bit 48, always assume it's 32-bit regardless of comp_flag, 
       // and wait for the next word before popping the instruction
 
-      if (first_word_err) 
-        out_valid_o = 2'b01;
-      else if (instr_addr16 == 2'h0) 
+      if (instr_addr16 == 2'h0) 
         out_valid_o = 2'b11;
       else if ((instr_addr16 == 2'h1) && (comp_flag[1] | comp_flag[3])) 
         out_valid_o = 2'b11;
@@ -243,45 +250,10 @@ module fetch_fifo64 import super_pkg::*; #(
         out_valid_o = 2'b01;
       else 
         out_valid_o = 2'b00;
-
-      if (first_word_err) 
-        fetch_err = 2'b01;
-      else
-        fetch_err = 2'b00;
-
-      fetch_err2w = 2'b00;
-
     end else if ((in_valid_i & valid_q[0]) | valid_q[1]) begin       // more than 1 entry available
-      first_word_err  = err_q[0];
-      second_word_err = valid_q[1] ? err_q[1] : in_err_i;
-
       out_valid_o = 2'b11;
-
-
-      if (first_word_err) begin
-        fetch_err   = 2'b11;   
-        fetch_err2w = 2'b00;
-      end else if (second_word_err && (instr_addr16 == 2'h3) && ~comp_flag[3]) begin
-        //2nd word error and instr0 is 32-bit and stradles 1st/2nd word boundary
-        fetch_err   = 2'b11;   
-        fetch_err2w = 2'b01;
-      end else if (second_word_err && (instr_addr16 == 2'h3)) begin
-        fetch_err   = 2'b10;   
-        fetch_err2w = 2'b00;
-      end else if (second_word_err && (instr_addr16 == 2'h2) && (comp_flag[3:2] != 2'b11)) begin 
-        fetch_err   = 2'b10;
-        fetch_err2w = {comp_flag[2] & ~comp_flag[3], 1'b0};   // instr 1 stradding word boundary   
-      end else if (second_word_err && (instr_addr16 == 2'h1) && ~comp_flag[1] && ~comp_flag[3]) begin
-        fetch_err   = 2'b10;   
-        fetch_err2w = 2'b10;   // instr 1 stradding word boundary   
-      end else begin
-        fetch_err   = 2'b00;
-        fetch_err2w = 2'b00;  
-      end
     end else begin
       out_valid_o = 2'b00;
-      fetch_err   = 2'b00;
-      fetch_err2w = 2'b00;  
     end
 
     if (instr_addr16 == 2'h0) begin
@@ -520,7 +492,7 @@ module fetch_fifo64 import super_pkg::*; #(
     typedef struct packed {
       logic [31:0]      nxt_addr;            
       logic [2:0][64:0] rdata;
-      logic [2:0]       err;
+      logic [2:0][1:0]  err;
       logic [2:0]       valid;
      } alt_entry_t;
 

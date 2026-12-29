@@ -19,6 +19,12 @@
         // No pipeline stage here: the main crossbar has a register on the core's requests
         // (xbar_main.hjson.tpl).
         PipeLine: "0",
+        PMPEnable: "1",
+        PMPGranularity: "0",
+        PMPNumRegions: "16",
+        PMPRstCfg: "ibex_pmp_reset_pkg::PmpCfgRst",
+        PMPRstAddr: "ibex_pmp_reset_pkg::PmpAddrRst",
+        PMPRstMsecCfg: "ibex_pmp_reset_pkg::PmpMseccfgRst",
         CrashDump: "1",
         HaltDoubleFault: "1",
       },

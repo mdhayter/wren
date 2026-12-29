@@ -1,0 +1,532 @@
+Connect the PMP registers
+
+cs_registers has Ibex's PMP registers, but nothing used them. They are now
+kudu_top's outputs, with the privilege modes, for a checker outside the core,
+such as ibex_pmp. Their reset values are parameters.
+
+- Fetch errors are for each 32 bits, so that code up to a forbidden word runs.
+- data_pmp_err_i goes to the load/store unit, which had an input for it.
+- An instruction that writes a PMP register waits for the earlier ones, and the
+  core fetches again what follows it.
+- With MSECCFG.MML, new rules that let machine mode execute are ignored, as in
+  newer versions of Ibex and in the Smepmp specification.
+
+diff --git a/cs_registers.sv b/cs_registers.sv
+index 8de083d..ce57411 100644
+--- a/cs_registers.sv
++++ b/cs_registers.sv
+@@ -22,7 +22,11 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+   parameter int unsigned      MHPMCounterWidth  = 40,
+   parameter bit               PMPEnable         = 0,
+   parameter int unsigned      PMPGranularity    = 0,
+-  parameter int unsigned      PMPNumRegions     = 4
++  parameter int unsigned      PMPNumRegions     = 4,
++  // Reset values: pmp_cfg_t and pmp_mseccfg_t as bits, addresses in bytes
++  parameter logic [15:0][5:0]  PMPRstCfg        = '0,
++  parameter logic [15:0][33:0] PMPRstAddr       = '0,
++  parameter logic [2:0]        PMPRstMseccfg    = '0
+ ) (
+   // Clock and Reset
+   input  logic                 clk_i,
+@@ -1046,14 +1050,23 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+   // PMP registers
+   // -----------------
+ 
+-  if (PMPEnable) begin : g_pmp_registers
+-    // PMP reset values
+-    `ifdef IBEX_CUSTOM_PMP_RESET_VALUES
+-      `include "ibex_pmp_reset.svh"
+-    `else
+-      `include "ibex_pmp_reset_default.svh"
+-    `endif
++  // Is a PMP config a locked one that allows M-mode execution when MSECCFG.MML is set (either
++  // M mode alone or shared M/U mode execution)?
++  function automatic logic is_mml_m_exec_cfg(pmp_cfg_t pmp_cfg);
++    logic unused_cfg = ^{pmp_cfg.mode};
++    logic value = 1'b0;
++
++    if (pmp_cfg.lock) begin
++      unique case ({pmp_cfg.read, pmp_cfg.write, pmp_cfg.exec})
++        3'b001, 3'b010, 3'b011, 3'b101: value = 1'b1;
++        default: value = 1'b0;
++      endcase
++    end
+ 
++    return value;
++  endfunction
++
++  if (PMPEnable) begin : g_pmp_registers
+     pmp_mseccfg_t                pmp_mseccfg_q, pmp_mseccfg_d;
+     logic                        pmp_mseccfg_we;
+     logic                        pmp_mseccfg_err;
+@@ -1061,6 +1074,7 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+     logic [PMPNumRegions-1:0]    pmp_cfg_locked;
+     pmp_cfg_t                    pmp_cfg_wdata   [PMPNumRegions];
+     logic [PMPAddrWidth-1:0]     pmp_addr        [PMPNumRegions];
++    logic [PMPNumRegions-1:0]    pmp_cfg_wr_suppress;
+     logic [PMPNumRegions-1:0]    pmp_cfg_we;
+     logic [PMPNumRegions-1:0]    pmp_cfg_err;
+     logic [PMPNumRegions-1:0]    pmp_addr_we;
+@@ -1114,7 +1128,7 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+       // -------------------------
+       // Instantiate cfg registers
+       // -------------------------
+-      assign pmp_cfg_we[i] = csr_we_int32 & ~pmp_cfg_locked[i] &
++      assign pmp_cfg_we[i] = csr_we_int32 & ~pmp_cfg_locked[i] & ~pmp_cfg_wr_suppress[i] &
+                              (csr_addr == (CSR_OFF_PMP_CFG + (i[11:0] >> 2)));
+ 
+       // Select the correct WDATA (each CSR contains 4 CFG fields, each with 2 RES bits)
+@@ -1140,7 +1154,7 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+       ibex_csr #(
+         .Width     ($bits(pmp_cfg_t)),
+         .ShadowCopy(ShadowCSR),
+-        .ResetValue(pmp_cfg_rst[i])
++        .ResetValue(PMPRstCfg[i])
+       ) u_pmp_cfg_csr (
+         .clk_i     (clk_i),
+         .rst_ni    (rst_ni),
+@@ -1154,6 +1168,11 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+       // set).
+       assign pmp_cfg_locked[i] = pmp_cfg[i].lock & ~pmp_mseccfg_q.rlb;
+ 
++      // When MSECCFG.MML is set cannot add new regions allowing M mode execution unless MSECCFG.RLB
++      // is set
++      assign pmp_cfg_wr_suppress[i] = pmp_mseccfg_q.mml & ~pmp_mseccfg_q.rlb &
++                                      is_mml_m_exec_cfg(pmp_cfg_wdata[i]);
++
+       // --------------------------
+       // Instantiate addr registers
+       // --------------------------
+@@ -1169,7 +1188,7 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+       ibex_csr #(
+         .Width     (PMPAddrWidth),
+         .ShadowCopy(ShadowCSR),
+-        .ResetValue(pmp_addr_rst[i][33-:PMPAddrWidth])
++        .ResetValue(PMPRstAddr[i][33-:PMPAddrWidth])
+       ) u_pmp_addr_csr (
+         .clk_i     (clk_i),
+         .rst_ni    (rst_ni),
+@@ -1201,7 +1220,7 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+     ibex_csr #(
+       .Width     ($bits(pmp_mseccfg_t)),
+       .ShadowCopy(ShadowCSR),
+-      .ResetValue(pmp_mseccfg_rst)
++      .ResetValue(PMPRstMseccfg)
+     ) u_pmp_mseccfg (
+       .clk_i     (clk_i),
+       .rst_ni    (rst_ni),
+diff --git a/fetch_fifo64.sv b/fetch_fifo64.sv
+index fb3948b..b7b89b3 100644
+--- a/fetch_fifo64.sv
++++ b/fetch_fifo64.sv
+@@ -47,7 +47,7 @@ module fetch_fifo64 import super_pkg::*; #(
+   // input from memory fetch side
+   input  logic                in_valid_i,
+   input  logic [63:0]         in_rdata_i,
+-  input  logic                in_err_i,
++  input  logic [1:0]          in_err_i,      // for each half; its data must be 0 then
+   input  logic                in_rdata_align64_i,
+ 
+   // aligned instruction output
+@@ -113,7 +113,7 @@ module fetch_fifo64 import super_pkg::*; #(
+ 
+   // index 0 is used for output
+   logic [DEPTH-1:0] [64:0]  rdata_d,   rdata_q;
+-  logic [DEPTH-1:0]         err_d,     err_q;
++  logic [DEPTH-1:0] [1:0]   err_d,     err_q;
+   logic [DEPTH-1:0]         valid_d,   valid_q;
+   logic [DEPTH-1:0]         lowest_free_entry;
+   logic [DEPTH-1:0]         valid_pushed, valid_popped;
+@@ -147,12 +147,13 @@ module fetch_fifo64 import super_pkg::*; #(
+   logic [1:0]   cancel_alt;
+ 
+   logic [DEPTH-1:0][64:0] alt_rd_rdata;
+-  logic [DEPTH-1:0]       alt_rd_valid, alt_rd_err;
++  logic [DEPTH-1:0]       alt_rd_valid;
++  logic [DEPTH-1:0][1:0]  alt_rd_err;
+   logic [31:0]            alt_rd_nxt_addr;
+ 
+   logic [DEPTH-1:0] valid_alt_popped;
+   logic [DEPTH-1:0] [64:0]  rdata_alt_d;
+-  logic [DEPTH-1:0]         err_alt_d;
++  logic [DEPTH-1:0] [1:0]   err_alt_d;
+ 
+   /////////////////
+   // Output port //
+@@ -175,7 +176,7 @@ module fetch_fifo64 import super_pkg::*; #(
+   assign out_instr1_o.is_comp   = out_is_comp[1];
+   assign out_instr1_o.is_branch = out_is_branch[1];
+   assign out_instr1_o.is_jal    = out_is_jal[1];
+-  assign out_instr1_o.errs      = ir_errs_t'({4'h0, fetch_err[1]});
++  assign out_instr1_o.errs      = ir_errs_t'({5'h0, fetch_err[1]});
+   assign out_instr1_o.ferr2w    = fetch_err2w[1];
+ 
+   assign out_instr1_o.ptaken    = 1'b0;
+@@ -209,27 +210,33 @@ module fetch_fifo64 import super_pkg::*; #(
+ 
+   assign instr_xfr = out_valid_o & out_ready_i;
+ 
+-  logic first_word_err, second_word_err;
++  // Errors are for 32 bits: only an instruction that needs the bad part has one. Bad parts read as 0,
++  // so there are 16-bit instructions in them, and nothing depends on their data.
++  logic [7:0] err_flag;        // for each 16 bits of rdata128
++  logic [2:0] instr1_addr16;
+ 
+-  always_comb begin
++  for (genvar i = 0; i < 4; i++) begin : gen_err_flag
++    assign err_flag[i]   = valid_q[0] ? err_q[0][i/2] : in_err_i[i/2];
++    assign err_flag[i+4] = valid_q[1] ? err_q[1][i/2] : in_err_i[i/2];
++  end
+ 
+-    // after 1st word err, delination is lost so we really only need to send one instruction out 
+-    // so that the EX stages can trap properly.
+-    first_word_err  = 0;
+-    second_word_err = 0;
++  assign instr1_addr16  = {1'b0, instr_addr16} + (comp_flag[instr_addr16] ? 3'd1 : 3'd2);
++  // For a 32-bit instruction, also the error of its second half
++  assign fetch_err2w[0] = ~comp_flag[instr_addr16] & err_flag[{1'b0, instr_addr16} + 3'd1];
++  assign fetch_err2w[1] = ~comp_flag[instr1_addr16] & err_flag[instr1_addr16 + 3'd1];
++  assign fetch_err[0]   = err_flag[instr_addr16]  | fetch_err2w[0];
++  assign fetch_err[1]   = err_flag[instr1_addr16] | fetch_err2w[1];
++
++  always_comb begin
+ 
+     // Unaligned fetch is still only experimental
+     // note we don't completely handle fetch_err for unalignedFetch case here yet
+     // if unalignedFetch is actually used then need to find a solution
+     if ((~in_valid_i & ~valid_q[1] & valid_q[0]) | (in_valid_i & ~valid_q[0])) begin   // 1 entry available
+-      first_word_err = (~valid_q[0] & in_err_i) || (valid_q[0] & err_q[0]);
+-
+       // const_fetch: if current fetch_pc is at bit 48, always assume it's 32-bit regardless of comp_flag, 
+       // and wait for the next word before popping the instruction
+ 
+-      if (first_word_err) 
+-        out_valid_o = 2'b01;
+-      else if (instr_addr16 == 2'h0) 
++      if (instr_addr16 == 2'h0) 
+         out_valid_o = 2'b11;
+       else if ((instr_addr16 == 2'h1) && (comp_flag[1] | comp_flag[3])) 
+         out_valid_o = 2'b11;
+@@ -243,45 +250,10 @@ module fetch_fifo64 import super_pkg::*; #(
+         out_valid_o = 2'b01;
+       else 
+         out_valid_o = 2'b00;
+-
+-      if (first_word_err) 
+-        fetch_err = 2'b01;
+-      else
+-        fetch_err = 2'b00;
+-
+-      fetch_err2w = 2'b00;
+-
+     end else if ((in_valid_i & valid_q[0]) | valid_q[1]) begin       // more than 1 entry available
+-      first_word_err  = err_q[0];
+-      second_word_err = valid_q[1] ? err_q[1] : in_err_i;
+-
+       out_valid_o = 2'b11;
+-
+-
+-      if (first_word_err) begin
+-        fetch_err   = 2'b11;   
+-        fetch_err2w = 2'b00;
+-      end else if (second_word_err && (instr_addr16 == 2'h3) && ~comp_flag[3]) begin
+-        //2nd word error and instr0 is 32-bit and stradles 1st/2nd word boundary
+-        fetch_err   = 2'b11;   
+-        fetch_err2w = 2'b01;
+-      end else if (second_word_err && (instr_addr16 == 2'h3)) begin
+-        fetch_err   = 2'b10;   
+-        fetch_err2w = 2'b00;
+-      end else if (second_word_err && (instr_addr16 == 2'h2) && (comp_flag[3:2] != 2'b11)) begin 
+-        fetch_err   = 2'b10;
+-        fetch_err2w = {comp_flag[2] & ~comp_flag[3], 1'b0};   // instr 1 stradding word boundary   
+-      end else if (second_word_err && (instr_addr16 == 2'h1) && ~comp_flag[1] && ~comp_flag[3]) begin
+-        fetch_err   = 2'b10;   
+-        fetch_err2w = 2'b10;   // instr 1 stradding word boundary   
+-      end else begin
+-        fetch_err   = 2'b00;
+-        fetch_err2w = 2'b00;  
+-      end
+     end else begin
+       out_valid_o = 2'b00;
+-      fetch_err   = 2'b00;
+-      fetch_err2w = 2'b00;  
+     end
+ 
+     if (instr_addr16 == 2'h0) begin
+@@ -520,7 +492,7 @@ module fetch_fifo64 import super_pkg::*; #(
+     typedef struct packed {
+       logic [31:0]      nxt_addr;            
+       logic [2:0][64:0] rdata;
+-      logic [2:0]       err;
++      logic [2:0][1:0]  err;
+       logic [2:0]       valid;
+      } alt_entry_t;
+ 
+diff --git a/if_stage.sv b/if_stage.sv
+index 7fbee45..e3592a4 100644
+--- a/if_stage.sv
++++ b/if_stage.sv
+@@ -46,7 +46,7 @@ module if_stage import super_pkg::*; #(
+   input  logic             instr_gnt_i,
+   input  logic             instr_rvalid_i,
+   input  logic [63:0]      instr_rdata_i,
+-  input  logic             instr_err_i,
++  input  logic [1:0]       instr_err_i,
+                            
+   // output of ID stage    
+   input  logic [1:0]       ds_rdy_i,
+diff --git a/ir_decoder.sv b/ir_decoder.sv
+index 19d035d..5957cbb 100644
+--- a/ir_decoder.sv
++++ b/ir_decoder.sv
+@@ -53,7 +53,7 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
+   logic        cheri_pmode;
+   logic        cheri_asr_vio, cheri_perm_vio, cheri_bound_vio;
+   logic        is_csr, is_csr_wr;
+-  logic        csr_wr, cscr_wr, csr_is_mie, csr_cpu_ctrl;
++  logic        csr_wr, cscr_wr, csr_is_mie, csr_cpu_ctrl, csr_is_pmp;
+ 
+   assign cheri_pmode = CHERIoTEn & cheri_pmode_i;
+ 
+@@ -131,7 +131,8 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
+                          sysctl.mret  | sysctl.fencei);
+ 
+   // assign sysctl.csrw   = is_csr_wr;
+-  assign sysctl.csrw   = is_csr_wr & csr_is_mie | csr_cpu_ctrl;
++  assign sysctl.pmpw   = is_csr_wr & csr_is_pmp;
++  assign sysctl.csrw   = is_csr_wr & csr_is_mie | csr_cpu_ctrl | sysctl.pmpw;
+   assign sysctl.mret   = mret_insn; 
+   assign sysctl.dret   = dret_insn; 
+   assign sysctl.wfi    = wfi_insn; 
+@@ -174,6 +175,7 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
+     csr_wr              = 1'b0;
+     csr_is_mie          = 1'b0;
+     csr_cpu_ctrl        = 1'b0;
++    csr_is_pmp          = 1'b0;
+ 
+     unique case (opcode)
+ 
+@@ -467,6 +469,8 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
+           csr_wr       = ~(instr[13] && (rs1 == 0));  
+           csr_is_mie   = (csr_num_e'(instr[31:20]) == CSR_MSTATUS) || (csr_num_e'(instr[31:20]) == CSR_MIE);
+           csr_cpu_ctrl = (csr_num_e'(instr[31:20]) == CSR_CPUCTRL); 
++          csr_is_pmp   = (instr[31:20] inside {[CSR_PMPCFG0:CSR_PMPCFG3], [CSR_PMPADDR0:CSR_PMPADDR15]}) ||
++                         (csr_num_e'(instr[31:20]) == CSR_MSECCFG);
+           pl_type      = PL_LS;
+           rf_ren_a     = ~instr[14];
+           rf_we        = 1'b1;   // CSR instructions use rd==0 for read-only
+diff --git a/issuer.sv b/issuer.sv
+index 9762adb..6edaabd 100644
+--- a/issuer.sv
++++ b/issuer.sv
+@@ -668,6 +668,11 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
+         pc_set_o    = special_setpc_q;      
+         pc_target_o = special_pc_q;
+       end
++      ctrl_fsm_cs[CSM_WAIT_FINAL] : begin
++        // The PMP has changed: fetch what follows again, once the CSR is written
++        pc_set_o    = (special_case_q == SYSCTL) & sysctl_q.pmpw & ctrl_fsm_ns[CSM_DECODE];
++        pc_target_o = special_pc_q;
++      end
+       default : begin
+         pc_set_o    = 1'b0;
+         pc_target_o = { boot_addr_i[31:8], 8'h80 };
+@@ -886,6 +891,7 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
+               ir0_dec.sysctl.mret:   special_pc_q <= csr_mepc_i;
+               ir0_dec.sysctl.dret:   special_pc_q <= csr_depc_i;
+               ir0_dec.sysctl.fencei: special_pc_q <= ir0_dec.pc_nxt;
++              ir0_dec.sysctl.pmpw:   special_pc_q <= ir0_dec.pc_nxt;
+               default:;
+             endcase
+           end
+diff --git a/kudu_top.sv b/kudu_top.sv
+index 395612e..1168d05 100644
+--- a/kudu_top.sv
++++ b/kudu_top.sv
+@@ -6,7 +6,15 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+   parameter bit          CHERIoTEn  = 1'b0,
+   parameter bit          UseDWMult  = 1'b0,
+   parameter bit          RvfiDumpEn = 1'b0,
+-  parameter kudu_cfg_t   CFG        = KuduCfg1x
++  parameter kudu_cfg_t   CFG        = KuduCfg1x,
++  // The PMP's registers. The checks are made outside, with the pmp outputs.
++  parameter bit          PMPEnable      = 1'b0,
++  parameter int unsigned PMPGranularity = 0,
++  parameter int unsigned PMPNumRegions  = 16,
++  // Reset values: csr_pkg's pmp_cfg_t and pmp_mseccfg_t as bits, addresses in bytes
++  parameter logic [15:0][5:0]  PMPRstCfg     = '0,
++  parameter logic [15:0][33:0] PMPRstAddr    = '0,
++  parameter logic [2:0]        PMPRstMseccfg = '0
+ ) (
+   // Clock and Reset
+   input  logic                         clk_i,
+@@ -22,7 +30,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+   input  logic                         instr_rvalid_i,
+   output logic [31:0]                  instr_addr_o,
+   input  logic [63:0]                  instr_rdata_i,
+-  input  logic                         instr_err_i,
++  input  logic [1:0]                   instr_err_i,       // for each 32 bits
+ 
+   // Data memory interface
+   output logic                         data_req_o,
+@@ -37,6 +45,17 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+   input  logic [MemW-1:0]              data_rdata_i,
+   input  logic                         data_err_i,
+   input  logic                         data_sc_fail_i,
++  // In the cycle of data_req_o: the PMP forbids this access, and it must not reach the memory.
++  input  logic                         data_pmp_err_i,
++
++  // The PMP's configuration, and the modes that fetches and data accesses are checked in. A fetch is
++  // checked in the cycle after its grant. After a change the core fetches again what follows.
++  output csr_pkg::pmp_cfg_t            pmp_cfg_o  [PMPNumRegions],
++  output logic [33:0]                  pmp_addr_o [PMPNumRegions],
++  output csr_pkg::pmp_mseccfg_t        pmp_mseccfg_o,
++  output csr_pkg::priv_lvl_e           priv_mode_instr_o,
++  output csr_pkg::priv_lvl_e           priv_mode_data_o,
++  output logic                         debug_mode_o,
+ 
+   output logic                         tsmap_cs_o,
+   output logic [15:0]                  tsmap_addr_o,
+@@ -540,7 +559,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+     .data_err_i            (data_err_i        ),
+     .data_rdata_i          (data_rdata_i      ),
+     .data_sc_fail_i        (data_sc_fail_i    ),
+-    .data_pmp_err_i        (1'b0              ),
++    .data_pmp_err_i        (data_pmp_err_i    ),
+     .waw_act_i             (waw_act           ),
+     .fwd_act_o             (lspl_fwd_act      ),
+     .fwd_info_o            (lspl_fwd_info     ),
+@@ -638,10 +657,19 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+   assign crash_exc_o  = csr_save_cause & ~debug_csr_save & ~debug_mode & ~csr_exc_info.mcause[5];
+   assign crash_mret_o = csr_restore_mret;
+ 
++  assign priv_mode_instr_o = priv_mode;
++  assign debug_mode_o      = debug_mode;
++
+   // Select which pipeline handles CSR/SCR read/write
+   cs_registers #(
+-    .CHERIoTEn (CHERIoTEn),
+-    .CFG       (CFG)
++    .CHERIoTEn      (CHERIoTEn),
++    .CFG            (CFG),
++    .PMPEnable      (PMPEnable),
++    .PMPGranularity (PMPGranularity),
++    .PMPNumRegions  (PMPNumRegions),
++    .PMPRstCfg      (PMPRstCfg),
++    .PMPRstAddr     (PMPRstAddr),
++    .PMPRstMseccfg  (PMPRstMseccfg)
+   ) cs_registers_i (
+     .clk_i                        (clk_i),
+     .rst_ni                       (rst_ni),
+@@ -649,7 +677,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+     .hart_id_i                    (hart_id_i),
+ 
+     .priv_mode_o                  (priv_mode),
+-    .priv_mode_lsu_o              (),
++    .priv_mode_lsu_o              (priv_mode_data_o),
+     .csr_mtvec_o                  (csr_mtvec),
+     .csr_mtvec_init_i             (csr_mtvec_init),
+     .boot_addr_i                  (boot_addr_i),
+@@ -676,9 +704,9 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+     .csr_mepc_o                   (csr_mepc),
+     .csr_mtval_o                  (crash_mtval_o),
+                                   
+-    .csr_pmp_cfg_o                (),
+-    .csr_pmp_addr_o               (),
+-    .csr_pmp_mseccfg_o            (),
++    .csr_pmp_cfg_o                (pmp_cfg_o),
++    .csr_pmp_addr_o               (pmp_addr_o),
++    .csr_pmp_mseccfg_o            (pmp_mseccfg_o),
+ 
+     .csr_depc_o                   (csr_depc),
+     .debug_mode_i                 (debug_mode),
+diff --git a/ls_pipeline.sv b/ls_pipeline.sv
+index c1e94b5..e6de1b8 100644
+--- a/ls_pipeline.sv
++++ b/ls_pipeline.sv
+@@ -123,7 +123,6 @@ module ls_pipeline import super_pkg::*; import cheri_pkg::*; import csr_pkg::*;
+   logic               waw_fifo_wvalid;
+   logic [5:0]         waw_fifo_wdata, waw_fifo_rdata;
+                    
+-  logic            data_pmp_err;
+                    
+   logic [11:0]     ira_imm12, irb_imm12;
+   logic [31:0]     ira_ls_addr, irb_ls_addr;
+@@ -279,8 +278,6 @@ module ls_pipeline import super_pkg::*; import cheri_pkg::*; import csr_pkg::*;
+   //
+   // LSU
+   // 
+-  assign data_pmp_err = 1'b0;
+-
+   load_store_unit #(.CHERIoTEn(CHERIoTEn), .RV32A(RV32A)) load_store_unit_i (
+     .clk_i                 (clk_i             ),
+     .rst_ni                (rst_ni            ),
+@@ -298,7 +295,7 @@ module ls_pipeline import super_pkg::*; import cheri_pkg::*; import csr_pkg::*;
+     .data_rdata_i          (data_rdata_i      ),
+     .data_err_i            (data_err_i        ),
+     .data_sc_fail_i        (data_sc_fail_i    ),
+-    .data_pmp_err_i        (data_pmp_err      ),
++    .data_pmp_err_i        (data_pmp_err_i    ),
+     .lsu_req_i             (lsu_req           ),      
+     .lsu_req_done_o        (lsu_req_done      ),
+     .lsu_req_info_i        (lsu_req_info      ),
+diff --git a/prefetch_buffer64.sv b/prefetch_buffer64.sv
+index 380954e..dd24fdd 100644
+--- a/prefetch_buffer64.sv
++++ b/prefetch_buffer64.sv
+@@ -56,7 +56,7 @@ module prefetch_buffer64 import super_pkg::*; #(
+   input  logic          instr_gnt_i,
+   output logic [31:0]   instr_addr_o,
+   input  logic [63:0]   instr_rdata_i,
+-  input  logic          instr_err_i,
++  input  logic [1:0]    instr_err_i,        // for each 32 bits
+   input  logic          instr_rvalid_i,
+ 
+   // Prefetch Buffer Status
+@@ -89,7 +89,8 @@ module prefetch_buffer64 import super_pkg::*; #(
+   logic                in_rdata_align64;
+ 
+   logic [63:0]         instr_rdata_in;
+-  logic                instr_err_in;
++  logic [63:0]         instr_rdata_ok;
++  logic [1:0]          instr_err_in;
+   logic                instr_rvalid_in;
+ 
+   logic                apply_alt_ok;
+@@ -101,8 +102,11 @@ module prefetch_buffer64 import super_pkg::*; #(
+ 
+   assign busy_o = (|rdata_outstanding_q) | instr_req_o;
+ 
++  // Bad data reads as 0, see fetch_fifo64
++  assign instr_rdata_ok = instr_rdata_i & ~{{32{instr_err_i[1]}}, {32{instr_err_i[0]}}};
++
+   if (RdataBypass) begin : gen_rdata_bypass
+-    assign instr_rdata_in  = instr_rdata_i;
++    assign instr_rdata_in  = instr_rdata_ok;
+     assign instr_rvalid_in = instr_rvalid_i;
+     assign instr_err_in    = instr_err_i;
+   end else begin : gen_no_rdata_bypass
+@@ -110,9 +114,9 @@ module prefetch_buffer64 import super_pkg::*; #(
+       if (!rst_ni) begin
+         instr_rdata_in  <= 64'h0;
+         instr_rvalid_in <= 1'b0;
+-        instr_err_in    <= 1'b0;
++        instr_err_in    <= 2'b00;
+       end else begin
+-        instr_rdata_in  <= instr_rdata_i;
++        instr_rdata_in  <= instr_rdata_ok;
+         instr_rvalid_in <= instr_rvalid_i;
+         instr_err_in    <= instr_err_i;
+       end
+diff --git a/super_pkg.sv b/super_pkg.sv
+index b63b2bc..29863fc 100644
+--- a/super_pkg.sv
++++ b/super_pkg.sv
+@@ -66,6 +66,7 @@ package super_pkg;
+   typedef struct packed {
+     logic valid;
+     logic csrw;
++    logic pmpw;     // CSR write that changes the PMP
+     logic mret;
+     logic dret;
+     logic wfi;

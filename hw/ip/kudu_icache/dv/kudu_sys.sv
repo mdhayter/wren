@@ -48,7 +48,8 @@ module kudu_sys import kudu_cfg_pkg::*; #(
     return c;
   endfunction
 
-  logic        req, gnt, rvalid, err, c_gnt, c_rvalid, c_err;
+  logic        req, gnt, rvalid, c_gnt, c_rvalid;
+  logic [1:0]  err, c_err;
   logic [31:0] addr;
   logic [63:0] rdata, c_rdata;
 
@@ -57,7 +58,7 @@ module kudu_sys import kudu_cfg_pkg::*; #(
   assign gnt        = ideal_i ? req          : c_gnt;
   assign rvalid     = ideal_i ? i64_rvalid_i : c_rvalid;
   assign rdata      = ideal_i ? i64_rdata_i  : c_rdata;
-  assign err        = ideal_i ? i64_err_i    : c_err;
+  assign err        = ideal_i ? {2{i64_err_i}} : c_err;
 
   kudu_icache #(
     .UncachedEn   (1'b1),
@@ -69,6 +70,7 @@ module kudu_sys import kudu_cfg_pkg::*; #(
     .core_req_i    (req & ~ideal_i),
     .core_gnt_o    (c_gnt),
     .core_addr_i   (addr),
+    .core_deny_i   ('0),
     .core_rvalid_o (c_rvalid),
     .core_rdata_o  (c_rdata),
     .core_err_o    (c_err),
@@ -89,6 +91,13 @@ module kudu_sys import kudu_cfg_pkg::*; #(
     .clk_i, .rst_ni,
     .cheri_pmode_i     (1'b0),
     .hart_id_i         ('0),
+    .data_pmp_err_i    (1'b0),
+    .pmp_cfg_o         (),
+    .pmp_addr_o        (),
+    .pmp_mseccfg_o     (),
+    .priv_mode_instr_o (),
+    .priv_mode_data_o  (),
+    .debug_mode_o      (),
     .core_sleep_o      (),
     .crash_pc_o        (),
     .crash_pc_nxt_o    (),

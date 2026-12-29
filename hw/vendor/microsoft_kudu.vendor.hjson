@@ -22,5 +22,7 @@
     // The tracer's DPI half: simulation only, not used here, and without licence headers.
     "rtl/tracer_dpi.cpp",
     "rtl/tracer_dpi_wrapper.sv",
+    // The PMP's reset values are parameters here (0004-pmp.patch).
+    "rtl/ibex_pmp_reset_default.svh",
   ],
 }

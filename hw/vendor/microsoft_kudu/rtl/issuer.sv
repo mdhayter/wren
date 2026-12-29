@@ -668,6 +668,11 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
         pc_set_o    = special_setpc_q;      
         pc_target_o = special_pc_q;
       end
+      ctrl_fsm_cs[CSM_WAIT_FINAL] : begin
+        // The PMP has changed: fetch what follows again, once the CSR is written
+        pc_set_o    = (special_case_q == SYSCTL) & sysctl_q.pmpw & ctrl_fsm_ns[CSM_DECODE];
+        pc_target_o = special_pc_q;
+      end
       default : begin
         pc_set_o    = 1'b0;
         pc_target_o = { boot_addr_i[31:8], 8'h80 };
@@ -886,6 +891,7 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
               ir0_dec.sysctl.mret:   special_pc_q <= csr_mepc_i;
               ir0_dec.sysctl.dret:   special_pc_q <= csr_depc_i;
               ir0_dec.sysctl.fencei: special_pc_q <= ir0_dec.pc_nxt;
+              ir0_dec.sysctl.pmpw:   special_pc_q <= ir0_dec.pc_nxt;
               default:;
             endcase
           end

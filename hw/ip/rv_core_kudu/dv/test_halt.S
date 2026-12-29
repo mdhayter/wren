@@ -116,3 +116,5 @@ irq_handler:
   sw   zero, 0x6c(s8)
   j    .L_irq_load
   .size irq_handler, .-irq_handler
+
+#include "boot.S"

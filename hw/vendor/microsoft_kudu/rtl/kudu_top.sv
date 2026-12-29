@@ -6,7 +6,15 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
   parameter bit          CHERIoTEn  = 1'b0,
   parameter bit          UseDWMult  = 1'b0,
   parameter bit          RvfiDumpEn = 1'b0,
-  parameter kudu_cfg_t   CFG        = KuduCfg1x
+  parameter kudu_cfg_t   CFG        = KuduCfg1x,
+  // The PMP's registers. The checks are made outside, with the pmp outputs.
+  parameter bit          PMPEnable      = 1'b0,
+  parameter int unsigned PMPGranularity = 0,
+  parameter int unsigned PMPNumRegions  = 16,
+  // Reset values: csr_pkg's pmp_cfg_t and pmp_mseccfg_t as bits, addresses in bytes
+  parameter logic [15:0][5:0]  PMPRstCfg     = '0,
+  parameter logic [15:0][33:0] PMPRstAddr    = '0,
+  parameter logic [2:0]        PMPRstMseccfg = '0
 ) (
   // Clock and Reset
   input  logic                         clk_i,
@@ -22,7 +30,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
   input  logic                         instr_rvalid_i,
   output logic [31:0]                  instr_addr_o,
   input  logic [63:0]                  instr_rdata_i,
-  input  logic                         instr_err_i,
+  input  logic [1:0]                   instr_err_i,       // for each 32 bits
 
   // Data memory interface
   output logic                         data_req_o,
@@ -37,6 +45,17 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
   input  logic [MemW-1:0]              data_rdata_i,
   input  logic                         data_err_i,
   input  logic                         data_sc_fail_i,
+  // In the cycle of data_req_o: the PMP forbids this access, and it must not reach the memory.
+  input  logic                         data_pmp_err_i,
+
+  // The PMP's configuration, and the modes that fetches and data accesses are checked in. A fetch is
+  // checked in the cycle after its grant. After a change the core fetches again what follows.
+  output csr_pkg::pmp_cfg_t            pmp_cfg_o  [PMPNumRegions],
+  output logic [33:0]                  pmp_addr_o [PMPNumRegions],
+  output csr_pkg::pmp_mseccfg_t        pmp_mseccfg_o,
+  output csr_pkg::priv_lvl_e           priv_mode_instr_o,
+  output csr_pkg::priv_lvl_e           priv_mode_data_o,
+  output logic                         debug_mode_o,
 
   output logic                         tsmap_cs_o,
   output logic [15:0]                  tsmap_addr_o,
@@ -540,7 +559,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
     .data_err_i            (data_err_i        ),
     .data_rdata_i          (data_rdata_i      ),
     .data_sc_fail_i        (data_sc_fail_i    ),
-    .data_pmp_err_i        (1'b0              ),
+    .data_pmp_err_i        (data_pmp_err_i    ),
     .waw_act_i             (waw_act           ),
     .fwd_act_o             (lspl_fwd_act      ),
     .fwd_info_o            (lspl_fwd_info     ),
@@ -638,10 +657,19 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
   assign crash_exc_o  = csr_save_cause & ~debug_csr_save & ~debug_mode & ~csr_exc_info.mcause[5];
   assign crash_mret_o = csr_restore_mret;
 
+  assign priv_mode_instr_o = priv_mode;
+  assign debug_mode_o      = debug_mode;
+
   // Select which pipeline handles CSR/SCR read/write
   cs_registers #(
-    .CHERIoTEn (CHERIoTEn),
-    .CFG       (CFG)
+    .CHERIoTEn      (CHERIoTEn),
+    .CFG            (CFG),
+    .PMPEnable      (PMPEnable),
+    .PMPGranularity (PMPGranularity),
+    .PMPNumRegions  (PMPNumRegions),
+    .PMPRstCfg      (PMPRstCfg),
+    .PMPRstAddr     (PMPRstAddr),
+    .PMPRstMseccfg  (PMPRstMseccfg)
   ) cs_registers_i (
     .clk_i                        (clk_i),
     .rst_ni                       (rst_ni),
@@ -649,7 +677,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
     .hart_id_i                    (hart_id_i),
 
     .priv_mode_o                  (priv_mode),
-    .priv_mode_lsu_o              (),
+    .priv_mode_lsu_o              (priv_mode_data_o),
     .csr_mtvec_o                  (csr_mtvec),
     .csr_mtvec_init_i             (csr_mtvec_init),
     .boot_addr_i                  (boot_addr_i),
@@ -676,9 +704,9 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
     .csr_mepc_o                   (csr_mepc),
     .csr_mtval_o                  (crash_mtval_o),
                                   
-    .csr_pmp_cfg_o                (),
-    .csr_pmp_addr_o               (),
-    .csr_pmp_mseccfg_o            (),
+    .csr_pmp_cfg_o                (pmp_cfg_o),
+    .csr_pmp_addr_o               (pmp_addr_o),
+    .csr_pmp_mseccfg_o            (pmp_mseccfg_o),
 
     .csr_depc_o                   (csr_depc),
     .debug_mode_i                 (debug_mode),

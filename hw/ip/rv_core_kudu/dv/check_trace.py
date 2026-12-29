@@ -11,8 +11,8 @@ Follows the program through the trace. Every instruction must
   several is not checked). Only a fetch that traps may be elsewhere;
 - read the register values that the trace says were last written.
 
-For programs without compressed instructions, which start 0x80 after their load address and store
-code as whole words. Traps are in direct mode.
+For programs without compressed instructions, which store code as whole words. Traps are in direct
+mode.
 """
 import argparse
 import re
@@ -47,12 +47,16 @@ def main():
                         default=0x80000000,
                         metavar="BASE",
                         help="load address, in hex (default 80000000)")
+    parser.add_argument("--start",
+                        type=hex_address,
+                        default=0x80000080,
+                        help="first address, in hex (default 80000080)")
     parser.add_argument("--min",
                         type=int,
                         default=1000,
                         help="fail with fewer instructions (default 1000)")
     args = parser.parse_args()
-    base, start = args.base, args.base + 0x80
+    base, start = args.base, args.start
 
     image = args.program.read()
     code = struct.unpack(f"<{len(image) // 4}I", image[:len(image) // 4 * 4])

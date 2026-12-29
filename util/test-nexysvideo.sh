@@ -36,14 +36,14 @@ S=_fpga_nexysvideo_test_rom
 usbdev=$D/tests:usbdev
 smoke=(aon_timer clkmgr gpio pwm pwrmgr rstmgr rv_plic rv_timer spi_device_flash sram_ctrl uart)
 case $top in
-  wren) config=() pmp=(napot tor) ;;
-  cactuswren) config=(--config=kudu) pmp=() ;;
-  giantwren) config=(--config=vexii) pmp=(napot tor) ;;
+  wren) config=() ;;
+  cactuswren) config=(--config=kudu) ;;
+  giantwren) config=(--config=vexii) ;;
   *) usage >&2; exit 2 ;;
 esac
 tests=("$D/examples/hello_world:hello_world$S")
 for t in "${smoke[@]}"; do tests+=("$D/tests:${t}_smoketest$S"); done
-for t in "${pmp[@]}"; do tests+=("$D/tests:pmp_smoketest_$t$S"); done
+for t in napot tor; do tests+=("$D/tests:pmp_smoketest_$t$S"); done
 for t in baud_rate loopback parity_break tx_rx; do tests+=("$D/tests:uart_${t}_test$S"); done
 for t in csr_test smoketest tinyusb_{enum,hid,hub,msc,two_port}_test; do
   tests+=("//hw/wren/sw/tests:usb_ohci_$t$S")

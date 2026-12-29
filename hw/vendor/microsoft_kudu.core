@@ -43,8 +43,6 @@ filesets:
       - microsoft_kudu/rtl/cs_registers.sv
       - microsoft_kudu/rtl/cmplx_unit.sv
       - microsoft_kudu/rtl/kudu_top.sv
-      # cs_registers.sv includes it.
-      - microsoft_kudu/rtl/ibex_pmp_reset_default.svh: {is_include_file: true}
     file_type: systemVerilogSource
 
   files_verilator_waiver:

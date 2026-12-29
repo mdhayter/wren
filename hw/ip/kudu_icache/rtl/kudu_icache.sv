@@ -37,9 +37,12 @@ module kudu_icache #(
   input  logic        core_req_i,
   output logic        core_gnt_o,
   input  logic [31:0] core_addr_i,
+  // In the cycle after the grant, for each 32-bit word of the fetch: the core may not have it. The
+  // word is not read from the bus, and its response is an error.
+  input  logic [1:0]  core_deny_i,
   output logic        core_rvalid_o,
   output logic [63:0] core_rdata_o,
-  output logic        core_err_o,
+  output logic [1:0]  core_err_o,      // for each word
   // Fetches were granted that have no answer yet; without them nothing is in flight on the bus.
   output logic        busy_o,
 
@@ -74,6 +77,7 @@ module kudu_icache #(
     logic        way;
     logic [1:0]  req_cnt;   // words requested, 2 = all
     logic [1:0]  rsp_cnt;   // words received, 2 = complete
+    logic [1:0]  deny;      // for each word: not to be read
     logic [1:0]  err;       // for each word
     logic [63:0] data;
   } entry_t;
@@ -123,13 +127,6 @@ module kudu_icache #(
   logic       lookup_valid_q;
   logic       lookup_cacheable_q;
   line_addr_t lookup_addr_q;
-
-  // Each word of the uncached region is a device of its own: rv_dm has a jump at 0x300, and nothing
-  // at 0x304. There a line is an error only if both words are; a single one reads as 0, an illegal
-  // instruction. Elsewhere one bad word makes the line an error.
-  function automatic logic uncached_line(line_addr_t addr);
-    return UncachedEn & (({addr, LineW'(0)} & ~UncachedMask) == UncachedBase);
-  endfunction
 
   logic       fill_valid_q, fill_valid_d;    // a complete line waits for the RAM port
   logic       fill_write;
@@ -270,8 +267,7 @@ module kudu_icache #(
 
   assign core_rvalid_o = head_done | direct_rsp;
   assign core_rdata_o  = (count_q != '0) ? entry_q[head_q].data : hit_data;
-  assign core_err_o    = head_done & (uncached_line(entry_q[head_q].addr) ? &entry_q[head_q].err :
-                                                                            |entry_q[head_q].err);
+  assign core_err_o    = head_done ? entry_q[head_q].err : ({2{direct_rsp}} & core_deny_i);
 
   /////////
   // Bus //
@@ -318,8 +314,9 @@ module kudu_icache #(
   logic [PtrW-1:0] tail;
   assign tail = head_q + count_q[PtrW-1:0];
 
-  logic [31:0] rsp_data;
-  assign rsp_data = (bus_err_i & uncached_line(entry_q[rsp_idx].addr)) ? '0 : bus_rdata_i;
+  // The first word to read; 2 = none
+  logic [1:0] first_cnt;
+  assign first_cnt = (hit | (&core_deny_i)) ? 2'd2 : {1'b0, core_deny_i[0]};
 
   always_comb begin
     entry_d      = entry_q;
@@ -331,17 +328,18 @@ module kudu_icache #(
     fill_data_d  = fill_data_q;
 
     if (bus_req_o & bus_gnt_i) begin
-      entry_d[req_idx].req_cnt = entry_q[req_idx].req_cnt + 1'b1;
+      // Also past a second word that isn't to be read
+      entry_d[req_idx].req_cnt = entry_q[req_idx].deny[1] ? 2'd2 : entry_q[req_idx].req_cnt + 1'b1;
     end
 
     if (bus_rvalid_i & rsp_found) begin
-      entry_d[rsp_idx].rsp_cnt = entry_q[rsp_idx].rsp_cnt + 1'b1;
+      entry_d[rsp_idx].rsp_cnt = entry_q[rsp_idx].deny[1] ? 2'd2 : entry_q[rsp_idx].rsp_cnt + 1'b1;
       if (entry_q[rsp_idx].rsp_cnt[0]) begin
         entry_d[rsp_idx].err[1]      = bus_err_i;
-        entry_d[rsp_idx].data[63:32] = rsp_data;
+        entry_d[rsp_idx].data[63:32] = bus_rdata_i;
       end else begin
         entry_d[rsp_idx].err[0]      = bus_err_i;
-        entry_d[rsp_idx].data[31:0]  = rsp_data;
+        entry_d[rsp_idx].data[31:0]  = bus_rdata_i;
       end
 
       // Last word: store the line unless it had an error
@@ -357,9 +355,10 @@ module kudu_icache #(
       entry_d[tail].addr    = lookup_addr_q;
       entry_d[tail].alloc   = lookup_cacheable_q & ~hit;
       entry_d[tail].way     = victim_way;
-      entry_d[tail].req_cnt = hit ? 2'd2 : 2'd0;
-      entry_d[tail].rsp_cnt = hit ? 2'd2 : 2'd0;
-      entry_d[tail].err     = '0;
+      entry_d[tail].req_cnt = first_cnt;
+      entry_d[tail].rsp_cnt = first_cnt;
+      entry_d[tail].deny    = core_deny_i;
+      entry_d[tail].err     = core_deny_i;
       entry_d[tail].data    = hit_data;
     end
 
