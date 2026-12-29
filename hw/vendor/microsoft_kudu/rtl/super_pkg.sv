@@ -335,7 +335,16 @@ package super_pkg;
     ALU_BCLR,
     ALU_BSET,
     ALU_BINV,
-    ALU_BEXT
+    ALU_BEXT,
+
+    // RV32 zbkb and zbkx
+    ALU_PACK,
+    ALU_PACKH,
+    ALU_BREV8,
+    ALU_ZIP,
+    ALU_UNZIP,
+    ALU_XPERM4,
+    ALU_XPERM8
 
   } alu_op_e;
  

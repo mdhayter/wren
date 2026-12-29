@@ -11,7 +11,8 @@
  * Arithmetic logic unit
  */
 module rv32_alu import super_pkg::*; #(
-  parameter bit  RV32B             = 1'b1
+  parameter bit  RV32B             = 1'b1,
+  parameter bit  RV32Zbk           = 1'b0
 ) (
   input  alu_op_e      operator_i,
   input  op_a_sel_e    alu_op_a_mux_sel_i,
@@ -416,6 +417,50 @@ module rv32_alu import super_pkg::*; #(
 
   end
 
+  ///////////////////////
+  // RV32 ZBKB and ZBKX //
+  ///////////////////////
+
+  logic [31:0] zbk_result;
+
+  if (RV32Zbk) begin : g_alu_zbk
+    logic [31:0] brev8_result, zip_result, unzip_result, xperm4_result, xperm8_result;
+
+    for (genvar i = 0; i < 32; i++) begin : gen_brev8
+      assign brev8_result[i] = operand_a[(i / 8) * 8 + 7 - (i % 8)];
+    end
+
+    for (genvar i = 0; i < 16; i++) begin : gen_zip
+      assign zip_result[2*i]      = operand_a[i];
+      assign zip_result[2*i+1]    = operand_a[i+16];
+      assign unzip_result[i]      = operand_a[2*i];
+      assign unzip_result[i+16]   = operand_a[2*i+1];
+    end
+
+    // Each part of operand_b chooses a part of operand_a, or 0 if there is no such part
+    for (genvar i = 0; i < 8; i++) begin : gen_xperm4
+      assign xperm4_result[i*4+:4] = operand_b[i*4+3] ? 4'h0 : operand_a[{operand_b[i*4+:3], 2'b00}+:4];
+    end
+    for (genvar i = 0; i < 4; i++) begin : gen_xperm8
+      assign xperm8_result[i*8+:8] = (|operand_b[i*8+2+:6]) ? 8'h0 :
+                                                              operand_a[{operand_b[i*8+:2], 3'b000}+:8];
+    end
+
+    always_comb begin
+      unique case (operator_i)
+        ALU_PACK:   zbk_result = {operand_b[15:0], operand_a[15:0]};
+        ALU_PACKH:  zbk_result = {16'h0, operand_b[7:0], operand_a[7:0]};
+        ALU_BREV8:  zbk_result = brev8_result;
+        ALU_ZIP:    zbk_result = zip_result;
+        ALU_UNZIP:  zbk_result = unzip_result;
+        ALU_XPERM4: zbk_result = xperm4_result;
+        default:    zbk_result = xperm8_result;
+      endcase
+    end
+  end else begin : g_no_alu_zbk
+    assign zbk_result = '0;
+  end
+
   ////////////////
   // Result mux //
   ////////////////
@@ -463,6 +508,10 @@ module rv32_alu import super_pkg::*; #(
       // Carry-less Multiply Operations (RV32B ZBC)
       ALU_CLMUL, ALU_CLMULR,
       ALU_CLMULH: result_o = clmul_result;
+
+      // RV32 ZBKB and ZBKX
+      ALU_PACK, ALU_PACKH, ALU_BREV8, ALU_ZIP, ALU_UNZIP,
+      ALU_XPERM4, ALU_XPERM8: result_o = zbk_result;
 
       default: ;
     endcase

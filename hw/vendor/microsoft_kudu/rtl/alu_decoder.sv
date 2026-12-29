@@ -17,7 +17,8 @@
 
 module alu_decoder import super_pkg::*; #(
   parameter bit CHERIoTEn       = 1'b1,
-  parameter bit RV32B           = 1'b1
+  parameter bit RV32B           = 1'b1,
+  parameter bit RV32Zbk         = 1'b0
 ) (
   input  ir_dec_t         instr_i,               // instruction read from memory/cache
   input  logic            cheri_pmode_i,
@@ -146,6 +147,7 @@ module alu_decoder import super_pkg::*; #(
               7'b001_0100: alu_operator_o = ALU_BSET;  // bseti
               7'b010_0100: alu_operator_o = ALU_BCLR;  // bclri
               7'b011_0100: alu_operator_o = ALU_BINV;  // binvi
+              7'b000_0100: if (RV32Zbk) alu_operator_o = ALU_ZIP;  // zip
               default: ;
             endcase
           end
@@ -156,7 +158,8 @@ module alu_decoder import super_pkg::*; #(
               7'b010_0000: alu_operator_o = ALU_SRA;     // Shift Right Arithmetically by Immediate
               7'b011_0000: alu_operator_o = ALU_ROR;     // rori
               7'b001_0100: alu_operator_o = ALU_ORCB;    // orc.b
-              7'b011_0100: alu_operator_o = ALU_REV8;    // rev8
+              7'b011_0100: alu_operator_o = (RV32Zbk && !instr_alu[24]) ? ALU_BREV8 : ALU_REV8;
+              7'b000_0100: if (RV32Zbk) alu_operator_o = ALU_UNZIP;  // unzip
               7'b010_0100: alu_operator_o = ALU_BEXT;    // bexti
               default: ;
             endcase;
@@ -201,7 +204,13 @@ module alu_decoder import super_pkg::*; #(
           {7'b011_0000, 3'b001}: if (RV32B) alu_operator_o = ALU_ROL;
           {7'b011_0000, 3'b101}: if (RV32B) alu_operator_o = ALU_ROR;
 
-          {7'b000_0100, 3'b100}: if (RV32B) alu_operator_o = ALU_ZEXTH;
+          // zext.h is a pack with x0
+          {7'b000_0100, 3'b100}: if (RV32B) alu_operator_o = RV32Zbk ? ALU_PACK : ALU_ZEXTH;
+
+          // RV32 zbkb and zbkx
+          {7'b000_0100, 3'b111}: if (RV32Zbk) alu_operator_o = ALU_PACKH;
+          {7'b001_0100, 3'b010}: if (RV32Zbk) alu_operator_o = ALU_XPERM4;
+          {7'b001_0100, 3'b100}: if (RV32Zbk) alu_operator_o = ALU_XPERM8;
 
           // RV32B zbc
           {7'b000_0101, 3'b001}: if (RV32B) alu_operator_o = ALU_CLMUL;

@@ -59,7 +59,7 @@ Only the core and, on the Nexys Video, the main clock differ.
 | Nexys Video: clock; CoreMark | 38.7 MHz; 99.2 | 46.2 MHz; 144.4 | 50 MHz; 162.1 |
 | **Instruction set** | | | |
 | base | RV32IMC | RV32IMC | RV32IMC |
-| bit manipulation, ratified | Zba, Zbb, Zbc, Zbs, Zbkb, Zbkx | Zba, Zbb, Zbc, Zbs | Zba, Zbb, Zbc, Zbs, Zbkb, Zbkx |
+| bit manipulation, ratified | Zba, Zbb, Zbc, Zbs, Zbkb, Zbkx | Zba, Zbb, Zbc, Zbs, Zbkb, Zbkx | Zba, Zbb, Zbc, Zbs, Zbkb, Zbkx |
 | bit manipulation, never ratified | most of the old draft (`OTEarlGrey`: all but Zbe) | none | none |
 | compressed | Zca, Zcb, Zcmp | Zca, Zcb | Zca, Zcb |
 | switched off or left out | | atomics, CHERIoT mode | |

@@ -1731,7 +1731,7 @@ package tracer_pkg;
             INSN_REV_N:  decode_str = decode_r1_insn("rev.n", rvfi_data);
             INSN_REV4_B: decode_str = decode_r1_insn("rev4.b", rvfi_data);
             INSN_REV2_B: decode_str = decode_r1_insn("rev2.b", rvfi_data);
-            INSN_REV_B:  decode_str = decode_r1_insn("rev.b", rvfi_data);
+            INSN_REV_B:  decode_str = decode_r1_insn("brev8", rvfi_data);
             INSN_REV8_H: decode_str = decode_r1_insn("rev8.h", rvfi_data);
             INSN_REV4_H: decode_str = decode_r1_insn("rev4.h", rvfi_data);
             INSN_REV2_H: decode_str = decode_r1_insn("rev2.h", rvfi_data);
@@ -1797,8 +1797,8 @@ package tracer_pkg;
             default:       decode_str = decode_i_insn("unshfli", rvfi_data);
           endcase
         end
-        INSN_XPERM_N:    decode_str = decode_r_insn("xperm_n", rvfi_data);
-        INSN_XPERM_B:    decode_str = decode_r_insn("xperm_b", rvfi_data);
+        INSN_XPERM_N:    decode_str = decode_r_insn("xperm4", rvfi_data);
+        INSN_XPERM_B:    decode_str = decode_r_insn("xperm8", rvfi_data);
         INSN_XPERM_H:    decode_str = decode_r_insn("xperm_h", rvfi_data);
         INSN_SLO:        decode_str = decode_r_insn("slo", rvfi_data);
         INSN_SRO:        decode_str = decode_r_insn("sro", rvfi_data);

@@ -3,9 +3,9 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 #
-# Lint rv_core_vexii and run its unit test with Verilator: eight programs (test_block.S,
-# test_icache.S, test_reset.S, test_debug.S and test_halt.S here, test_pmp.S, test_smepmp.S and
-# test_zcb.S in core_dv), with the bus pipeline off and on, and with memory stalls. One model is
+# Lint rv_core_vexii and run its unit test with Verilator: nine programs (test_block.S,
+# test_icache.S, test_reset.S, test_debug.S and test_halt.S here, test_pmp.S, test_smepmp.S,
+# test_zcb.S and test_zbk.S in core_dv), with the bus pipeline off and on, and with memory stalls. One model is
 # without CrashDump, and one without HaltDoubleFault.
 #   [RISCV=<prefix>] hw/ip/rv_core_vexii/dv/run.sh [build-dir]
 # Needs the Pavona checkout next to this repository (../pavona), its Python venv, the Verilator that
@@ -51,7 +51,7 @@ vc=$(ls "$build"/setup/*/sim-verilator/*.vc)
 program "$here/test_block.S" block && program "$here/test_icache.S" icache && program "$here/test_reset.S" reset &&
   program "$here/test_debug.S" debug && program "$here/test_halt.S" halt &&
   program "$here/../../core_dv/test_pmp.S" pmp && program "$here/../../core_dv/test_smepmp.S" smepmp &&
-  program "$here/../../core_dv/test_zcb.S" zcb || exit 1
+  program "$here/../../core_dv/test_zcb.S" zcb && program "$here/../../core_dv/test_zbk.S" zbk || exit 1
 { fsoc lint --target=lint lowrisc:ip:rv_core_vexii && ! grep -q '%Warning' lint.log && touch lint.ok; } &
 model 0 1 1 & model 1 1 1 & model 1 0 1 n & model 1 1 0 g &
 wait
@@ -69,7 +69,7 @@ run() { # PipeLine (1n: also without CrashDump, 1g: without HaltDoubleFault), pr
    echo "$r  $2 PipeLine=$1 stall=$3%: $(sed -n 's/^.*program exit/exit/p' log)"
    [ $r = PASS ] || grep 'ERROR\|%Error\|FAIL' log | head -5)
 }
-for p in 0 1; do for prog in block icache reset debug halt pmp smepmp zcb; do for s in 0 20 40 70; do
+for p in 0 1; do for prog in block icache reset debug halt pmp smepmp zcb zbk; do for s in 0 20 40 70; do
   run $p $prog $s > "res-$prog-$p-$s" &
 done; done; done
 for r in "1n block 40" "1n halt 40" "1g block 0" "1g block 40"; do
@@ -77,5 +77,5 @@ for r in "1n block 40" "1n halt 40" "1g block 0" "1g block 40"; do
   run $r > "res-${r// /-}" &
 done; wait
 cat res-*
-[ "$(cat res-* | grep -c '^PASS')" = 68 ] || bad=1
+[ "$(cat res-* | grep -c '^PASS')" = 76 ] || bad=1
 [ $bad = 0 ] && echo "ALL PASS" || { echo "SOMETHING FAILED"; exit 1; }

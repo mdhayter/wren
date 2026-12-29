@@ -98,6 +98,7 @@ module rv_core_kudu
     kudu_cfg_pkg::kudu_cfg_t c = kudu_cfg_pkg::KuduCfg1;  // 5 stages
     c.RV32A      = 1'b0;                              // no atomics on TL-UL
     c.RV32Zcb    = 1'b1;
+    c.RV32Zbk    = 1'b1;
     c.DCacheEn   = 1'b0;                              // it would miss other hosts' writes
     c.DmHaltAddr = DmHaltAddr;
     c.DmExcAddr  = DmExceptionAddr;

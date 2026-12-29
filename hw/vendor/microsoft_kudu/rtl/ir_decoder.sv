@@ -17,6 +17,7 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
   parameter bit        CHERIoTEn  = 1'b0,
   parameter bit        RV32M      = 1'b1,
   parameter bit        RV32B      = 1'b1,
+  parameter bit        RV32Zbk    = 1'b0,
   parameter bit        RV32A      = 1'b1,
   parameter bit        IbexCmpt   = 1'b1
 ) (
@@ -293,6 +294,11 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
               illegal_insn  = ~RV32B;  
             end
 
+            7'b000_0100:     // zip
+            begin
+              illegal_insn  = ~(RV32Zbk && (instr[24:20] == 5'b01111));
+            end
+
             default: begin
               illegal_insn = 1'b1;
             end
@@ -315,9 +321,15 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
               illegal_insn  = ~(RV32B && (instr[24:20] == 5'b00111));
             end
 
-            7'b011_0100:     // rev8 
-            begin               
-              illegal_insn  = ~(RV32B && (instr[24:20] == 5'b11000));
+            7'b011_0100:     // rev8, brev8
+            begin
+              illegal_insn  = ~((RV32B && (instr[24:20] == 5'b11000)) ||
+                                (RV32Zbk && (instr[24:20] == 5'b00111)));
+            end
+
+            7'b000_0100:     // unzip
+            begin
+              illegal_insn  = ~(RV32Zbk && (instr[24:20] == 5'b01111));
             end
 
             7'b010_0100:     // bexti
@@ -396,9 +408,17 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
               pl_type       = PL_ALU;
               illegal_insn  = ~RV32B;
             end
-            {7'b000_0100, 3'b100}: begin  // RV32B zext.h
+            {7'b000_0100, 3'b100}: begin  // RV32B zext.h, zbkb pack
               pl_type       = PL_ALU;
-              illegal_insn  = ~RV32B | (instr[24:20] != 0); 
+              illegal_insn  = ~RV32B | ((instr[24:20] != 0) & ~RV32Zbk);
+            end
+
+            // RV32 zbkb and zbkx
+            {7'b000_0100, 3'b111}, // packh
+            {7'b001_0100, 3'b010}, // xperm4
+            {7'b001_0100, 3'b100}: begin // xperm8
+              pl_type       = PL_ALU;
+              illegal_insn  = ~RV32Zbk;
             end
 
             default: begin

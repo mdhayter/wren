@@ -296,6 +296,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
     .RV32B        (CFG.RV32B),
     .RV32A        (CFG.RV32A),
     .RV32Zcb      (CFG.RV32Zcb),
+    .RV32Zbk      (CFG.RV32Zbk),
     .PredictRA    (CFG.PredictRA),
     .RALimitHi    (CFG.RALimitHi),
     .RALimitLo    (CFG.RALimitLo),
@@ -480,7 +481,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
     .ir1_cjalr_err_o     (ir1_cjalr_err      )
   );
 
-  alu_pipeline #(.CHERIoTEn(CHERIoTEn), .RV32B(CFG.RV32B)) alu_pipeline0_i (
+  alu_pipeline #(.CHERIoTEn(CHERIoTEn), .RV32B(CFG.RV32B), .RV32Zbk(CFG.RV32Zbk)) alu_pipeline0_i (
     .clk_i             (clk_i           ),
     .rst_ni            (rst_ni          ),
     .cheri_pmode_i     (cheri_pmode_i   ),
@@ -500,7 +501,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
     .alupl_output_o    (alupl0_output   )
   );
 
-  alu_pipeline #(.CHERIoTEn(CHERIoTEn), .RV32B(CFG.RV32B)) alu_pipeline1_i (
+  alu_pipeline #(.CHERIoTEn(CHERIoTEn), .RV32B(CFG.RV32B), .RV32Zbk(CFG.RV32Zbk)) alu_pipeline1_i (
     .clk_i             (clk_i           ),
     .rst_ni            (rst_ni          ),
     .cheri_pmode_i     (cheri_pmode_i   ),

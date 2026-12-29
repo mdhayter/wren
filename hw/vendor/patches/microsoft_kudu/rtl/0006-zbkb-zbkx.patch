@@ -1,0 +1,371 @@
+Add the Zbkb and Zbkx extensions
+
+The instructions for cryptography that Zbb doesn't have: PACK, PACKH, BREV8,
+ZIP, UNZIP, XPERM4 and XPERM8, in both ALUs, in one cycle. The new
+configuration field RV32Zbk switches them on; it is off in all of Kudu's own
+configurations. The tracer uses their ratified names.
+
+diff --git a/alu_decoder.sv b/alu_decoder.sv
+index 0b0770b..c764315 100644
+--- a/alu_decoder.sv
++++ b/alu_decoder.sv
+@@ -17,7 +17,8 @@
+ 
+ module alu_decoder import super_pkg::*; #(
+   parameter bit CHERIoTEn       = 1'b1,
+-  parameter bit RV32B           = 1'b1
++  parameter bit RV32B           = 1'b1,
++  parameter bit RV32Zbk         = 1'b0
+ ) (
+   input  ir_dec_t         instr_i,               // instruction read from memory/cache
+   input  logic            cheri_pmode_i,
+@@ -146,6 +147,7 @@ module alu_decoder import super_pkg::*; #(
+               7'b001_0100: alu_operator_o = ALU_BSET;  // bseti
+               7'b010_0100: alu_operator_o = ALU_BCLR;  // bclri
+               7'b011_0100: alu_operator_o = ALU_BINV;  // binvi
++              7'b000_0100: if (RV32Zbk) alu_operator_o = ALU_ZIP;  // zip
+               default: ;
+             endcase
+           end
+@@ -156,7 +158,8 @@ module alu_decoder import super_pkg::*; #(
+               7'b010_0000: alu_operator_o = ALU_SRA;     // Shift Right Arithmetically by Immediate
+               7'b011_0000: alu_operator_o = ALU_ROR;     // rori
+               7'b001_0100: alu_operator_o = ALU_ORCB;    // orc.b
+-              7'b011_0100: alu_operator_o = ALU_REV8;    // rev8
++              7'b011_0100: alu_operator_o = (RV32Zbk && !instr_alu[24]) ? ALU_BREV8 : ALU_REV8;
++              7'b000_0100: if (RV32Zbk) alu_operator_o = ALU_UNZIP;  // unzip
+               7'b010_0100: alu_operator_o = ALU_BEXT;    // bexti
+               default: ;
+             endcase;
+@@ -201,7 +204,13 @@ module alu_decoder import super_pkg::*; #(
+           {7'b011_0000, 3'b001}: if (RV32B) alu_operator_o = ALU_ROL;
+           {7'b011_0000, 3'b101}: if (RV32B) alu_operator_o = ALU_ROR;
+ 
+-          {7'b000_0100, 3'b100}: if (RV32B) alu_operator_o = ALU_ZEXTH;
++          // zext.h is a pack with x0
++          {7'b000_0100, 3'b100}: if (RV32B) alu_operator_o = RV32Zbk ? ALU_PACK : ALU_ZEXTH;
++
++          // RV32 zbkb and zbkx
++          {7'b000_0100, 3'b111}: if (RV32Zbk) alu_operator_o = ALU_PACKH;
++          {7'b001_0100, 3'b010}: if (RV32Zbk) alu_operator_o = ALU_XPERM4;
++          {7'b001_0100, 3'b100}: if (RV32Zbk) alu_operator_o = ALU_XPERM8;
+ 
+           // RV32B zbc
+           {7'b000_0101, 3'b001}: if (RV32B) alu_operator_o = ALU_CLMUL;
+diff --git a/alu_pipeline.sv b/alu_pipeline.sv
+index 9c7b88a..4de180f 100644
+--- a/alu_pipeline.sv
++++ b/alu_pipeline.sv
+@@ -9,6 +9,7 @@
+ module alu_pipeline import super_pkg::*; import cheri_pkg::*; # (
+   parameter bit    CHERIoTEn   = 1'b1,
+   parameter bit    RV32B       = 1'b1,
++  parameter bit    RV32Zbk     = 1'b0,
+   parameter bit    SingleStage = 1'b1     
+ ) (
+   input  logic                 clk_i,
+@@ -106,7 +107,7 @@ module alu_pipeline import super_pkg::*; import cheri_pkg::*; # (
+ 
+   assign instr_2cycle = 1'b0;    
+ 
+-  alu_decoder #(.CHERIoTEn(CHERIoTEn), .RV32B(RV32B)) alu_decoder_i (
++  alu_decoder #(.CHERIoTEn(CHERIoTEn), .RV32B(RV32B), .RV32Zbk(RV32Zbk)) alu_decoder_i (
+     .instr_i               (instr_i),    
+     .cheri_pmode_i         (cheri_pmode),
+     .imm_o                 (rv32_imm),
+@@ -115,7 +116,7 @@ module alu_pipeline import super_pkg::*; import cheri_pkg::*; # (
+     .alu_op_b_mux_sel_o    (rv32_alu_op_b_mux_sel)
+   );
+ 
+-  rv32_alu #(.RV32B(RV32B)) rv32_alu_i (
++  rv32_alu #(.RV32B(RV32B), .RV32Zbk(RV32Zbk)) rv32_alu_i (
+     .operator_i            (rv32_alu_operator),
+     .alu_op_a_mux_sel_i    (rv32_alu_op_a_mux_sel),
+     .alu_op_b_mux_sel_i    (rv32_alu_op_b_mux_sel),
+diff --git a/ir_decoder.sv b/ir_decoder.sv
+index 5957cbb..ee18972 100644
+--- a/ir_decoder.sv
++++ b/ir_decoder.sv
+@@ -17,6 +17,7 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
+   parameter bit        CHERIoTEn  = 1'b0,
+   parameter bit        RV32M      = 1'b1,
+   parameter bit        RV32B      = 1'b1,
++  parameter bit        RV32Zbk    = 1'b0,
+   parameter bit        RV32A      = 1'b1,
+   parameter bit        IbexCmpt   = 1'b1
+ ) (
+@@ -293,6 +294,11 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
+               illegal_insn  = ~RV32B;  
+             end
+ 
++            7'b000_0100:     // zip
++            begin
++              illegal_insn  = ~(RV32Zbk && (instr[24:20] == 5'b01111));
++            end
++
+             default: begin
+               illegal_insn = 1'b1;
+             end
+@@ -315,9 +321,15 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
+               illegal_insn  = ~(RV32B && (instr[24:20] == 5'b00111));
+             end
+ 
+-            7'b011_0100:     // rev8 
+-            begin               
+-              illegal_insn  = ~(RV32B && (instr[24:20] == 5'b11000));
++            7'b011_0100:     // rev8, brev8
++            begin
++              illegal_insn  = ~((RV32B && (instr[24:20] == 5'b11000)) ||
++                                (RV32Zbk && (instr[24:20] == 5'b00111)));
++            end
++
++            7'b000_0100:     // unzip
++            begin
++              illegal_insn  = ~(RV32Zbk && (instr[24:20] == 5'b01111));
+             end
+ 
+             7'b010_0100:     // bexti
+@@ -396,9 +408,17 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
+               pl_type       = PL_ALU;
+               illegal_insn  = ~RV32B;
+             end
+-            {7'b000_0100, 3'b100}: begin  // RV32B zext.h
++            {7'b000_0100, 3'b100}: begin  // RV32B zext.h, zbkb pack
++              pl_type       = PL_ALU;
++              illegal_insn  = ~RV32B | ((instr[24:20] != 0) & ~RV32Zbk);
++            end
++
++            // RV32 zbkb and zbkx
++            {7'b000_0100, 3'b111}, // packh
++            {7'b001_0100, 3'b010}, // xperm4
++            {7'b001_0100, 3'b100}: begin // xperm8
+               pl_type       = PL_ALU;
+-              illegal_insn  = ~RV32B | (instr[24:20] != 0); 
++              illegal_insn  = ~RV32Zbk;
+             end
+ 
+             default: begin
+diff --git a/ir_stage.sv b/ir_stage.sv
+index 2825b58..3f14141 100644
+--- a/ir_stage.sv
++++ b/ir_stage.sv
+@@ -14,6 +14,7 @@ module ir_stage import super_pkg::*; import cheri_pkg::*; #(
+   parameter bit           RV32B          = 1'b1,
+   parameter bit           RV32A          = 1'b1,
+   parameter bit           RV32Zcb        = 1'b0,
++  parameter bit           RV32Zbk        = 1'b0,
+   parameter bit           PredictRA      = 1'b0,
+   parameter logic [20:0]  RALimitHi      = 21'h080040,  // in 4kB unit
+   parameter logic [20:0]  RALimitLo      = 21'h080000,
+@@ -345,6 +346,7 @@ module ir_stage import super_pkg::*; import cheri_pkg::*; #(
+     .CHERIoTEn (CHERIoTEn),
+     .RV32M     (RV32M),   
+     .RV32B     (RV32B),  
++    .RV32Zbk   (RV32Zbk),
+     .RV32A     (RV32A)
+   ) ir0_decoder_i (
+     .clk_i         (clk_i),
+@@ -361,6 +363,7 @@ module ir_stage import super_pkg::*; import cheri_pkg::*; #(
+     .CHERIoTEn (CHERIoTEn),
+     .RV32M     (RV32M),   
+     .RV32B     (RV32B),  
++    .RV32Zbk   (RV32Zbk),
+     .RV32A     (RV32A)  
+   ) ir1_decoder_i (
+     .clk_i         (clk_i),
+diff --git a/kudu_cfg_pkg.sv b/kudu_cfg_pkg.sv
+index 5d5509b..ea62187 100644
+--- a/kudu_cfg_pkg.sv
++++ b/kudu_cfg_pkg.sv
+@@ -25,6 +25,7 @@ package kudu_cfg_pkg;
+     bit        RV32B;
+     bit        RV32A;
+     bit        RV32Zcb;    // also needs RV32M and RV32B
++    bit        RV32Zbk;    // Zbkb and Zbkx; also needs RV32B
+ 
+     bit        IfRdataBypass;
+     bit [1:0]  IrStageBypass;
+@@ -59,6 +60,7 @@ package kudu_cfg_pkg;
+     RV32B          : 1'b1,
+     RV32A          : 1'b1,
+     RV32Zcb        : 1'b0,
++    RV32Zbk        : 1'b0,
+     IfRdataBypass  : 1'b0,
+     IrStageBypass  : 2'b01,       
+     IfCompDecEn    : 1'b0,
+@@ -90,6 +92,7 @@ package kudu_cfg_pkg;
+     RV32B          : 1'b1,
+     RV32A          : 1'b1,
+     RV32Zcb        : 1'b0,
++    RV32Zbk        : 1'b0,
+     IfRdataBypass  : 1'b0,
+     IrStageBypass  : 2'b01,       
+     IfCompDecEn    : 1'b0,
+@@ -121,6 +124,7 @@ package kudu_cfg_pkg;
+     RV32B          : 1'b1,
+     RV32A          : 1'b1,
+     RV32Zcb        : 1'b0,
++    RV32Zbk        : 1'b0,
+     IfRdataBypass  : 1'b1,
+     IrStageBypass  : 2'b10,       
+     IfCompDecEn    : 1'b1,
+@@ -152,6 +156,7 @@ package kudu_cfg_pkg;
+     RV32B          : 1'b1,
+     RV32A          : 1'b1,
+     RV32Zcb        : 1'b0,
++    RV32Zbk        : 1'b0,
+     IfRdataBypass  : 1'b0,
+     IrStageBypass  : 2'b00,       
+     IfCompDecEn    : 1'b0,
+diff --git a/kudu_top.sv b/kudu_top.sv
+index d717258..6ada21e 100644
+--- a/kudu_top.sv
++++ b/kudu_top.sv
+@@ -296,6 +296,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+     .RV32B        (CFG.RV32B),
+     .RV32A        (CFG.RV32A),
+     .RV32Zcb      (CFG.RV32Zcb),
++    .RV32Zbk      (CFG.RV32Zbk),
+     .PredictRA    (CFG.PredictRA),
+     .RALimitHi    (CFG.RALimitHi),
+     .RALimitLo    (CFG.RALimitLo),
+@@ -480,7 +481,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+     .ir1_cjalr_err_o     (ir1_cjalr_err      )
+   );
+ 
+-  alu_pipeline #(.CHERIoTEn(CHERIoTEn), .RV32B(CFG.RV32B)) alu_pipeline0_i (
++  alu_pipeline #(.CHERIoTEn(CHERIoTEn), .RV32B(CFG.RV32B), .RV32Zbk(CFG.RV32Zbk)) alu_pipeline0_i (
+     .clk_i             (clk_i           ),
+     .rst_ni            (rst_ni          ),
+     .cheri_pmode_i     (cheri_pmode_i   ),
+@@ -500,7 +501,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
+     .alupl_output_o    (alupl0_output   )
+   );
+ 
+-  alu_pipeline #(.CHERIoTEn(CHERIoTEn), .RV32B(CFG.RV32B)) alu_pipeline1_i (
++  alu_pipeline #(.CHERIoTEn(CHERIoTEn), .RV32B(CFG.RV32B), .RV32Zbk(CFG.RV32Zbk)) alu_pipeline1_i (
+     .clk_i             (clk_i           ),
+     .rst_ni            (rst_ni          ),
+     .cheri_pmode_i     (cheri_pmode_i   ),
+diff --git a/rv32_alu.sv b/rv32_alu.sv
+index 212876c..57df4ac 100644
+--- a/rv32_alu.sv
++++ b/rv32_alu.sv
+@@ -11,7 +11,8 @@
+  * Arithmetic logic unit
+  */
+ module rv32_alu import super_pkg::*; #(
+-  parameter bit  RV32B             = 1'b1
++  parameter bit  RV32B             = 1'b1,
++  parameter bit  RV32Zbk           = 1'b0
+ ) (
+   input  alu_op_e      operator_i,
+   input  op_a_sel_e    alu_op_a_mux_sel_i,
+@@ -416,6 +417,50 @@ module rv32_alu import super_pkg::*; #(
+ 
+   end
+ 
++  ///////////////////////
++  // RV32 ZBKB and ZBKX //
++  ///////////////////////
++
++  logic [31:0] zbk_result;
++
++  if (RV32Zbk) begin : g_alu_zbk
++    logic [31:0] brev8_result, zip_result, unzip_result, xperm4_result, xperm8_result;
++
++    for (genvar i = 0; i < 32; i++) begin : gen_brev8
++      assign brev8_result[i] = operand_a[(i / 8) * 8 + 7 - (i % 8)];
++    end
++
++    for (genvar i = 0; i < 16; i++) begin : gen_zip
++      assign zip_result[2*i]      = operand_a[i];
++      assign zip_result[2*i+1]    = operand_a[i+16];
++      assign unzip_result[i]      = operand_a[2*i];
++      assign unzip_result[i+16]   = operand_a[2*i+1];
++    end
++
++    // Each part of operand_b chooses a part of operand_a, or 0 if there is no such part
++    for (genvar i = 0; i < 8; i++) begin : gen_xperm4
++      assign xperm4_result[i*4+:4] = operand_b[i*4+3] ? 4'h0 : operand_a[{operand_b[i*4+:3], 2'b00}+:4];
++    end
++    for (genvar i = 0; i < 4; i++) begin : gen_xperm8
++      assign xperm8_result[i*8+:8] = (|operand_b[i*8+2+:6]) ? 8'h0 :
++                                                              operand_a[{operand_b[i*8+:2], 3'b000}+:8];
++    end
++
++    always_comb begin
++      unique case (operator_i)
++        ALU_PACK:   zbk_result = {operand_b[15:0], operand_a[15:0]};
++        ALU_PACKH:  zbk_result = {16'h0, operand_b[7:0], operand_a[7:0]};
++        ALU_BREV8:  zbk_result = brev8_result;
++        ALU_ZIP:    zbk_result = zip_result;
++        ALU_UNZIP:  zbk_result = unzip_result;
++        ALU_XPERM4: zbk_result = xperm4_result;
++        default:    zbk_result = xperm8_result;
++      endcase
++    end
++  end else begin : g_no_alu_zbk
++    assign zbk_result = '0;
++  end
++
+   ////////////////
+   // Result mux //
+   ////////////////
+@@ -464,6 +509,10 @@ module rv32_alu import super_pkg::*; #(
+       ALU_CLMUL, ALU_CLMULR,
+       ALU_CLMULH: result_o = clmul_result;
+ 
++      // RV32 ZBKB and ZBKX
++      ALU_PACK, ALU_PACKH, ALU_BREV8, ALU_ZIP, ALU_UNZIP,
++      ALU_XPERM4, ALU_XPERM8: result_o = zbk_result;
++
+       default: ;
+     endcase
+   end
+diff --git a/super_pkg.sv b/super_pkg.sv
+index 29863fc..e6b5e03 100644
+--- a/super_pkg.sv
++++ b/super_pkg.sv
+@@ -335,7 +335,16 @@ package super_pkg;
+     ALU_BCLR,
+     ALU_BSET,
+     ALU_BINV,
+-    ALU_BEXT
++    ALU_BEXT,
++
++    // RV32 zbkb and zbkx
++    ALU_PACK,
++    ALU_PACKH,
++    ALU_BREV8,
++    ALU_ZIP,
++    ALU_UNZIP,
++    ALU_XPERM4,
++    ALU_XPERM8
+ 
+   } alu_op_e;
+  
+diff --git a/tracer_pkg.sv b/tracer_pkg.sv
+index 7d24e0e..d68861c 100644
+--- a/tracer_pkg.sv
++++ b/tracer_pkg.sv
+@@ -1731,7 +1731,7 @@ package tracer_pkg;
+             INSN_REV_N:  decode_str = decode_r1_insn("rev.n", rvfi_data);
+             INSN_REV4_B: decode_str = decode_r1_insn("rev4.b", rvfi_data);
+             INSN_REV2_B: decode_str = decode_r1_insn("rev2.b", rvfi_data);
+-            INSN_REV_B:  decode_str = decode_r1_insn("rev.b", rvfi_data);
++            INSN_REV_B:  decode_str = decode_r1_insn("brev8", rvfi_data);
+             INSN_REV8_H: decode_str = decode_r1_insn("rev8.h", rvfi_data);
+             INSN_REV4_H: decode_str = decode_r1_insn("rev4.h", rvfi_data);
+             INSN_REV2_H: decode_str = decode_r1_insn("rev2.h", rvfi_data);
+@@ -1797,8 +1797,8 @@ package tracer_pkg;
+             default:       decode_str = decode_i_insn("unshfli", rvfi_data);
+           endcase
+         end
+-        INSN_XPERM_N:    decode_str = decode_r_insn("xperm_n", rvfi_data);
+-        INSN_XPERM_B:    decode_str = decode_r_insn("xperm_b", rvfi_data);
++        INSN_XPERM_N:    decode_str = decode_r_insn("xperm4", rvfi_data);
++        INSN_XPERM_B:    decode_str = decode_r_insn("xperm8", rvfi_data);
+         INSN_XPERM_H:    decode_str = decode_r_insn("xperm_h", rvfi_data);
+         INSN_SLO:        decode_str = decode_r_insn("slo", rvfi_data);
+         INSN_SRO:        decode_str = decode_r_insn("sro", rvfi_data);
