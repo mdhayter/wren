@@ -5,7 +5,13 @@
 # More effort for timing than Vivado's default, in optimization, placement and routing. The main clock
 # is close to what the part can do, and most of the longest paths' delay is routing.
 set_property STEPS.OPT_DESIGN.ARGS.DIRECTIVE Explore [get_runs impl_1]
-set_property STEPS.PLACE_DESIGN.ARGS.DIRECTIVE ExtraPostPlacementOpt [get_runs impl_1]
+# cactuswren needs its logic spread out: with ExtraPostPlacementOpt it missed its clock by 0.5 ns, or
+# just met it. The project's name has the chip's name in it (the top isn't set yet when this runs).
+if {[string match "*cactuswren*" [current_project]]} {
+  set_property STEPS.PLACE_DESIGN.ARGS.DIRECTIVE AltSpreadLogic_medium [get_runs impl_1]
+} else {
+  set_property STEPS.PLACE_DESIGN.ARGS.DIRECTIVE ExtraPostPlacementOpt [get_runs impl_1]
+}
 set_property STEPS.PHYS_OPT_DESIGN.IS_ENABLED true [get_runs impl_1]
 set_property STEPS.PHYS_OPT_DESIGN.ARGS.DIRECTIVE AggressiveExplore [get_runs impl_1]
 set_property STEPS.ROUTE_DESIGN.ARGS.DIRECTIVE AggressiveExplore [get_runs impl_1]

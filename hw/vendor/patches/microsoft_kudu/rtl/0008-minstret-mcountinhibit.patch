@@ -1,0 +1,32 @@
+Writes to mcountinhibit wait for older instructions
+
+With pull request 12 (0007-minstret-pr12.patch), a mul or div that was still
+running when mcountinhibit was written retired after the write, and so counted
+under the new setting. Make accesses to it wait, as those to minstret do.
+
+Reported on the pull request:
+https://github.com/microsoft/cheriot-kudu/pull/12#issuecomment-8203819809
+
+diff --git a/ir_decoder.sv b/ir_decoder.sv
+index 4d4c300..4047298 100644
+--- a/ir_decoder.sv
++++ b/ir_decoder.sv
+@@ -133,7 +133,7 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
+ 
+   // assign sysctl.csrw   = is_csr_wr;
+   assign sysctl.pmpw   = is_csr_wr & csr_is_pmp;
+-  // minstret(h) accesses are serialized so that all older instructions have retired
++  // minstret(h) and mcountinhibit accesses wait until all older instructions have retired
+   assign sysctl.csrw   = is_csr_wr & csr_is_mie | csr_cpu_ctrl | sysctl.pmpw | csr_is_minstret;
+   assign sysctl.mret   = mret_insn; 
+   assign sysctl.dret   = dret_insn; 
+@@ -494,7 +494,8 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
+           csr_is_pmp   = (instr[31:20] inside {[CSR_PMPCFG0:CSR_PMPCFG3], [CSR_PMPADDR0:CSR_PMPADDR15]}) ||
+                          (csr_num_e'(instr[31:20]) == CSR_MSECCFG);
+           csr_is_minstret = (csr_num_e'(instr[31:20]) == CSR_MINSTRET) ||
+-                            (csr_num_e'(instr[31:20]) == CSR_MINSTRETH);
++                            (csr_num_e'(instr[31:20]) == CSR_MINSTRETH) ||
++                            (csr_num_e'(instr[31:20]) == CSR_MCOUNTINHIBIT);
+           pl_type      = PL_LS;
+           rf_ren_a     = ~instr[14];
+           rf_we        = 1'b1;   // CSR instructions use rd==0 for read-only

@@ -97,6 +97,7 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
   What stays locked, and the bits of `mseccfg` that can't be cleared or set again.
 - `../core_dv/test_zcb.S`, as for `rv_core_kudu`: each Zcb instruction with all registers and offsets, against the 32-bit instruction that it stands for, and the reserved encodings.
 - `../core_dv/test_zbk.S`, as for `rv_core_kudu`: Zbkb and Zbkx against the same worked out with shifts and logic, and the reserved encodings.
+- `../core_dv/test_minstret.S`, as for `rv_core_kudu`: the exact count of instructions, with branches, exceptions, failing loads and stores, and interrupts.
 - `dv/test_debug.S`, with the bench as the debugger on `rv_dm`'s debug module: halts at random times that must not change the program's results, also in user mode, in the trap handler, in WFI and right after a reset.
   Registers, memory, single steps, four breakpoints, `EBREAK`, changed code, exceptions and bus errors in debug mode, and access with a locked PMP.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).
