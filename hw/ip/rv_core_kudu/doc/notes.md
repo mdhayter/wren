@@ -64,6 +64,7 @@ The debug module's memory is never cached: a debugger changes that code without 
 - **PMP:** as Ibex's, also after a reset, when it allows only the ROM's first 2 KiB and the peripherals.
   Without the parameter `PMPEnable`, access to its CSRs is an illegal instruction.
 - **CRC32:** Ibex's `crc32.b` and `crc32.w` don't exist.
+  The branch below computes it with Zbc on every core, as OpenTitan does.
 - **Performance counters:** Kudu's documentation says only the cycle counter works.
 
 Pavona's branch `kudu-core` handles these in the test ROM and the test framework.

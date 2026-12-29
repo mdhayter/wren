@@ -41,7 +41,7 @@ case $top in
   giantwren) config=(--config=vexii) ;;
   *) usage >&2; exit 2 ;;
 esac
-tests=("$D/examples/hello_world:hello_world$S")
+tests=("$D/examples/hello_world:hello_world$S" "$D/lib/base:crc32_functest$S")
 for t in "${smoke[@]}"; do tests+=("$D/tests:${t}_smoketest$S"); done
 for t in napot tor; do tests+=("$D/tests:pmp_smoketest_$t$S"); done
 for t in baud_rate loopback parity_break tx_rx; do tests+=("$D/tests:uart_${t}_test$S"); done
