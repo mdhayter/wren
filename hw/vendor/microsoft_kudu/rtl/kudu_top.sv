@@ -299,6 +299,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
     .RV32A        (CFG.RV32A),
     .RV32Zcb      (CFG.RV32Zcb),
     .RV32Zbk      (CFG.RV32Zbk),
+    .RV32Zcmp     (CFG.RV32Zcmp),
     .PredictRA    (CFG.PredictRA),
     .RALimitHi    (CFG.RALimitHi),
     .RALimitLo    (CFG.RALimitLo),

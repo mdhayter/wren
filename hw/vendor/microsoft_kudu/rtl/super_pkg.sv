@@ -45,6 +45,13 @@ package super_pkg;
     logic fetch_err;               // memory fetch error
   } ir_errs_t;
 
+  // One of the instructions that zcmp_expander makes from a Zcmp instruction
+  typedef struct packed {
+    logic part;
+    logic more;     // there are more after this one
+    logic lock;     // no interrupt or debug mode between this one and the next
+  } cm_t;
+
   typedef struct packed {
     logic [31:0] insn;
     logic [31:0] pc;
@@ -59,6 +66,7 @@ package super_pkg;
     logic [31:0] ptarget;
     logic        alt_valid;
     logic [1:0]  alt_id;
+    cm_t         cm;
   } ir_reg_t;
 
   parameter ir_reg_t NULL_IR_REG = ir_reg_t'(0);
@@ -140,6 +148,7 @@ package super_pkg;
     logic            is_brkpt;
     logic            alt_valid;
     logic [1:0]      alt_id;
+    cm_t             cm;
   } ir_dec_t;
 
   // Retirement counting (minstret). Instructions with no scoreboard entry (branches, fence,

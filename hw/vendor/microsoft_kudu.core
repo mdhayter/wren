@@ -23,6 +23,7 @@ filesets:
       - microsoft_kudu/rtl/fetch_fifo64.sv
       - microsoft_kudu/rtl/prefetch_buffer64.sv
       - microsoft_kudu/rtl/compressed_decoder.sv
+      - microsoft_kudu/rtl/zcmp_expander.sv
       - microsoft_kudu/rtl/if_stage.sv
       - microsoft_kudu/rtl/alu_decoder.sv
       - microsoft_kudu/rtl/rv32_alu.sv

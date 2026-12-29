@@ -89,7 +89,8 @@ module tracer import cheri_pkg::*; import super_pkg::*; import tracer_pkg::*; (
       result.is_ex           = (| `ISSUER_PATH.ir0_pl_sel[4:1]) || `ISSUER_PATH.ir0_amo_issued;  // AMO defers sbdfifo writes
       result.is_amo          = `ISSUER_PATH.ir0_amo_issued;
       result.rvfi.valid      = `ISSUER_PATH.ir0_issued | `ISSUER_PATH.ir0_trap_event | `ISSUER_PATH.intr_event;     
-      result.rvfi.insn       = `ISSUER_PATH.ir0_dec.is_comp ?  `ISSUER_PATH.ir0_dec.c_insn : `ISSUER_PATH.ir0_dec.insn;
+      result.rvfi.insn       = (`ISSUER_PATH.ir0_dec.is_comp & ~`ISSUER_PATH.ir0_dec.cm.part) ?
+                               `ISSUER_PATH.ir0_dec.c_insn : `ISSUER_PATH.ir0_dec.insn;
       result.rvfi.trap       = `ISSUER_PATH.ir0_trap_event;
       result.rvfi.rs1_addr   = `ISSUER_PATH.ir0_dec.rs1;
       result.rvfi.rs2_addr   = `ISSUER_PATH.ir0_dec.rs2;
@@ -108,7 +109,8 @@ module tracer import cheri_pkg::*; import super_pkg::*; import tracer_pkg::*; (
       result.is_ex           = (| `ISSUER_PATH.ir1_pl_sel[4:1]);
       result.is_amo          = 1'b0;        // AMO can only be issued on IR0
       result.rvfi.valid      = `ISSUER_PATH.ir1_issued;     
-      result.rvfi.insn       = `ISSUER_PATH.ir1_dec.is_comp ?  `ISSUER_PATH.ir1_dec.c_insn : `ISSUER_PATH.ir1_dec.insn;
+      result.rvfi.insn       = (`ISSUER_PATH.ir1_dec.is_comp & ~`ISSUER_PATH.ir1_dec.cm.part) ?
+                               `ISSUER_PATH.ir1_dec.c_insn : `ISSUER_PATH.ir1_dec.insn;
       result.rvfi.trap       = 1'b0;    // trap can only happen on IR0
       result.rvfi.rs1_addr   = `ISSUER_PATH.ir1_dec.rs1;
       result.rvfi.rs2_addr   = `ISSUER_PATH.ir1_dec.rs2;

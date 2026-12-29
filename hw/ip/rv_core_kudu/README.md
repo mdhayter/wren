@@ -72,6 +72,10 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
 - `../core_dv/test_zcb.S`, as for `rv_core_vexii`: each Zcb instruction with all registers and offsets, against the 32-bit instruction that it stands for, and the reserved encodings.
 - `../core_dv/test_zbk.S`, as for `rv_core_vexii`: Zbkb and Zbkx against the same worked out with shifts and logic, and the reserved encodings.
 - `../core_dv/test_minstret.S`, as for `rv_core_vexii`: the exact count of instructions, with branches, exceptions, failing loads and stores, and interrupts.
+- `../core_dv/test_zcmp.S`: Zcmp against a model in software, with every register list, stack size and pair of registers, then with interrupts and access faults in the middle, and the reserved encodings.
+  `minstret` counts each as one instruction.
+- `dv/test_zcmp_debug.S`: single steps, with `minstret`, and debug requests among the Zcmp instructions of `../core_dv/zcmp_seq.S`.
+  Its debug code needs a core that runs code in debug mode.
 - `../kudu_icache/dv/test_icache.S`: rewritten code, the uncached region, fetch errors.
 - `dv/kudu_pmp_tb.sv`: `kudu_pmp` gives the same answers as Pavona's copy of `ibex_pmp`, for a million random sets of rules and accesses with each granularity of 4, 8 and 16 bytes.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).

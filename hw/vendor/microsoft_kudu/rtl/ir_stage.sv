@@ -15,6 +15,7 @@ module ir_stage import super_pkg::*; import cheri_pkg::*; #(
   parameter bit           RV32A          = 1'b1,
   parameter bit           RV32Zcb        = 1'b0,
   parameter bit           RV32Zbk        = 1'b0,
+  parameter bit           RV32Zcmp       = 1'b0,
   parameter bit           PredictRA      = 1'b0,
   parameter logic [20:0]  RALimitHi      = 21'h080040,  // in 4kB unit
   parameter logic [20:0]  RALimitLo      = 21'h080000,
@@ -223,6 +224,9 @@ module ir_stage import super_pkg::*; import cheri_pkg::*; #(
   ir_reg_t     s0_rdata0, s0_rdata1;
   ir_reg_t     s0_mema, s0_memb;
 
+  logic [1:0]  exp_rd_rdy, exp_rd_valid;  // after the expansion of Zcmp instructions
+  ir_reg_t     exp_rdata0, exp_rdata1;
+
   ir_reg_t     cdec_in0, cdec_in1;
   ir_reg_t     cdec_out0,cdec_out1;
   ir_dec_t     dec_out0, dec_out1;
@@ -293,13 +297,38 @@ module ir_stage import super_pkg::*; import cheri_pkg::*; #(
     );
   end
 
+  if (RV32Zcmp) begin : gen_zcmp
+    if (StageBypass[1] || !CompDecEn) begin : gen_unsupported
+      $error("RV32Zcmp needs CompDecEn and stage 1");
+    end
+
+    zcmp_expander zcmp_expander_i (
+      .clk_i       (clk_i),
+      .rst_ni      (rst_ni),
+      .flush_i     (flush_s0),
+      .us_valid_i  (s0_rd_valid),
+      .us_instr0_i (s0_rdata0),
+      .us_instr1_i (s0_rdata1),
+      .us_rdy_o    (s0_rd_rdy),
+      .ds_valid_o  (exp_rd_valid),
+      .ds_instr0_o (exp_rdata0),
+      .ds_instr1_o (exp_rdata1),
+      .ds_rdy_i    (exp_rd_rdy)
+    );
+  end else begin : gen_no_zcmp
+    assign s0_rd_rdy    = exp_rd_rdy;
+    assign exp_rd_valid = s0_rd_valid;
+    assign exp_rdata0   = s0_rdata0;
+    assign exp_rdata1   = s0_rdata1;
+  end
+
   // if stage 1 is bypassed, use mema/b output from stage 0 to help timing  
   if (StageBypass[1]) begin
     assign cdec_in0 = s0_mema;
     assign cdec_in1 = s0_memb;
   end else begin
-    assign cdec_in0 = s0_rdata0;
-    assign cdec_in1 = s0_rdata1;
+    assign cdec_in0 = exp_rdata0;
+    assign cdec_in1 = exp_rdata1;
   end
 
   if (CompDecEn) begin : gen_comp_dec
@@ -378,11 +407,11 @@ module ir_stage import super_pkg::*; import cheri_pkg::*; #(
  
   if (StageBypass[1]) begin : gen_no_stage1
     logic dec0_cjalr;
-    assign dec0_cjalr = (CHERIoTEn & PredictRA) & s0_rd_valid[0] & 
+    assign dec0_cjalr = (CHERIoTEn & PredictRA) & exp_rd_valid[0] & 
                         (ira_is0_o ? dec_out0.is_jalr : dec_out1.is_jalr);
 
-    assign s0_rd_rdy  = {ds_rdy_i[1] & ~dec0_cjalr, ds_rdy_i[0]};
-    assign ir_valid_o = {s0_rd_valid[1] & ~dec0_cjalr, s0_rd_valid[0]};
+    assign exp_rd_rdy = {ds_rdy_i[1] & ~dec0_cjalr, ds_rdy_i[0]};
+    assign ir_valid_o = {exp_rd_valid[1] & ~dec0_cjalr, exp_rd_valid[0]};
 
     assign ira_is0_o  = s0_mema_is0;
     assign ira_dec_o  = dec_out0;
@@ -441,8 +470,8 @@ module ir_stage import super_pkg::*; import cheri_pkg::*; #(
 
     assign dec_cjalr = {cheri_pmode & dec_out1.is_jalr, cheri_pmode & dec_out0.is_jalr};
 
-    assign s1_wr_valid = {s0_rd_valid[1] & ~dec_cjalr[0], s0_rd_valid[0]};
-    assign s0_rd_rdy   = {s1_wr_rdy[1] & ~dec_cjalr[0], s1_wr_rdy[0]};
+    assign s1_wr_valid = {exp_rd_valid[1] & ~dec_cjalr[0], exp_rd_valid[0]};
+    assign exp_rd_rdy  = {s1_wr_rdy[1] & ~dec_cjalr[0], s1_wr_rdy[0]};
 
     assign cjalr_predict_ok[0] = dec_cjalr[0] & PredictRA & dec_out0.ptaken && 
                                  (dec_out0.ptarget == cur_ra[31:0]);

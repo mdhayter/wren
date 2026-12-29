@@ -362,10 +362,12 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
   // ir0 could be local (no write to scoreboard)
   assign sbdfifo_wdata0_o.pl   = cmplx_sbd_wr_i ? cmplx_sbd_wdata_i.pl : (ir_fifo_wr[0] ? ir0_pl_sel : ir1_pl_sel);
   assign sbdfifo_wdata0_o.pc   = cmplx_sbd_wr_i ? cmplx_sbd_wdata_i.pc : (ir_fifo_wr[0] ? ir0_dec.pc : ir1_dec.pc);
-  assign sbdfifo_wdata0_o.ret  = cmplx_sbd_wr_i ? cmplx_sbd_wdata_i.ret : 1'b1;
+  // Of the instructions made from a Zcmp instruction only the last one counts as retired
+  assign sbdfifo_wdata0_o.ret  = cmplx_sbd_wr_i ? cmplx_sbd_wdata_i.ret :
+                                 (ir_fifo_wr[0] ? ~ir0_dec.cm.more : ~ir1_dec.cm.more);
   assign sbdfifo_wdata1_o.pl   = ir1_pl_sel;
   assign sbdfifo_wdata1_o.pc   = ir1_dec.pc;
-  assign sbdfifo_wdata1_o.ret  = 1'b1;
+  assign sbdfifo_wdata1_o.ret  = ~ir1_dec.cm.more;
 
   // regfile read address, will mux expanded rf_rdata into target pipelines	 
   assign ira_rf_raddr2.a0 = ira_dec_i.rs1;
@@ -814,6 +816,9 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
   logic  ebreak_enter_debug, ir0_mode_err;
   logic  handle_step;
 
+  // The next instruction is from the same Zcmp instruction as the last one, and must follow it
+  logic  cm_lock_q;
+
   assign ebreak_enter_debug = ~debug_mode_q &  ir_valid_i[0] & ~ir_any_err[0] & ir0_dec.sysctl.ebrk & debug_ebreak;
 
   assign ir0_mode_err = (ir0_dec.sysctl.dret & ~debug_mode_q) |
@@ -823,8 +828,8 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
   assign handle_step  = ir_valid_i[0] & ~debug_mode_q & debug_step_i;
 
   assign handle_irq     = irq_pending_i & (csr_mstatus_mie_i | (priv_mode_i != PRIV_LVL_M)) &
-                          ~debug_mode_q & ~debug_step_i;
-  assign handle_debug   = ~debug_mode_q & (debug_req_i | ebreak_enter_debug | step_req_q | 
+                          ~debug_mode_q & ~debug_step_i & ~cm_lock_q;
+  assign handle_debug   = ~debug_mode_q & ~cm_lock_q & (debug_req_i | ebreak_enter_debug | step_req_q | 
                                            (ir_valid_i[0] & ir0_dec.is_brkpt));
   assign handle_cmplx   = RV32A & ir_valid_i[0] & ~ir_any_err[0] & ir0_dec.is_cmplx;
   assign handle_sysctl  = ir_valid_i[0] & ~ir_any_err[0] & ir_sysctl[0];
@@ -993,6 +998,19 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
   assign crash_pc_o     = ir_valid_i[0] ? ir0_dec.pc : ir0_nxt_pc_q;
   assign crash_pc_nxt_o = ir_valid_i[0] ? resolve_nxt_pc(ir0_dec) : ir0_nxt_pc_q;
 
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (~rst_ni) begin
+      cm_lock_q <= 1'b0;
+    end else begin
+      if (pc_set_o)
+        cm_lock_q <= 1'b0;
+      else if (ir1_issued)
+        cm_lock_q <= ir1_dec.cm.lock;
+      else if (ir0_issued)
+        cm_lock_q <= ir0_dec.cm.lock;
+    end
+  end
+
   // debug mode & single-stepping control
 
   always_ff @(posedge clk_i or negedge rst_ni) begin
@@ -1012,7 +1030,8 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
 		  // set when single_step_i and instruction executed/trapped
 		  // clear when debug_mode
       if (debug_step_i & ~debug_mode_q & 
-         (ctrl_fsm_cs[CSM_CMT_FLUSH] | ctrl_fsm_cs[CSM_ISSUE_SPECIAL]) & (special_case_q != DEBUG))
+         (ctrl_fsm_cs[CSM_CMT_FLUSH] | ctrl_fsm_cs[CSM_ISSUE_SPECIAL]) & (special_case_q != DEBUG) &
+         ~((special_case_q == STEP) & ctrl_fsm_cs[CSM_ISSUE_SPECIAL] & ir0_dec.cm.more))
         step_req_q <= 1'b1;
       else if (debug_mode_q)
         step_req_q <= 1'b0;

@@ -99,6 +99,7 @@ module rv_core_kudu
     c.RV32A      = 1'b0;                              // no atomics on TL-UL
     c.RV32Zcb    = 1'b1;
     c.RV32Zbk    = 1'b1;
+    c.RV32Zcmp   = 1'b1;
     c.DCacheEn   = 1'b0;                              // it would miss other hosts' writes
     c.DmHaltAddr = DmHaltAddr;
     c.DmExcAddr  = DmExceptionAddr;

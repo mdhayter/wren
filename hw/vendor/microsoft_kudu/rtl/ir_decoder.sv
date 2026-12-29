@@ -120,12 +120,14 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
 
   assign ir_dec_o.alt_valid = ir_reg_i.alt_valid;
   assign ir_dec_o.alt_id    = ir_reg_i.alt_id;
+  assign ir_dec_o.cm        = ir_reg_i.cm;
 
   assign imm_j_type = { {12{instr[31]}}, instr[19:12], instr[20], instr[30:21], 1'b0 };
   assign imm_b_type = { {19{instr[31]}}, instr[31], instr[7], instr[30:25], instr[11:8], 1'b0 };
 
   assign ir_dec_o.btarget = ir_reg_i.pc + ((opcode == OPCODE_JAL) ? imm_j_type : imm_b_type);
-  assign ir_dec_o.pc_nxt  = ir_reg_i.pc + (ir_reg_i.is_comp ? 2 : 4);
+  // After a part of a Zcmp instruction that isn't the last, it starts again.
+  assign ir_dec_o.pc_nxt  = ir_reg_i.pc + (ir_reg_i.cm.more ? 0 : (ir_reg_i.is_comp ? 2 : 4));
 
   // this determines the "special case" path for the issuer controller state machine (ctrl_fsm)
   assign sysctl.valid  = (sysctl.csrw | sysctl.wfi | sysctl.ebrk | sysctl.ecall | sysctl.dret | 

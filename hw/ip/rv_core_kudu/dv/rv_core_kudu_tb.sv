@@ -496,7 +496,7 @@ module rv_core_kudu_tb;
   initial begin
     string prog;
     logic [31:0] v;
-    int unsigned n, icache = 1, cycles = 0, limit = 2_000_000;
+    int unsigned n, icache = 1, cycles = 0, limit = 4_000_000;
     bit halt = 1'b0;
 
     void'($value$plusargs("stall=%d", stall));

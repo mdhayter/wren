@@ -170,6 +170,7 @@ module fetch_fifo64 import super_pkg::*; #(
   assign out_instr0_o.ptarget   = 32'h0;
   assign out_instr0_o.alt_valid = 1'b0;
   assign out_instr0_o.alt_id    = '0;
+  assign out_instr0_o.cm        = '0;
 
   assign out_instr1_o.insn      = out_rdata1;
   assign out_instr1_o.pc        = out_addr1;
@@ -183,6 +184,7 @@ module fetch_fifo64 import super_pkg::*; #(
   assign out_instr1_o.ptarget   = 32'h0;
   assign out_instr1_o.alt_valid = 1'b0;
   assign out_instr1_o.alt_id    = '0;
+  assign out_instr1_o.cm        = '0;
 
 
   ////////////////////////////////////////
