@@ -3,16 +3,17 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 #
-# Lint rv_core_kudu and run its unit test with Verilator: five programs (test_block.S and
-# test_halt.S here, kudu_icache's test_icache.S, and test_pmp.S and test_smepmp.S in core_dv), with
-# the bus pipeline off and on, the cache off and on, and with memory stalls. The first three
+# Lint rv_core_kudu and run its unit test with Verilator: six programs (test_block.S and
+# test_halt.S here, kudu_icache's test_icache.S, and test_pmp.S, test_smepmp.S and test_zcb.S in
+# core_dv), with the bus pipeline off and on, the cache off and on, and with memory stalls. The first three
 # programs also run on a model with Kudu's tracer, and each of its traces is checked against the
 # program (check_trace.py). One model is without CrashDump, and one without HaltDoubleFault.
 # kudu_pmp_tb.sv compares the PMP checker with Ibex's, for three granularities.
 #   [RISCV=<prefix>] hw/ip/rv_core_kudu/dv/run.sh [build-dir]
 # Needs the Pavona checkout next to this repository (../pavona), its Python venv, the Verilator that
 # Pavona's Bazel build makes (any Verilator simulation, once), and util/regen.sh run once.
-# RISCV: prefix of a bare-metal GCC (default riscv64-unknown-elf, on the PATH).
+# RISCV: prefix of a bare-metal GCC whose assembler knows Zcb, binutils 2.42 or later (default
+#   riscv64-unknown-elf, on the PATH).
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../../../.." && pwd)
@@ -61,7 +62,8 @@ fsoc setup --setup --target=sim lowrisc:dv:rv_core_kudu_tb || { tail setup.log; 
 vc=$(ls "$build"/setup/*/sim-verilator/*.vc)
 program "$here/test_block.S" block && program "$here/../../kudu_icache/dv/test_icache.S" icache &&
   program "$here/test_halt.S" halt && program "$here/../../core_dv/test_pmp.S" pmp &&
-  program "$here/../../core_dv/test_smepmp.S" smepmp || exit 1
+  program "$here/../../core_dv/test_smepmp.S" smepmp &&
+  program "$here/../../core_dv/test_zcb.S" zcb || exit 1
 # Lint without the PMP, as the parameters are by default, and with it.
 { fsoc lint --target=lint lowrisc:ip:rv_core_kudu && ! grep -q '%Warning' lint.log &&
   (cd "$build"/lint/*/lint-verilator && verilator --lint-only -f ./*.vc -GPMPEnable=1) >> lint.log 2>&1 &&
@@ -85,7 +87,7 @@ run() { # PipeLine (0t: with the tracer, 1n: also without CrashDump, 1g: without
    echo "$r  $2 PipeLine=$1 cache=$3 stall=$4%: $(sed -n 's/^.*program exit/exit/p' log); $t"
    [ $r = PASS ] || grep 'ERROR\|%Error\|FAIL' log | head -5)
 }
-for p in 0 1; do for prog in block icache halt pmp smepmp; do for c in 0 1; do for s in 0 40; do
+for p in 0 1; do for prog in block icache halt pmp smepmp zcb; do for c in 0 1; do for s in 0 40; do
   run $p $prog $c $s > "res-$prog-$p-$c-$s" &
 done; done; done; done
 for prog in block icache halt; do for c in 0 1; do for s in 0 40; do
@@ -96,5 +98,5 @@ for r in "1n block 1 40" "1n halt 1 40" "1g block 0 0" "1g block 1 40"; do
   run $r > "res-${r// /-}" &
 done; wait
 cat res-*
-[ "$(cat res-* | grep -c '^PASS')" = 59 ] || bad=1
+[ "$(cat res-* | grep -c '^PASS')" = 67 ] || bad=1
 [ $bad = 0 ] && echo "ALL PASS" || { echo "SOMETHING FAILED"; exit 1; }

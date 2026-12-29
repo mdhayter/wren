@@ -13,6 +13,7 @@ module ir_stage import super_pkg::*; import cheri_pkg::*; #(
   parameter bit           RV32M          = 1'b1,
   parameter bit           RV32B          = 1'b1,
   parameter bit           RV32A          = 1'b1,
+  parameter bit           RV32Zcb        = 1'b0,
   parameter bit           PredictRA      = 1'b0,
   parameter logic [20:0]  RALimitHi      = 21'h080040,  // in 4kB unit
   parameter logic [20:0]  RALimitLo      = 21'h080000,
@@ -302,7 +303,8 @@ module ir_stage import super_pkg::*; import cheri_pkg::*; #(
 
   if (CompDecEn) begin : gen_comp_dec
     compressed_decoder #(
-      .CHERIoTEn (CHERIoTEn)
+      .CHERIoTEn (CHERIoTEn),
+      .RV32Zcb   (RV32Zcb)
     ) compressed_decoder_0 (
       .clk_i          (clk_i),
       .rst_ni         (rst_ni),
@@ -312,7 +314,8 @@ module ir_stage import super_pkg::*; import cheri_pkg::*; #(
     );
 
     compressed_decoder #(
-      .CHERIoTEn (CHERIoTEn)
+      .CHERIoTEn (CHERIoTEn),
+      .RV32Zcb   (RV32Zcb)
     ) compressed_decoder_1 (
       .clk_i          (clk_i),
       .rst_ni         (rst_ni),

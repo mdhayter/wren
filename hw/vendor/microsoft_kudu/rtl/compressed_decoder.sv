@@ -16,7 +16,8 @@
  */
 
 module compressed_decoder import super_pkg::*;  # (
-  parameter bit CHERIoTEn  = 1'b1
+  parameter bit CHERIoTEn  = 1'b1,
+  parameter bit RV32Zcb    = 1'b0
 ) (
   input  logic        clk_i,
   input  logic        rst_ni,
@@ -90,8 +91,45 @@ module compressed_decoder import super_pkg::*;  # (
                        2'b00, {OPCODE_STORE}};
           end
 
+          3'b100: begin
+            // Zcb loads and stores
+            unique case (insn16[12:10])
+              3'b000: begin
+                // c.lbu -> lbu rd', imm(rs1')
+                insn32 = {10'b0, insn16[5], insn16[6], 2'b01, insn16[9:7], 3'b100, 2'b01,
+                           insn16[4:2], {OPCODE_LOAD}};
+                illegal_c_insn = ~RV32Zcb;
+              end
+
+              3'b001: begin
+                // 0: c.lhu -> lhu rd', imm(rs1')
+                // 1: c.lh  -> lh rd', imm(rs1')
+                insn32 = {10'b0, insn16[5], 1'b0, 2'b01, insn16[9:7], ~insn16[6], 2'b01, 2'b01,
+                           insn16[4:2], {OPCODE_LOAD}};
+                illegal_c_insn = ~RV32Zcb;
+              end
+
+              3'b010: begin
+                // c.sb -> sb rs2', imm(rs1')
+                insn32 = {7'b0, 2'b01, insn16[4:2], 2'b01, insn16[9:7], 3'b000, 3'b0, insn16[5],
+                           insn16[6], {OPCODE_STORE}};
+                illegal_c_insn = ~RV32Zcb;
+              end
+
+              3'b011: begin
+                // c.sh -> sh rs2', imm(rs1')
+                insn32 = {7'b0, 2'b01, insn16[4:2], 2'b01, insn16[9:7], 3'b001, 3'b0, insn16[5],
+                           1'b0, {OPCODE_STORE}};
+                illegal_c_insn = ~RV32Zcb | insn16[6];
+              end
+
+              default: begin
+                illegal_c_insn = 1'b1;
+              end
+            endcase
+          end
+
           3'b001,
-          3'b100,
           3'b101: begin
             illegal_c_insn = 1'b1;
           end
@@ -215,12 +253,53 @@ module compressed_decoder import super_pkg::*;  # (
                   end
 
                   3'b100,
-                  3'b101,
-                  3'b110,
-                  3'b111: begin
+                  3'b101: begin
                     // 100: c.subw
                     // 101: c.addw
                     illegal_c_insn = 1'b1;
+                  end
+
+                  3'b110: begin
+                    // c.mul -> mul rd', rd', rs2'
+                    insn32 = {7'b0000001, 2'b01, insn16[4:2], 2'b01, insn16[9:7], 3'b000,
+                               2'b01, insn16[9:7], {OPCODE_OP}};
+                    illegal_c_insn = ~RV32Zcb;
+                  end
+
+                  3'b111: begin
+                    illegal_c_insn = ~RV32Zcb;
+                    unique case (insn16[4:2])
+                      3'b000: begin
+                        // c.zext.b -> andi rd', rd', 0xff
+                        insn32 = {12'h0ff, 2'b01, insn16[9:7], 3'b111, 2'b01, insn16[9:7],
+                                   {OPCODE_OP_IMM}};
+                      end
+
+                      3'b001,
+                      3'b011: begin
+                        // 0: c.sext.b -> sext.b rd', rd'
+                        // 1: c.sext.h -> sext.h rd', rd'
+                        insn32 = {7'b0110000, 4'b0010, insn16[3], 2'b01, insn16[9:7], 3'b001,
+                                   2'b01, insn16[9:7], {OPCODE_OP_IMM}};
+                      end
+
+                      3'b010: begin
+                        // c.zext.h -> zext.h rd', rd'
+                        insn32 = {7'b0000100, 5'b0, 2'b01, insn16[9:7], 3'b100, 2'b01,
+                                   insn16[9:7], {OPCODE_OP}};
+                      end
+
+                      3'b101: begin
+                        // c.not -> xori rd', rd', -1
+                        insn32 = {12'hfff, 2'b01, insn16[9:7], 3'b100, 2'b01, insn16[9:7],
+                                   {OPCODE_OP_IMM}};
+                      end
+
+                      default: begin
+                        // 100: c.zext.w, only for RV64
+                        illegal_c_insn = 1'b1;
+                      end
+                    endcase
                   end
 
                   default: begin

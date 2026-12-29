@@ -6,7 +6,7 @@ The block itself is described in the [README](../README.md).
 
 ## Kudu in short
 - 32-bit, in order, dual issue, 5 stages in the configuration used here.
-- RV32IMC with Zba, Zbb, Zbc and Zbs, M and U modes.
+- RV32IMC with Zba, Zbb, Zbc, Zbs and, added by our patch, Zcb; M and U modes.
   It can also have the A extension and CHERIoT, both off here.
 - PMP with Smepmp: the registers are in Kudu, unused there until our patch, and the block has a checker with Ibex's rules (`kudu_pmp`).
 - No NMI.
@@ -34,6 +34,7 @@ The block starts from Kudu's `KuduCfg1` and changes:
 | field | value | why |
 |---|---|---|
 | `RV32A` | 0 | TL-UL has no atomic accesses |
+| `RV32Zcb` | 1 | as Ibex |
 | `DCacheEn` | 0 | the data cache doesn't see the USB host's DMA writes |
 | `RALimitLo`, `RALimitHi` | from ROM to the end of flash | the range in which returns are predicted |
 

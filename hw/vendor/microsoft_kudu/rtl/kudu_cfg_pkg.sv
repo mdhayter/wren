@@ -24,6 +24,7 @@ package kudu_cfg_pkg;
     bit        RV32M;
     bit        RV32B;
     bit        RV32A;
+    bit        RV32Zcb;    // also needs RV32M and RV32B
 
     bit        IfRdataBypass;
     bit [1:0]  IrStageBypass;
@@ -57,6 +58,7 @@ package kudu_cfg_pkg;
     RV32M          : 1'b1,
     RV32B          : 1'b1,
     RV32A          : 1'b1,
+    RV32Zcb        : 1'b0,
     IfRdataBypass  : 1'b0,
     IrStageBypass  : 2'b01,       
     IfCompDecEn    : 1'b0,
@@ -87,6 +89,7 @@ package kudu_cfg_pkg;
     RV32M          : 1'b1,
     RV32B          : 1'b1,
     RV32A          : 1'b1,
+    RV32Zcb        : 1'b0,
     IfRdataBypass  : 1'b0,
     IrStageBypass  : 2'b01,       
     IfCompDecEn    : 1'b0,
@@ -117,6 +120,7 @@ package kudu_cfg_pkg;
     RV32M          : 1'b1,
     RV32B          : 1'b1,
     RV32A          : 1'b1,
+    RV32Zcb        : 1'b0,
     IfRdataBypass  : 1'b1,
     IrStageBypass  : 2'b10,       
     IfCompDecEn    : 1'b1,
@@ -147,6 +151,7 @@ package kudu_cfg_pkg;
     RV32M          : 1'b1,
     RV32B          : 1'b1,
     RV32A          : 1'b1,
+    RV32Zcb        : 1'b0,
     IfRdataBypass  : 1'b0,
     IrStageBypass  : 2'b00,       
     IfCompDecEn    : 1'b0,

@@ -249,6 +249,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
   if_stage #(
     .CHERIoTEn        (CHERIoTEn),
     .CompDecEn        (CFG.IfCompDecEn),
+    .RV32Zcb          (CFG.RV32Zcb),
     .InstrRdataBypass (CFG.IfRdataBypass),
     .UnalignedFetch   (CFG.UnalignedFetch),
     .PredictUseBtb    (CFG.PredictUseBtb),
@@ -294,6 +295,7 @@ module kudu_top import kudu_cfg_pkg::*; import super_pkg::*;  #(
     .RV32M        (CFG.RV32M),
     .RV32B        (CFG.RV32B),
     .RV32A        (CFG.RV32A),
+    .RV32Zcb      (CFG.RV32Zcb),
     .PredictRA    (CFG.PredictRA),
     .RALimitHi    (CFG.RALimitHi),
     .RALimitLo    (CFG.RALimitLo),

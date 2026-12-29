@@ -311,6 +311,11 @@ package tracer_pkg;
   parameter logic [15:0] INSN_CADDI4SPN  = { 3'b000,       11'h?,                    {OPCODE_C0} };
   parameter logic [15:0] INSN_CLW        = { 3'b010,       11'h?,                    {OPCODE_C0} };
   parameter logic [15:0] INSN_CSW        = { 3'b110,       11'h?,                    {OPCODE_C0} };
+  parameter logic [15:0] INSN_CLBU       = { 6'b100000,    8'h?,                     {OPCODE_C0} };
+  parameter logic [15:0] INSN_CLHU       = { 6'b100001,    3'h?, 1'b0, 4'h?,         {OPCODE_C0} };
+  parameter logic [15:0] INSN_CLH        = { 6'b100001,    3'h?, 1'b1, 4'h?,         {OPCODE_C0} };
+  parameter logic [15:0] INSN_CSB        = { 6'b100010,    8'h?,                     {OPCODE_C0} };
+  parameter logic [15:0] INSN_CSH        = { 6'b100011,    3'h?, 1'b0, 4'h?,         {OPCODE_C0} };
   parameter logic [15:0] INSN_CCLC       = { 3'b011,       11'h?,                    {OPCODE_C0} };
   parameter logic [15:0] INSN_CCSC       = { 3'b111,       11'h?,                    {OPCODE_C0} };
 
@@ -320,6 +325,12 @@ package tracer_pkg;
   parameter logic [15:0] INSN_CJ         = { 3'b101,       11'h?,                    {OPCODE_C1} };
   parameter logic [15:0] INSN_CLI        = { 3'b010,       11'h?,                    {OPCODE_C1} };
   parameter logic [15:0] INSN_CLUI       = { 3'b011,       11'h?,                    {OPCODE_C1} };
+  parameter logic [15:0] INSN_CMUL       = { 6'b100111,    3'h?, 2'b10, 3'h?,        {OPCODE_C1} };
+  parameter logic [15:0] INSN_CZEXTB     = { 6'b100111,    3'h?, 2'b11, 3'b000,      {OPCODE_C1} };
+  parameter logic [15:0] INSN_CSEXTB     = { 6'b100111,    3'h?, 2'b11, 3'b001,      {OPCODE_C1} };
+  parameter logic [15:0] INSN_CZEXTH     = { 6'b100111,    3'h?, 2'b11, 3'b010,      {OPCODE_C1} };
+  parameter logic [15:0] INSN_CSEXTH     = { 6'b100111,    3'h?, 2'b11, 3'b011,      {OPCODE_C1} };
+  parameter logic [15:0] INSN_CNOT       = { 6'b100111,    3'h?, 2'b11, 3'b101,      {OPCODE_C1} };
   parameter logic [15:0] INSN_CBEQZ      = { 3'b110,       11'h?,                    {OPCODE_C1} };
   parameter logic [15:0] INSN_CBNEZ      = { 3'b111,       11'h?,                    {OPCODE_C1} };
   parameter logic [15:0] INSN_CSRLI      = { 3'b100, 1'h?, 2'b00, 8'h?,              {OPCODE_C1} };
@@ -1150,7 +1161,10 @@ package tracer_pkg;
       data_accessed = CS1 | CD | MEMC;
       decode_str = $sformatf("%s\tc%0d,%0d(c%0d)", mnemonic, rvfi_data.rd_addr, imm, rvfi_data.rs1_addr);
     end else begin
-      if (rvfi_data.insn[1:0] == OPCODE_C0) begin
+      if ((rvfi_data.insn[15:13] == 3'b100) && (rvfi_data.insn[1:0] == OPCODE_C0)) begin
+        // Zcb: insn[10] is 1 for halfwords
+        imm = {7'b0, rvfi_data.insn[5], rvfi_data.insn[6] & ~rvfi_data.insn[10]};
+      end else if (rvfi_data.insn[1:0] == OPCODE_C0) begin
         // C.LW
         imm = {1'b0, rvfi_data.insn[5], rvfi_data.insn[12:10], rvfi_data.insn[6], 2'b00};
       end else begin
@@ -1186,7 +1200,10 @@ package tracer_pkg;
       data_accessed = CS1 | CS2 | MEMC;
       decode_str = $sformatf("%s\tc%0d,%0d(c%0d)", mnemonic, rvfi_data.rs2_addr, imm, rvfi_data.rs1_addr);
     end else begin
-      if (rvfi_data.insn[1:0] == OPCODE_C0) begin
+      if ((rvfi_data.insn[15:13] == 3'b100) && (rvfi_data.insn[1:0] == OPCODE_C0)) begin
+        // Zcb: insn[10] is 1 for halfwords
+        imm = {7'b0, rvfi_data.insn[5], rvfi_data.insn[6] & ~rvfi_data.insn[10]};
+      end else if (rvfi_data.insn[1:0] == OPCODE_C0) begin
         // C.SW
         imm = {1'b0, rvfi_data.insn[5], rvfi_data.insn[12:10], rvfi_data.insn[6], 2'b00};
       end else begin
@@ -1531,6 +1548,11 @@ package tracer_pkg;
           end
           INSN_CLW:        decode_str = decode_compressed_load_insn("c.lw", rvfi_data, cheri_pmode);
           INSN_CSW:        decode_str = decode_compressed_store_insn("c.sw", rvfi_data, cheri_pmode);
+          INSN_CLBU:       decode_str = decode_compressed_load_insn("c.lbu", rvfi_data, cheri_pmode);
+          INSN_CLHU:       decode_str = decode_compressed_load_insn("c.lhu", rvfi_data, cheri_pmode);
+          INSN_CLH:        decode_str = decode_compressed_load_insn("c.lh", rvfi_data, cheri_pmode);
+          INSN_CSB:        decode_str = decode_compressed_store_insn("c.sb", rvfi_data, cheri_pmode);
+          INSN_CSH:        decode_str = decode_compressed_store_insn("c.sh", rvfi_data, cheri_pmode);
           INSN_CCLC:       decode_str = decode_compressed_load_insn("c.CH.clc", rvfi_data, cheri_pmode);
           INSN_CCSC:       decode_str = decode_compressed_store_insn("c.CH.csc", rvfi_data, cheri_pmode);
           // C1 Opcodes
@@ -1553,6 +1575,12 @@ package tracer_pkg;
           INSN_CXOR:       decode_str = decode_cs_insn("c.xor", rvfi_data);
           INSN_COR:        decode_str = decode_cs_insn("c.or", rvfi_data);
           INSN_CAND:       decode_str = decode_cs_insn("c.and", rvfi_data);
+          INSN_CMUL:       decode_str = decode_cs_insn("c.mul", rvfi_data);
+          INSN_CZEXTB:     decode_str = decode_cs_insn("c.zext.b", rvfi_data);
+          INSN_CSEXTB:     decode_str = decode_cs_insn("c.sext.b", rvfi_data);
+          INSN_CZEXTH:     decode_str = decode_cs_insn("c.zext.h", rvfi_data);
+          INSN_CSEXTH:     decode_str = decode_cs_insn("c.sext.h", rvfi_data);
+          INSN_CNOT:       decode_str = decode_cs_insn("c.not", rvfi_data);
           INSN_CBEQZ:      decode_str = decode_cb_insn("c.beqz", rvfi_data);
           INSN_CBNEZ:      decode_str = decode_cb_insn("c.bnez", rvfi_data);
           // C2 Opcodes

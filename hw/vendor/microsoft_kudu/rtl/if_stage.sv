@@ -19,6 +19,7 @@ module if_stage import super_pkg::*; #(
   parameter int unsigned DmExceptionAddr  = 32'h1A110808,
   parameter bit          BranchPredictor  = 1'b0,
   parameter bit          CHERIoTEn        = 1'b0,
+  parameter bit          RV32Zcb          = 1'b0,
   parameter bit          InstrBufEn       = 1'b1,
   parameter bit          CompDecEn        = 1'b1,
   parameter bit          UnalignedFetch   = 1'b0,
@@ -179,7 +180,8 @@ module if_stage import super_pkg::*; #(
   // to ease timing closure
   if (CompDecEn) begin : gen_compressed_decoder
     compressed_decoder #(
-      .CHERIoTEn (CHERIoTEn)
+      .CHERIoTEn (CHERIoTEn),
+      .RV32Zcb   (RV32Zcb)
     ) compressed_decoder_0 (
       .clk_i          (clk_i),
       .rst_ni         (rst_ni),
@@ -189,7 +191,8 @@ module if_stage import super_pkg::*; #(
     );
 
     compressed_decoder #(
-      .CHERIoTEn (CHERIoTEn)
+      .CHERIoTEn (CHERIoTEn),
+      .RV32Zcb   (RV32Zcb)
     ) compressed_decoder_1 (
       .clk_i          (clk_i),
       .rst_ni         (rst_ni),
