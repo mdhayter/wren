@@ -2,20 +2,19 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Program for rv_core_vexii_tb: Smepmp, and the PMP after a reset. The bench runs it twice, with a
-// reset in between, because MML can't be cleared again. Exit code 0 is a pass, 0x100 asks for the
-// reset, any other is the number of the step (a7), and from step 20 on also the rule and the access.
+// Program for the cores' unit tests: Smepmp, and the PMP after a reset. bench.S is the core's own.
+// The bench runs it twice, with a reset in between, because MML can't be cleared again. Exit code 0
+// is a pass, 0x100 asks for the reset, any other is the number of the step (a7), and from step 20
+// on also the rule and the access.
 
-  .equ BENCH, 0x43800200         // +0x10 exit code, +0x40 the run
-  .equ SRAM, 0x10000000
-  .equ CSR_MSECCFG, 0x747
-  .equ CSR_MSECCFGH, 0x757
+#include "bench.S"
+
   .equ MML, 1
   .equ MMWP, 2
   .equ RLB, 4
   .equ MSTATUS_MPP, 0x1800
   .equ MSTATUS_MPRV, 0x20000
-  .equ SRAM_RULE, 0x04003fff     // pmpaddr for the 128 KiB of SRAM, NAPOT
+  .equ PAGE_BYTES, 0x800
   // What the tables below have for each rule
   .equ M_R, 0x01
   .equ M_W, 0x02
@@ -43,7 +42,7 @@ _start:
   srli t0, t0, 2
   addi t0, t0, 1                 // NAPOT, 16 bytes
   csrw pmpaddr0, t0
-  lw   s7, 0x40(s8)
+  lw   s7, BENCH_RUN(s8)
   bnez s7, .L_mml
 
   // 10: with RLB, a locked entry can be changed and unlocked.
@@ -69,8 +68,8 @@ _start:
   li   a7, 11
   li   t0, 0x8b001f00            // entry 3: TOR, locked, so pmpaddr2 is too
   csrw pmpcfg0, t0
-  csrw CSR_MSECCFG, zero
-  csrr t0, CSR_MSECCFG
+  csrw mseccfg, zero
+  csrr t0, mseccfg
   li   t1, MMWP                  // sticky
   bne  t0, t1, .L_fail
   li   t0, 0x00001f18
@@ -94,14 +93,14 @@ _start:
   // 12: RLB can't come back while an entry is locked.
   li   a7, 12
   li   t0, RLB
-  csrw CSR_MSECCFG, t0
-  csrr t0, CSR_MSECCFG
+  csrw mseccfg, t0
+  csrr t0, mseccfg
   li   t1, MMWP
   bne  t0, t1, .L_fail
 
-  // 13: MMWP: machine mode can't reach what no entry matches. Here that is the debug module's memory.
+  // 13: MMWP: machine mode can't reach what no entry matches.
   li   a7, 13
-  li   a0, 0x00010000
+  li   a0, OTHER_MEM
   li   s2, MODE_M
   la   a2, do_load
   jal  try_access
@@ -113,13 +112,14 @@ _start:
 
   // The second run
 .L_mml:
-  // 21: all 16 rules with MML. This program's rule is code for both modes, which machine mode reads.
+  // 21: all 16 rules with MML. This program's rule is code for both modes, which machine mode
+  //     reads.
   li   a7, 21
   li   t0, 0x9e00
   csrw pmpcfg0, t0
   li   t0, MML | RLB
-  csrw CSR_MSECCFG, t0
-  csrr t0, CSR_MSECCFG
+  csrw mseccfg, t0
+  csrr t0, mseccfg
   li   t1, MML | MMWP | RLB
   bne  t0, t1, .L_fail
   li   s9, 0x9e00
@@ -128,8 +128,8 @@ _start:
 
   // 14: MML and MMWP are sticky. RLB is 1 while it can be, although entries are locked.
   li   a7, 14
-  csrw CSR_MSECCFG, zero
-  csrr t0, CSR_MSECCFG
+  csrw mseccfg, zero
+  csrr t0, mseccfg
   li   t1, MML | MMWP
   bne  t0, t1, .L_fail
 
@@ -333,8 +333,8 @@ accesses:
 causes:
   .byte 5, 7, 1
 
-  // What each rule allows, in the order of the bits L, X, W, R: first without MML, then with it (the
-  // table in the Smepmp specification).
+  // What each rule allows, in the order of the bits L, X, W, R: first without MML, then with it
+  // (the table in the Smepmp specification).
 perms_no_mml:
   .equ M_ALL, M_R | M_W | M_X
   .byte M_ALL
@@ -373,8 +373,8 @@ perms_mml:
 
   .org 0x8080
   /**
-   * The core's first instruction, at 0x8080. After a reset the PMP allows only this page and the
-   * peripherals.
+   * The core's first instruction, 0x8080 bytes into its memory. After a reset the PMP allows only
+   * this page and the peripherals.
    */
   .balign 4
   .global boot
@@ -396,25 +396,25 @@ boot:
   csrr t0, pmpaddr0
   bnez t0, .L_boot_fail
   csrr t0, pmpaddr2
-  li   t1, 0x20ff
+  li   t1, (BOOT_PAGE + PAGE_BYTES / 2 - 1) / 4
   bne  t0, t1, .L_boot_fail
   csrr t0, pmpaddr10
-  li   t1, 0x40000000 / 4
+  li   t1, MMIO_BASE / 4
   bne  t0, t1, .L_boot_fail
   csrr t0, pmpaddr11
-  li   t1, 0x50000000 / 4
+  li   t1, (MMIO_BASE + MMIO_BYTES) / 4
   bne  t0, t1, .L_boot_fail
-  csrr t0, CSR_MSECCFG
+  csrr t0, mseccfg
   li   t1, RLB | MMWP
   bne  t0, t1, .L_boot_fail
-  csrr t0, CSR_MSECCFGH
+  csrr t0, mseccfgh
   bnez t0, .L_boot_fail
 
-  // 2: a load from SRAM, and a store to the page
+  // 2: a load from outside the page, and a store to it
   la   t0, boot_trap
   csrw mtvec, t0
   li   a7, 2
-  li   a0, SRAM
+  li   a0, MEM
   la   s10, 1f
   lw   t0, 0(a0)
   j    .L_boot_fail
@@ -445,11 +445,11 @@ boot:
   bne  a5, a0, .L_boot_fail
 
   // Rules for the program and the peripherals, then leave the page, which loses its rule there.
-  li   t0, SRAM_RULE
+  li   t0, (MEM + MEM_BYTES / 2 - 1) / 4
   csrw pmpaddr1, t0
   li   t0, 0x1f00
   csrs pmpcfg0, t0
-  li   t0, 0x11ffffff            // NAPOT, 0x40000000 to 0x4fffffff
+  li   t0, (MMIO_BASE + MMIO_BYTES / 2 - 1) / 4
   csrw pmpaddr15, t0
   li   t0, 0x9b000000            // NAPOT, RW, locked
   csrw pmpcfg3, t0

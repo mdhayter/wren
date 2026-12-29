@@ -88,10 +88,11 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
   Bus errors from before the enable are forgotten.
 - `dv/test_halt.S`: four double faults, one of them in an interrupt taken in the handler, and an integrity error, also while a debugger has halted the core.
   The core stops, nothing starts it again, and the crash dump stays.
-- `dv/test_pmp.S`: the PMP on fetches.
+- `../core_dv/test_pmp.S`, as for `rv_core_kudu`: the PMP on fetches.
   Code with instructions of 2 and 4 bytes, also across boundaries, from each start into regions at each word, of each kind.
   Jumps away from a forbidden half, predicted or not, and locked entries in machine mode.
-- `dv/test_smepmp.S`: the PMP after a reset, and Smepmp.
+  A change of the rules counts from the next instruction on, and user mode can't make one.
+- `../core_dv/test_smepmp.S`, as for `rv_core_kudu`: the PMP after a reset, and Smepmp.
   All 16 kinds of rule, with and without `mseccfg.MML`: a load, a store and a jump in each mode, and with `mstatus.MPRV`.
   What stays locked, and the bits of `mseccfg` that can't be cleared or set again.
 - `dv/test_debug.S`, with the bench as the debugger on `rv_dm`'s debug module: halts at random times that must not change the program's results, also in user mode, in the trap handler, in WFI and right after a reset.

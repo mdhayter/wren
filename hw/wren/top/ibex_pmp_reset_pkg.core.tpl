@@ -6,7 +6,7 @@ CAPI=2:
 #
 # Copied (and modified) from Pavona's hw/top_egret/ibex_pmp_reset_pkg.core.
 
-name: "lowrisc:constants:top_wren_ibex_pmp_reset_pkg"
+name: "lowrisc:constants:top_${top}_ibex_pmp_reset_pkg"
 description: "Top-level specific PMP reset settings"
 
 filesets:

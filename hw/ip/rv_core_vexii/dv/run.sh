@@ -4,9 +4,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Lint rv_core_vexii and run its unit test with Verilator: seven programs (test_block.S,
-# test_icache.S, test_reset.S, test_debug.S, test_halt.S, test_pmp.S and test_smepmp.S), with the
-# bus pipeline off and on, and with memory stalls. One model is without CrashDump, and one without
-# HaltDoubleFault.
+# test_icache.S, test_reset.S, test_debug.S and test_halt.S here, test_pmp.S and test_smepmp.S in
+# core_dv), with the bus pipeline off and on, and with memory stalls. One model is without CrashDump,
+# and one without HaltDoubleFault.
 #   [RISCV=<prefix>] hw/ip/rv_core_vexii/dv/run.sh [build-dir]
 # Needs the Pavona checkout next to this repository (../pavona), its Python venv, the Verilator that
 # Pavona's Bazel build makes (any Verilator simulation, once), and util/regen.sh run once.
@@ -42,14 +42,14 @@ model() { # PipeLine, CrashDump, HaltDoubleFault, directory suffix
 }
 program() { # source, name
   $RISCV-gcc -march=rv32im_zicsr_zifencei_zba_zbb_zbkb_zbkx -mabi=ilp32 -nostdlib -Wl,--build-id=none \
-    -Ttext=0x10000000 -o "$2.elf" "$1" && $RISCV-objcopy -O binary -j .text "$2.elf" "$2.bin" &&
+    "-I$here" "-I$here/../../core_dv" -Ttext=0x10000000 -o "$2.elf" "$1" && $RISCV-objcopy -O binary -j .text "$2.elf" "$2.bin" &&
     od -An -v -tx4 -w4 "$2.bin" > "$2.hex"
 }
 fsoc setup --setup --target=sim lowrisc:dv:rv_core_vexii_tb || { tail setup.log; exit 1; }
 vc=$(ls "$build"/setup/*/sim-verilator/*.vc)
 program "$here/test_block.S" block && program "$here/test_icache.S" icache && program "$here/test_reset.S" reset &&
   program "$here/test_debug.S" debug && program "$here/test_halt.S" halt &&
-  program "$here/test_pmp.S" pmp && program "$here/test_smepmp.S" smepmp || exit 1
+  program "$here/../../core_dv/test_pmp.S" pmp && program "$here/../../core_dv/test_smepmp.S" smepmp || exit 1
 { fsoc lint --target=lint lowrisc:ip:rv_core_vexii && ! grep -q '%Warning' lint.log && touch lint.ok; } &
 model 0 1 1 & model 1 1 1 & model 1 0 1 n & model 1 1 0 g &
 wait

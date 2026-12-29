@@ -13,11 +13,11 @@ bazel-*
 /hw/top_*/**/BUILD
 /hw/top_*/**/defs.bzl
 /hw/top_*/*.core
-!/hw/top_*/ibex_pmp_reset_pkg.core
 /hw/top_*/data/top_*.hjson
 !/hw/top_*/data/top_*_seed.*.hjson
 /hw/top_*/data/xbar_*.hjson
 /hw/top_*/dv/verilator/chip_sim*
+/hw/top_*/rtl/ibex_pmp_reset_pkg.sv
 /hw/top_*/ip/ast/*.core
 /hw/top_*/lint/top_*.vbl
 /hw/top_*/lint/top_*.vlt

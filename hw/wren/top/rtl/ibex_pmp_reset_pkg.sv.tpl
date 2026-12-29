@@ -7,8 +7,8 @@
 
 package ibex_pmp_reset_pkg;
   import ibex_pkg::*;
-  import top_wren_pkg::TOP_WREN_MMIO_BASE_ADDR;
-  import top_wren_pkg::TOP_WREN_MMIO_SIZE_BYTES;
+  import top_${top}_pkg::TOP_${top.upper()}_MMIO_BASE_ADDR;
+  import top_${top}_pkg::TOP_${top.upper()}_MMIO_SIZE_BYTES;
 
   // Default reset values for PMP CSRs. Where the number of regions
   // (PMPNumRegions) is less than 16 the reset values for the higher numbered
@@ -51,8 +51,8 @@ package ibex_pmp_reset_pkg;
     34'h00000000, // rgn 7
     34'h00000000, // rgn 8
     34'h00000000, // rgn 9
-    TOP_WREN_MMIO_BASE_ADDR,                              // rgn: 10
-    TOP_WREN_MMIO_BASE_ADDR + TOP_WREN_MMIO_SIZE_BYTES,  // rgn: 11
+    TOP_${top.upper()}_MMIO_BASE_ADDR,                              // rgn: 10
+    TOP_${top.upper()}_MMIO_BASE_ADDR + TOP_${top.upper()}_MMIO_SIZE_BYTES,  // rgn: 11
     34'h00000000, // rgn 12
     34'h00000000, // rgn 13
     34'h00000000, // rgn 14

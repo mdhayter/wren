@@ -62,8 +62,9 @@ args=(
   # RV32IMC with the ratified bit manipulation extensions, machine and user mode, PMP
   --xlen 32 --with-isa "m,c,zba,zbb,zbc,zbs,zbkb,zbkx,u" --performance-counters 2
   --pmp-size 16 --pmp-granularity 4 --with-hart-id-input
-  # Smepmp, and the PMP after reset, as in hw/top_wren/rtl/ibex_pmp_reset_pkg.sv: only the first 2 KiB
-  # of ROM (code and constants) and the peripherals. All locked, but with RLB, so software can change them.
+  # Smepmp, and the PMP after reset, as in hw/wren/top/rtl/ibex_pmp_reset_pkg.sv.tpl: only the first
+  # 2 KiB of ROM (code and constants) and the peripherals. All locked, but with RLB, so software can
+  # change them.
   --pmp-smepmp --pmp-reset-mseccfg 6
   --pmp-reset "id=2,cfg=9d,address=20ff"
   --pmp-reset "id=10,cfg=00,address=10000000"

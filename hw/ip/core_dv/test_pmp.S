@@ -2,11 +2,12 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Program for rv_core_vexii_tb: the PMP on fetches. The core fetches 8 bytes at a time, and an
-// entry can begin or end in the middle of them. Exit code 0 is a pass, else the number of the step
-// (a7).
+// Program for the cores' unit tests: the PMP on fetches. A core that fetches 8 bytes at a time must
+// see that an entry begins or ends in the middle of them. bench.S is the core's own. Exit code 0 is
+// a pass, else the number of the step (a7).
 
-  .equ EXIT, 0x43800210
+#include "bench.S"
+
   // Kinds of forbidden regions, for step 1
   .equ KIND_NA4, 0
   .equ KIND_NAPOT8, 1
@@ -23,7 +24,7 @@
 _start:
   la   t0, trap
   csrw mtvec, t0
-  li   t0, 0x05ffffff            // entry 3: NAPOT, 0x10000000 to 0x1fffffff
+  li   t0, (MEM + MEM_BYTES / 2 - 1) / 4  // entry 3: NAPOT, the program's memory
   csrw pmpaddr3, t0
   li   t0, 0x18000000            // entry 15, from the boot code: machine mode only
   csrw pmpcfg3, t0
@@ -230,10 +231,71 @@ _start:
   addi s2, s2, -1
   bnez s2, 2b
 
+  // 6: user mode can't change the PMP
+  li   a7, 6
+  csrw pmpaddr5, zero
+  la   a2, user_change
+  jal  run_user
+  bnez a0, .L_fail
+  li   t0, 2
+  bne  a3, t0, .L_fail
+  bne  a4, a2, .L_fail
+  csrr t0, pmpaddr5
+  bnez t0, .L_fail
+
+  // 7: a change counts from the next instruction on, although the core has fetched it by then: a
+  //    new locked entry on it (entries 4 to 7, in both halves of a word), an entry that goes away
+  //    from it, so that a locked one behind matches (8 and 9), and MML.
+  li   a7, 7
+  csrw pmpcfg0, zero             // entry 3 would come before the new ones
+  la   a2, new_rule
+  srli t0, a2, 2
+  addi t0, t0, 1                 // the word after each CSRW
+  csrw pmpaddr4, t0
+  addi t0, t0, 3
+  csrw pmpaddr5, t0
+  addi t0, t0, 3
+  csrw pmpaddr6, t0
+  addi t0, t0, 3
+  csrw pmpaddr7, t0
+  li   t1, 0x90
+  li   s2, 4
+2:
+  jal  run_change
+  slli t1, t1, 8
+  addi a2, a2, 12
+  addi s2, s2, -1
+  bnez s2, 2b
+  la   a2, new_address
+  srli t0, a2, 2
+  addi t0, t0, 1
+  csrw pmpaddr8, t0
+  csrw pmpaddr9, t0
+  li   t0, 0x9010
+  csrw pmpcfg2, t0
+  li   t1, 0
+  jal  run_change
+  // Entry 3 allows RWX in the last piece of code, which isn't for machine mode with MML. Entry 10
+  // allows the rest of the program, and entry 15 the bench's registers.
+  la   a2, new_mml
+  srli t0, a2, 2
+  addi t0, t0, 1                 // NAPOT, 16 bytes
+  csrw pmpaddr3, t0
+  li   t0, 0x1f000000
+  csrw pmpcfg0, t0
+  li   t0, (MEM + MEM_BYTES / 2 - 1) / 4
+  csrw pmpaddr10, t0
+  li   t0, 0x9d0000
+  csrs pmpcfg2, t0
+  li   t0, 0x9b000000
+  csrw pmpcfg3, t0
+  li   t1, 1
+  jal  run_change
+
   li   a7, 0
 .L_fail:
-  li   t0, EXIT
-  sw   a7, 0(t0)
+  li   t0, BENCH
+  sw   a7, 0x10(t0)
 1:
   j    1b
   .size _start, .-_start
@@ -348,6 +410,28 @@ run_user:
   .size run_user, .-run_user
 
   /**
+   * Run code that changes the PMP in its first instruction, so that the next one traps.
+   * @param[in] a2 its address, t1 the new value
+   */
+  .balign 4
+  .type run_change, @function
+run_change:
+  mv   s9, ra
+  la   s10, 1f
+  la   ra, .L_fail
+  li   a0, 0
+  jr   a2
+1:
+  bnez a0, .L_fail
+  li   t0, 1
+  bne  a3, t0, .L_fail
+  addi t0, a2, 4
+  bne  a4, t0, .L_fail
+  bne  a5, t0, .L_fail
+  jr   s9
+  .size run_change, .-run_change
+
+  /**
    * Trap handler: go on at s10 in machine mode.
    */
   .balign 4
@@ -365,6 +449,10 @@ trap:
   .balign 4
 user_done:
   ecall
+user_change:
+  csrw pmpaddr5, ra
+  addi a0, a0, 1
+  ret
 
   // Code that counts its instructions in a0, SLED_BYTES long: instructions of 4 bytes, the same
   // across the boundaries of 4 bytes, and instructions of 2 bytes.
@@ -438,5 +526,25 @@ locked_lower:
   ori  a0, a0, 1                 // forbidden
   ori  a0, a0, 2
   ret
+
+  // For step 7
+  .balign 32
+new_rule:
+  .rept 4
+  csrs pmpcfg1, t1
+  addi a0, a0, 1                 // forbidden
+  ret
+  .endr
+  .balign 32
+new_address:
+  csrw pmpaddr8, t1
+  addi a0, a0, 1                 // forbidden
+  ret
+  .balign 32
+new_mml:
+  csrw mseccfg, t1
+  addi a0, a0, 1                 // forbidden
+  ret
+  nop
 
 #include "boot.S"
