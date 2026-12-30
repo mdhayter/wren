@@ -3,14 +3,16 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Test memory on TL-UL for the core blocks' unit tests: Lat cycles from request to response, random
-// stalls (stall_i, in percent), and an address range and one word where instruction fetches fail.
+// stalls (stall_i, in percent), an address range and one word where instruction fetches fail, and
+// one word where loads fail.
 
 module tl_mem #(
   parameter int unsigned Aw  = 16,  // words
   parameter int unsigned Lat = 1,
   parameter logic [31:0] FetchErrBase = 32'hFFFF_F000,
   parameter logic [31:0] FetchErrMask = 32'h0000_0FFF,
-  parameter logic [31:0] FetchErrWord = 32'hFFFF_FFFC
+  parameter logic [31:0] FetchErrWord = 32'hFFFF_FFFC,
+  parameter logic [31:0] LoadErrWord  = 32'hFFFF_FFFC
 ) (
   input  logic clk_i,
   input  logic rst_ni,
@@ -66,15 +68,16 @@ module tl_mem #(
     .write_pending_i           (1'b0)
   );
 
-  logic fetch_err;
+  logic fetch_err, load_err;
   assign fetch_err = mubi4_test_true_strict(req_type) &&
                      ((tl_i.a_address & ~FetchErrMask) == FetchErrBase ||
                       tl_i.a_address == FetchErrWord);
+  assign load_err  = !mubi4_test_true_strict(req_type) && tl_i.a_address == LoadErrWord;
 
   always_comb begin
     for (int i = 1; i < int'(Lat); i++) rsp_d[i] = rsp_q[i-1];
     rsp_d[0].valid = req && gnt && !we;
-    rsp_d[0].err   = fetch_err;
+    rsp_d[0].err   = fetch_err || load_err;
     rsp_d[0].data  = mem[addr];
   end
 

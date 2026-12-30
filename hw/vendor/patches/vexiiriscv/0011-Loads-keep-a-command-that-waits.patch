@@ -1,0 +1,54 @@
+From b1c9eb7fe1479ee42246a224f0116b5bb4c6b6fd Mon Sep 17 00:00:00 2001
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Wed, 30 Dec 2026 01:22:27 -0800
+Subject: [PATCH] Loads: keep load B's command when load A before it fails
+
+Load A is followed by load B:
+1. The bus accepts A's command.
+2. B's command is on the bus, but the bus hasn't accepted it yet.
+3. A's response arrives, with an error. A traps, which cancels B.
+
+Cancelling B removed B's command from the bus before it was accepted. A
+command must not disappear like that (assertPersistence), and buses such as
+TileLink don't allow it.
+
+Now, if B's command still waits in step 3, A's trap waits too, with the
+pipeline frozen, until the bus accepts B's command. Then A traps and B is
+cancelled. B's response is dropped when it comes, as for any load that is
+cancelled after its command.
+
+Only bus errors need this. Every other trap that cancels B is known before
+B's command is sent, or doesn't change while the pipeline is frozen.
+---
+ .../scala/vexiiriscv/execute/lsu/LsuCachelessPlugin.scala | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/src/main/scala/vexiiriscv/execute/lsu/LsuCachelessPlugin.scala b/src/main/scala/vexiiriscv/execute/lsu/LsuCachelessPlugin.scala
+index baf5512..c33fe12 100644
+--- a/src/main/scala/vexiiriscv/execute/lsu/LsuCachelessPlugin.scala
++++ b/src/main/scala/vexiiriscv/execute/lsu/LsuCachelessPlugin.scala
+@@ -293,6 +293,8 @@ class LsuCachelessPlugin(var layer : LaneLayer,
+       val cmdCounter = Counter(bufferSize, bus.cmd.fire)
+       val cmdSent = RegInit(False) setWhen(bus.cmd.fire) clearWhen(!elp.isFreezed())
+       bus.cmd.assertPersistence()
++      // This load's command waited in the cycle before: it has to stay until the bus accepts it
++      val cmdHeld = RegNext(bus.cmd.isStall) init(False)
+       bus.cmd.valid := isValid && SEL && !cmdSent && !isCancel && !skip && !doFence
+       bus.cmd.id := cmdCounter
+       bus.cmd.write := STORE
+@@ -384,7 +386,11 @@ class LsuCachelessPlugin(var layer : LaneLayer,
+       val rspValid = readerValid || busRspHit
+       val rspPayload = readerValid.mux(CombInit(reader(_.payload)), busRspWithoutId)
+       val rspAddress = reader(_.address)
+-      val BUS_ERROR = insert(isValid && SEL && WITH_RSP && rspValid && rspPayload.error)
++      // This is load A, with a bus error. Its trap cancels load B behind it, which would remove B's
++      // command from the bus. So while that command waits (cmdHeld), the trap waits too.
++      val rspError = isValid && SEL && WITH_RSP && rspValid && rspPayload.error
++      val BUS_ERROR = insert(rspError && !onFork.cmdHeld)
++      elp.freezeWhen(rspError && onFork.cmdHeld)
+ 
+       val SC_MISS = insert(if(withZalrsc) rspPayload.scMiss else False)
+       val READ_DATA = insert(rspPayload.data)
+-- 
+2.53.0
+

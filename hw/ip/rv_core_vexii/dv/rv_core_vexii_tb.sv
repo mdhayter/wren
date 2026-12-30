@@ -16,7 +16,7 @@
 //                each 32 bytes fail: the lower half of a beat
 //   0x0000_8000  32 KiB, the same memory from 0x1000_8000: the core starts at 0x8080
 //   0x2000_0000  64 KiB memory, 5 cycles. From 0x2000_f000 (4 KiB) fetches of the second word of
-//                each 32 bytes fail: the upper half of a beat
+//                each 32 bytes fail: the upper half of a beat. Loads of the last word fail.
 //   0x4380_0200  bench registers: 200 character out, 210 exit code, 220 interrupt request levels
 //                {external, timer, software}, 224 the same levels, but after bits 31:4 cycles,
 //                228 how often the core fell asleep, 230/234/238 alerts seen, 240 the program's run
@@ -214,7 +214,10 @@ module rv_core_vexii_tb;
   tl_mem #(.Aw(15), .Lat(1), .FetchErrBase(32'h1001_8000), .FetchErrMask(32'hfe0)) u_fast (
     .clk_i(clk), .rst_ni(rst_n), .stall_i(stall), .tl_i(fast_m_h2d), .tl_o(fast_m_d2h)
   );
-  tl_mem #(.Aw(14), .Lat(5), .FetchErrBase(32'h2000_f004), .FetchErrMask(32'hfe0)) u_slow (
+  tl_mem #(
+    .Aw(14), .Lat(5), .FetchErrBase(32'h2000_f004), .FetchErrMask(32'hfe0),
+    .LoadErrWord(32'h2000_fffc)
+  ) u_slow (
     .clk_i(clk), .rst_ni(rst_n), .stall_i(slow_stall), .tl_i(slow_m_h2d), .tl_o(slow_m_d2h)
   );
 

@@ -13363,6 +13363,7 @@ module VexiiRiscv (
   reg                 LsuCachelessPlugin_logic_bus_cmd_payload_regNext_io;
   reg                 LsuCachelessPlugin_logic_bus_cmd_payload_regNext_fromHart;
   reg        [15:0]   LsuCachelessPlugin_logic_bus_cmd_payload_regNext_uopId;
+  reg                 LsuCachelessPlugin_logic_onFork_cmdHeld;
   wire       [31:0]   LsuCachelessPlugin_logic_onFork_mapping_0_1;
   wire       [31:0]   LsuCachelessPlugin_logic_onFork_mapping_1_1;
   wire       [31:0]   LsuCachelessPlugin_logic_onFork_mapping_2_1;
@@ -14052,8 +14053,8 @@ module VexiiRiscv (
   wire       [1:0]    _zz_execute_ctrl0_up_lane1_LAYER_SEL_lane1;
   wire                DispatchPlugin_logic_events_frontendStall;
   wire                DispatchPlugin_logic_events_backendStall;
-  wire                when_LsuCachelessPlugin_l320;
-  wire                when_LsuCachelessPlugin_l324;
+  wire                when_LsuCachelessPlugin_l322;
+  wire                when_LsuCachelessPlugin_l326;
   reg                 LsuCachelessPlugin_logic_onJoin_buffers_0_valid;
   reg                 LsuCachelessPlugin_logic_onJoin_buffers_0_inflight;
   reg        [31:0]   LsuCachelessPlugin_logic_onJoin_buffers_0_address;
@@ -14083,12 +14084,13 @@ module VexiiRiscv (
   wire                LsuCachelessPlugin_logic_onJoin_rspPayload_error;
   wire       [31:0]   LsuCachelessPlugin_logic_onJoin_rspPayload_data;
   wire       [31:0]   LsuCachelessPlugin_logic_onJoin_rspAddress;
+  wire                LsuCachelessPlugin_logic_onJoin_rspError;
   wire                LsuCachelessPlugin_logic_onTrap_badAddress;
-  wire                when_LsuCachelessPlugin_l436;
+  wire                when_LsuCachelessPlugin_l442;
   wire       [1:0]    switch_Misc_l245_4;
   reg        [1:0]    _zz_LsuCachelessPlugin_logic_trapPort_payload_arg;
-  wire                when_LsuCachelessPlugin_l501;
   wire                when_LsuCachelessPlugin_l507;
+  wire                when_LsuCachelessPlugin_l513;
   wire       [7:0]    LsuCachelessPlugin_logic_onWb_rspSplits_0;
   wire       [7:0]    LsuCachelessPlugin_logic_onWb_rspSplits_1;
   wire       [7:0]    LsuCachelessPlugin_logic_onWb_rspSplits_2;
@@ -25886,7 +25888,7 @@ end
   assign execute_ctrl3_down_COMMIT_lane0 = execute_ctrl3_COMMIT_lane0_bypass;
   always @(*) begin
     execute_ctrl3_COMMIT_lane0_bypass = execute_ctrl3_up_COMMIT_lane0;
-    if(when_LsuCachelessPlugin_l324) begin
+    if(when_LsuCachelessPlugin_l326) begin
       execute_ctrl3_COMMIT_lane0_bypass = 1'b0;
     end
   end
@@ -25894,7 +25896,7 @@ end
   assign execute_ctrl3_down_TRAP_lane0 = execute_ctrl3_TRAP_lane0_bypass;
   always @(*) begin
     execute_ctrl3_TRAP_lane0_bypass = execute_ctrl3_up_TRAP_lane0;
-    if(when_LsuCachelessPlugin_l324) begin
+    if(when_LsuCachelessPlugin_l326) begin
       execute_ctrl3_TRAP_lane0_bypass = 1'b1;
     end
   end
@@ -32720,7 +32722,7 @@ end
   assign LsuCachelessPlugin_logic_onFork_SMMU_FAILURE = 1'b0;
   always @(*) begin
     LsuCachelessPlugin_logic_onFork_skip = (((((execute_ctrl3_down_LsuCachelessPlugin_logic_MMU_FAILURE_lane0 || LsuCachelessPlugin_logic_onFork_SMMU_FAILURE) || execute_ctrl3_down_LsuCachelessPlugin_logic_onPma_RSP_lane0_fault) || execute_ctrl3_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0) || execute_ctrl3_down_LsuCachelessPlugin_logic_onAddress_MISS_ALIGNED_lane0) || (execute_ctrl3_down_LsuCachelessPlugin_logic_onTrigger_HIT_lane0 && (! LsuCachelessPlugin_logic_onFork_badAddress)));
-    if(when_LsuCachelessPlugin_l320) begin
+    if(when_LsuCachelessPlugin_l322) begin
       LsuCachelessPlugin_logic_onFork_skip = 1'b1;
     end
   end
@@ -34200,8 +34202,8 @@ end
   assign execute_ctrl0_up_lane1_LAYER_SEL_lane1 = ((_zz_execute_ctrl0_up_lane1_LAYER_SEL_lane1[0] ? DispatchPlugin_logic_inserter_1_layer_0_0 : 1'b0) | (_zz_execute_ctrl0_up_lane1_LAYER_SEL_lane1[1] ? DispatchPlugin_logic_inserter_1_layer_1_0 : 1'b0));
   assign DispatchPlugin_logic_events_frontendStall = ({DispatchPlugin_logic_candidates_1_ctx_valid,DispatchPlugin_logic_candidates_0_ctx_valid} == 2'b00);
   assign DispatchPlugin_logic_events_backendStall = ((|{DispatchPlugin_logic_candidates_1_ctx_valid,DispatchPlugin_logic_candidates_0_ctx_valid}) && ({DispatchPlugin_logic_candidates_1_fire,DispatchPlugin_logic_candidates_0_fire} == 2'b00));
-  assign when_LsuCachelessPlugin_l320 = (((execute_ctrl3_down_AguPlugin_LOAD_lane0 || execute_ctrl3_down_AguPlugin_EXECUTE_lane0) && execute_ctrl3_down_LsuCachelessPlugin_logic_onPma_RSP_lane0_io) && (|((execute_ctrl3_up_LANE_SEL_lane1 && 1'b1) && (execute_ctrl3_down_LANE_AGE_lane1 == execute_ctrl3_down_LANE_AGE_lane0))));
-  assign when_LsuCachelessPlugin_l324 = ((execute_ctrl3_up_LANE_SEL_lane0 && execute_ctrl3_down_AguPlugin_SEL_lane0) && LsuCachelessPlugin_logic_onFork_skip);
+  assign when_LsuCachelessPlugin_l322 = (((execute_ctrl3_down_AguPlugin_LOAD_lane0 || execute_ctrl3_down_AguPlugin_EXECUTE_lane0) && execute_ctrl3_down_LsuCachelessPlugin_logic_onPma_RSP_lane0_io) && (|((execute_ctrl3_up_LANE_SEL_lane1 && 1'b1) && (execute_ctrl3_down_LANE_AGE_lane1 == execute_ctrl3_down_LANE_AGE_lane0))));
+  assign when_LsuCachelessPlugin_l326 = ((execute_ctrl3_up_LANE_SEL_lane0 && execute_ctrl3_down_AguPlugin_SEL_lane0) && LsuCachelessPlugin_logic_onFork_skip);
   assign execute_ctrl3_down_LsuCachelessPlugin_logic_onFork_SKIP_lane0 = (execute_ctrl3_down_AguPlugin_SEL_lane0 && LsuCachelessPlugin_logic_onFork_skip);
   assign execute_ctrl3_down_LsuCachelessPlugin_WITH_RSP_lane0 = (LsuCachelessPlugin_logic_bus_cmd_valid || LsuCachelessPlugin_logic_onFork_cmdSent);
   assign LsuCachelessPlugin_logic_cmdInflights = (|{LsuCachelessPlugin_logic_onJoin_buffers_1_inflight,LsuCachelessPlugin_logic_onJoin_buffers_0_inflight});
@@ -34235,13 +34237,14 @@ end
   assign LsuCachelessPlugin_logic_onJoin_rspPayload_error = (LsuCachelessPlugin_logic_onJoin_readerValid ? _zz_LsuCachelessPlugin_logic_onJoin_rspPayload_error : LsuCachelessPlugin_logic_onJoin_busRspWithoutId_error);
   assign LsuCachelessPlugin_logic_onJoin_rspPayload_data = (LsuCachelessPlugin_logic_onJoin_readerValid ? _zz_LsuCachelessPlugin_logic_onJoin_rspPayload_data : LsuCachelessPlugin_logic_onJoin_busRspWithoutId_data);
   assign LsuCachelessPlugin_logic_onJoin_rspAddress = _zz_LsuCachelessPlugin_logic_onJoin_rspAddress;
-  assign execute_ctrl4_down_LsuCachelessPlugin_logic_onJoin_BUS_ERROR_lane0 = ((((execute_ctrl4_up_LANE_SEL_lane0 && execute_ctrl4_down_AguPlugin_SEL_lane0) && execute_ctrl4_down_LsuCachelessPlugin_WITH_RSP_lane0) && LsuCachelessPlugin_logic_onJoin_rspValid) && LsuCachelessPlugin_logic_onJoin_rspPayload_error);
+  assign LsuCachelessPlugin_logic_onJoin_rspError = ((((execute_ctrl4_up_LANE_SEL_lane0 && execute_ctrl4_down_AguPlugin_SEL_lane0) && execute_ctrl4_down_LsuCachelessPlugin_WITH_RSP_lane0) && LsuCachelessPlugin_logic_onJoin_rspValid) && LsuCachelessPlugin_logic_onJoin_rspPayload_error);
+  assign execute_ctrl4_down_LsuCachelessPlugin_logic_onJoin_BUS_ERROR_lane0 = (LsuCachelessPlugin_logic_onJoin_rspError && (! LsuCachelessPlugin_logic_onFork_cmdHeld));
   assign execute_ctrl4_down_LsuCachelessPlugin_logic_onJoin_SC_MISS_lane0 = 1'b0;
   assign execute_ctrl4_down_LsuCachelessPlugin_logic_onJoin_READ_DATA_lane0 = LsuCachelessPlugin_logic_onJoin_rspPayload_data;
   assign LsuCachelessPlugin_logic_onTrap_badAddress = 1'b0;
   always @(*) begin
     LsuCachelessPlugin_logic_flushPort_valid = 1'b0;
-    if(when_LsuCachelessPlugin_l507) begin
+    if(when_LsuCachelessPlugin_l513) begin
       LsuCachelessPlugin_logic_flushPort_valid = 1'b1;
     end
     if(execute_ctrl4_down_LsuCachelessPlugin_logic_onJoin_BUS_ERROR_lane0) begin
@@ -34254,7 +34257,7 @@ end
   assign LsuCachelessPlugin_logic_flushPort_payload_self = 1'b0;
   always @(*) begin
     LsuCachelessPlugin_logic_trapPort_valid = 1'b0;
-    if(when_LsuCachelessPlugin_l507) begin
+    if(when_LsuCachelessPlugin_l513) begin
       LsuCachelessPlugin_logic_trapPort_valid = 1'b1;
     end
     if(execute_ctrl4_down_LsuCachelessPlugin_logic_onJoin_BUS_ERROR_lane0) begin
@@ -34265,7 +34268,7 @@ end
   assign LsuCachelessPlugin_logic_trapPort_payload_laneAge = execute_ctrl4_down_LANE_AGE_lane0;
   always @(*) begin
     LsuCachelessPlugin_logic_trapPort_payload_tval = execute_ctrl4_down_LsuCachelessPlugin_logic_onAddress_RAW_ADDRESS_lane0;
-    if(when_LsuCachelessPlugin_l501) begin
+    if(when_LsuCachelessPlugin_l507) begin
       LsuCachelessPlugin_logic_trapPort_payload_tval = {28'd0, execute_ctrl4_down_LsuCachelessPlugin_logic_onTrigger_HITS_lane0};
     end
   end
@@ -34276,7 +34279,7 @@ end
     if(execute_ctrl4_down_LsuCachelessPlugin_logic_onFork_SKIP_lane0) begin
       LsuCachelessPlugin_logic_trapPort_payload_exception = 1'b0;
     end
-    if(when_LsuCachelessPlugin_l436) begin
+    if(when_LsuCachelessPlugin_l442) begin
       LsuCachelessPlugin_logic_trapPort_payload_exception = 1'b1;
     end
     if(execute_ctrl4_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_PAGE_FAULT_lane0) begin
@@ -34294,7 +34297,7 @@ end
     if(execute_ctrl4_down_LsuCachelessPlugin_logic_onAddress_MISS_ALIGNED_lane0) begin
       LsuCachelessPlugin_logic_trapPort_payload_exception = 1'b1;
     end
-    if(when_LsuCachelessPlugin_l501) begin
+    if(when_LsuCachelessPlugin_l507) begin
       LsuCachelessPlugin_logic_trapPort_payload_exception = 1'b0;
     end
     if(execute_ctrl4_down_LsuCachelessPlugin_logic_onJoin_BUS_ERROR_lane0) begin
@@ -34307,7 +34310,7 @@ end
     if(execute_ctrl4_down_LsuCachelessPlugin_logic_onFork_SKIP_lane0) begin
       LsuCachelessPlugin_logic_trapPort_payload_code = 5'h04;
     end
-    if(when_LsuCachelessPlugin_l436) begin
+    if(when_LsuCachelessPlugin_l442) begin
       LsuCachelessPlugin_logic_trapPort_payload_code = 5'h05;
       if(execute_ctrl4_down_AguPlugin_STORE_lane0) begin
         LsuCachelessPlugin_logic_trapPort_payload_code[1] = 1'b1;
@@ -34334,7 +34337,7 @@ end
     if(execute_ctrl4_down_LsuCachelessPlugin_logic_onAddress_MISS_ALIGNED_lane0) begin
       LsuCachelessPlugin_logic_trapPort_payload_code = {2'd0, _zz_LsuCachelessPlugin_logic_trapPort_payload_code};
     end
-    if(when_LsuCachelessPlugin_l501) begin
+    if(when_LsuCachelessPlugin_l507) begin
       LsuCachelessPlugin_logic_trapPort_payload_code = 5'h03;
     end
     if(execute_ctrl4_down_LsuCachelessPlugin_logic_onJoin_BUS_ERROR_lane0) begin
@@ -34351,7 +34354,7 @@ end
     LsuCachelessPlugin_logic_trapPort_payload_arg[2] = execute_ctrl4_down_AguPlugin_GUEST_lane0;
   end
 
-  assign when_LsuCachelessPlugin_l436 = ((execute_ctrl4_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_ACCESS_FAULT_lane0 || execute_ctrl4_down_LsuCachelessPlugin_logic_onPma_RSP_lane0_fault) || execute_ctrl4_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0);
+  assign when_LsuCachelessPlugin_l442 = ((execute_ctrl4_down_LsuCachelessPlugin_logic_onAddress_translationPort_keys_ACCESS_FAULT_lane0 || execute_ctrl4_down_LsuCachelessPlugin_logic_onPma_RSP_lane0_fault) || execute_ctrl4_down_LsuCachelessPlugin_logic_pmpPort_ACCESS_FAULT_lane0);
   assign switch_Misc_l245_4 = {execute_ctrl4_down_AguPlugin_EXECUTE_lane0,execute_ctrl4_down_AguPlugin_STORE_lane0};
   always @(*) begin
     case(switch_Misc_l245_4)
@@ -34367,8 +34370,8 @@ end
     endcase
   end
 
-  assign when_LsuCachelessPlugin_l501 = (execute_ctrl4_down_LsuCachelessPlugin_logic_onTrigger_HIT_lane0 && (! LsuCachelessPlugin_logic_onTrap_badAddress));
-  assign when_LsuCachelessPlugin_l507 = (execute_ctrl4_up_LANE_SEL_lane0 && execute_ctrl4_down_LsuCachelessPlugin_logic_onFork_SKIP_lane0);
+  assign when_LsuCachelessPlugin_l507 = (execute_ctrl4_down_LsuCachelessPlugin_logic_onTrigger_HIT_lane0 && (! LsuCachelessPlugin_logic_onTrap_badAddress));
+  assign when_LsuCachelessPlugin_l513 = (execute_ctrl4_up_LANE_SEL_lane0 && execute_ctrl4_down_LsuCachelessPlugin_logic_onFork_SKIP_lane0);
   assign execute_ctrl4_up_LsuCachelessPlugin_WITH_ACCESS_lane0 = 1'b0;
   assign LsuCachelessPlugin_logic_onWb_rspSplits_0 = execute_ctrl4_down_LsuCachelessPlugin_logic_onJoin_READ_DATA_lane0[7 : 0];
   assign LsuCachelessPlugin_logic_onWb_rspSplits_1 = execute_ctrl4_down_LsuCachelessPlugin_logic_onJoin_READ_DATA_lane0[15 : 8];
@@ -39211,7 +39214,7 @@ end
   assign integer_write_1_address = integer_RegFilePlugin_logic_writeMerges_1_bus_address;
   assign integer_write_1_data = integer_RegFilePlugin_logic_writeMerges_1_bus_data;
   assign integer_write_1_uopId = integer_RegFilePlugin_logic_writeMerges_1_bus_uopId;
-  assign execute_freeze_valid = (|{CsrAccessPlugin_logic_fsm_inject_freeze,(execute_ctrl4_down_LsuCachelessPlugin_WITH_RSP_lane0 && (! LsuCachelessPlugin_logic_onJoin_rspValid)),LsuCachelessPlugin_logic_onFork_freezeIt,early0_DivPlugin_logic_processing_freeze});
+  assign execute_freeze_valid = (|{CsrAccessPlugin_logic_fsm_inject_freeze,(execute_ctrl4_down_LsuCachelessPlugin_WITH_RSP_lane0 && (! LsuCachelessPlugin_logic_onJoin_rspValid)),(LsuCachelessPlugin_logic_onJoin_rspError && LsuCachelessPlugin_logic_onFork_cmdHeld),LsuCachelessPlugin_logic_onFork_freezeIt,early0_DivPlugin_logic_processing_freeze});
   assign execute_ctrl5_down_ready = (! execute_freeze_valid);
   assign when_WhiteboxerPlugin_l46 = (fetch_logic_ctrls_0_down_isReady || fetch_logic_ctrls_0_down_isCancel);
   assign WhiteboxerPlugin_logic_fetchs_0_fire = (fetch_logic_ctrls_0_down_isValid && (! fetch_logic_ctrls_0_down_isValid_regNext));
@@ -41068,6 +41071,7 @@ end
       LsuCachelessPlugin_logic_bus_cmd_valid_regNext <= 1'b0;
       LsuCachelessPlugin_logic_bus_cmd_ready_regNext <= 1'b0;
       LsuCachelessPlugin_logic_bus_cmd_isStall_regNext <= 1'b0;
+      LsuCachelessPlugin_logic_onFork_cmdHeld <= 1'b0;
       PrivilegedPlugin_logic_harts_0_debug_reseting <= 1'b1;
       _zz_PrivilegedPlugin_logic_harts_0_debug_bus_haveReset <= 1'b0;
       PrivilegedPlugin_logic_harts_0_hartRunning_aheadValue_regNext <= 1'b0;
@@ -41575,6 +41579,7 @@ end
           `endif
         `endif
       end
+      LsuCachelessPlugin_logic_onFork_cmdHeld <= LsuCachelessPlugin_logic_bus_cmd_isStall;
       PrivilegedPlugin_logic_harts_0_debug_reseting <= 1'b0;
       if(PrivilegedPlugin_logic_harts_0_debug_reseting) begin
         _zz_PrivilegedPlugin_logic_harts_0_debug_bus_haveReset <= 1'b1;
@@ -41699,10 +41704,10 @@ end
       end
       `ifndef SYNTHESIS
         `ifdef FORMAL
-          assert((! ((((execute_ctrl4_up_LANE_SEL_lane0 && execute_lane0_ctrls_4_upIsCancel) && execute_ctrl4_down_AguPlugin_SEL_lane0) && execute_ctrl4_down_AguPlugin_STORE_lane0) && (! execute_ctrl4_up_TRAP_lane0)))); // LsuCachelessPlugin.scala:L392
+          assert((! ((((execute_ctrl4_up_LANE_SEL_lane0 && execute_lane0_ctrls_4_upIsCancel) && execute_ctrl4_down_AguPlugin_SEL_lane0) && execute_ctrl4_down_AguPlugin_STORE_lane0) && (! execute_ctrl4_up_TRAP_lane0)))); // LsuCachelessPlugin.scala:L398
         `else
           if(!(! ((((execute_ctrl4_up_LANE_SEL_lane0 && execute_lane0_ctrls_4_upIsCancel) && execute_ctrl4_down_AguPlugin_SEL_lane0) && execute_ctrl4_down_AguPlugin_STORE_lane0) && (! execute_ctrl4_up_TRAP_lane0)))) begin
-            $display("FAILURE LsuCachelessPlugin saw unexpected select && STORE && cancel request"); // LsuCachelessPlugin.scala:L392
+            $display("FAILURE LsuCachelessPlugin saw unexpected select && STORE && cancel request"); // LsuCachelessPlugin.scala:L398
             $finish;
           end
         `endif

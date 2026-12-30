@@ -247,6 +247,34 @@ _start:
   lw   t0, 0x80(s9)
   j    .L_fail
 7:
+  // Load A gets a bus error while the request of load B behind it waits. The bench checks that B's
+  // request isn't withdrawn. A's trap cancels B and C, and the loads after it get their own data.
+  li   s0, 0
+  addi s2, sp, 16
+  li   s3, SLOW + 0xfffc         // loads fail, after 5 cycles
+  la   s10, 8f
+7:
+  sw   s0, 0(s2)
+  not  t1, s0
+  sw   t1, 4(s2)
+  li   t2, -1
+  li   t3, -1
+  lw   t0, 0(s3)                 // A
+  lw   t2, 0(s2)                 // B
+  lw   t3, 4(s2)                 // C
+  j    .L_fail
+8:
+  lw   t4, 4(s2)
+  lw   t0, 0(s2)
+  bne  t0, s0, .L_fail
+  not  t1, s0
+  bne  t4, t1, .L_fail
+  li   t0, -1                    // B and C did nothing
+  bne  t2, t0, .L_fail
+  bne  t3, t0, .L_fail
+  addi s0, s0, 1
+  li   t0, 100
+  bne  s0, t0, 7b
   li   s6, 0
 
   // 5: code in the slow memory, calling back into the fast one; responses must stay in order.

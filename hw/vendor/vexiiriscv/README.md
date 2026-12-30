@@ -22,3 +22,5 @@ The patches:
 - `0008`: Smepmp, and options for the PMP's values after a reset.
 - `0009`: the Zcb extension.
 - `0010`: the Zcmp extension.
+- `0011`: load A gets a bus error while the request of load B behind it waits for the bus: B's request now stays until the bus accepts it, and only then does A trap.
+  Before, B's request disappeared, which TL-UL doesn't allow.

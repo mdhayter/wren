@@ -82,7 +82,7 @@ The block's speed and size are with those of the other cores in the [main README
 `dv/rv_core_vexii_tb.sv`: two memories (1 and 5 cycles), the block's registers and the bench as a second host on them.
 The programs run with the pipeline off and on, and with 0 to 70% random stalls.
 One model is without `CrashDump`, and one without `HaltDoubleFault`.
-- `dv/test_block.S`: hart ID, `FPGA_INFO`, 120 interrupts of the three kinds, direct and vectored, WFI, sleep with the wake-up 1 to 200 cycles later and from each place in a cache line, bus errors and access faults, code in both memories, stores of bytes and halfwords, Zbkb and Zbkx, PMP in both modes, user mode, alerts, the crash dump (asleep, in a loop, stuck in a load, after one exception and after a double fault).
+- `dv/test_block.S`: hart ID, `FPGA_INFO`, 120 interrupts of the three kinds, direct and vectored, WFI, sleep with the wake-up 1 to 200 cycles later and from each place in a cache line, bus errors, also with more loads behind the one that fails, and access faults, code in both memories, stores of bytes and halfwords, Zbkb and Zbkx, PMP in both modes, user mode, alerts, the crash dump (asleep, in a loop, stuck in a load, after one exception and after a double fault).
 - `dv/test_icache.S`: rewritten code, and fetch errors in either half of a 64-bit beat and in the second half of an instruction.
 - `dv/test_reset.S`: code that software enables before it runs it, after a reset and without one.
   Bus errors from before the enable are forgotten.
