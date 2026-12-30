@@ -472,7 +472,12 @@ class Generator:
         rule += f"\n  la x30, 1f + {r.randrange(0, 32 + (mode == 1), size)}\n" \
             "  srli x30, x30, 2\n" \
             f"  ori x30, x30, {size // 8 - 1 if mode == 3 else 0}\n" \
-            f"  csrw pmpaddr{n}, x30\n  {self.set_config(n, self.config() | mode << 3)}"
+            f"  csrw pmpaddr{n}, x30\n  "
+        if mode == 3:
+            # The address is locked if the next rule is a locked TOR rule. The old one, as a NAPOT
+            # address, could be for any part of the memory, with 2 and the trap handler.
+            rule += f"csrr x31, pmpaddr{n}\n  bne x31, x30, 2f\n  "
+        rule += self.set_config(n, self.config() | mode << 3)
         enter = "li x30, 0x1800\n  csrc mstatus, x30\n  la x30, 1f\n" \
             "  csrw mepc, x30\n  mret\n  " if r.randrange(2) else ""
         items = self.simples(8)
@@ -598,7 +603,8 @@ class Generator:
         ]
 
 
-HEAD = """// Made by gen.py: seed {seed}, {chunks} chunks
+HEAD = """// Cores: {core}
+// Made by gen.py: seed {seed}, {chunks} chunks
 #include "bench.S"
   .equ USER_DONE, 0x55
   .equ DATA, MEM + {data:#x}
@@ -699,7 +705,8 @@ trap:
 def program(core: Core,
             seed: int,
             chunks: int,
-            keep: set[tuple[int, int]] | None = None) -> str:
+            keep: set[tuple[int, int]] | None = None,
+            random_data: bool = True) -> str:
     """keep: which items, as (chunk, item), or None for all."""
     gen = Generator(seed, core)
     r = random.Random(f"{seed} data")
@@ -708,6 +715,7 @@ def program(core: Core,
                     chunks=chunks,
                     slow=SLOW_BYTES,
                     slow_base=core.slow,
+                    core=core.name,
                     middle=DATA_BYTES // 2,
                     fill=r.getrandbits(32),
                     data=DATA_START)
@@ -725,9 +733,13 @@ def program(core: Core,
         if items:
             out += [f"  {x}\n" for x in [lines[0], *items, lines[-1]] if x]
     out.append(TAIL.format(data=DATA_START))
-    out += [
-        f"  .word {r.getrandbits(32):#010x}\n" for _ in range(DATA_BYTES // 4)
-    ]
+    if random_data:
+        out += [
+            f"  .word {r.getrandbits(32):#010x}\n"
+            for _ in range(DATA_BYTES // 4)
+        ]
+    else:
+        out.append(f"  .fill {DATA_BYTES // 4}, 4, 0x01020304\n")
     return "".join(out)
 
 

@@ -81,9 +81,12 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
   All instructions of the core, in machine and user mode, with illegal ones, failing loads, stores and fetches, CSRs, changed code, and PMP rules with and without Smepmp.
   It makes the first program that fails shorter, down to the instructions that matter.
   `gen.py` and `cores.py` list what the programs leave out, and why.
-  With `--tests` it runs six of the programs above instead.
-  It needs [Sail's simulator](https://github.com/riscv/sail-riscv) with Smepmp and Zcmp, which no release has yet: `../core_dv/sail/build.sh` builds it, with patches from two open pull requests there.
+  With `--minutes` it goes on with new programs for so long.
+  With `--tests` it runs six of the programs above instead, and those in `../core_dv/sail/regressions/`: random programs that once found a bug, made shorter and kept, to see that it doesn't come back.
+  It needs [Sail's simulator](https://github.com/riscv/sail-riscv) with Smepmp and Zcmp, which no release has yet: `../core_dv/sail/build.sh` builds it in about ten minutes, with patches from two open pull requests there.
   Left out are interrupts, which Sail can't take at the same moment as the core.
+- `../core_dv/check.sh` runs the unit test and both comparisons, for all three cores or for those named: `check.sh kudu`.
+  `--minutes 60` takes new random programs for an hour for each core.
 - `dv/kudu_pmp_tb.sv`: `kudu_pmp` gives the same answers as Pavona's copy of `ibex_pmp`, for a million random sets of rules and accesses with each granularity of 4, 8 and 16 bytes.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).
 - The bench checks: no fetch before the enable, waiting requests don't change, and a loop in the cache doesn't read the bus.

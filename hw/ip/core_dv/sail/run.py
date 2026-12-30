@@ -4,10 +4,18 @@
 # SPDX-License-Identifier: Apache-2.0
 """Compare a core with Sail, the official model of RISC-V, instruction by instruction.
 
-Random programs (gen.py), or with --tests the test programs of core_dv that Sail can run. Each
-program runs in the ways that cores.py lists: with memory stalls, and with the cache on and off.
-compare.py compares the traces. The first random program that fails is made shorter: the
-instructions that aren't needed for the failure are left out.
+Random programs (gen.py), or with --tests the test programs of core_dv that Sail can run and those
+in regressions/. Each program runs in the ways that cores.py lists: with memory stalls, and with the
+cache on and off. compare.py compares the traces. The first random program that fails is made
+shorter: the instructions that aren't needed for the failure are left out.
+
+regressions/ has reference programs, not output: random programs that once found a bug, made shorter
+and copied there by hand, to see that the bug doesn't come back. Each says in a comment what it
+found. Its line "// Cores:" names the cores that it is for: others can be added if they have the
+same memory map.
+
+The same seeds always give the same programs. For new ones use --minutes, which starts from a seed
+that it takes from the clock.
 
 Needs the model that the core's unit test (rv_core_<core>/dv/run.sh) builds with the tracer, and in
 the environment, unless they are on the PATH:
@@ -33,12 +41,14 @@ import gen
 from cores import CORES, Core
 
 HERE = Path(__file__).resolve().parent
+REGRESSIONS = HERE / "regressions"
 IP = HERE.parent.parent
 SAIL_BUILT = IP.parent.parent / "build/sail/out/c_emulator/sail_riscv_sim"
 # The test programs switch on what they need besides this.
 TEST_MARCH = "rv32im_zicsr_zifencei"
 MARCH = "rv32imc_zicsr_zifencei_zba_zbb_zbc_zbs_zbkb_zbkx_zcb_zcmp"
 TIME_LIMIT = 60  # seconds, for one run of a model
+MOST_FAILURES = 10  # after which --minutes gives up
 
 
 @dataclass
@@ -232,9 +242,13 @@ def shorten(runner: Runner, seed: int, chunks: int, failure: Failure,
                 if fails(less):
                     keep = less
         size //= 2
-    last = folder / "short"
-    found = runner.check(last, gen.program(runner.core, seed, chunks,
-                                           set(keep)), seed, [failure.config])
+    # Seed 1 and plain data, as in regressions/, if it still fails with them
+    for run_seed, random_data in ((1, False), (1, True), (seed, True)):
+        last = folder / f"short-{run_seed}-{random_data}"
+        text = gen.program(runner.core, seed, chunks, set(keep), random_data)
+        found = runner.check(last, text, run_seed, [failure.config])
+        if found and found.what == failure.what:
+            break
     print(f"Shortened to {len(keep)} items after {tries} tries: {last}/p.S")
     print(found.detail if found else "but the short program doesn't fail")
     return last
@@ -250,12 +264,13 @@ def main() -> int:
                         help="the test programs instead of random ones")
     parser.add_argument("--seed",
                         type=int,
-                        default=1,
-                        help="the first program's")
+                        help="the first program's (default 1)")
     parser.add_argument("--count",
                         type=int,
-                        default=32,
-                        help="how many programs")
+                        help="how many programs (default 32)")
+    parser.add_argument("--minutes",
+                        type=float,
+                        help="start new programs for so long, instead")
     parser.add_argument("--chunks",
                         type=int,
                         default=1000,
@@ -269,8 +284,17 @@ def main() -> int:
     parser.add_argument("--build", type=Path, help="where to work: replaced")
     parser.add_argument("--no-shorten", action="store_true")
     args = parser.parse_args()
-    if args.count < 1 or args.chunks < 1 or args.jobs < 1:
+    if args.minutes is not None and (args.count is not None or args.tests):
+        parser.error("--minutes doesn't go with --count or --tests")
+    if args.minutes is not None and args.minutes <= 0:
+        parser.error("--minutes is more than 0")
+    count = 32 if args.count is None else args.count
+    if count < 1 or args.chunks < 1 or args.jobs < 1:
         parser.error("--count, --chunks and --jobs start at 1")
+    first = args.seed
+    if first is None:
+        # A later run doesn't repeat seeds, with fewer than 100 programs a second.
+        first = 1 if args.minutes is None else 100 * int(time.time())
 
     top = IP.parent.parent / "build"
     unit = args.unit or top / f"rv-core-{args.core}-tb"
@@ -287,15 +311,23 @@ def main() -> int:
     counts: collections.Counter[str] = collections.Counter()
     failures: dict[int, Failure] = {}
 
-    def test(name: str) -> tuple[str, Failure | None]:
-        text = (HERE.parent / f"test_{name}.S").read_text()
-        return name, runner.check(build / name, text, 1,
-                                  list(runner.core.runs), None, TEST_MARCH)
+    def test(source: Path) -> tuple[str, Failure | None]:
+        march = MARCH if source.parent == REGRESSIONS else TEST_MARCH
+        return source.stem, runner.check(build / source.stem,
+                                         source.read_text(), 1,
+                                         list(runner.core.runs), None, march)
 
     if args.tests:
         bad = 0
+        sources = [HERE.parent / f"test_{n}.S" for n in runner.core.tests]
+        for source in sorted(REGRESSIONS.glob("*.S")):
+            cores = re.search(r"^// Cores: (.*)$", source.read_text(), re.M)
+            if not cores or not set(cores[1].split()) <= set(CORES):
+                sys.exit(f"{source}: no line '// Cores:', or an unknown core")
+            if args.core in cores[1].split():
+                sources.append(source)
         with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-            for name, failure in pool.map(test, runner.core.tests):
+            for name, failure in pool.map(test, sources):
                 print(
                     f"FAIL  {name} {failure.config}: {failure.detail}" if
                     failure else f"PASS  {name}, {len(runner.core.runs)} runs")
@@ -313,21 +345,38 @@ def main() -> int:
             shutil.rmtree(folder)
         return seed, failure, mine
 
+    def more() -> bool:
+        if args.minutes is None:
+            return done < count
+        return (time.monotonic() - start < 60 * args.minutes and
+                len(failures) < MOST_FAILURES)
+
+    done = 0  # or started
+    running: set[concurrent.futures.Future[tuple[
+        int, Failure | None, collections.Counter[str]]]] = set()
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        for seed, failure, mine in pool.map(
-                one, range(args.seed, args.seed + args.count)):
-            counts += mine
-            if failure:
-                failures[seed] = failure
-                print(f"FAIL  seed {seed} {failure.config}: {failure.what}")
+        while running or more():
+            while len(running) < args.jobs and more():
+                running.add(pool.submit(one, first + done))
+                done += 1
+            ended, running = concurrent.futures.wait(
+                running, return_when=concurrent.futures.FIRST_COMPLETED)
+            for future in ended:
+                seed, failure, mine = future.result()
+                counts += mine
+                if failure:
+                    failures[seed] = failure
+                    print(
+                        f"FAIL  seed {seed} {failure.config}: {failure.what}",
+                        flush=True)
     seconds = time.monotonic() - start
     total = ", ".join(f"{n} {name}" for name, n in counts.items())
-    print(f"{args.count} programs, {len(runner.core.runs)} runs each, "
-          f"{seconds:.0f} s: {total}")
+    print(f"{done} programs from seed {first}, {len(runner.core.runs)} runs "
+          f"each, {seconds:.0f} s: {total}")
     if not failures:
         print("ALL PASS")
         return 0
-    seed, failure = next(iter(failures.items()))
+    seed, failure = min(failures.items(), key=lambda item: item[0])
     print(
         f"\n{len(failures)} programs fail. The first, seed {seed}:\n{failure.detail}"
     )
