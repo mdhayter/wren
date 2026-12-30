@@ -77,6 +77,9 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
 - `dv/test_zcmp_debug.S`: single steps, with `minstret`, and debug requests among the Zcmp instructions of `../core_dv/zcmp_seq.S`.
   Its debug code needs a core that runs code in debug mode.
 - `../kudu_icache/dv/test_icache.S`: rewritten code, the uncached region, fetch errors.
+- `../core_dv/sail/run.sh kudu`, after the unit test: four of these programs on Sail, the official model of RISC-V, and on the core, compared instruction by instruction.
+  It needs [Sail's simulator](https://github.com/riscv/sail-riscv/releases), version 0.17.1.
+  Left out are interrupts, Smepmp and Zcmp: Sail can't take an interrupt at the same moment as the core, and doesn't have the other two.
 - `dv/kudu_pmp_tb.sv`: `kudu_pmp` gives the same answers as Pavona's copy of `ibex_pmp`, for a million random sets of rules and accesses with each granularity of 4, 8 and 16 bytes.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).
 - The bench checks: no fetch before the enable, waiting requests don't change, and a loop in the cache doesn't read the bus.

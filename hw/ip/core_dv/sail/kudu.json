@@ -1,0 +1,236 @@
+// Copyright Mark Hayter.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Kudu in rv_core_kudu_tb, for Sail: what differs from its own RV32 configuration (run.sh gives it
+// as --config-override; sail_riscv_sim --rv32 --print-default-config explains each setting).
+//
+// This is JSON with comments: Sail's parser accepts them, and its own configuration has them.
+{
+  "base": {
+    "hpmevent_width_bits": 32,
+    "mstatus": {"fs_legal_states": "ExtContext_Off", "vs_legal_states": "ExtContext_Off"},
+    // Kudu has no vectored mode, which is optional.
+    "mtvec": {"direct": {"supported": true, "base_alignment": 2}, "vectored": {"supported": false}}
+  },
+  "memory": {
+    "physaddr_bits": 32,
+    "regions": [
+      // the block's registers
+      {
+        "base": {"len": 64, "value": "0x411f0000"},
+        "size": {"len": 64, "value": "0x1000"},
+        "attributes": {
+          "mem_type": "MainMemory",
+          "cacheable": true,
+          "coherent": true,
+          "executable": false,
+          "readable": true,
+          "writable": true,
+          "read_idempotent": true,
+          "write_idempotent": true,
+          "misaligned_exceptions": {
+            "load_store": {"None": null},
+            "vector": {"None": null},
+            "amo": "AccessFault",
+            "lrsc": "AccessFault"
+          },
+          "atomic_support": "AMONone",
+          "misaligned_atomicity_granule_size_exp": 4,
+          "vector_misaligned_atomicity_granule_size_exp": 4,
+          "reservability": "RsrvNone",
+          "supports_cbo_zero": false,
+          "supports_pte_read": false,
+          "supports_pte_write": false
+        },
+        "include_in_device_tree": false
+      },
+      // the program's memory
+      {
+        "base": {"len": 64, "value": "0x80000000"},
+        "size": {"len": 64, "value": "0x40000"},
+        "attributes": {
+          "mem_type": "MainMemory",
+          "cacheable": true,
+          "coherent": true,
+          "executable": true,
+          "readable": true,
+          "writable": true,
+          "read_idempotent": true,
+          "write_idempotent": true,
+          "misaligned_exceptions": {
+            "load_store": {"None": null},
+            "vector": {"None": null},
+            "amo": "AccessFault",
+            "lrsc": "AccessFault"
+          },
+          "atomic_support": "AMONone",
+          "misaligned_atomicity_granule_size_exp": 4,
+          "vector_misaligned_atomicity_granule_size_exp": 4,
+          "reservability": "RsrvNone",
+          "supports_cbo_zero": false,
+          "supports_pte_read": false,
+          "supports_pte_write": false
+        },
+        "include_in_device_tree": false
+      },
+      // the bench's registers
+      {
+        "base": {"len": 64, "value": "0x83800000"},
+        "size": {"len": 64, "value": "0x1000"},
+        "attributes": {
+          "mem_type": "MainMemory",
+          "cacheable": true,
+          "coherent": true,
+          "executable": false,
+          "readable": true,
+          "writable": true,
+          "read_idempotent": true,
+          "write_idempotent": true,
+          "misaligned_exceptions": {
+            "load_store": {"None": null},
+            "vector": {"None": null},
+            "amo": "AccessFault",
+            "lrsc": "AccessFault"
+          },
+          "atomic_support": "AMONone",
+          "misaligned_atomicity_granule_size_exp": 4,
+          "vector_misaligned_atomicity_granule_size_exp": 4,
+          "reservability": "RsrvNone",
+          "supports_cbo_zero": false,
+          "supports_pte_read": false,
+          "supports_pte_write": false
+        },
+        "include_in_device_tree": false
+      },
+      // the slow memory
+      {
+        "base": {"len": 64, "value": "0xa0000000"},
+        "size": {"len": 64, "value": "0x10000"},
+        "attributes": {
+          "mem_type": "MainMemory",
+          "cacheable": true,
+          "coherent": true,
+          "executable": true,
+          "readable": true,
+          "writable": true,
+          "read_idempotent": true,
+          "write_idempotent": true,
+          "misaligned_exceptions": {
+            "load_store": {"None": null},
+            "vector": {"None": null},
+            "amo": "AccessFault",
+            "lrsc": "AccessFault"
+          },
+          "atomic_support": "AMONone",
+          "misaligned_atomicity_granule_size_exp": 4,
+          "vector_misaligned_atomicity_granule_size_exp": 4,
+          "reservability": "RsrvNone",
+          "supports_cbo_zero": false,
+          "supports_pte_read": false,
+          "supports_pte_write": false
+        },
+        "include_in_device_tree": false
+      }
+    ]
+  },
+  "platform": {
+    "hartid": 5,
+    "clint": {"supported": false},
+    "simple_interrupt_generator": {"supported": false}
+  },
+  "extensions": {
+    // Zkr is on because Sail has mseccfg only with it, or with others that Kudu hasn't got either.
+    // Zkr's own register, seed, isn't in Kudu.
+    "M": {"mutable_misa": false},
+    "C": {"mutable_misa": false},
+    "B": {"mutable_misa": false},
+    "U": {"mutable_misa": false},
+    "Zba": {"supported": true},
+    "Zbb": {"supported": true},
+    "Zbs": {"supported": true},
+    "A": {"supported": false},
+    "F": {"supported": false},
+    "D": {"supported": false},
+    "V": {"support_level": "Disabled"},
+    "S": {"supported": false},
+    "H": {"supported": false},
+    "Zibi": {"supported": false},
+    "Zic64b": {"supported": false},
+    "Zicbom": {"supported": false},
+    "Zicbop": {"supported": false},
+    "Zicboz": {"supported": false},
+    "Ziccamoa": {"supported": false},
+    "Ziccamoc": {"supported": false},
+    "Ziccif": {"supported": false},
+    "Zicclsm": {"supported": false},
+    "Ziccrse": {"supported": false},
+    "Zicfilp": {"supported": false},
+    "Zicfiss": {"supported": false},
+    "Zicond": {"supported": false},
+    "Zicntr": {"supported": false},
+    "Zilx": {"supported": false},
+    "Zimop": {"supported": false},
+    "Zabha": {"supported": false},
+    "Zacas": {"supported": false},
+    "Zama16b": {"supported": false},
+    "Zawrs": {"supported": false},
+    "Zfa": {"supported": false},
+    "Zfbfmin": {"supported": false},
+    "Zfh": {"supported": false},
+    "Zfhmin": {"supported": false},
+    "Zcf": {"supported": false},
+    "Zcd": {"supported": false},
+    "Zcmop": {"supported": false},
+    "Zbkc": {"supported": false},
+    "Zknd": {"supported": false},
+    "Zkne": {"supported": false},
+    "Zknh": {"supported": false},
+    "Zksed": {"supported": false},
+    "Zksh": {"supported": false},
+    "Zkt": {"supported": false},
+    "Zvabd": {"supported": false},
+    "Zvfbfmin": {"supported": false},
+    "Zvfbfwma": {"supported": false},
+    "Zvfh": {"supported": false},
+    "Zvfhmin": {"supported": false},
+    "Zvbb": {"supported": false},
+    "Zvbc": {"supported": false},
+    "Zvkg": {"supported": false},
+    "Zvkned": {"supported": false},
+    "Zvknha": {"supported": false},
+    "Zvknhb": {"supported": false},
+    "Zvksed": {"supported": false},
+    "Zvksh": {"supported": false},
+    "Zvkt": {"supported": false},
+    "Ssccptr": {"supported": false},
+    "Sdtrig": {"supported": false},
+    "Ssccfg": {"supported": false},
+    "Sscofpmf": {"supported": false},
+    "Sha": {"supported": false},
+    "Shcounterenw": {"supported": false},
+    "Sscounterenw": {"supported": false},
+    "Shvsatpa": {"supported": false},
+    "Shvstvala": {"supported": false},
+    "Shvstvecd": {"supported": false},
+    "Ssstrict": {"supported": false},
+    "Sstc": {"supported": false},
+    "Shgatpa": {"supported": false},
+    "Shlcofideleg": {"supported": false},
+    "Shtvala": {"supported": false},
+    "Sstvala": {"supported": false},
+    "Sstvecd": {"supported": false},
+    "Svade": {"supported": false},
+    "Svadu": {"supported": false},
+    "Svinval": {"supported": false},
+    "Smcdeleg": {"supported": false},
+    "Smcntrpmf": {"supported": false},
+    "Svbare": {"supported": false},
+    "Sv32": {"supported": false},
+    "Stateen": {"Smstateen": {"supported": false}, "Ssstateen": {"supported": false}},
+    "Ssqosid": {"supported": false},
+    "Svvptc": {"supported": false},
+    "Sscsrind": {"supported": false},
+    "Smcsrind": {"supported": false}
+  }
+}

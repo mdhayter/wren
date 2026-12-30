@@ -275,6 +275,7 @@ _start:
   csrw pmpcfg2, t0
   li   t1, 0
   jal  run_change
+#ifndef SAIL                     // which has no Smepmp
   // Entry 3 allows RWX in the last piece of code, which isn't for machine mode with MML. Entry 10
   // allows the rest of the program, and entry 15 the bench's registers.
   la   a2, new_mml
@@ -291,6 +292,7 @@ _start:
   csrw pmpcfg3, t0
   li   t1, 1
   jal  run_change
+#endif
 
   li   a7, 0
 .L_fail:

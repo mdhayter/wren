@@ -213,6 +213,7 @@ _start:
   csrr t0, 0x123                 // no such register
   count_end (5+4*TRAP_COUNT)
 
+#ifndef SAIL                     // which can't take the interrupt at the same moment
   // 7: an interrupt 1 to 40 cycles later, among instructions of all kinds
   li   a7, 7
   csrwi mie, 8                   // software interrupt
@@ -253,6 +254,7 @@ _start:
   sw   zero, LEVELS(s11)
   lw   zero, LEVELS(s11)
   csrwi mie, 0
+#endif
 
   // 8: a load or store that fails. The core may have started what comes behind it, but that is
   // counted only when it runs again. One word of the buffer is closed to machine mode too.
