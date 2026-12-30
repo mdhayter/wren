@@ -22,6 +22,8 @@ class Core:
     sources: list[str]
     # Where the second 32 KiB of the program are too: the core starts there after a reset
     boot_alias: int | None = None
+    # The debug module's memory (4 KiB), if TestRIG's programs reach it. Sail doesn't have it.
+    debug_memory: int | None = None
     # A store that isn't within a word is two, and one can be done when the PMP denies the other
     half_stores: bool = False
     # core_dv/test_<name>.S, those that Sail can run
@@ -121,6 +123,7 @@ CORES = {
             },
             sources=["rv_core_vexii", "../vendor/vexiiriscv"],
             boot_alias=0x8000,
+            debug_memory=0x10000,
             # Not minstret: the core doesn't count the instruction that stops the counter. That is
             # allowed, but Sail counts it.
             tests=("zcb", "zbk", "pmp", "smepmp", "zcmp"),

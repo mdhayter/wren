@@ -14,6 +14,8 @@ and copied there by hand, to see that the bug doesn't come back. Each says in a 
 found. Its line "// Cores:" names the cores that it is for: others can be added if they have the
 same memory map.
 
+With --testrig the random programs are from TestRIG's generator (testrig.py) instead.
+
 The same seeds always give the same programs. For new ones use --minutes, which starts from a seed
 that it takes from the clock.
 
@@ -21,6 +23,7 @@ Needs the model that the core's unit test (rv_core_<core>/dv/run.sh) builds with
 the environment, unless they are on the PATH:
   RISCV       prefix of the unit test's compiler
   SAIL_RISCV  Sail's simulator, if not the one that build.sh puts in build/sail
+  QCVENGINE   TestRIG's generator, if not the one that build-testrig.sh puts in build/testrig
 The programs are built with SAIL defined, which leaves out what Sail can't follow.
 """
 
@@ -38,6 +41,7 @@ from pathlib import Path
 
 import compare
 import gen
+import testrig
 from cores import CORES, Core
 
 HERE = Path(__file__).resolve().parent
@@ -48,6 +52,7 @@ SAIL_BUILT = IP.parent.parent / "build/sail/out/c_emulator/sail_riscv_sim"
 TEST_MARCH = "rv32im_zicsr_zifencei"
 MARCH = "rv32imc_zicsr_zifencei_zba_zbb_zbc_zbs_zbkb_zbkx_zcb_zcmp"
 TIME_LIMIT = 60  # seconds, for one run of a model
+TRACE_LIMIT = 200_000_000  # bytes, many times what a program needs
 MOST_FAILURES = 10  # after which --minutes gives up
 
 
@@ -69,6 +74,11 @@ class Runner:
         self.model = (unit / f"obj0t/Vrv_core_{core.name}_tb").resolve()
         self.riscv = os.environ.get("RISCV", "riscv64-unknown-elf")
         self.sail = os.environ.get("SAIL_RISCV", str(SAIL_BUILT))
+        self.sail_command = [
+            self.sail, "--rv32", "--config-override",
+            str(HERE / "common.json"), "--config-override",
+            str(HERE / f"{core.name}.json")
+        ]
         if not self.model.exists():
             sys.exit(
                 f"No {self.model}: run the unit test of rv_core_{core.name}")
@@ -121,12 +131,26 @@ class Runner:
             ]
             subprocess.run([*gcc, *alias], cwd=folder, check=True)
 
+    def symbols(self, folder: Path, text: str) -> dict[str, int]:
+        """Assemble a program and return its symbols."""
+        self.assemble(folder, text, MARCH)
+        names = subprocess.run([f"{self.riscv}-nm", "p.elf"],
+                               cwd=folder,
+                               check=True,
+                               capture_output=True,
+                               text=True).stdout
+        return {
+            x.split()[2]: int(x.split()[0], 16)
+            for x in names.splitlines()
+        }
+
     def run_core(self, folder: Path, config: str, seed: int) -> str | None:
         """Returns what the bench complains about."""
         run = folder / dir_name(config)
         run.mkdir()
         with open(run / "log", "w") as log:
             command = [
+                "prlimit", f"--fsize={TRACE_LIMIT}",
                 str(self.model), "+prog=../p.hex", *self.core.runs[config],
                 f"+verilator+seed+{seed % 2**31 + 1}"
             ]
@@ -145,9 +169,7 @@ class Runner:
 
     def run_sail(self, folder: Path, limit: int) -> None:
         command = [
-            self.sail, "--rv32", "--config-override",
-            str(HERE / "common.json"), "--config-override",
-            str(HERE / f"{self.core.name}.json"), "--inst-limit",
+            *self.sail_command, "--inst-limit",
             str(limit), "--trace-instr", "--trace-gpr", "--trace-mem",
             "--trace-exception", "p.elf"
         ]
@@ -203,19 +225,63 @@ class Runner:
         return None
 
 
-def shorten(runner: Runner, seed: int, chunks: int, failure: Failure,
-            folder: Path) -> Path:
+class RandomSource:
+    """The programs of gen.py. An item is a chunk's number and one of its instructions."""
+
+    def __init__(self, runner: Runner, chunks: int) -> None:
+        self.core, self.chunks = runner.core, chunks
+
+    def items(self, seed: int) -> list[tuple[int, int]]:
+        return gen.item_list(self.core, seed, self.chunks)
+
+    def program(self,
+                seed: int,
+                keep: set[tuple[int, int]] | None = None,
+                random_data: bool = True) -> str:
+        return gen.program(self.core, seed, self.chunks, keep, random_data)
+
+
+class TestrigSource:
+    """The programs of testrig.py. An item is an instruction of the generator's stream."""
+
+    def __init__(self, runner: Runner, templates: list[str],
+                 length: int) -> None:
+        self.runner, self.templates, self.length = runner, templates, length
+
+    def template(self, seed: int) -> str:
+        return self.templates[seed % len(self.templates)]
+
+    def stream(self, seed: int) -> list[int]:
+        return testrig.stream(self.template(seed), seed, self.length)
+
+    def items(self, seed: int) -> list[tuple[int, int]]:
+        return [(n, 0) for n in range(len(self.stream(seed)))]
+
+    def program(self,
+                seed: int,
+                keep: set[tuple[int, int]] | None = None,
+                random_data: bool = True) -> str:
+        words = [
+            word for n, word in enumerate(self.stream(seed))
+            if keep is None or (n, 0) in keep
+        ]
+        return testrig.program(self.runner.core, self.template(seed), seed,
+                               words, self.runner.symbols,
+                               self.runner.sail_command, self.runner.build)
+
+
+def shorten(runner: Runner, source: RandomSource | TestrigSource, seed: int,
+            failure: Failure, folder: Path) -> Path:
     """Leave out items, first many at a time, as long as the same kind of failure stays."""
-    keep = gen.item_list(runner.core, seed, chunks)
+    keep = source.items(seed)
     tries = 0
 
     def fails(some: list[tuple[int, int]]) -> bool:
         nonlocal tries
         tries += 1
         where = folder / f"t{tries}"
-        found = runner.check(where,
-                             gen.program(runner.core, seed, chunks, set(some)),
-                             seed, [failure.config])
+        found = runner.check(where, source.program(seed, set(some)), seed,
+                             [failure.config])
         same = found is not None and found.what == failure.what
         shutil.rmtree(where)
         return same
@@ -245,7 +311,7 @@ def shorten(runner: Runner, seed: int, chunks: int, failure: Failure,
     # Seed 1 and plain data, as in regressions/, if it still fails with them
     for run_seed, random_data in ((1, False), (1, True), (seed, True)):
         last = folder / f"short-{run_seed}-{random_data}"
-        text = gen.program(runner.core, seed, chunks, set(keep), random_data)
+        text = source.program(seed, set(keep), random_data)
         found = runner.check(last, text, run_seed, [failure.config])
         if found and found.what == failure.what:
             break
@@ -275,6 +341,13 @@ def main() -> int:
                         type=int,
                         default=1000,
                         help="how long a program is")
+    parser.add_argument("--testrig",
+                        metavar="TEMPLATE",
+                        nargs="?",
+                        const="each",
+                        choices=["each", *testrig.TEMPLATES],
+                        help="programs from TestRIG's generator (testrig.py): "
+                        "one of its templates, or each in turn")
     parser.add_argument("--jobs",
                         type=int,
                         default=max(1, (os.cpu_count() or 2) // 2))
@@ -286,6 +359,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.minutes is not None and (args.count is not None or args.tests):
         parser.error("--minutes doesn't go with --count or --tests")
+    if args.testrig and args.tests:
+        parser.error("--testrig doesn't go with --tests")
     if args.minutes is not None and args.minutes <= 0:
         parser.error("--minutes is more than 0")
     count = 32 if args.count is None else args.count
@@ -306,6 +381,15 @@ def main() -> int:
     build.mkdir(parents=True)
     (build / "made-by-random-run").touch()
     runner = Runner(CORES[args.core], unit, build)
+
+    source: RandomSource | TestrigSource
+    if args.testrig:
+        names = list(testrig.TEMPLATES)
+        source = TestrigSource(
+            runner, names if args.testrig == "each" else [args.testrig],
+            4 * args.chunks)
+    else:
+        source = RandomSource(runner, args.chunks)
 
     start = time.monotonic()
     counts: collections.Counter[str] = collections.Counter()
@@ -338,9 +422,8 @@ def main() -> int:
     def one(seed: int) -> tuple[int, Failure | None, collections.Counter[str]]:
         mine: collections.Counter[str] = collections.Counter()
         folder = build / f"seed{seed}"
-        failure = runner.check(folder,
-                               gen.program(runner.core, seed, args.chunks),
-                               seed, list(runner.core.runs), mine)
+        failure = runner.check(folder, source.program(seed), seed,
+                               list(runner.core.runs), mine)
         if not failure:
             shutil.rmtree(folder)
         return seed, failure, mine
@@ -381,7 +464,7 @@ def main() -> int:
         f"\n{len(failures)} programs fail. The first, seed {seed}:\n{failure.detail}"
     )
     if not args.no_shorten:
-        shorten(runner, seed, args.chunks, failure, build / f"short{seed}")
+        shorten(runner, source, seed, failure, build / f"short{seed}")
     return 1
 
 

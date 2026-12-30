@@ -5,12 +5,14 @@
 #
 # All checks of the cores that need no chip, for after a change to a core: the unit test
 # (rv_core_<core>/dv/run.sh), then the comparison with Sail (sail/run.py) on the test programs and
-# on random ones.
+# on random ones, our own and those of TestRIG's generator.
 #   [RISCV=<prefix>] [PAVONA=<checkout>] hw/ip/core_dv/check.sh [--minutes N] [ibex|kudu|vexii]...
-# Default: all three cores, and the same 32 random programs each time, a minute for each core.
-# --minutes: new random programs, for N minutes for each core.
+# Default: all three cores, and the same random programs each time, 32 of each kind.
+# --minutes: new random programs, for N minutes for each core and kind.
 # Builds Sail's simulator first, if there is none or its patches changed (sail/build.sh), unless
-# SAIL_RISCV names one. Output is in build/check.
+# SAIL_RISCV names one, and TestRIG's generator in the same way (sail/build-testrig.sh), unless
+# QCVENGINE names one. Without cabal the programs from TestRIG are left out. Output is in
+# build/check.
 # RISCV, PAVONA and what else it needs: see rv_core_<core>/dv/run.sh. Ibex fails unless PAVONA
 # names a checkout with the fixes that rv_core_ibex/README.md lists.
 set -u
@@ -29,6 +31,11 @@ while [ $# -gt 0 ]; do
 done
 [ ${#cores[@]} -gt 0 ] || cores=(ibex kudu vexii)
 [ -n "${SAIL_RISCV:-}" ] || "$ip/core_dv/sail/build.sh" || exit 1
+testrig=1
+if [ -z "${QCVENGINE:-}" ]; then
+  if command -v cabal > /dev/null; then "$ip/core_dv/sail/build-testrig.sh" || exit 1
+  else testrig=0; fi
+fi
 source "$repo/../pavona/.venv/bin/activate" || exit 1
 logs=$repo/build/check
 mkdir -p "$logs"
@@ -51,5 +58,8 @@ for core in "${cores[@]}"; do
   step "$core" tests "$ip/core_dv/sail/run.py" "$core" --tests --build "$repo/build/tests-$core" ||
     bad=1
   step "$core" random "$ip/core_dv/sail/run.py" "$core" "${random[@]}" || bad=1
+  [ $testrig = 0 ] || step "$core" testrig "$ip/core_dv/sail/run.py" "$core" --testrig \
+    "${random[@]}" --build "$repo/build/testrig-$core" || bad=1
 done
+[ $testrig = 1 ] || echo "LEFT OUT: the programs from TestRIG's generator, as there is no cabal"
 [ $bad = 0 ] && echo "ALL PASS" || { echo "SOMETHING FAILED"; exit 1; }

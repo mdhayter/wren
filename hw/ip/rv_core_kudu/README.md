@@ -83,10 +83,14 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
   `gen.py` and `cores.py` list what the programs leave out, and why.
   With `--minutes` it goes on with new programs for so long.
   With `--tests` it runs six of the programs above instead, and those in `../core_dv/sail/regressions/`: random programs that once found a bug, made shorter and kept, to see that it doesn't come back.
-  It needs [Sail's simulator](https://github.com/riscv/sail-riscv) with Smepmp and Zcmp, which no release has yet: `../core_dv/sail/build.sh` builds it in about ten minutes, with patches from two open pull requests there.
+  With `--testrig` the random programs are from the generator of [TestRIG](https://github.com/CTSRD-CHERI/TestRIG), which others have used on many cores.
+  `../core_dv/sail/testrig.py` makes its streams of instructions into programs in memory, so nothing changes in the core; its first comment lists what else changes.
+  It has no templates for Zba, Zbb, Zbc, Zbs, Zbkb, Zbkx, Zcb, Zcmp and PMP rules: only our own programs really test those.
+  `../core_dv/sail/build-testrig.sh` builds the generator.
+  The comparison needs [Sail's simulator](https://github.com/riscv/sail-riscv) with Smepmp and Zcmp, which no release has yet: `../core_dv/sail/build.sh` builds it in about ten minutes, with patches from two open pull requests there.
   Left out are interrupts, which Sail can't take at the same moment as the core.
-- `../core_dv/check.sh` runs the unit test and both comparisons, for all three cores or for those named: `check.sh kudu`.
-  `--minutes 60` takes new random programs for an hour for each core.
+- `../core_dv/check.sh` runs the unit test and all comparisons, for all three cores or for those named: `check.sh kudu`.
+  `--minutes 60` takes new random programs for an hour for each core and generator.
 - `dv/kudu_pmp_tb.sv`: `kudu_pmp` gives the same answers as Pavona's copy of `ibex_pmp`, for a million random sets of rules and accesses with each granularity of 4, 8 and 16 bytes.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).
 - The bench checks: no fetch before the enable, waiting requests don't change, and a loop in the cache doesn't read the bus.
