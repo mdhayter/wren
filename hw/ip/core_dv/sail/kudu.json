@@ -8,6 +8,10 @@
 // This is JSON with comments: Sail's parser accepts them, and its own configuration has them.
 {
   "base": {
+    "privileged_isa_version": "Privileged_ISA_1_12",
+    // User mode can't read the counters.
+    "mcounteren_writable_bits": {"len": 32, "value": "0x0"},
+    "mcountinhibit": {"supported": true, "writable_bits": {"len": 32, "value": "0x5"}},
     "hpmevent_width_bits": 32,
     "mstatus": {"fs_legal_states": "ExtContext_Off", "vs_legal_states": "ExtContext_Off"},
     // Kudu has no vectored mode, which is optional.
@@ -135,6 +139,7 @@
     ]
   },
   "platform": {
+    "archid": 22,
     "hartid": 5,
     "clint": {"supported": false},
     "simple_interrupt_generator": {"supported": false}
@@ -145,6 +150,7 @@
     "M": {"mutable_misa": false},
     "C": {"mutable_misa": false},
     "B": {"mutable_misa": false},
+    "Zihpm": {"supported": false},
     "U": {"mutable_misa": false},
     "Zba": {"supported": true},
     "Zbb": {"supported": true},

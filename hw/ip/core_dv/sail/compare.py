@@ -16,7 +16,7 @@ import argparse
 import re
 import sys
 from collections import Counter, deque
-from typing import Iterable, Iterator, NamedTuple, Optional, Tuple
+from typing import Dict, Iterable, Iterator, NamedTuple, Optional, Tuple
 
 
 class Step(NamedTuple):
@@ -152,34 +152,57 @@ def difference(core: Step, sail: Step) -> str:
     return ""
 
 
+class Mismatch(Exception):
+    """The first difference: what differs, and the instructions around it."""
+
+    def __init__(self, what: str, detail: str) -> None:
+        super().__init__(detail)
+        self.what = what
+
+
 def compare(core: Iterator[Step], sail: Iterator[Step], exit_addr: int,
-            context: int) -> str:
-    """Compare up to the store to exit_addr. Returns a summary, or exits with the difference."""
+            context: int) -> Counter:
+    """Compare up to the store to exit_addr. Returns how much of each kind there was."""
     count: Counter = Counter()
     last: deque = deque(maxlen=context)
+    registers: Dict[int, int] = {}
     for core_step in core:
         sail_step = next(sail, None)
+        n = count["instructions"]
         if sail_step is None:
-            sys.exit(f"Sail's trace ends after {count['instructions']} "
-                     "instructions")
+            raise Mismatch("Sail's trace ends",
+                           f"Sail's trace ends after {n} instructions")
         count["instructions"] += 1
+        # Allowed: only one of them shows a write that changes nothing. Kudu
+        # doesn't do the write of a compressed hint, such as c.addi with 0.
+        if core_step.rd is None and sail_step.rd is not None:
+            number, data = sail_step.rd
+            if registers.get(number) == data:
+                sail_step = sail_step._replace(rd=None)
+                count["allowed: write without effect"] += 1
         what = difference(core_step, sail_step)
+        if core_step.rd is not None:
+            registers[core_step.rd[0]] = core_step.rd[1]
         if what:
             before = "\n".join(f"        {step}" for step in last)
-            sys.exit(f"instruction {count['instructions']}: {what}\n{before}\n"
-                     f"  core: {core_step}\n  Sail: {sail_step}")
+            raise Mismatch(
+                what, f"instruction {n + 1}: {what}\n{before}\n"
+                f"  core: {core_step}\n  Sail: {sail_step}")
         last.append(core_step)
         count["register writes"] += core_step.rd is not None
         count["loads"] += core_step.load is not None
         count["stores"] += core_step.store is not None
         count["traps"] += core_step.trap
         if core_step.store and core_step.store[0] == exit_addr:
-            return ", ".join(f"{v} {k}" for k, v in count.items())
-    sys.exit(f"the core's trace ends after {count['instructions']} "
-             "instructions, before the program's end")
+            return count
+    raise Mismatch(
+        "the core's trace ends",
+        f"the core's trace ends after {count['instructions']} instructions, "
+        "before the program's end")
 
 
 READERS = {"kudu": read_kudu}
+EXIT_ADDR = 0x83800210  # the bench's exit code
 
 
 def main() -> None:
@@ -189,7 +212,7 @@ def main() -> None:
     parser.add_argument("sail_trace", type=argparse.FileType("r"))
     parser.add_argument("--exit",
                         type=lambda text: int(text, 16),
-                        default=0x83800210,
+                        default=EXIT_ADDR,
                         metavar="ADDRESS",
                         help="address of the store that ends the program, in "
                         "hex (default 83800210)")
@@ -200,9 +223,11 @@ def main() -> None:
                         "(default 8)")
     args = parser.parse_args()
     try:
-        print(
-            compare(READERS[args.core](args.core_trace),
-                    read_sail(args.sail_trace), args.exit, args.context))
+        count = compare(READERS[args.core](args.core_trace),
+                        read_sail(args.sail_trace), args.exit, args.context)
+        print(", ".join(f"{n} {name}" for name, n in count.items()))
+    except Mismatch as mismatch:
+        sys.exit(str(mismatch))
     except TraceError as error:
         sys.exit(f"trace: {error}")
 
