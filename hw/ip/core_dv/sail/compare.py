@@ -18,6 +18,8 @@ import sys
 from collections import Counter, deque
 from typing import Dict, Iterable, Iterator, NamedTuple, Optional, Tuple
 
+from cores import CORES
+
 
 class Step(NamedTuple):
     """One instruction, or a fetch that failed (insn is None)."""
@@ -78,6 +80,33 @@ def read_kudu(lines: Iterable[str]) -> Iterator[Step]:
             else:
                 store = addr, len(found[4]) // 2, int(found[4], 16)
         yield Step(pc, insn, False, rd, load, store)
+
+
+def read_wren(lines: Iterable[str]) -> Iterator[Step]:
+    """Read the traces of our own tracers, described in rv_core_vexii/dv/vexii_tracer.sv."""
+    for n, line in enumerate(lines, 1):
+        if not line.endswith("\n"):
+            raise TraceError(f"line {n}: cut off")
+        kind, *fields = line.split()
+        if kind == "N":
+            raise TraceError(
+                f"line {n}: an interrupt, which Sail can't follow")
+        if kind not in ("I", "T") or len(fields) < 2:
+            raise TraceError(f"line {n}: {line.strip()}")
+        step = Step(int(fields[0], 16), int(fields[1], 16), kind == "T", None,
+                    None, None)
+        rest = iter(fields[2:] if kind == "I" else [])
+        for field in rest:
+            if field == "load":
+                step = step._replace(load=int(next(rest), 16))
+            elif field == "store":
+                addr, size, data = next(rest), next(rest), next(rest)
+                step = step._replace(store=(int(addr, 16), int(size),
+                                            int(data, 16)))
+            else:
+                number, data = field[1:].split("=")
+                step = step._replace(rd=(int(number), int(data, 16)))
+        yield step
 
 
 def read_sail(lines: Iterable[str]) -> Iterator[Step]:
@@ -201,8 +230,7 @@ def compare(core: Iterator[Step], sail: Iterator[Step], exit_addr: int,
         "before the program's end")
 
 
-READERS = {"kudu": read_kudu}
-EXIT_ADDR = 0x83800210  # the bench's exit code
+READERS = {"kudu": read_kudu, "vexii": read_wren}
 
 
 def main() -> None:
@@ -212,10 +240,9 @@ def main() -> None:
     parser.add_argument("sail_trace", type=argparse.FileType("r"))
     parser.add_argument("--exit",
                         type=lambda text: int(text, 16),
-                        default=EXIT_ADDR,
                         metavar="ADDRESS",
                         help="address of the store that ends the program, in "
-                        "hex (default 83800210)")
+                        "hex (default: the core's bench's)")
     parser.add_argument("--context",
                         type=int,
                         default=8,
@@ -224,7 +251,8 @@ def main() -> None:
     args = parser.parse_args()
     try:
         count = compare(READERS[args.core](args.core_trace),
-                        read_sail(args.sail_trace), args.exit, args.context)
+                        read_sail(args.sail_trace), args.exit or
+                        CORES[args.core].exit_addr, args.context)
         print(", ".join(f"{n} {name}" for name, n in count.items()))
     except Mismatch as mismatch:
         sys.exit(str(mismatch))

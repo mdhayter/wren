@@ -16,6 +16,8 @@ import random
 import sys
 from collections.abc import Callable
 
+from cores import CORES, Core
+
 # Registers with a fixed use. Random instructions write only registers of the program's pool.
 #   x1 return address    x2 and x8 the data in fast memory    x9 the data in slow memory
 #   x3 loop counter      x4 where to go on after a fetch error
@@ -55,7 +57,6 @@ VALUES = [
 CSRS_LEFT_OUT = {
     0x015: "seed: Sail has Zkr only so that mseccfg exists",
     0x305: "mtvec: the trap handler's address",
-    0x320: "mcountinhibit: bits of missing counters read 1 in Kudu, 0 in Sail",
     0x344: "mip: also has the state of interrupt inputs",
     0x747: "mseccfg: Sail has no Smepmp",
     0xB00: "mcycle: counts time",
@@ -85,13 +86,13 @@ CSR_VALUES: dict[str, Callable[[random.Random], int]] = {
     "menvcfg": lambda r: value(r),
     "menvcfgh": lambda r: value(r),
     "mstatush": lambda r: value(r),
-    "mhpmevent3": lambda r: value(r),
+    "mhpmevent31": lambda r: value(r),
     "mhpmcounter31": lambda r: value(r),
-    "mhpmcounter3h": lambda r: value(r),
+    "mhpmcounter31h": lambda r: value(r),
     # Causes that exist: Kudu keeps the low five bits of any value, Sail only a valid cause.
     "mcause": lambda r: r.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 11]),
-    # Fast interrupts, from bit 16 on, are the core's own. No interrupt is ever pending.
-    "mie": lambda r: value(r) & 0xFFFF,
+    # Other interrupts, from bit 12 on, are the core's own. No interrupt is ever pending.
+    "mie": lambda r: value(r) & 0xFFF,
     # MIE, MPIE and TW, with MPP 0 or 3: a value for MPP that the core doesn't have gives machine
     # mode in Kudu and user mode in Sail. MPRV would let loads fail in the trap handler.
     "mstatus": lambda r: (value(r) & 0x200088) | r.choice([0, 0x1800]),
@@ -121,8 +122,8 @@ class Chunk:
 
 class Generator:
 
-    def __init__(self, seed: int) -> None:
-        self.seed = seed
+    def __init__(self, seed: int, core: Core) -> None:
+        self.seed, self.core = seed, core
         r = random.Random(f"{seed}")
         # Few registers, so that instructions depend on each other
         self.rvc = True
@@ -240,20 +241,22 @@ class Generator:
 
     def any_csr(self) -> Chunk:
         """Reads: most of the 4096 numbers have no register and trap."""
-        numbers = [n for n in range(4096) if n not in CSRS_LEFT_OUT]
+        left_out = CSRS_LEFT_OUT | self.core.csrs_left_out
+        numbers = [n for n in range(4096) if n not in left_out]
         known = [
             0x300, 0x301, 0x304, 0x306, 0x340, 0x341, 0x342, 0x343, 0xB02,
             0xB82, 0xF11, 0xF12, 0xF13, 0xF14, 0xF15, 0x30A, 0x310, 0x31A,
             0x323, 0x33F, 0xB03, 0xB1F, 0xB83, 0xB9F, 0xC00, 0xC02, 0x180,
             0x7B0
         ]
+        known = [n for n in known if n not in left_out]
         return Chunk([
             f"csrr {self.dest()}, {self.r.choice(self.r.choice([numbers, known])):#x}"
             for _ in range(self.r.randint(1, 3))
         ])
 
-    def raw(self) -> str:
-        """An instruction word that may well be illegal, but never harmful."""
+    def raw_word(self) -> tuple[int, int]:
+        """The number of bytes, and an instruction that may well be illegal, but never harmful."""
         r = self.r
         rd, word = r.choice(self.pool), r.getrandbits(32)
         kind = r.randrange(6)
@@ -263,22 +266,21 @@ class Generator:
             if r.randrange(2):  # close to those that exist
                 word = word & 0x01FFFFFF | r.choice(
                     [0, 1, 4, 5, 7, 0x10, 0x14, 0x20, 0x24, 0x30, 0x34]) << 25
-            return f".insn 4, {word:#010x}"
+            return 4, word
         if kind == 2:  # groups that the core doesn't have
             opcode = r.choice([
                 0x07, 0x0B, 0x1B, 0x27, 0x2B, 0x2F, 0x3B, 0x43, 0x47, 0x4B,
                 0x4F, 0x53, 0x57, 0x5B, 0x6B, 0x77, 0x7B, 0x1F, 0x3F, 0x5F,
                 0x7F
             ])
-            return f".insn 4, {word & ~0x7F | opcode:#010x}" if opcode & 0x1F != 0x1F else \
-                f".word {word & ~0x7F | opcode:#010x}"
+            return 4, word & ~0x7F | opcode
         if kind == 3:  # wrong widths of loads, stores and branches, jalr and fences
             opcode, funct3 = r.choice([(0x03, 3), (0x03, 6), (0x03, 7),
                                        (0x23, 3), (0x23, 4), (0x23, 5),
                                        (0x23, 6), (0x23, 7), (0x63, 2),
                                        (0x63, 3), (0x67, 1), (0x67, 5),
                                        (0x67, 7), (0x0F, 3), (0x0F, 5)])
-            return f".insn 4, {word & ~0x707F | funct3 << 12 | opcode:#010x}"
+            return 4, word & ~0x707F | funct3 << 12 | opcode
         if kind == 4:  # ecall, ebreak and what looks like them, or funct3 4
             word = r.choice([
                 0x00000073, 0x00100073, word & ~0x707F | 0x73,
@@ -287,7 +289,7 @@ class Generator:
             ])
             if word in (0x10500073, 0x30200073, 0x7B200073):  # wfi, mret, dret
                 word = 0x73
-            return f".insn 4, {word:#010x}"
+            return 4, word
         half = r.getrandbits(16)  # compressed, with rd in the pool
         group = r.randrange(5)
         low = r.choice([n for n in self.pool if n in POOL_LOW]) - 8
@@ -305,7 +307,15 @@ class Generator:
                 half & 0x1000 | rd << 7 | r.randrange(1, 32) << 2 | 0x8002,
                 0x9002, 0
             ])
-        return f".insn 2, {half:#06x}" if half else ".half 0"
+        return 2, half
+
+    def raw(self) -> str:
+        while True:
+            size, word = self.raw_word()
+            if not any(word & mask == match
+                       for mask, match, _ in self.core.insns_left_out):
+                return f".half {word:#06x}" if size == 2 else \
+                    f".half {word & 0xFFFF:#06x}, {word >> 16:#06x}"
 
     def raws(self) -> Chunk:
         return Chunk([self.raw() for _ in range(self.r.randint(1, 4))])
@@ -313,10 +323,11 @@ class Generator:
     def bad_access(self) -> Chunk:
         """Loads and stores where nothing is, or just outside the memory."""
         r = self.r
+        start, end = self.core.mem, self.core.mem + self.core.mem_bytes
         address = r.choice([
-            r.randrange(0x90000000,
-                        0x9FFFF000), 0x80040000 + r.randrange(0, 256, 4),
-            0x7FFFFF00 + r.randrange(0, 252, 4), 0, 0xFFFFFFFC
+            r.randrange(0x90000000, 0x9FFFF000), end + r.randrange(0, 256, 4),
+            start - 256 + r.randrange(0, 252, 4), 0, 0xFFFFFFFC,
+            r.randrange(*self.core.nowhere)
         ])
         op, size = r.choice(list(ACCESSES.items()))
         address -= address % size
@@ -326,15 +337,17 @@ class Generator:
 
     def bad_jump(self) -> Chunk:
         """Fetches where nothing is, sometimes only for an instruction's second half."""
+        start, end = self.core.mem, self.core.mem + self.core.mem_bytes
         address = self.r.choice([
             self.r.randrange(0x90000000, 0x9FFFF000), 0x40000000, 0,
-            0x7FFFFF00, 0x80040000
+            start - 256, end,
+            self.r.randrange(*self.core.nowhere)
         ]) & ~1
         half = ""
         if self.r.randrange(
                 3
         ) == 0:  # the memory's last half word, of a 32-bit instruction
-            address = 0x8003FFFE
+            address = end - 2
             half = f"li x30, {address:#x}\n  li x31, 0x13\n  sh x31, 0(x30)\n  fence.i\n  "
         return Chunk([
             f"{half}la x4, 1f\n  li x30, {address:#x}\n  jalr x1, 0(x30)\n1:"
@@ -343,8 +356,11 @@ class Generator:
     def user(self) -> Chunk:
         r = self.r
         items = self.simples(6) + [self.raw() for _ in range(r.randrange(2))]
+        names = ["mstatus", "mscratch"]
+        if 0xC00 not in self.core.csrs_left_out:
+            names += ["cycle", "instret"]
         items += [
-            f"csrr {self.dest()}, {r.choice(['mstatus', 'mscratch', 'cycle', 'instret'])}"
+            f"csrr {self.dest()}, {r.choice(names)}"
             for _ in range(r.randrange(2))
         ]
         items += ["mret"] if r.randrange(4) == 0 else []
@@ -397,6 +413,7 @@ HEAD = """// Made by gen.py: seed {seed}, {chunks} chunks
 #include "bench.S"
   .equ USER_DONE, 0x55
   .equ DATA, MEM + 0x10000
+  .equ SLOW, {slow_base:#x}
   .section .text
   .global _start
 _start:
@@ -406,8 +423,8 @@ _start:
   csrwi mcause, 0
   csrwi mepc, 0
   csrwi mtval, 0
-  li   x9, OTHER_MEM
-  li   x30, OTHER_MEM + {slow}
+  li   x9, SLOW
+  li   x30, SLOW + {slow}
   li   x31, {fill:#x}
 1:
   sw   x31, 0(x9)
@@ -417,7 +434,7 @@ _start:
   bne  x9, x30, 1b
   li   x2, DATA + {middle}
   li   x8, DATA + {middle}
-  li   x9, OTHER_MEM + {slow} / 2
+  li   x9, SLOW + {slow} / 2
   li   x1, 0
   li   x3, 0
   li   x4, 0
@@ -466,16 +483,18 @@ trap:
 """
 
 
-def program(seed: int,
+def program(core: Core,
+            seed: int,
             chunks: int,
             keep: set[tuple[int, int]] | None = None) -> str:
     """keep: which items, as (chunk, item), or None for all."""
-    gen = Generator(seed)
+    gen = Generator(seed, core)
     r = random.Random(f"{seed} data")
     out = [
         HEAD.format(seed=seed,
                     chunks=chunks,
                     slow=SLOW_BYTES,
+                    slow_base=core.slow,
                     middle=DATA_BYTES // 2,
                     fill=r.getrandbits(32))
     ]
@@ -497,8 +516,8 @@ def program(seed: int,
     return "".join(out)
 
 
-def item_list(seed: int, chunks: int) -> list[tuple[int, int]]:
-    gen = Generator(seed)
+def item_list(core: Core, seed: int, chunks: int) -> list[tuple[int, int]]:
+    gen = Generator(seed, core)
     return [(n, i) for n in range(chunks)
             for i in range(len(gen.chunk(n)) - 2)]
 
@@ -507,10 +526,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("core", choices=sorted(CORES))
     parser.add_argument("seed", type=int)
     parser.add_argument("--chunks", type=int, default=1000)
     args = parser.parse_args()
-    sys.stdout.write(program(args.seed, args.chunks))
+    sys.stdout.write(program(CORES[args.core], args.seed, args.chunks))
     return 0
 
 

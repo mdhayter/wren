@@ -676,4 +676,8 @@ module rv_core_vexii_tb;
     else $display("FAIL: %0d errors", errors);
     $finish;
   end
+
+`ifdef TRACE
+  vexii_tracer u_tracer (.clk_i(clk));
+`endif
 endmodule

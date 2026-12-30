@@ -20,6 +20,7 @@ filesets:
       - lowrisc:prim_generic:all
     files:
       - rv_core_vexii_tb_debug.svh: {is_include_file: true}
+      - vexii_tracer.sv
       - rv_core_vexii_tb.sv
     file_type: systemVerilogSource
 

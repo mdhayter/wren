@@ -1,0 +1,104 @@
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+"""What run.py and gen.py have to know about each core and its unit test."""
+
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class Core:
+    name: str
+    # The bench's memories, as in its bench.S. The program is in the first one.
+    mem: int
+    mem_bytes: int
+    slow: int
+    # Where the bus answers with an error, but where the core's own address map has something
+    nowhere: tuple[int, int]
+    exit_addr: int  # the bench's exit code
+    # Its options for each run of a program, with a name
+    runs: dict[str, list[str]]
+    # Files that the model is made from, relative to hw/ip
+    sources: list[str]
+    # Where the second 32 KiB of the program are too: the core starts there after a reset
+    boot_alias: int | None = None
+    # core_dv/test_<name>.S, those that Sail can run
+    tests: tuple[str, ...] = ("zcb", "zbk", "minstret", "pmp")
+    # CSRs that random programs leave out for this core, with the reason
+    csrs_left_out: dict[int, str] = field(default_factory=dict)
+    # The same for instructions: mask, value, reason
+    insns_left_out: list[tuple[int, int, str]] = field(default_factory=list)
+
+
+CORES = {
+    core.name: core
+    for core in [
+        Core(
+            name="kudu",
+            mem=0x80000000,
+            mem_bytes=0x40000,
+            slow=0xA0000000,
+            nowhere=(0x90000000, 0x9FFFF000),
+            exit_addr=0x83800210,
+            runs={
+                f"cache={cache} stall={stall}%":
+                [f"+icache={cache}", f"+stall={stall}"]
+                for cache in (0, 1)
+                for stall in (0, 40)
+            },
+            sources=[
+                "rv_core_kudu", "kudu_icache", "../vendor/microsoft_kudu"
+            ],
+            csrs_left_out={
+                0x320:
+                "mcountinhibit: bits of missing counters read 1, in Sail 0",
+            },
+        ),
+        Core(
+            name="vexii",
+            mem=0x10000000,
+            mem_bytes=0x20000,
+            slow=0x20000000,
+            nowhere=(0x44000000, 0x4FFFF000),
+            exit_addr=0x43800210,
+            runs={
+                f"stall={stall}%": [f"+stall={stall}"]
+                for stall in (0, 20, 40, 70)
+            },
+            sources=["rv_core_vexii", "../vendor/vexiiriscv"],
+            boot_alias=0x8000,
+            # Not minstret: the core doesn't count the instruction that stops the counter. That is
+            # allowed, but Sail counts it.
+            tests=("zcb", "zbk", "pmp"),
+            insns_left_out=[
+                # Immediate shifts by 32 or more, reserved on RV32: the core shifts by the low five
+                # bits. All its other encodings agree with Sail's.
+                (0x0200307F, 0x02001013,
+                 "slli, srli, srai, rori, and Zbs with an immediate"),
+                (0xF003, 0x1002, "c.slli"),
+                (0xF803, 0x9001, "c.srli and c.srai"),
+            ],
+            csrs_left_out={
+                0x306:
+                "mcounteren, and what it allows: Sail has these only with a timer",
+                **{
+                    n: "the counters for user mode, as mcounteren"
+                    for n in [*range(0xC00, 0xC20), *range(0xC80, 0xCA0)]
+                },
+                0x320: "mcountinhibit: has bits for the two event counters",
+                **{
+                    n: "the two event counters"
+                    for n in [0x323, 0x324, 0xB03, 0xB04, 0xB83, 0xB84]
+                },
+                **{
+                    n: "mhpmeventh, for counter overflow, which Sail has off"
+                    for n in range(0x723, 0x740)
+                },
+                0x312: "medelegh, which reads 0",
+                0x313: "midelegh, which reads 0",
+                0x7FF: "the core's own",
+                0xFB0: "mtopi, which reads 0",
+            },
+        ),
+    ]
+}

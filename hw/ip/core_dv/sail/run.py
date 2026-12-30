@@ -2,13 +2,19 @@
 # Copyright Mark Hayter.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
-"""Run random programs (gen.py) on a core and on Sail, and compare every instruction (compare.py).
+"""Compare a core with Sail, the official model of RISC-V, instruction by instruction.
 
-Each program runs with the core's cache off and on, without and with memory stalls. The first
-failure is made shorter: the instructions that aren't needed for it are left out.
+Random programs (gen.py), or with --tests the test programs of core_dv that Sail can run. Each
+program runs in the ways that cores.py lists: with memory stalls, and with the cache on and off.
+compare.py compares the traces. The first random program that fails is made shorter: the
+instructions that aren't needed for the failure are left out.
 
-Needs the same as run.sh, which runs fixed programs: the core's model with the tracer, and RISCV
-and SAIL_RISCV in the environment, or both tools on the PATH.
+Needs the model that the core's unit test (rv_core_<core>/dv/run.sh) builds with the tracer, and in
+the environment, unless they are on the PATH:
+  RISCV       prefix of the unit test's compiler
+  SAIL_RISCV  sail_riscv_sim 0.17.1, from the releases of https://github.com/riscv/sail-riscv. Its
+              trace format can change with the version.
+The programs are built with SAIL defined, which leaves out what Sail can't follow.
 """
 
 import argparse
@@ -25,12 +31,13 @@ from pathlib import Path
 
 import compare
 import gen
+from cores import CORES, Core
 
 HERE = Path(__file__).resolve().parent
 IP = HERE.parent.parent
+# The test programs switch on what they need besides this.
+TEST_MARCH = "rv32im_zicsr_zifencei"
 MARCH = "rv32imc_zicsr_zifencei_zba_zbb_zbc_zbs_zbkb_zbkx_zcb"
-CONFIGS = [(cache, stall) for cache in (0, 1) for stall in (0, 40)]
-SOURCES = {"kudu": ["rv_core_kudu", "kudu_icache", "../vendor/microsoft_kudu"]}
 TIME_LIMIT = 60  # seconds, for one run of a model
 
 
@@ -38,40 +45,50 @@ TIME_LIMIT = 60  # seconds, for one run of a model
 class Failure:
     what: str
     detail: str
-    config: tuple[int, int]
+    config: str
+
+
+def dir_name(config: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", config).strip("-")
 
 
 class Runner:
 
-    def __init__(self, core: str, unit: Path, build: Path) -> None:
+    def __init__(self, core: Core, unit: Path, build: Path) -> None:
         self.core, self.build = core, build
-        self.model = (unit / f"obj0t/Vrv_core_{core}_tb").resolve()
+        self.model = (unit / f"obj0t/Vrv_core_{core.name}_tb").resolve()
         self.riscv = os.environ.get("RISCV", "riscv64-unknown-elf")
         self.sail = os.environ.get("SAIL_RISCV", "sail_riscv_sim")
         if not self.model.exists():
-            sys.exit(f"No {self.model}: run the unit test of rv_core_{core}")
+            sys.exit(
+                f"No {self.model}: run the unit test of rv_core_{core.name}")
         newer = [
-            f for folder in SOURCES[core] for f in (IP / folder).rglob("*.sv")
+            f for folder in core.sources for f in (IP / folder).rglob("*.*v")
             if f.stat().st_mtime > self.model.stat().st_mtime
         ]
         if newer:
             sys.exit(
-                f"{newer[0]} is newer than the model: run the unit test of rv_core_{core}"
+                f"{newer[0]} is newer than the model: run the unit test of rv_core_{core.name}"
             )
         for tool, name in ((f"{self.riscv}-gcc", "RISCV"), (self.sail,
                                                             "SAIL_RISCV")):
             if not shutil.which(tool):
                 sys.exit(f"No {tool}: set {name}")
+        version = subprocess.run([self.sail, "--version"],
+                                 capture_output=True,
+                                 text=True).stdout.strip()
+        if version != "0.17.1":
+            print(f"Warning: Sail is {version or 'unknown'}, not 0.17.1")
 
-    def assemble(self, folder: Path, text: str) -> None:
+    def assemble(self, folder: Path, text: str, march: str) -> None:
         folder.mkdir(parents=True)
         (folder / "p.S").write_text(text)
         gcc = [
-            f"{self.riscv}-gcc", f"-march={MARCH}", "-mabi=ilp32", "-nostdlib",
+            f"{self.riscv}-gcc", f"-march={march}", "-mabi=ilp32", "-nostdlib",
             "-Wl,-N,--build-id=none,-e,boot,--no-warn-rwx-segments",
             "-Wa,-mno-relax", "-DBOOT_PAGE_ONLY", "-DSAIL",
-            f"-I{IP}/rv_core_{self.core}/dv", f"-I{IP}/core_dv",
-            "-Ttext=0x80000000", "-o", "p.elf", "p.S"
+            f"-I{IP}/rv_core_{self.core.name}/dv", f"-I{IP}/core_dv",
+            f"-Ttext={self.core.mem:#x}", "-o", "p.elf", "p.S"
         ]
         subprocess.run(gcc, cwd=folder, check=True)
         copy = [f"{self.riscv}-objcopy", "-O", "binary", "-j", ".text"]
@@ -80,16 +97,26 @@ class Runner:
         words = (data[i:i + 4].ljust(4, b"\0") for i in range(0, len(data), 4))
         (folder / "p.hex").write_text("".join(
             f"{int.from_bytes(w, 'little'):08x}\n" for w in words))
+        if self.core.boot_alias is not None:
+            # Sail has no memory at two addresses: a copy, which the program only starts in.
+            (folder / "alias.bin").write_bytes(data[0x8000:0x10000])
+            (folder / "alias.S"
+             ).write_text('.section .alias, "ax"\n.incbin "alias.bin"\n')
+            alias = [
+                f"-Wl,--section-start=.alias={self.core.boot_alias:#x}",
+                f"-Wl,--no-gc-sections,-e,{self.core.boot_alias + 0x80:#x}",
+                "alias.S"
+            ]
+            subprocess.run([*gcc, *alias], cwd=folder, check=True)
 
-    def run_core(self, folder: Path, config: tuple[int, int],
-                 seed: int) -> str | None:
+    def run_core(self, folder: Path, config: str, seed: int) -> str | None:
         """Returns what the bench complains about."""
-        run = folder / f"c{config[0]}-s{config[1]}"
+        run = folder / dir_name(config)
         run.mkdir()
         with open(run / "log", "w") as log:
             command = [
-                str(self.model), "+prog=../p.hex", f"+icache={config[0]}",
-                f"+stall={config[1]}", f"+verilator+seed+{seed % 2**31 + 1}"
+                str(self.model), "+prog=../p.hex", *self.core.runs[config],
+                f"+verilator+seed+{seed % 2**31 + 1}"
             ]
             try:
                 subprocess.run(command,
@@ -107,7 +134,8 @@ class Runner:
     def run_sail(self, folder: Path, limit: int) -> None:
         command = [
             self.sail, "--rv32", "--config-override",
-            str(HERE / f"{self.core}.json"), "--inst-limit",
+            str(HERE / "common.json"), "--config-override",
+            str(HERE / f"{self.core.name}.json"), "--inst-limit",
             str(limit), "--trace-instr", "--trace-gpr", "--trace-mem",
             "--trace-exception", "p.elf"
         ]
@@ -128,20 +156,18 @@ class Runner:
             with open(folder / "sail.log") as log:
                 raise RuntimeError(f"Sail fails: {log.read(300)}")
 
-    def check(
-            self,
-            folder: Path,
-            text: str,
-            seed: int,
-            configs: list[tuple[int, int]],
-            counts: collections.Counter[str] | None = None) -> Failure | None:
+    def check(self,
+              folder: Path,
+              text: str,
+              seed: int,
+              configs: list[str],
+              counts: collections.Counter[str] | None = None,
+              march: str = MARCH) -> Failure | None:
         """Run a program and return its first difference from Sail."""
-        self.assemble(folder, text)
+        self.assemble(folder, text, march)
         complaints = {c: self.run_core(folder, c, seed) for c in configs}
-        logs = {
-            c: folder / f"c{c[0]}-s{c[1]}" / f"trace_{self.core}_core.log"
-            for c in configs
-        }
+        name = f"trace_{self.core.name}_core.log"
+        logs = {c: folder / dir_name(c) / name for c in configs}
         self.run_sail(
             folder, 1000 + max(
                 sum(1 for _ in open(x)) if x.exists() else 0
@@ -150,9 +176,9 @@ class Runner:
             try:
                 with open(logs[config]) as core, open(folder /
                                                       "sail.log") as sail:
-                    count = compare.compare(compare.READERS[self.core](core),
-                                            compare.read_sail(sail),
-                                            compare.EXIT_ADDR, 8)
+                    count = compare.compare(
+                        compare.READERS[self.core.name](core),
+                        compare.read_sail(sail), self.core.exit_addr, 8)
             except compare.Mismatch as found:
                 return Failure(found.what, str(found), config)
             except (compare.TraceError, OSError) as error:
@@ -167,15 +193,16 @@ class Runner:
 def shorten(runner: Runner, seed: int, chunks: int, failure: Failure,
             folder: Path) -> Path:
     """Leave out items, first many at a time, as long as the same kind of failure stays."""
-    keep = gen.item_list(seed, chunks)
+    keep = gen.item_list(runner.core, seed, chunks)
     tries = 0
 
     def fails(some: list[tuple[int, int]]) -> bool:
         nonlocal tries
         tries += 1
         where = folder / f"t{tries}"
-        found = runner.check(where, gen.program(seed, chunks, set(some)), seed,
-                             [failure.config])
+        found = runner.check(where,
+                             gen.program(runner.core, seed, chunks, set(some)),
+                             seed, [failure.config])
         same = found is not None and found.what == failure.what
         shutil.rmtree(where)
         return same
@@ -203,8 +230,8 @@ def shorten(runner: Runner, seed: int, chunks: int, failure: Failure,
                     keep = less
         size //= 2
     last = folder / "short"
-    found = runner.check(last, gen.program(seed, chunks, set(keep)), seed,
-                         [failure.config])
+    found = runner.check(last, gen.program(runner.core, seed, chunks,
+                                           set(keep)), seed, [failure.config])
     print(f"Shortened to {len(keep)} items after {tries} tries: {last}/p.S")
     print(found.detail if found else "but the short program doesn't fail")
     return last
@@ -214,7 +241,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("core", choices=sorted(SOURCES))
+    parser.add_argument("core", choices=sorted(CORES))
+    parser.add_argument("--tests",
+                        action="store_true",
+                        help="the test programs instead of random ones")
     parser.add_argument("--seed",
                         type=int,
                         default=1,
@@ -248,17 +278,34 @@ def main() -> int:
         shutil.rmtree(build)
     build.mkdir(parents=True)
     (build / "made-by-random-run").touch()
-    runner = Runner(args.core, unit, build)
+    runner = Runner(CORES[args.core], unit, build)
 
     start = time.monotonic()
     counts: collections.Counter[str] = collections.Counter()
     failures: dict[int, Failure] = {}
 
+    def test(name: str) -> tuple[str, Failure | None]:
+        text = (HERE.parent / f"test_{name}.S").read_text()
+        return name, runner.check(build / name, text, 1,
+                                  list(runner.core.runs), None, TEST_MARCH)
+
+    if args.tests:
+        bad = 0
+        with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
+            for name, failure in pool.map(test, runner.core.tests):
+                print(
+                    f"FAIL  {name} {failure.config}: {failure.detail}" if
+                    failure else f"PASS  {name}, {len(runner.core.runs)} runs")
+                bad += failure is not None
+        print("SOMETHING FAILED" if bad else "ALL PASS")
+        return int(bad > 0)
+
     def one(seed: int) -> tuple[int, Failure | None, collections.Counter[str]]:
         mine: collections.Counter[str] = collections.Counter()
         folder = build / f"seed{seed}"
-        failure = runner.check(folder, gen.program(seed, args.chunks), seed,
-                               CONFIGS, mine)
+        failure = runner.check(folder,
+                               gen.program(runner.core, seed, args.chunks),
+                               seed, list(runner.core.runs), mine)
         if not failure:
             shutil.rmtree(folder)
         return seed, failure, mine
@@ -269,12 +316,11 @@ def main() -> int:
             counts += mine
             if failure:
                 failures[seed] = failure
-                print(
-                    f"FAIL  seed {seed} cache={failure.config[0]} stall={failure.config[1]}%: "
-                    f"{failure.what}")
-    print(
-        f"{args.count} programs, {len(CONFIGS)} runs each, {time.monotonic() - start:.0f} s: "
-        + ", ".join(f"{n} {name}" for name, n in counts.items()))
+                print(f"FAIL  seed {seed} {failure.config}: {failure.what}")
+    seconds = time.monotonic() - start
+    total = ", ".join(f"{n} {name}" for name, n in counts.items())
+    print(f"{args.count} programs, {len(runner.core.runs)} runs each, "
+          f"{seconds:.0f} s: {total}")
     if not failures:
         print("ALL PASS")
         return 0

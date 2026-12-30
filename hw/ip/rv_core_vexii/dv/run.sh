@@ -6,7 +6,8 @@
 # Lint rv_core_vexii and run its unit test with Verilator: eleven programs (test_block.S,
 # test_icache.S, test_reset.S, test_debug.S and test_halt.S here, test_pmp.S, test_smepmp.S,
 # test_zcb.S, test_zbk.S, test_minstret.S and test_zcmp.S in core_dv), with the bus pipeline off and
-# on, and with memory stalls. One model is without CrashDump, and one without HaltDoubleFault.
+# on, and with memory stalls. One model is without CrashDump, one without HaltDoubleFault,
+# and one, for core_dv/sail, with a tracer (vexii_tracer.sv).
 #   [RISCV=<prefix>] hw/ip/rv_core_vexii/dv/run.sh [build-dir]
 # Needs the Pavona checkout next to this repository (../pavona), its Python venv, the Verilator that
 # Pavona's Bazel build makes (any Verilator simulation, once), and util/regen.sh run once.
@@ -35,11 +36,11 @@ fsoc() { # build folder, FuseSoC options...
     --cores-root "$here/../../rv_core_kudu/dv" --cores-root "$here/.." \
     run --build-root "$build/$b" "$@") > "$b.log" 2>&1
 }
-model() { # PipeLine, CrashDump, HaltDoubleFault, directory suffix
+model() { # PipeLine, CrashDump, HaltDoubleFault, directory suffix, C++ options, more options
   (cd "$(dirname "$vc")" && verilator --binary --timing --assert -j 6 -O3 \
     "+incdir+$repo/util/verilator-assert" -f "$vc" -Wno-fatal --top-module rv_core_vexii_tb \
-    "+define+PIPELINE=$1" "+define+CRASH_DUMP=$2" "+define+HALT=$3" \
-    -MAKEFLAGS "CXX=$llvm/clang++ LINK=$llvm/clang++ AR=$llvm/llvm-ar" -Mdir "$build/obj$1${4:-}") > "build$1${4:-}.log" 2>&1
+    "+define+PIPELINE=$1" "+define+CRASH_DUMP=$2" "+define+HALT=$3" ${6:-} \
+    -MAKEFLAGS "CXX=$llvm/clang++ LINK=$llvm/clang++ AR=$llvm/llvm-ar ${5:-}" -Mdir "$build/obj$1${4:-}") > "build$1${4:-}.log" 2>&1
 }
 program() { # source, name
   $RISCV-gcc -march=rv32im_zicsr_zifencei_zba_zbb_zbkb_zbkx -mabi=ilp32 -nostdlib -Wl,--build-id=none \
@@ -55,11 +56,11 @@ program "$here/test_block.S" block && program "$here/test_icache.S" icache && pr
   program "$here/../../core_dv/test_zcb.S" zcb && program "$here/../../core_dv/test_zbk.S" zbk &&
   program "$here/../../core_dv/test_zcmp.S" zcmp || exit 1
 { fsoc lint --target=lint lowrisc:ip:rv_core_vexii && ! grep -q '%Warning' lint.log && touch lint.ok; } &
-model 0 1 1 & model 1 1 1 & model 1 0 1 n & model 1 1 0 g &
+model 0 1 1 & model 0 1 1 t OPT_FAST=-O1 +define+TRACE & model 1 1 1 & model 1 0 1 n & model 1 1 0 g &
 wait
 bad=0
 [ -e lint.ok ] && echo "lint: clean" || { echo "lint: FAIL"; grep -E '%(Warning|Error)|ERROR' lint.log | head -20; bad=1; }
-for p in 0 1 1n 1g; do [ -x obj$p/Vrv_core_vexii_tb ] || {
+for p in 0 0t 1 1n 1g; do [ -x obj$p/Vrv_core_vexii_tb ] || {
   echo "PipeLine $p: did not build"; grep -E '%Error|error:' build$p.log | head; exit 1; }; done
 
 run() { # PipeLine (1n: also without CrashDump, 1g: without HaltDoubleFault), program, stall
