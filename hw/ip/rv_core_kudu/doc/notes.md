@@ -68,7 +68,7 @@ The debug module's memory is never cached: a debugger changes that code without 
   The branch below computes it with Zbc on every core, as OpenTitan does.
 - **Performance counters:** Kudu's documentation says only the cycle counter works.
 
-Pavona's branch `kudu-core` handles these in the test ROM and the test framework.
+Pavona's branch `for-wren` handles these in the test ROM and the test framework.
 Other start-up code (ROM, ROM_EXT, FreeRTOS) hasn't been checked.
 
 ## Sources

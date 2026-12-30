@@ -13,8 +13,7 @@
 # SAIL_RISCV names one, and TestRIG's generator in the same way (sail/build-testrig.sh), unless
 # QCVENGINE names one. Without cabal the programs from TestRIG are left out. Output is in
 # build/check.
-# RISCV, PAVONA and what else it needs: see rv_core_<core>/dv/run.sh. Ibex fails unless PAVONA
-# names a checkout with the fixes that rv_core_ibex/README.md lists.
+# RISCV, PAVONA and what else it needs: see rv_core_<core>/dv/run.sh.
 set -u
 ip=$(cd "$(dirname "$0")/.." && pwd)
 repo=$(cd "$ip/../.." && pwd)

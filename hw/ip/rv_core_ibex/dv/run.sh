@@ -10,7 +10,7 @@
 # that Pavona's Bazel build makes (any Verilator simulation, once).
 # RISCV: prefix of a bare-metal GCC whose assembler knows Zcb and Zcmp, binutils 2.42 or later
 #   (default riscv64-unknown-elf, on the PATH).
-# PAVONA: another checkout to take Ibex from, one with the fixes that ../README.md names.
+# PAVONA: another checkout to take Ibex from. It needs the fixes that ../README.md names.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../../../.." && pwd)

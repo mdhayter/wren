@@ -10,10 +10,10 @@ The programs run with the cache off and on, without and with random stalls.
 - `../core_dv/test_pmp.S`, `test_smepmp.S`, `test_zcb.S`, `test_zbk.S`, `test_minstret.S` and `test_zcmp.S`, as for `rv_core_kudu`.
   Without the reserved encodings of Zbkb and Zbkx: Ibex runs some of them, which are instructions of a draft of the bit manipulation extension.
 - `../core_dv/sail/run.py ibex`, as for `rv_core_kudu`: random programs on the core and on Sail, compared instruction by instruction.
-- `PAVONA=<checkout> ../core_dv/check.sh ibex` runs all of these.
+- `../core_dv/check.sh ibex` runs all of these.
 - Not tested: debug mode, alerts, lockstep, dummy instructions and the rest of the block around the core.
 
-**They need an Ibex with fixes** that Pavona's vendored copy lacks, for interrupts in the middle of Zcmp instructions and for `minstret`.
-The branch `ibex-counter-fixes` of [the Pavona fork](https://github.com/mdhayter/pavona/tree/ibex-counter-fixes) has them; `PAVONA=<checkout> dv/run.sh` takes Ibex from there.
+**They need an Ibex with fixes** for interrupts in the middle of Zcmp instructions and for `minstret`.
+The Pavona branch that Wren builds from has them, upstream Pavona doesn't yet; `PAVONA=<checkout> dv/run.sh` takes Ibex from another checkout.
 Without them `test_minstret.S`, `test_zcmp.S` and many random programs fail.
 Wren's software uses neither, as it is compiled without Zcmp.

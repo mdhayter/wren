@@ -13,7 +13,7 @@ Everything Pavona's generators make from them is listed in `.gitignore` and is m
 
 The Pavona checkout must be next to this one, as `../pavona`:
 ```
-<dir>/pavona   Pavona, with the out-of-tree fixes until they are upstream: branch kudu-core of
+<dir>/pavona   Pavona, with the out-of-tree fixes until they are upstream: branch for-wren of
                github.com/mdhayter/pavona. PAVONA_COMMIT has the commit the tops were last
                tested with, and util/regen.sh warns if the checkout is at another one
 <dir>/wren     this repository
@@ -176,7 +176,7 @@ What this file says about Wren holds for all three, with `top_cactuswren` or `to
 ../pavona/.bin/bazelisk test --config=kudu @pavona_pavona//sw/device/examples/hello_world:hello_world_sim_verilator
 ../pavona/.bin/bazelisk build --config=kudu //hw/top_cactuswren/bitstream:fpga_nexysvideo
 ```
-`cactuswren` and `giantwren` need Pavona's test ROM and test framework to run on another core than Ibex, which is what the branch `kudu-core` adds.
+`cactuswren` and `giantwren` need Pavona's test ROM and test framework to run on another core than Ibex, which is what the branch `for-wren` adds.
 
 ## Genesys 2 setup
 
