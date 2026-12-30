@@ -2,10 +2,10 @@
 # Copyright Mark Hayter.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
-"""Write a random test program in assembly, for a core and for Sail (random.sh).
+"""Write a random test program in assembly, for a core and for Sail (run.py).
 
 The same seed always gives the same program. It is a list of chunks of a few instructions, and each
-chunk depends only on the seed and its number, so that shrink.py can leave out any of them.
+chunk depends only on the seed and its number, so that run.py can leave out any of them.
 
 A program never does what the architecture leaves open and the core and Sail do differently: see
 "What the programs leave out" below. Then every difference that compare.py finds needs a reason.
@@ -24,6 +24,7 @@ from cores import CORES, Core
 #   x30, x31 the trap handler's, and addresses that are used at once
 POOL_LOW = [10, 11, 12, 13, 14, 15]  # which most compressed instructions need
 POOL_HIGH = [5, 6, 7, *range(16, 30)]
+DATA_START = 0x18000  # in the program; code and constants come before
 DATA_BYTES = 0x1000  # x2 and x8 point into its middle
 SLOW_BYTES = 0x200
 
@@ -55,16 +56,10 @@ VALUES = [
 # What the programs leave out. Each of these is allowed by the architecture, or is something that
 # Sail doesn't have, unless the comment says otherwise.
 CSRS_LEFT_OUT = {
-    0x015: "seed: Sail has Zkr only so that mseccfg exists",
     0x305: "mtvec: the trap handler's address",
     0x344: "mip: also has the state of interrupt inputs",
-    0x747: "mseccfg: Sail has no Smepmp",
     0xB00: "mcycle: counts time",
     0xB80: "mcycleh: counts time",
-    **{
-        n: "pmpcfg and pmpaddr: not in these programs yet"
-        for n in range(0x3A0, 0x3F0)
-    },
     **{
         n: "the debugger's triggers, which Sail doesn't have"
         for n in range(0x7A0, 0x7B0)
@@ -75,27 +70,29 @@ CSRS_LEFT_OUT = {
     },
 }
 # The bits that programs write in registers with fields; the others differ or have an effect.
-CSR_VALUES: dict[str, Callable[[random.Random], int]] = {
-    "mscratch": lambda r: value(r),
-    "mepc": lambda r: value(r),
-    "mtval": lambda r: value(r),
-    "minstret": lambda r: value(r),
-    "minstreth": lambda r: value(r),
-    "misa": lambda r: value(r),  # read only
+CSR_VALUES: dict[str, tuple[int, Callable[[random.Random], int]]] = {
+    "mscratch": (0x340, lambda r: value(r)),
+    "mepc": (0x341, lambda r: value(r)),
+    "mtval": (0x343, lambda r: value(r)),
+    "minstret": (0xB02, lambda r: value(r)),
+    "minstreth": (0xB82, lambda r: value(r)),
+    "misa": (0x301, lambda r: value(r)),  # read only
     # These only read 0.
-    "menvcfg": lambda r: value(r),
-    "menvcfgh": lambda r: value(r),
-    "mstatush": lambda r: value(r),
-    "mhpmevent31": lambda r: value(r),
-    "mhpmcounter31": lambda r: value(r),
-    "mhpmcounter31h": lambda r: value(r),
+    "menvcfg": (0x30A, lambda r: value(r)),
+    "menvcfgh": (0x31A, lambda r: value(r)),
+    "mstatush": (0x310, lambda r: value(r)),
+    "mhpmevent31": (0x33F, lambda r: value(r)),
+    "mhpmcounter31": (0xB1F, lambda r: value(r)),
+    "mhpmcounter31h": (0xB9F, lambda r: value(r)),
     # Causes that exist: Kudu keeps the low five bits of any value, Sail only a valid cause.
-    "mcause": lambda r: r.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 11]),
+    "mcause": (0x342, lambda r: r.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 11])),
     # Other interrupts, from bit 12 on, are the core's own. No interrupt is ever pending.
-    "mie": lambda r: value(r) & 0xFFF,
+    "mie": (0x304, lambda r: value(r) & 0xFFF),
     # MIE, MPIE and TW, with MPP 0 or 3: a value for MPP that the core doesn't have gives machine
-    # mode in Kudu and user mode in Sail. MPRV would let loads fail in the trap handler.
-    "mstatus": lambda r: (value(r) & 0x200088) | r.choice([0, 0x1800]),
+    # mode in Kudu and user mode in Sail. MPRV would let loads fail in the trap handler; it has
+    # chunks of its own.
+    "mstatus": (0x300, lambda r:
+                (value(r) & 0x200088) | r.choice([0, 0x1800])),
 }
 
 
@@ -130,6 +127,10 @@ class Generator:
         self.pool = r.sample(POOL_LOW, r.randint(2, 6)) + r.sample(
             POOL_HIGH, r.randint(1, 6))
         self.r = r
+        # Half of the programs have random PMP rules, half of those with mseccfg.MML set.
+        self.pmp = r.choice(["", "", "rules", "mml"])
+        self.all_open = r.randrange(2) == 0  # a last rule for all addresses
+        self.start_mseccfg = 2 | (4 if r.randrange(4) else 0)
 
     def reg(self) -> str:
         """A register to read."""
@@ -175,7 +176,16 @@ class Generator:
         offset = min(offset, limit - size)
         if r.randrange(3):
             offset -= offset % size  # misaligned less often
-        return f"{op} {self.dest() if op[0] == 'l' else self.reg()}, {offset}({base})"
+        words = ""
+        if op[0] == "s" and offset % 4 + size > 4 and self.pmp and self.core.half_stores:
+            # When a rule denies one half, the other may have been stored or not. Give both words a
+            # known value, but not where a trap leaves the chunk.
+            if self.trap_leaves:
+                offset -= offset % 4
+            else:
+                low = offset - offset % 4
+                words = f"\n  sw x0, {low}({base})\n  sw x0, {low + 4}({base})"
+        return f"{op} {self.dest() if op[0] == 'l' else self.reg()}, {offset}({base}){words}"
 
     def compressed(self) -> str:
         """Those that the assembler rarely makes by itself: Zcb, and some that need offset 0."""
@@ -223,7 +233,10 @@ class Generator:
         r = self.r
         items = []
         for _ in range(r.randint(1, 4)):
-            name = r.choice(list(CSR_VALUES))
+            name = r.choice([
+                name for name, (number, _) in CSR_VALUES.items()
+                if number not in self.core.csrs_left_out
+            ])
             op = r.choice(["csrrw", "csrrs", "csrrc"])
             source = r.choice(self.pool)
             if name in ("mcause", "mstatus"):
@@ -234,7 +247,7 @@ class Generator:
             elif name not in ("mcause", "mstatus") and r.randrange(4) == 0:
                 items.append(f"{op}i {self.dest()}, {name}, {immediate}")
             else:
-                items.append(f"li x{source}, {CSR_VALUES[name](r):#x}\n"
+                items.append(f"li x{source}, {CSR_VALUES[name][1](r):#x}\n"
                              f"  {op} {self.dest()}, {name}, x{source}")
             items += self.simples(2) if r.randrange(2) else []
         return Chunk(items)
@@ -384,9 +397,139 @@ class Generator:
         """An instruction that the assembler never makes two of."""
         return f"{self.r.choice(REG3)} {self.dest()}, {self.reg()}, {self.reg()}"
 
+    def mprv(self) -> Chunk:
+        """Loads and stores in machine mode with the rights of user mode."""
+        return Chunk(
+            self.simples(6),
+            "li x30, 0x1800\n  csrc mstatus, x30\n  li x30, 0x20000\n  csrs mstatus, x30",
+            "li x30, 0x20000\n  csrc mstatus, x30")
+
+    def config(self) -> int:
+        """L, X, W and R of a rule."""
+        r = self.r
+        rwx = r.randrange(8)
+        if self.pmp != "mml" and rwx & 3 == 2:
+            rwx ^= 1  # W without R is reserved
+        return rwx | r.choice([0, 0x80])
+
+    def set_config(self, n: int, config: int) -> str:
+        shift, name = n % 4 * 8, f"pmpcfg{n // 4}"
+        return (
+            f"li x30, {0xFF << shift:#x}\n  csrc {name}, x30\n"
+            f"  li x30, {config << shift:#x}\n  csrrs {self.dest()}, {name}, x30\n"
+            f"  csrr {self.dest()}, {name}")
+
+    # Each part of the memory has four rules of its own, so that a rule from one address to
+    # another (TOR) never covers the trap handler, or code that is still to come.
+    def data_rule(self) -> str:
+        r = self.r
+        n = r.randrange(8)
+        base = (self.core.mem + DATA_START +
+                DATA_BYTES // 2 if n < 4 else self.core.slow + SLOW_BYTES // 2)
+        n += 0 if n < 4 else 4
+        mode = r.choice([1, 2, 3, 3] if n % 4 else [0, 2, 3])
+        address = base + r.randrange(-64, 160, 4)
+        lines = []
+        if mode == 1:
+            low = address - r.choice([-4, 0, 4, 8, 16, 60])
+            lines.append(f"li x30, {low // 4:#x}\n  csrw pmpaddr{n - 1}, x30")
+        word = address // 4
+        if mode == 3:
+            ones = (1 << r.randrange(6)) - 1  # 8 to 256 bytes
+            word = word & ~(2 * ones + 1) | ones
+        lines.append(
+            f"li x30, {word:#x}\n  csrrw {self.dest()}, pmpaddr{n}, x30")
+        lines.append(self.set_config(n, self.config() | mode << 3))
+        if r.randrange(4) == 0:
+            # For a moment the old rule has the new address, or the other way
+            lines.reverse()
+        return "\n  ".join(lines)
+
+    def pmp_data(self) -> Chunk:
+        r = self.r
+        items = [self.data_rule() for _ in range(r.randint(1, 2))]
+        items += self.simples(8)
+        if r.randrange(10) == 0:
+            items.append(r.choice(["csrci", "csrsi"]) + " mseccfg, 4")
+        r.shuffle(items)
+        return Chunk(items)
+
+    def pmp_code(self) -> Chunk:
+        """A rule for a part of the code that follows, which then runs in either mode."""
+        r = self.r
+        self.trap_leaves = True
+        n = r.randrange(4, 8)
+        mode = r.choice([1, 2, 3] if n % 4 else [2, 3])
+        # First turn off this rule and its neighbours: their old settings with the new addresses
+        # could deny the instructions here. So can a TOR rule whose lower bound is locked. Then, and
+        # after any other trap, the handler goes to 2 because bit 0 of x4 is set.
+        off = 0x181818 << n % 4 * 8 >> 8 & 0xFFFFFFFF
+        rule = f"la x4, 2f\n  ori x4, x4, 1\n  li x30, {off:#x}\n  csrc pmpcfg1, x30"
+        if mode == 1:
+            rule += f"\n  la x30, 1f + {r.randrange(0, 32, 4)}\n  srli x30, x30, 2\n  " \
+                f"csrw pmpaddr{n - 1}, x30"
+        size = 4 if mode != 3 else r.choice([8, 16, 32])
+        rule += f"\n  la x30, 1f + {r.randrange(0, 32 + (mode == 1), size)}\n" \
+            "  srli x30, x30, 2\n" \
+            f"  ori x30, x30, {size // 8 - 1 if mode == 3 else 0}\n" \
+            f"  csrw pmpaddr{n}, x30\n  {self.set_config(n, self.config() | mode << 3)}"
+        enter = "li x30, 0x1800\n  csrc mstatus, x30\n  la x30, 1f\n" \
+            "  csrw mepc, x30\n  mret\n  " if r.randrange(2) else ""
+        items = self.simples(8)
+        items += [self.raw() for _ in range(r.randrange(2))]
+        items += [
+            f"beq {self.reg()}, {self.reg()}, 3f\n  {self.simple()}\n3:"
+            for _ in range(r.randrange(3))
+        ]
+        r.shuffle(items)
+        return Chunk(
+            items, f"{rule}\n  {enter}.balign 32\n1:",
+            "li x31, USER_DONE\n  ecall\n  .balign 32\n2:\n  li x4, 0")
+
     KINDS = [(30, "straight"), (16, "forward"), (10, "loop"), (7, "call"),
              (8, "csr"), (3, "any_csr"), (9, "raws"), (4, "bad_access"),
-             (2, "bad_jump"), (6, "user"), (3, "changed_code")]
+             (2, "bad_jump"), (6, "user"), (3, "changed_code"), (2, "mprv")]
+    PMP_KINDS = [(16, "pmp_data"), (16, "pmp_code"), (6, "mprv"), (6, "user")]
+
+    def first_rules(self) -> str:
+        """The rules that all programs need: code, data, the bench's exit register."""
+
+        def region(address: int, size: int) -> int:
+            return address // 4 | (size // 8 - 1)
+
+        mem, mml = self.core.mem, self.pmp == "mml"
+        last = 0x1FFFFFFF if self.all_open else region(
+            self.core.exit_addr & ~0xFFF, 0x1000)
+        lines = [f"csrwi mseccfg, {self.start_mseccfg | 4 * mml}"]
+        # NAPOT rules. In the first form all are legal without MML, and enough to go on when it
+        # is set. In the second, code is for both modes, and so is the data.
+        slow = 0x1F if self.all_open or self.seed % 2 else 0
+        # Entry 15 still allows everything until its address is written, last.
+        rules = [
+            (12, region(self.core.slow, 0x10000), slow),
+            (13, region(mem + DATA_START, 0x8000), 0x1F),
+            (14, region(mem, 0x20000), 0x9D if mml else 0x1F),
+            (15, last, 0x9B if mml else 0x1F),
+        ]
+        write = [
+            f"li x30, {address:#x}\n  csrw pmpaddr{n}, x30"
+            for n, address, _ in rules
+        ]
+        config = sum(config << n % 4 * 8 for n, _, config in rules)
+        # The lower bounds of TOR rules for the two data areas
+        for first, start in [(0, mem + DATA_START), (8, self.core.slow)]:
+            lines.append(f"li x30, {start // 4:#x}")
+            lines += [f"csrw pmpaddr{first + n}, x30" for n in range(4)]
+        lines += [
+            *write[:3], f"li x30, {config:#x}", "csrw pmpcfg3, x30", write[3]
+        ]
+        if mml:
+            lines += [
+                "csrwi mseccfg, 7",
+                f"li x30, {0x9B9E1E00 | (0x1E if slow else 0):#x}",
+                "csrw pmpcfg3, x30", f"csrwi mseccfg, {self.start_mseccfg | 1}"
+            ]
+        return "".join(f"  {x}\n" for x in lines)
 
     def straight(self) -> Chunk:
         return Chunk(
@@ -396,8 +539,9 @@ class Generator:
         """The lines of chunk n, by item, with the frame's as the first and the last."""
         self.r = random.Random(f"{self.seed} {n}")
         self.rvc = self.r.randrange(3) != 0
-        kind = self.r.choices([k for _, k in self.KINDS],
-                              [w for w, _ in self.KINDS])[0]
+        self.trap_leaves = False
+        kinds = self.KINDS + (self.PMP_KINDS if self.pmp else [])
+        kind = self.r.choices([k for _, k in kinds], [w for w, _ in kinds])[0]
         made: Chunk = getattr(self, kind)()
         head, end = f"// {n}: {kind}", made.after
         if not self.rvc:
@@ -412,13 +556,15 @@ class Generator:
 HEAD = """// Made by gen.py: seed {seed}, {chunks} chunks
 #include "bench.S"
   .equ USER_DONE, 0x55
-  .equ DATA, MEM + 0x10000
+  .equ DATA, MEM + {data:#x}
   .equ SLOW, {slow_base:#x}
   .section .text
   .global _start
 _start:
   la   x30, trap
   csrw mtvec, x30
+  li   x30, 0x1800
+  csrw mstatus, x30
   csrwi mscratch, 0
   csrwi mcause, 0
   csrwi mepc, 0
@@ -439,10 +585,14 @@ _start:
   li   x3, 0
   li   x4, 0
   li   x31, 0
+  j    main
+#include "boot.S"
+main:
 """
 
-# The handler goes on after the instruction that trapped, or at x4 after a fetch error. It shows the
-# comparison all that the trap wrote. In user mode, ecall with x31 = USER_DONE ends it.
+# The handler goes on after the instruction that trapped, or in machine mode at x4 after a fetch
+# error and whenever bit 0 of x4 is set. It shows the comparison all that the trap wrote. In user
+# mode, ecall with x31 = USER_DONE ends it.
 TAIL = """
 finish:
   li   x30, BENCH
@@ -456,11 +606,18 @@ trap:
   csrr x30, mstatus
   csrr x30, mcause
   addi x30, x30, -1
-  bnez x30, 1f
+  beqz x30, 0f
+  andi x30, x4, 1
+  beqz x30, 1f
+0:
   csrw mepc, x4
+  li   x30, 0x1800
+  csrs mstatus, x30
+  li   x31, 0
   mret
 1:
-  addi x30, x30, -7
+  csrr x30, mcause
+  addi x30, x30, -8
   bnez x30, 2f
   addi x31, x31, -USER_DONE
   bnez x31, 2f
@@ -478,8 +635,7 @@ trap:
   csrw mepc, x30
   li   x31, 0
   mret
-#include "boot.S"
-  .org 0x10000
+  .org {data:#x}
 """
 
 
@@ -496,11 +652,13 @@ def program(core: Core,
                     slow=SLOW_BYTES,
                     slow_base=core.slow,
                     middle=DATA_BYTES // 2,
-                    fill=r.getrandbits(32))
+                    fill=r.getrandbits(32),
+                    data=DATA_START)
     ]
     out += [
         f"  li x{n}, {value(r):#x}\n" for n in sorted(POOL_LOW + POOL_HIGH)
     ]
+    out.append(gen.first_rules())
     for n in range(chunks):
         lines = gen.chunk(n)
         items = [
@@ -509,7 +667,7 @@ def program(core: Core,
         ]
         if items:
             out += [f"  {x}\n" for x in [lines[0], *items, lines[-1]] if x]
-    out.append(TAIL)
+    out.append(TAIL.format(data=DATA_START))
     out += [
         f"  .word {r.getrandbits(32):#010x}\n" for _ in range(DATA_BYTES // 4)
     ]

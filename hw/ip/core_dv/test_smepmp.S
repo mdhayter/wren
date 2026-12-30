@@ -197,6 +197,15 @@ try_rules:
   mv   s7, a7
   li   s3, 0
 .L_rule:
+#ifdef SAIL                      // W without R isn't a rule without MML: Sail then clears X too
+  csrr t0, mseccfg
+  andi t0, t0, MML
+  bnez t0, 1f
+  andi t0, s3, 3
+  li   t1, 2
+  beq  t0, t1, .L_next_rule
+1:
+#endif
   andi t0, s3, 7
   andi t1, s3, 8
   slli t1, t1, 4                 // L
@@ -259,6 +268,7 @@ try_rules:
   addi s2, s2, 1
   li   t0, MODE_END
   bltu s2, t0, .L_mode
+.L_next_rule:
   addi s3, s3, 1
   li   t0, 16
   bltu s3, t0, .L_rule
@@ -380,6 +390,21 @@ perms_mml:
   .global boot
   .type boot, @function
 boot:
+#ifdef SAIL                      // without rules after a reset
+  csrwi mseccfg, RLB             // not possible after a locked rule
+  li   t0, (BOOT_PAGE + PAGE_BYTES / 2 - 1) / 4
+  csrw pmpaddr2, t0
+  li   t0, MMIO_BASE / 4
+  csrw pmpaddr10, t0
+  li   t0, (MMIO_BASE + MMIO_BYTES) / 4
+  csrw pmpaddr11, t0
+  li   t0, 0x009d0000
+  csrw pmpcfg0, t0
+  li   t0, 0x8b000000
+  csrw pmpcfg2, t0
+  li   t0, RLB | MMWP
+  csrw mseccfg, t0
+#endif
   // 1: the registers
   li   s8, BENCH
   li   a7, 1
@@ -460,7 +485,7 @@ boot:
   sw   a7, 0x10(s8)
 1:
   j    1b
-  .balign 4
+  .balign 256
 boot_trap:
   csrr a3, mcause
   csrr a5, mtval

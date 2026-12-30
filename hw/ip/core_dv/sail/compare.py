@@ -202,6 +202,10 @@ def compare(core: Iterator[Step], sail: Iterator[Step], exit_addr: int,
             raise Mismatch("Sail's trace ends",
                            f"Sail's trace ends after {n} instructions")
         count["instructions"] += 1
+        # Exit code 0x100 resets the core, which may be too early for its trace. The part up to
+        # there is compared.
+        if sail_step.store == (exit_addr, 4, 0x100):
+            return count
         # Allowed: only one of them shows a write that changes nothing. Kudu
         # doesn't do the write of a compressed hint, such as c.addi with 0.
         if core_step.rd is None and sail_step.rd is not None:

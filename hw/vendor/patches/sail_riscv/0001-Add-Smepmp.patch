@@ -1,0 +1,261 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: KotorinMinami <huangshuo4@gmail.com>
+Date: Wed, 30 Dec 2026 01:07:17 -0800
+Subject: [PATCH 1/2] Add Smepmp
+
+Based on riscv/sail-riscv pull request 601 by KotorinMinami, "Added support of
+Smepmp", which has these co-authors. Moved to newer sources, and corrected:
+
+- With MML, machine mode passed every entry that isn't locked, because the
+  rules of before Smepmp were still applied too.
+- What may not be added with MML looked at the entry's old value and not at
+  the new one, and left out the shared code entries.
+- RLB didn't unlock the address register below a locked TOR entry.
+- With RLB, locked entries no longer applied to machine mode.
+
+Co-authored-by: William McSpaddden <bill@riscv.org>
+Co-authored-by: Hamza Khan <hamza.khan@10xengineers.ai>
+---
+ config/config.json.in      |  3 +++
+ model/core/extensions.sail |  5 ++++
+ model/core/sys_regs.sail   | 18 +++++++++++---
+ model/pmp/pmp_control.sail | 50 ++++++++++++++++++++++++++++++++++++--
+ model/pmp/pmp_regs.sail    | 24 +++++++++++++-----
+ 5 files changed, 89 insertions(+), 11 deletions(-)
+
+diff --git a/config/config.json.in b/config/config.json.in
+index ab64e84..99d2ab6 100644
+--- a/config/config.json.in
++++ b/config/config.json.in
+@@ -1373,6 +1373,9 @@
+     "Ssstrict": {
+       "supported": true
+     },
++    "Smepmp": {
++      "supported": true
++    },
+     "Sstc": {
+       "supported": true
+     },
+diff --git a/model/core/extensions.sail b/model/core/extensions.sail
+index f49a98a..ffe3feb 100644
+--- a/model/core/extensions.sail
++++ b/model/core/extensions.sail
+@@ -685,6 +685,10 @@ enum clause extension = Ext_Smnpm
+ mapping clause extensionName = Ext_Smnpm <-> "smnpm"
+ function clause hartSupports(Ext_Smnpm) = config extensions.Smnpm.supported : bool & (xlen == 64)
+ function clause currentlyEnabled(Ext_Smnpm) = hartSupports(Ext_Smnpm) & currentlyEnabled(Ext_U)
++// PMP enhancements for memory access and execution prevention on Machine mode
++enum clause extension = Ext_Smepmp
++mapping clause extensionName = Ext_Smepmp <-> "smepmp"
++function clause hartSupports(Ext_Smepmp) = config extensions.Smepmp.supported
+ // Machine-mode view of the state-enable extension
+ enum clause extension = Ext_Smstateen
+ mapping clause extensionName = Ext_Smstateen <-> "smstateen"
+@@ -1011,6 +1015,7 @@ let extensions_ordered_for_isa_string = [
+   // Machine mode extensions, ordered alphabetically.
+   Ext_Smcdeleg,
+   Ext_Smcntrpmf,
++  Ext_Smepmp,
+   Ext_Smcsrind,
+   Ext_Smdbltrp,
+   Ext_Smmpm,
+diff --git a/model/core/sys_regs.sail b/model/core/sys_regs.sail
+index 4f7f8bf..0e3a93a 100644
+--- a/model/core/sys_regs.sail
++++ b/model/core/sys_regs.sail
+@@ -470,8 +470,16 @@ bitfield Seccfg : bits(64) = {
+   SSEED  : 9,
+   // Enable access to SEED in U-mode
+   USEED  : 8,
++  // Rule Locking Bypass
++  RLB    : 2,
++  // Machine Mode Whitelist Policy
++  MMWP   : 1,
++  // Machine Mode Lockdown
++  MML    : 0,
+ }
+ 
++val anyPmpLocked : unit -> bool
++
+ private function legalize_mseccfg(o : Seccfg, v : bits(64)) -> Seccfg = {
+   let sseed_read_only_zero =
+       (config extensions.Zkr.sseed_read_only_zero : bool)
+@@ -488,10 +496,14 @@ private function legalize_mseccfg(o : Seccfg, v : bits(64)) -> Seccfg = {
+     MLPE  = if hartSupports(Ext_Zicfilp) then v[MLPE] else 0b0,
+     SSEED = if sseed_read_only_zero then 0b0 else v[SSEED],
+     USEED = if useed_read_only_zero then 0b0 else v[USEED],
++    // MML and MMWP can only be set; RLB can't be set again once a rule is locked.
++    RLB   = if not(currentlyEnabled(Ext_Smepmp)) then 0b0 else if o[RLB] == 0b0 & anyPmpLocked() then 0b0 else v[RLB],
++    MMWP  = if not(currentlyEnabled(Ext_Smepmp)) then 0b0 else o[MMWP] | v[MMWP],
++    MML   = if not(currentlyEnabled(Ext_Smepmp)) then 0b0 else o[MML] | v[MML],
+   ]
+ }
+ 
+-register mseccfg : Seccfg = legalize_mseccfg(Mk_Seccfg(zeros()), zeros())
++register mseccfg : Seccfg = Mk_Seccfg(zeros())
+ 
+ function update_mseccfg_for_misa() -> unit = {
+   mseccfg = legalize_mseccfg(mseccfg, mseccfg.bits);
+@@ -505,8 +517,8 @@ mapping clause csr_name_map = 0x747  <-> "mseccfg"
+ mapping clause csr_name_map = 0x757  <-> "mseccfgh"
+ 
+ // For Sm1p12 and later, "mseccfg exists if Zkr is implemented, or if it is required by other processor features."
+-function clause is_CSR_accessible(0x747, _, _) = mseccfg_csrs_are_defined & (currentlyEnabled(Ext_Zkr) | hartSupports(Ext_Zicfilp) | currentlyEnabled(Ext_Smmpm)) // mseccfg
+-function clause is_CSR_accessible(0x757, _, _) = mseccfg_csrs_are_defined & (currentlyEnabled(Ext_Zkr) | hartSupports(Ext_Zicfilp)) & xlen == 32 // mseccfgh
++function clause is_CSR_accessible(0x747, _, _) = mseccfg_csrs_are_defined & (currentlyEnabled(Ext_Zkr) | hartSupports(Ext_Zicfilp) | currentlyEnabled(Ext_Smmpm) | currentlyEnabled(Ext_Smepmp)) // mseccfg
++function clause is_CSR_accessible(0x757, _, _) = mseccfg_csrs_are_defined & (currentlyEnabled(Ext_Zkr) | hartSupports(Ext_Zicfilp) | currentlyEnabled(Ext_Smepmp)) & xlen == 32 // mseccfgh
+ 
+ function clause read_CSR(0x747) = mseccfg.bits[xlen - 1 .. 0]
+ function clause read_CSR(0x757 if xlen == 32) = mseccfg.bits[63 .. 32]
+diff --git a/model/pmp/pmp_control.sail b/model/pmp/pmp_control.sail
+index 5453919..ad1d2ce 100644
+--- a/model/pmp/pmp_control.sail
++++ b/model/pmp/pmp_control.sail
+@@ -6,6 +6,7 @@
+ // SPDX-License-Identifier: BSD-2-Clause
+ // =======================================================================================
+ 
++function clause currentlyEnabled(Ext_Smepmp) = hartSupports(Ext_Smepmp)
+ 
+ // permission checks
+ 
+@@ -53,6 +54,37 @@ private function pmpCheckRWX(ent : Pmpcfg_ent, access : MemoryAccessType(mem_pay
+     },
+   }
+ 
++// This needs to be called with the effective current privilege.
++function pmpCheckPerms(
++  ent : Pmpcfg_ent,
++  access : MemoryAccessType(mem_payload),
++  priv : Privilege,
++) -> bool = {
++  if mseccfg[MML] == 0b1
++  then {
++    match (ent[L], ent[R], ent[W], ent[X]) {
++      (0b1, 0b0, 0b1, _) =>
++        match access {
++          InstructionFetch(_) => true,
++          Load(_)    => priv == Machine & ent[X] == 0b1,
++          _          => false,
++        },
++      (0b0, 0b0, 0b1, _) =>
++        match access {
++          Load(_)  => true,
++          Store(_) => priv == Machine | ent[X] == 0b1,
++          _        => false,
++        },
++      (0b1, 0b1, 0b1, 0b1) =>
++        match access {
++          Load(_) => true,
++          _       => false,
++        },
++      (L, _, _, _) => ((priv == Machine) == (L == 0b1)) & pmpCheckRWX(ent, access),
++    }
++  }
++  else (priv == Machine & not(pmpLocked(ent))) | pmpCheckRWX(ent, access)
++}
+ 
+ // matching logic
+ 
+@@ -163,7 +195,7 @@ function pmpCheck forall 'n, 0 < 'n <= max_mem_access . (
+         return Some(accessFaultFromAccessType(access))
+       },
+       PMP_Match        =>
+-        if pmpCheckRWX(cfg, access) | (priv == Machine & not(pmpLocked(cfg)))
++        if pmpCheckPerms(cfg, access, priv)
+         then return None()
+         else {
+           if get_config_print_pmp()
+@@ -172,7 +204,12 @@ function pmpCheck forall 'n, 0 < 'n <= max_mem_access . (
+         },
+     };
+   };
+-  if priv == Machine then None()
++  // Without a matching rule: MMWP denies machine mode everything, and MML denies it execution.
++  let denied : bool = priv != Machine | mseccfg[MMWP] == 0b1 | (mseccfg[MML] == 0b1 & (match access {
++    InstructionFetch(_) => true,
++    _                   => false,
++  }));
++  if not(denied) then None()
+   else {
+     if get_config_print_pmp()
+     then print_log("PMP check failed with no matching entry.");
+@@ -181,9 +218,18 @@ function pmpCheck forall 'n, 0 < 'n <= max_mem_access . (
+ }
+ 
+ function reset_pmp() -> unit = {
++  mseccfg = [mseccfg with MML = 0b0, MMWP = 0b0, RLB = 0b0];
++
+   foreach (i from 0 to 63) {
+     // On reset the PMP register's A and L bits are set to 0 unless the platform
+     // mandates a different value.
+     pmpcfg_n[i] = [pmpcfg_n[i] with A = pmpAddrMatchType_encdec(OFF), L = 0b0];
+   };
+ }
++
++function anyPmpLocked() -> bool = {
++  foreach (i from 0 to (sys_pmp_count - 1)) {
++    if pmpcfg_n[i][L] == 0b1 then return true;
++  };
++  false
++}
+diff --git a/model/pmp/pmp_regs.sail b/model/pmp/pmp_regs.sail
+index 09fcc29..7bfbdd0 100644
+--- a/model/pmp/pmp_regs.sail
++++ b/model/pmp/pmp_regs.sail
+@@ -41,8 +41,8 @@ bitfield Pmpcfg_ent : bits(8) = {
+   R : 0         // read
+ }
+ 
+-register pmpcfg_n : vector(64, Pmpcfg_ent)
+-register pmpaddr_n : vector(64, xlenbits)
++register pmpcfg_n : vector(64, Pmpcfg_ent) = vector_init(Mk_Pmpcfg_ent(zeros()))
++register pmpaddr_n : vector(64, xlenbits) = vector_init(zeros())
+ 
+ // Packing and unpacking pmpcfg regs for xlen-width accesses
+ 
+@@ -93,11 +93,22 @@ private function pmpReadAddrReg(n : range(0, 63)) -> xlenbits = {
+ private function pmpLocked(cfg: Pmpcfg_ent) -> bool =
+    cfg[L] == 0b1
+ 
++// "Rule Locking Bypass": locked rules can be changed. They still apply to machine mode.
++private function pmpWriteLocked(cfg: Pmpcfg_ent) -> bool =
++   pmpLocked(cfg) & mseccfg[RLB] == 0b0
++
+ private function pmpTORLocked(cfg: Pmpcfg_ent) -> bool =
+-   (cfg[L] == 0b1) & (pmpAddrMatchType_encdec(cfg[A]) == TOR)
++   pmpWriteLocked(cfg) & (pmpAddrMatchType_encdec(cfg[A]) == TOR)
++
++// "Adding a rule with executable privileges that either is M-mode-only or a locked Shared-Region
++// is not possible and such pmpcfg writes are ignored, leaving pmpcfg unchanged." With MML set and
++// RLB clear. L=1, R=W=X=1 is a read-only region.
++private function pmpIgnoreNewRule(new_cfg : Pmpcfg_ent) -> bool =
++  mseccfg[MML] == 0b1 & mseccfg[RLB] == 0b0 & new_cfg[L] == 0b1 &
++  ((new_cfg[X] == 0b1 & not(new_cfg[R] == 0b1 & new_cfg[W] == 0b1)) | (new_cfg[R] == 0b0 & new_cfg[W] == 0b1))
+ 
+ private function pmpWriteCfg(cfg: Pmpcfg_ent, v: bits(8)) -> Pmpcfg_ent =
+-  if pmpLocked(cfg) then cfg
++  if pmpWriteLocked(cfg) | pmpIgnoreNewRule(Mk_Pmpcfg_ent(v)) then cfg
+   else {
+     // Bits 5 and 6 are zero.
+     let new_cfg = Mk_Pmpcfg_ent(v & 0x9f);
+@@ -106,7 +117,8 @@ private function pmpWriteCfg(cfg: Pmpcfg_ent, v: bits(8)) -> Pmpcfg_ent =
+     // if R=0 and W=1, we allow two options currently:
+     // 1. exit the simulation with a fatal error
+     // 2. R, W and X are all set to 0.
+-    let cfg = if new_cfg[W] == 0b1 & new_cfg[R] == 0b0 then (
++    // Not reserved with MML.
++    let cfg = if new_cfg[W] == 0b1 & new_cfg[R] == 0b0 & mseccfg[MML] == 0b0 then (
+       match pmp_write_only_reserved_behavior {
+         PMP_Fatal => reserved_behavior("pmpcfg with R=0,W=1"),
+         PMP_ClearPermissions => [new_cfg with X = 0b0, W = 0b0, R = 0b0],
+@@ -164,7 +176,7 @@ private function pmpWriteAddr(locked: bool, tor_locked: bool, reg: xlenbits, v:
+ private function pmpWriteAddrReg(n : range(0, 63), v : xlenbits) -> unit = {
+   if n < sys_pmp_usable_count then
+     pmpaddr_n[n] = pmpWriteAddr(
+-      pmpLocked(pmpcfg_n[n]),
++      pmpWriteLocked(pmpcfg_n[n]),
+       if n + 1 < 64 then pmpTORLocked(pmpcfg_n[n + 1]) else false,
+       pmpaddr_n[n],
+       v,

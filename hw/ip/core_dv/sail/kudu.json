@@ -11,6 +11,8 @@
     "mtvec": {"direct": {"supported": true, "base_alignment": 2}, "vectored": {"supported": false}}
   },
   "memory": {
+    // Kudu makes two accesses out of one that isn't within a word, and the PMP checks each: hence
+    // the granules of 2^2 bytes.
     "regions": [
       // the block's registers
       {
@@ -32,7 +34,7 @@
             "lrsc": "AccessFault"
           },
           "atomic_support": "AMONone",
-          "misaligned_atomicity_granule_size_exp": 4,
+          "misaligned_atomicity_granule_size_exp": 2,
           "vector_misaligned_atomicity_granule_size_exp": 4,
           "reservability": "RsrvNone",
           "supports_cbo_zero": false,
@@ -61,7 +63,7 @@
             "lrsc": "AccessFault"
           },
           "atomic_support": "AMONone",
-          "misaligned_atomicity_granule_size_exp": 4,
+          "misaligned_atomicity_granule_size_exp": 2,
           "vector_misaligned_atomicity_granule_size_exp": 4,
           "reservability": "RsrvNone",
           "supports_cbo_zero": false,
@@ -90,7 +92,7 @@
             "lrsc": "AccessFault"
           },
           "atomic_support": "AMONone",
-          "misaligned_atomicity_granule_size_exp": 4,
+          "misaligned_atomicity_granule_size_exp": 2,
           "vector_misaligned_atomicity_granule_size_exp": 4,
           "reservability": "RsrvNone",
           "supports_cbo_zero": false,
@@ -119,7 +121,7 @@
             "lrsc": "AccessFault"
           },
           "atomic_support": "AMONone",
-          "misaligned_atomicity_granule_size_exp": 4,
+          "misaligned_atomicity_granule_size_exp": 2,
           "vector_misaligned_atomicity_granule_size_exp": 4,
           "reservability": "RsrvNone",
           "supports_cbo_zero": false,

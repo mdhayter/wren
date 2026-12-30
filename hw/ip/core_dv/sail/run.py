@@ -12,8 +12,7 @@ instructions that aren't needed for the failure are left out.
 Needs the model that the core's unit test (rv_core_<core>/dv/run.sh) builds with the tracer, and in
 the environment, unless they are on the PATH:
   RISCV       prefix of the unit test's compiler
-  SAIL_RISCV  sail_riscv_sim 0.17.1, from the releases of https://github.com/riscv/sail-riscv. Its
-              trace format can change with the version.
+  SAIL_RISCV  Sail's simulator, if not the one that build.sh puts in build/sail
 The programs are built with SAIL defined, which leaves out what Sail can't follow.
 """
 
@@ -35,6 +34,7 @@ from cores import CORES, Core
 
 HERE = Path(__file__).resolve().parent
 IP = HERE.parent.parent
+SAIL_BUILT = IP.parent.parent / "build/sail/out/c_emulator/sail_riscv_sim"
 # The test programs switch on what they need besides this.
 TEST_MARCH = "rv32im_zicsr_zifencei"
 MARCH = "rv32imc_zicsr_zifencei_zba_zbb_zbc_zbs_zbkb_zbkx_zcb"
@@ -58,7 +58,7 @@ class Runner:
         self.core, self.build = core, build
         self.model = (unit / f"obj0t/Vrv_core_{core.name}_tb").resolve()
         self.riscv = os.environ.get("RISCV", "riscv64-unknown-elf")
-        self.sail = os.environ.get("SAIL_RISCV", "sail_riscv_sim")
+        self.sail = os.environ.get("SAIL_RISCV", str(SAIL_BUILT))
         if not self.model.exists():
             sys.exit(
                 f"No {self.model}: run the unit test of rv_core_{core.name}")
@@ -73,12 +73,13 @@ class Runner:
         for tool, name in ((f"{self.riscv}-gcc", "RISCV"), (self.sail,
                                                             "SAIL_RISCV")):
             if not shutil.which(tool):
-                sys.exit(f"No {tool}: set {name}")
-        version = subprocess.run([self.sail, "--version"],
-                                 capture_output=True,
-                                 text=True).stdout.strip()
-        if version != "0.17.1":
-            print(f"Warning: Sail is {version or 'unknown'}, not 0.17.1")
+                sys.exit(f"No {tool}: set {name}" +
+                         (", or run build.sh" if tool == self.sail else ""))
+        config = subprocess.run([self.sail, "--print-default-config"],
+                                capture_output=True,
+                                text=True).stdout
+        if '"Smepmp"' not in config:
+            sys.exit(f"{self.sail} doesn't have Smepmp: use build.sh")
 
     def assemble(self, folder: Path, text: str, march: str) -> None:
         folder.mkdir(parents=True)
@@ -146,7 +147,8 @@ class Runner:
                                     stderr=subprocess.STDOUT)
             subprocess.run(["grep", "-v", r"^mem\[X"],
                            stdin=sail.stdout,
-                           stdout=log)
+                           stdout=log,
+                           check=True)  # fails if the disk is full
             try:
                 sail.wait(TIME_LIMIT)
             except subprocess.TimeoutExpired:

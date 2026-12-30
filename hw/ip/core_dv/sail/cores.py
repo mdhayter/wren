@@ -22,8 +22,10 @@ class Core:
     sources: list[str]
     # Where the second 32 KiB of the program are too: the core starts there after a reset
     boot_alias: int | None = None
+    # A store that isn't within a word is two, and one can be done when the PMP denies the other
+    half_stores: bool = False
     # core_dv/test_<name>.S, those that Sail can run
-    tests: tuple[str, ...] = ("zcb", "zbk", "minstret", "pmp")
+    tests: tuple[str, ...] = ("zcb", "zbk", "minstret", "pmp", "smepmp")
     # CSRs that random programs leave out for this core, with the reason
     csrs_left_out: dict[int, str] = field(default_factory=dict)
     # The same for instructions: mask, value, reason
@@ -40,6 +42,7 @@ CORES = {
             slow=0xA0000000,
             nowhere=(0x90000000, 0x9FFFF000),
             exit_addr=0x83800210,
+            half_stores=True,
             runs={
                 f"cache={cache} stall={stall}%":
                 [f"+icache={cache}", f"+stall={stall}"]
@@ -69,7 +72,7 @@ CORES = {
             boot_alias=0x8000,
             # Not minstret: the core doesn't count the instruction that stops the counter. That is
             # allowed, but Sail counts it.
-            tests=("zcb", "zbk", "pmp"),
+            tests=("zcb", "zbk", "pmp", "smepmp"),
             insns_left_out=[
                 # Immediate shifts by 32 or more, reserved on RV32: the core shifts by the low five
                 # bits. All its other encodings agree with Sail's.

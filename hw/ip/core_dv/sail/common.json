@@ -26,8 +26,8 @@
     "simple_interrupt_generator": {"supported": false}
   },
   "extensions": {
-    // Zkr is on because Sail has mseccfg only with it, or with others that the cores don't have
-    // either. Zkr's own register, seed, isn't in them.
+    "Smepmp": {"supported": true},
+    "Zkr": {"supported": false},
     "M": {"mutable_misa": false},
     "C": {"mutable_misa": false},
     "B": {"mutable_misa": false},
