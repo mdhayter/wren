@@ -54,7 +54,7 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
   logic        cheri_pmode;
   logic        cheri_asr_vio, cheri_perm_vio, cheri_bound_vio;
   logic        is_csr, is_csr_wr;
-  logic        csr_wr, cscr_wr, csr_is_mie, csr_cpu_ctrl, csr_is_pmp, csr_is_minstret;
+  logic        csr_wr, cscr_wr, csr_is_mie, csr_cpu_ctrl, csr_is_pmp, csr_is_instret;
 
   assign cheri_pmode = CHERIoTEn & cheri_pmode_i;
 
@@ -135,8 +135,8 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
 
   // assign sysctl.csrw   = is_csr_wr;
   assign sysctl.pmpw   = is_csr_wr & csr_is_pmp;
-  // minstret(h) and mcountinhibit accesses wait until all older instructions have retired
-  assign sysctl.csrw   = is_csr_wr & csr_is_mie | csr_cpu_ctrl | sysctl.pmpw | csr_is_minstret;
+  // minstret(h)/mcountinhibit accesses wait for older instructions to retire
+  assign sysctl.csrw   = is_csr_wr & csr_is_mie | csr_cpu_ctrl | sysctl.pmpw | csr_is_instret;
   assign sysctl.mret   = mret_insn; 
   assign sysctl.dret   = dret_insn; 
   assign sysctl.wfi    = wfi_insn; 
@@ -180,7 +180,7 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
     csr_is_mie          = 1'b0;
     csr_cpu_ctrl        = 1'b0;
     csr_is_pmp          = 1'b0;
-    csr_is_minstret     = 1'b0;
+    csr_is_instret      = 1'b0;
 
     unique case (opcode)
 
@@ -495,9 +495,9 @@ module ir_decoder import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; #
           csr_cpu_ctrl = (csr_num_e'(instr[31:20]) == CSR_CPUCTRL); 
           csr_is_pmp   = (instr[31:20] inside {[CSR_PMPCFG0:CSR_PMPCFG3], [CSR_PMPADDR0:CSR_PMPADDR15]}) ||
                          (csr_num_e'(instr[31:20]) == CSR_MSECCFG);
-          csr_is_minstret = (csr_num_e'(instr[31:20]) == CSR_MINSTRET) ||
-                            (csr_num_e'(instr[31:20]) == CSR_MINSTRETH) ||
-                            (csr_num_e'(instr[31:20]) == CSR_MCOUNTINHIBIT);
+          csr_is_instret = (csr_num_e'(instr[31:20]) == CSR_MINSTRET) ||
+                           (csr_num_e'(instr[31:20]) == CSR_MINSTRETH) ||
+                           (csr_num_e'(instr[31:20]) == CSR_MCOUNTINHIBIT);
           pl_type      = PL_LS;
           rf_ren_a     = ~instr[14];
           rf_we        = 1'b1;   // CSR instructions use rd==0 for read-only
