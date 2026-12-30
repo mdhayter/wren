@@ -1,0 +1,71 @@
+Add the registers that the architecture requires and that only read 0
+
+Accesses to mstatush, menvcfg, menvcfgh and mconfigptr, and to the
+mhpmcounter and mhpmevent registers beyond MHPMCounterNum, were illegal
+instructions. The privileged architecture requires them, and allows that
+they read 0 and ignore writes.
+
+diff --git a/cs_registers.sv b/cs_registers.sv
+index a91be3f..154f49f 100644
+--- a/cs_registers.sv
++++ b/cs_registers.sv
+@@ -334,6 +334,9 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+       // mhartid: unique hardware thread id
+       CSR_MHARTID: csr_rdata32 = hart_id_i;
+ 
++      // The architecture requires these, but there is nothing to show or to set
++      CSR_MCONFIGPTR, CSR_MSTATUSH, CSR_MENVCFG, CSR_MENVCFGH: csr_rdata32 = '0;
++
+       // mstatus: always M-mode, contains IE bit
+       CSR_MSTATUS: begin
+         csr_rdata32                                                   = '0;
+@@ -528,7 +531,7 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+       end
+ 
+ 
+-      // machine counter/timers
++      // machine counter/timers. The counters and events beyond MHPMCounterNum read 0.
+       CSR_MCOUNTINHIBIT: csr_rdata32 = mcountinhibit;
+       CSR_MHPMEVENT3,
+       CSR_MHPMEVENT4,  CSR_MHPMEVENT5,  CSR_MHPMEVENT6,  CSR_MHPMEVENT7,
+@@ -539,7 +542,6 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+       CSR_MHPMEVENT24, CSR_MHPMEVENT25, CSR_MHPMEVENT26, CSR_MHPMEVENT27,
+       CSR_MHPMEVENT28, CSR_MHPMEVENT29, CSR_MHPMEVENT30, CSR_MHPMEVENT31: begin
+         csr_rdata32 = mhpmevent[mhpmcounter_idx];
+-        illegal_csr = mhpmcounter_idx > (MHPMCounterNum + 2);
+       end
+ 
+       CSR_MCYCLE,
+@@ -553,7 +555,6 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+       CSR_MHPMCOUNTER24, CSR_MHPMCOUNTER25, CSR_MHPMCOUNTER26, CSR_MHPMCOUNTER27,
+       CSR_MHPMCOUNTER28, CSR_MHPMCOUNTER29, CSR_MHPMCOUNTER30, CSR_MHPMCOUNTER31: begin
+         csr_rdata32 = mhpmcounter[mhpmcounter_idx][31:0];
+-        illegal_csr = mhpmcounter_idx > (MHPMCounterNum + 2);
+       end
+ 
+       CSR_MCYCLEH,
+@@ -567,7 +568,6 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+       CSR_MHPMCOUNTER24H, CSR_MHPMCOUNTER25H, CSR_MHPMCOUNTER26H, CSR_MHPMCOUNTER27H,
+       CSR_MHPMCOUNTER28H, CSR_MHPMCOUNTER29H, CSR_MHPMCOUNTER30H, CSR_MHPMCOUNTER31H: begin
+         csr_rdata32 = mhpmcounter[mhpmcounter_idx][63:32];
+-        illegal_csr = mhpmcounter_idx > (MHPMCounterNum + 2);
+       end
+ 
+       // Debug triggers
+diff --git a/csr_pkg.sv b/csr_pkg.sv
+index f69efe9..6c65e9a 100644
+--- a/csr_pkg.sv
++++ b/csr_pkg.sv
+@@ -65,6 +65,12 @@ package csr_pkg;
+     CSR_PMPADDR14 = 12'h3BE,
+     CSR_PMPADDR15 = 12'h3BF,
+ 
++    // Registers that only read 0
++    CSR_MSTATUSH   = 12'h310,
++    CSR_MENVCFG    = 12'h30A,
++    CSR_MENVCFGH   = 12'h31A,
++    CSR_MCONFIGPTR = 12'hF15,
++
+     // ePMP control
+     CSR_MSECCFG   = 12'h747,
+     CSR_MSECCFGH  = 12'h757,

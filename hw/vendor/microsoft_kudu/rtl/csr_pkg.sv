@@ -65,6 +65,12 @@ package csr_pkg;
     CSR_PMPADDR14 = 12'h3BE,
     CSR_PMPADDR15 = 12'h3BF,
 
+    // Registers that only read 0
+    CSR_MSTATUSH   = 12'h310,
+    CSR_MENVCFG    = 12'h30A,
+    CSR_MENVCFGH   = 12'h31A,
+    CSR_MCONFIGPTR = 12'hF15,
+
     // ePMP control
     CSR_MSECCFG   = 12'h747,
     CSR_MSECCFGH  = 12'h757,

@@ -60,19 +60,6 @@ CSRS_LEFT_OUT = {
     0x747: "mseccfg: Sail has no Smepmp",
     0xB00: "mcycle: counts time",
     0xB80: "mcycleh: counts time",
-    # Kudu traps on these. The architecture wants them, if only as registers that read 0.
-    0x30A: "menvcfg",
-    0x31A: "menvcfgh",
-    0x310: "mstatush",
-    0xF15: "mconfigptr",
-    **{
-        n: "mhpmevent"
-        for n in range(0x323, 0x340)
-    },
-    **{
-        n: "mhpmcounter"
-        for n in [*range(0xB03, 0xB20), *range(0xB83, 0xBA0)]
-    },
     **{
         n: "pmpcfg and pmpaddr: not in these programs yet"
         for n in range(0x3A0, 0x3F0)
@@ -94,6 +81,13 @@ CSR_VALUES: dict[str, Callable[[random.Random], int]] = {
     "minstret": lambda r: value(r),
     "minstreth": lambda r: value(r),
     "misa": lambda r: value(r),  # read only
+    # These only read 0.
+    "menvcfg": lambda r: value(r),
+    "menvcfgh": lambda r: value(r),
+    "mstatush": lambda r: value(r),
+    "mhpmevent3": lambda r: value(r),
+    "mhpmcounter31": lambda r: value(r),
+    "mhpmcounter3h": lambda r: value(r),
     # Causes that exist: Kudu keeps the low five bits of any value, Sail only a valid cause.
     "mcause": lambda r: r.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 11]),
     # Fast interrupts, from bit 16 on, are the core's own. No interrupt is ever pending.
@@ -249,7 +243,9 @@ class Generator:
         numbers = [n for n in range(4096) if n not in CSRS_LEFT_OUT]
         known = [
             0x300, 0x301, 0x304, 0x306, 0x340, 0x341, 0x342, 0x343, 0xB02,
-            0xB82, 0xF11, 0xF12, 0xF13, 0xF14, 0xC00, 0xC02, 0x180, 0x7B0
+            0xB82, 0xF11, 0xF12, 0xF13, 0xF14, 0xF15, 0x30A, 0x310, 0x31A,
+            0x323, 0x33F, 0xB03, 0xB1F, 0xB83, 0xB9F, 0xC00, 0xC02, 0x180,
+            0x7B0
         ]
         return Chunk([
             f"csrr {self.dest()}, {self.r.choice(self.r.choice([numbers, known])):#x}"

@@ -12,6 +12,8 @@
     // User mode can't read the counters.
     "mcounteren_writable_bits": {"len": 32, "value": "0x0"},
     "mcountinhibit": {"supported": true, "writable_bits": {"len": 32, "value": "0x5"}},
+    "writable_fiom": false,
+    "writable_hpm_counters": {"len": 32, "value": "0x0"},
     "hpmevent_width_bits": 32,
     "mstatus": {"fs_legal_states": "ExtContext_Off", "vs_legal_states": "ExtContext_Off"},
     // Kudu has no vectored mode, which is optional.
