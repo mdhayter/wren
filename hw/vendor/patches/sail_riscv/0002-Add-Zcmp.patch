@@ -1,0 +1,371 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nadime15 <nadime@riscv.org>
+Date: Wed, 30 Dec 2026 01:07:17 -0800
+Subject: [PATCH 2/2] Add Zcmp
+
+riscv/sail-riscv pull request 730 by nadime15, "Add support for Zcmp
+extension", moved to newer sources.
+---
+ config/config.json.in                 |   3 +
+ model/core/extensions.sail            |   6 +
+ model/core/types.sail                 |  10 +-
+ model/extensions/FD/zcd_insts.sail    |   3 +-
+ model/extensions/Zcmp/zcmp_insts.sail | 214 ++++++++++++++++++++++++++
+ model/extensions/Zcmp/zcmp_types.sail |   9 ++
+ model/postlude/validate_config.sail   |   4 +
+ model/riscv.sail_project              |  10 ++
+ 8 files changed, 254 insertions(+), 5 deletions(-)
+ create mode 100644 model/extensions/Zcmp/zcmp_insts.sail
+ create mode 100644 model/extensions/Zcmp/zcmp_types.sail
+
+diff --git a/config/config.json.in b/config/config.json.in
+index 99d2ab6..b264351 100644
+--- a/config/config.json.in
++++ b/config/config.json.in
+@@ -960,6 +960,9 @@
+     "Zcmop": {
+       "supported": true
+     },
++    "Zcmp": {
++      "supported": false
++    },
+     "Zba": {
+       "supported": false
+     },
+diff --git a/model/core/extensions.sail b/model/core/extensions.sail
+index ffe3feb..3f71e5f 100644
+--- a/model/core/extensions.sail
++++ b/model/core/extensions.sail
+@@ -259,6 +259,10 @@ function clause hartSupports(Ext_Zcf) = config extensions.Zcf.supported : bool &
+ enum clause extension = Ext_Zcmop
+ mapping clause extensionName = Ext_Zcmop <-> "zcmop"
+ function clause hartSupports(Ext_Zcmop) = config extensions.Zcmop.supported
++// Code Size Reduction: compressed push/pop and double move instructions
++enum clause extension = Ext_Zcmp
++mapping clause extensionName = Ext_Zcmp <-> "zcmp"
++function clause hartSupports(Ext_Zcmp) = config extensions.Zcmp.supported
+ // Compressed Instructions
+ // C is supported if all of the following are true:
+ //   - Zca is supported
+@@ -783,6 +787,7 @@ function currentlyEnabled_measure(ext : extension) -> int =
+     Ext_Zve32f => 2, // > Zve32x
+     Ext_Zve64x => 2, // > Zve32x
+     Ext_Zcmop => 2, // > Zca
++    Ext_Zcmp => 2, // > Zca
+     Ext_Zicfiss => 2, // > Zaamo
+ 
+     Ext_Ssccptr => 3, // > Sv39
+@@ -901,6 +906,7 @@ let extensions_ordered_for_isa_string = [
+   Ext_Zcd,
+   Ext_Zcf,
+   Ext_Zcmop,
++  Ext_Zcmp,
+ 
+   // Zb
+   Ext_Zba,
+diff --git a/model/core/types.sail b/model/core/types.sail
+index dd2008d..6f56b15 100644
+--- a/model/core/types.sail
++++ b/model/core/types.sail
+@@ -45,10 +45,12 @@ newtype regno = Regno : range(0, 2 ^ regidx_bit_width - 1)
+ function creg2reg_idx(Cregidx(i) : cregidx) -> regidx = Regidx(zero_extend(0b1 @ i))
+ 
+ // some architecture and ABI relevant register identifiers
+-let zreg : regidx = Regidx(zero_extend(0b00)) // x0, zero register
+-let ra   : regidx = Regidx(zero_extend(0b01)) // x1, return address
+-let sp   : regidx = Regidx(zero_extend(0b10)) // x2, stack pointer
+-let t0   : regidx = Regidx(zero_extend(0b101)) // x5, alternate link register
++let zreg : regidx = Regidx(zero_extend(0b00))   // x0, zero register
++let ra   : regidx = Regidx(zero_extend(0b01))   // x1, return address
++let sp   : regidx = Regidx(zero_extend(0b10))   // x2, stack pointer
++let t0   : regidx = Regidx(zero_extend(0b101))  // x5, alternate link register
++let a0   : regidx = Regidx(zero_extend(0b1010)) // x10, function argument / return value
++let a1   : regidx = Regidx(zero_extend(0b1011)) // x11, function argument / return value
+ 
+ // base architecture definitions
+ 
+diff --git a/model/extensions/FD/zcd_insts.sail b/model/extensions/FD/zcd_insts.sail
+index a9288e0..ca008a0 100644
+--- a/model/extensions/FD/zcd_insts.sail
++++ b/model/extensions/FD/zcd_insts.sail
+@@ -6,7 +6,8 @@
+ // SPDX-License-Identifier: BSD-2-Clause
+ // =======================================================================================
+ 
+-function clause currentlyEnabled(Ext_Zcd) = hartSupports(Ext_Zcd) & currentlyEnabled(Ext_D) & currentlyEnabled(Ext_Zca) & (currentlyEnabled(Ext_C) | not(hartSupports(Ext_C)))
++function clause currentlyEnabled(Ext_Zcd) =
++  hartSupports(Ext_Zcd) & currentlyEnabled(Ext_D) & currentlyEnabled(Ext_Zca) & not(hartSupports(Ext_Zcmp)) & (currentlyEnabled(Ext_C) | not(hartSupports(Ext_C)))
+ 
+ union clause instruction = C_FLDSP : (bits(6), fregidx)
+ 
+diff --git a/model/extensions/Zcmp/zcmp_insts.sail b/model/extensions/Zcmp/zcmp_insts.sail
+new file mode 100644
+index 0000000..dd4cbf5
+--- /dev/null
++++ b/model/extensions/Zcmp/zcmp_insts.sail
+@@ -0,0 +1,214 @@
++// =======================================================================================
++// This Sail RISC-V architecture model, comprising all files and
++// directories except where otherwise noted is subject the BSD
++// two-clause license in the LICENSE file.
++//
++// SPDX-License-Identifier: BSD-2-Clause
++// =======================================================================================
++
++function clause currentlyEnabled(Ext_Zcmp) = hartSupports(Ext_Zcmp) & currentlyEnabled(Ext_Zca) & not(hartSupports(Ext_Zcd))
++
++mapping zcmp_abi_assembly_rlist : bits(4) <-> string = {
++  0x4 <-> "ra",
++  0x5 <-> "ra" ^ sep() ^ "s0",
++  0x6 <-> "ra" ^ sep() ^ "s0-s1",
++  0x7 <-> "ra" ^ sep() ^ "s0-s2",
++  0x8 <-> "ra" ^ sep() ^ "s0-s3",
++  0x9 <-> "ra" ^ sep() ^ "s0-s4",
++  0xa <-> "ra" ^ sep() ^ "s0-s5",
++  0xb <-> "ra" ^ sep() ^ "s0-s6",
++  0xc <-> "ra" ^ sep() ^ "s0-s7",
++  0xd <-> "ra" ^ sep() ^ "s0-s8",
++  0xe <-> "ra" ^ sep() ^ "s0-s9",
++  0xf <-> "ra" ^ sep() ^ "s0-s11",
++}
++
++mapping zcmp_arch_assembly_rlist : bits(4) <-> string = {
++  0x4 <-> "x1",
++  0x5 <-> "x1" ^ sep() ^ "x8",
++  0x6 <-> "x1" ^ sep() ^ "x8-x9",
++  0x7 <-> "x1" ^ sep() ^ "x8-x9" ^ sep() ^ "x18",
++  0x8 <-> "x1" ^ sep() ^ "x8-x9" ^ sep() ^ "x18-x19",
++  0x9 <-> "x1" ^ sep() ^ "x8-x9" ^ sep() ^ "x18-x20",
++  0xa <-> "x1" ^ sep() ^ "x8-x9" ^ sep() ^ "x18-x21",
++  0xb <-> "x1" ^ sep() ^ "x8-x9" ^ sep() ^ "x18-x22",
++  0xc <-> "x1" ^ sep() ^ "x8-x9" ^ sep() ^ "x18-x23",
++  0xd <-> "x1" ^ sep() ^ "x8-x9" ^ sep() ^ "x18-x24",
++  0xe <-> "x1" ^ sep() ^ "x8-x9" ^ sep() ^ "x18-x25",
++  0xf <-> "x1" ^ sep() ^ "x8-x9" ^ sep() ^ "x18-x27",
++}
++
++mapping zcmp_assembly_rlist : bits(4) <-> string = {
++  i if get_config_use_abi_names()      <-> zcmp_abi_assembly_rlist(i),
++  i if not(get_config_use_abi_names()) <-> zcmp_arch_assembly_rlist(i),
++}
++
++mapping zcmp_rlist_regmask : bits(4) <-> bits(32) = {
++  0x4 <-> 0b00000000000000000000000000000010,
++  0x5 <-> 0b00000000000000000000000100000010,
++  0x6 <-> 0b00000000000000000000001100000010,
++  0x7 <-> 0b00000000000001000000001100000010,
++  0x8 <-> 0b00000000000011000000001100000010,
++  0x9 <-> 0b00000000000111000000001100000010,
++  0xA <-> 0b00000000001111000000001100000010,
++  0xB <-> 0b00000000011111000000001100000010,
++  0xC <-> 0b00000000111111000000001100000010,
++  0xD <-> 0b00000001111111000000001100000010,
++  0xE <-> 0b00000011111111000000001100000010,
++  0xF <-> 0b00001111111111000000001100000010,
++}
++
++function get_stack_adj(rlist : bits(4), spimm : bits(2)) -> nat = {
++  let num_regs = count_ones(zcmp_rlist_regmask(rlist));
++  let chunks_for_regs = (num_regs * xlen_bytes + 15) / 16;
++  (chunks_for_regs + unsigned(spimm)) * 16
++}
++
++mapping zcmp_assembly_map : (bits(4), bits(2), bool) <-> string = {
++  forwards (rlist, spimm, is_negative) => {
++    let stack_adj = get_stack_adj(rlist, spimm);
++    let sign = if is_negative then "-" else "";
++
++    "{" ^ zcmp_assembly_rlist(rlist) ^ "}" ^ sep() ^ sign ^ dec_str(stack_adj)
++  },
++  backwards str_input => {
++    // Backwards mapping for cm.push, cm.pop, cm.popret, and cm.popretz
++    // is not implemented due to the complexity of parsing these instructions.
++    not_implemented("Backwards mapping for (cm.push/cm.pop/cm.popret/cm.popretz) is not implemented.");
++  },
++}
++
++union clause instruction = CM_PUSH : (bits(4), bits(2))
++
++mapping clause encdec_compressed = CM_PUSH(rlist, spimm)
++  <-> 0b101 @ 0b11000 @ rlist : bits(4) @ spimm : bits(2) @ 0b10
++  when currentlyEnabled(Ext_Zcmp) & rlist >=_u 0b0100 & (not(base_E_enabled) | rlist <=_u 0b0110)
++
++function clause execute (CM_PUSH(rlist, spimm)) = {
++  let addr      = X(sp);
++  let stack_adj = get_stack_adj(rlist, spimm);
++  let new_sp    = addr - stack_adj;
++
++  let reg_mask  = zcmp_rlist_regmask(rlist);
++  var sp_offset = negate_int(xlen_bytes);
++
++  foreach (i from (if base_E_enabled then 15 else 31) downto 1) {
++    if reg_mask[i] == bitone then {
++      let offset = to_bits_truncate(xlen, sp_offset);
++      let rs2    = Regidx(to_bits(regidx_bit_width, i));
++      let data   = X(rs2);
++      match vmem_write(sp, offset, xlen_bytes, data, Store(Data), false, false, false) {
++        Err(e) => ( return e ),
++        Ok(_)  => { sp_offset = sp_offset - xlen_bytes }
++      };
++    }
++  };
++
++  X(sp) = new_sp;
++  RETIRE_SUCCESS
++}
++
++mapping clause assembly = CM_PUSH(rlist, spimm)
++  <-> "cm.push" ^ spc() ^ zcmp_assembly_map(rlist, spimm, true)
++
++union clause instruction = CMPP : (cmop_zcmp, bits(4), bits(2))
++
++mapping encdec_cmop : cmop_zcmp <-> bits(5) = {
++  CM_POP     <-> 0b11010,
++  CM_POPRET  <-> 0b11110,
++  CM_POPRETZ <-> 0b11100,
++}
++
++mapping clause encdec_compressed = CMPP(cmop, rlist, spimm)
++  <-> 0b101 @ encdec_cmop(cmop) @ rlist : bits(4) @ spimm : bits(2) @ 0b10
++  when currentlyEnabled(Ext_Zcmp) & rlist >=_u 0b0100 & (not(base_E_enabled) | rlist <=_u 0b0110)
++
++function clause execute (CMPP(cmop, rlist, spimm)) = {
++  let addr      = X(sp);
++  let stack_adj = get_stack_adj(rlist, spimm);
++  let new_sp    = addr + stack_adj;
++
++  let reg_mask = zcmp_rlist_regmask(rlist);
++  var sp_offset : int = stack_adj - xlen_bytes;
++
++  foreach (i from (if base_E_enabled then 15 else 31) downto 1) {
++    if reg_mask[i] == bitone then {
++      let offset = to_bits_truncate(xlen, sp_offset);
++      let rd     = Regidx(to_bits(regidx_bit_width, i));
++      match vmem_read(sp, offset, xlen_bytes, Load(Data), false, false, false) {
++        Err(e)   => { return e },
++        Ok(data) => { X(rd) = data; sp_offset = sp_offset - xlen_bytes }
++      };
++    }
++  };
++
++  if cmop == CM_POPRETZ then X(a0) = zeros();
++  X(sp) = new_sp;
++  if cmop == CM_POPRET | cmop == CM_POPRETZ then return jump_to([X(ra) with 0 = bitzero]);
++  RETIRE_SUCCESS
++}
++
++mapping zcmp_mnemonic : cmop_zcmp <-> string = {
++  CM_POP     <-> "cm.pop",
++  CM_POPRET  <-> "cm.popret",
++  CM_POPRETZ <-> "cm.popretz",
++}
++
++mapping clause assembly = CMPP(cmop, rlist, spimm)
++  <->  zcmp_mnemonic(cmop) ^ spc() ^ zcmp_assembly_map(rlist, spimm, false)
++
++mapping rns_name : bits(3) <-> string = {
++  0b000 <-> "s0",
++  0b001 <-> "s1",
++  0b010 <-> "s2",
++  0b011 <-> "s3",
++  0b100 <-> "s4",
++  0b101 <-> "s5",
++  0b110 <-> "s6",
++  0b111 <-> "s7",
++}
++
++function rns_to_regidx(Cregidx(r) : cregidx) -> regidx =
++  match r {
++    0b000 => Regidx(zero_extend(0b1000)),                          // s0 / x8
++    0b001 => Regidx(zero_extend(0b1001)),                          // s1 / x9
++    0b010 if not(base_E_enabled) => Regidx(zero_extend(0b10010)),  // s2 / x18
++    0b011 if not(base_E_enabled) => Regidx(zero_extend(0b10011)),  // s3 / x19
++    0b100 if not(base_E_enabled) => Regidx(zero_extend(0b10100)),  // s4 / x20
++    0b101 if not(base_E_enabled) => Regidx(zero_extend(0b10101)),  // s5 / x21
++    0b110 if not(base_E_enabled) => Regidx(zero_extend(0b10110)),  // s6 / x22
++    0b111 if not(base_E_enabled) => Regidx(zero_extend(0b10111)),  // s7 / x23
++    _  => internal_error(__FILE__, __LINE__, "Register out of range for RV32E/RV64E")
++  }
++
++mapping creg_zcmp_name : cregidx <-> string = { Cregidx(i) <-> rns_name(i) }
++
++union clause instruction = CM_MVSA01 : (cregidx, cregidx)
++
++mapping clause encdec_compressed = CM_MVSA01(rsc1, rsc2)
++  <-> 0b101 @ 0b011 @ encdec_creg(rsc1) @ 0b01 @ encdec_creg(rsc2) @ 0b10
++  when currentlyEnabled(Ext_Zcmp) & rsc1 != rsc2 & (not(base_E_enabled) | (encdec_creg(rsc1) <=_u 0b001 & encdec_creg(rsc2) <=_u 0b001))
++
++function clause execute (CM_MVSA01(rsc1, rsc2)) = {
++  X(rns_to_regidx(rsc1)) = X(a0);
++  X(rns_to_regidx(rsc2)) = X(a1);
++  RETIRE_SUCCESS
++}
++
++mapping clause assembly = CM_MVSA01(rsc1, rsc2)
++  <-> "cm.mvsa01" ^ spc() ^ creg_zcmp_name(rsc1) ^ sep() ^ creg_zcmp_name(rsc2)
++
++union clause instruction = CM_MVA01S : (cregidx, cregidx)
++
++mapping clause encdec_compressed = CM_MVA01S(rsc1, rsc2)
++  <-> 0b101 @ 0b011 @ encdec_creg(rsc1) @ 0b11 @ encdec_creg(rsc2) @ 0b10
++  when currentlyEnabled(Ext_Zcmp) & (not(base_E_enabled) | (encdec_creg(rsc1) <=_u 0b001 & encdec_creg(rsc2) <=_u 0b001))
++
++function clause execute (CM_MVA01S(rsc1, rsc2)) = {
++  X(a0) = X(rns_to_regidx(rsc1));
++  X(a1) = X(rns_to_regidx(rsc2));
++  RETIRE_SUCCESS
++}
++
++mapping clause assembly = CM_MVA01S(rsc1, rsc2)
++  <-> "cm.mva01s" ^ spc() ^ creg_zcmp_name(rsc1) ^ sep() ^ creg_zcmp_name(rsc2)
+diff --git a/model/extensions/Zcmp/zcmp_types.sail b/model/extensions/Zcmp/zcmp_types.sail
+new file mode 100644
+index 0000000..c91dfca
+--- /dev/null
++++ b/model/extensions/Zcmp/zcmp_types.sail
+@@ -0,0 +1,9 @@
++// =======================================================================================
++// This Sail RISC-V architecture model, comprising all files and
++// directories except where otherwise noted is subject the BSD
++// two-clause license in the LICENSE file.
++//
++// SPDX-License-Identifier: BSD-2-Clause
++// =======================================================================================
++
++enum cmop_zcmp = {CM_POP, CM_POPRET, CM_POPRETZ}
+diff --git a/model/postlude/validate_config.sail b/model/postlude/validate_config.sail
+index e1d83b2..14a923b 100644
+--- a/model/postlude/validate_config.sail
++++ b/model/postlude/validate_config.sail
+@@ -539,6 +539,10 @@ function within_configured_pma_memory(component : string, mem_type_opt : option(
+     },
+     (Some(_), _) => (),
+   };
++  if (config extensions.Zcmp.supported : bool) & (config extensions.Zcd.supported : bool) then {
++    valid = false;
++    print_endline("The Zcmp and Zcd extensions are mutually exclusive and cannot be supported simultaneously.");
++  };
+   valid
+ }
+ 
+diff --git a/model/riscv.sail_project b/model/riscv.sail_project
+index 6e94689..9d942da 100644
+--- a/model/riscv.sail_project
++++ b/model/riscv.sail_project
+@@ -174,6 +174,16 @@ extensions {
+       requires exceptions, sys, I, B, M
+       files extensions/C/zcb_insts.sail
+     }
++    Zcmp {
++      Zcmp_types {
++        before sys
++        files extensions/Zcmp/zcmp_types.sail
++      }
++      Zcmp_insts {
++        requires sys, I_insts, Zcmp_types
++        files extensions/Zcmp/zcmp_insts.sail
++      }
++    }
+   }
+ 
+   // Hypervisor

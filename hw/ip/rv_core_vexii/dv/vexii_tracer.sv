@@ -23,6 +23,7 @@ module vexii_tracer (
     logic        spawned, done, committed, trapped, flushed;
     logic [31:0] pc, insn;
     logic        rd_we;
+    logic [4:0]  rd_num;
     logic [31:0] rd_data;
     logic        load, store;
     logic [31:0] addr, data;
@@ -45,9 +46,11 @@ module vexii_tracer (
 
 `define CORE rv_core_vexii_tb.dut.u_core
 
-  function automatic void spawn(logic [15:0] id, logic [9:0] decode_id, logic [31:0] insn);
+  function automatic void spawn(logic [15:0] id, logic [9:0] decode_id, logic [31:0] insn,
+                                  logic [4:0] rd_num);
     uop_t u = '0;
     u.spawned = 1'b1;
+    u.rd_num  = rd_num;
     u.pc      = decode_pc[decode_id];
     u.insn    = insn[1:0] == 2'b11 ? insn : {16'b0, insn[15:0]};
     uops[id_t'(id)] = u;
@@ -80,19 +83,8 @@ module vexii_tracer (
   endfunction
 
   function automatic void write_line(uop_t u);
-    logic [4:0] rd_num = u.insn[11:7];
-    if (u.insn[1:0] != 2'b11) begin
-      // The destination of compressed instructions
-      unique case ({u.insn[1:0], u.insn[15:13]}) inside
-        5'b00_???: rd_num = {2'b01, u.insn[4:2]};
-        5'b01_001: rd_num = 5'd1;  // c.jal
-        5'b01_100: rd_num = {2'b01, u.insn[9:7]};
-        5'b10_100: if (u.insn[6:2] == '0) rd_num = 5'd1;  // c.jalr
-        default: ;
-      endcase
-    end
     $fwrite(file, "I %h %h", u.pc, u.insn);
-    if (u.rd_we && rd_num != '0) $fwrite(file, " x%0d=%h", rd_num, u.rd_data);
+    if (u.rd_we && u.rd_num != '0) $fwrite(file, " x%0d=%h", u.rd_num, u.rd_data);
     if (u.load) $fwrite(file, " load %h", u.addr);
     if (u.store) $fwrite(file, " store %h %0d %h", u.addr, u.bytes, u.data);
     $fwrite(file, "\n");
@@ -119,7 +111,8 @@ module vexii_tracer (
     if (`CORE.WhiteboxerPlugin_logic_serializeds_``i``_fire) begin \
       spawn(`CORE.WhiteboxerPlugin_logic_serializeds_``i``_microOpId, \
             `CORE.WhiteboxerPlugin_logic_serializeds_``i``_decodeId, \
-            `CORE.WhiteboxerPlugin_logic_serializeds_``i``_instruction); \
+            `CORE.WhiteboxerPlugin_logic_serializeds_``i``_instruction, \
+            `CORE.decode_ctrls_1_down_RD_PHYS_``i``); \
     end
 `define RD(i) \
     if (`CORE.WhiteboxerPlugin_logic_rfWrites_ports_``i``_valid) begin \

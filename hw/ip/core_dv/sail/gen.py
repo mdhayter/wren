@@ -400,7 +400,7 @@ class Generator:
     def mprv(self) -> Chunk:
         """Loads and stores in machine mode with the rights of user mode."""
         return Chunk(
-            self.simples(6),
+            self.simples(6) + self.zcmp_items(1),
             "li x30, 0x1800\n  csrc mstatus, x30\n  li x30, 0x20000\n  csrs mstatus, x30",
             "li x30, 0x20000\n  csrc mstatus, x30")
 
@@ -448,7 +448,7 @@ class Generator:
     def pmp_data(self) -> Chunk:
         r = self.r
         items = [self.data_rule() for _ in range(r.randint(1, 2))]
-        items += self.simples(8)
+        items += self.simples(8) + self.zcmp_items(2)
         if r.randrange(10) == 0:
             items.append(r.choice(["csrci", "csrsi"]) + " mseccfg, 4")
         r.shuffle(items)
@@ -486,9 +486,54 @@ class Generator:
             items, f"{rule}\n  {enter}.balign 32\n1:",
             "li x31, USER_DONE\n  ecall\n  .balign 32\n2:\n  li x4, 0")
 
+    def zcmp_items(self, most: int) -> list[str]:
+        """Pushes and pops, whose stack is in the data area, and double moves."""
+        r = self.r
+        if not self.rvc:
+            return []
+        lists = ["ra", "ra, s0", "ra, s0-s1"]
+        lists += [f"ra, s0-s{n}" for n in [*range(2, 10), 11]]
+        n = r.randrange(len(lists))
+        count = n + 1 if n < 11 else 13
+        size = (count * 4 + 15) // 16 * 16 + 16 * r.randrange(4)
+        middle = f"DATA + {DATA_BYTES // 2}"
+        # When some of the accesses fail, the others may have been done or not. So where rules may
+        # deny an access, the stack and the registers get known values afterwards.
+        mend = "\n  jal x1, mend" if self.pmp else ""
+        # x2, x8 and x9 point to the data again afterwards.
+        pointers = f"li x2, {middle}{mend}\n  mv x8, x2\n" \
+            f"  li x9, SLOW + {SLOW_BYTES // 2}"
+        items = []
+        for _ in range(r.randrange(most) + 1):
+            kind = r.randrange(5)
+            one, two = r.sample(range(8), 2)
+            if kind == 0:
+                items.append(f"cm.mva01s s{one}, s{r.choice([one, two])}")
+            elif kind == 1:
+                items.append(f"cm.mvsa01 s{one}, s{two}\n  {pointers}")
+            elif kind == 2:
+                items.append(f"cm.push {{{lists[n]}}}, -{size}\n  {pointers}")
+            elif kind == 3:
+                items.append(f"addi x2, x2, -{size}\n"
+                             f"  cm.pop {{{lists[n]}}}, {size}\n  {pointers}")
+            else:
+                items.append(
+                    f"la x4, 2f\n  ori x4, x4, 1\n  jal x1, 1f\n  j 2f\n1:\n"
+                    f"  cm.push {{{lists[n]}}}, -{size}\n  li x8, {middle}\n"
+                    f"  li x{r.choice(self.pool)}, {value(r):#x}\n"
+                    f"  {r.choice(['cm.popret', 'cm.popretz'])} {{{lists[n]}}}, {size}\n"
+                    f"2:\n  li x4, 0\n  {pointers}")
+        return items
+
+    def zcmp(self) -> Chunk:
+        items = self.zcmp_items(4) + self.simples(3)
+        self.r.shuffle(items)
+        return Chunk(items)
+
     KINDS = [(30, "straight"), (16, "forward"), (10, "loop"), (7, "call"),
              (8, "csr"), (3, "any_csr"), (9, "raws"), (4, "bad_access"),
-             (2, "bad_jump"), (6, "user"), (3, "changed_code"), (2, "mprv")]
+             (2, "bad_jump"), (6, "user"), (3, "changed_code"), (2, "mprv"),
+             (8, "zcmp")]
     PMP_KINDS = [(16, "pmp_data"), (16, "pmp_code"), (6, "mprv"), (6, "user")]
 
     def first_rules(self) -> str:
@@ -600,7 +645,19 @@ finish:
 1:
   j    1b
 
-  .balign 4
+// Sets the words below x2 and the registers that cm.push and cm.pop can use.
+mend:
+  .set n, -112
+  .rept 28
+  sw   zero, n(x2)
+  .set n, n + 4
+  .endr
+  .irp n, 8, 9, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27
+  li   x\\n, 0x01020304 * \\n
+  .endr
+  ret
+
+  .balign 256
 trap:
   csrr x30, mtval
   csrr x30, mstatus

@@ -63,6 +63,7 @@ _start:
   li   t0, CASES
   bltu gp, t0, 1b
 
+#ifndef SAIL                     // which can't take an interrupt at the same moment
   // 2: every seventh case, with an interrupt 1 to 30 cycles later: ten different times for each
   li   a7, 2
   li   gp, 0
@@ -85,6 +86,7 @@ _start:
   lw   t0, V_RESTARTS(tp)        // enough of them came before the end
   li   t1, RESTARTS
   bltu t0, t1, .L_fail
+#endif
 
   // 3: an access fault at each register of the list, for a fifth of the cm.push and cm.pop
   li   a7, 3

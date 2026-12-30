@@ -25,7 +25,8 @@ class Core:
     # A store that isn't within a word is two, and one can be done when the PMP denies the other
     half_stores: bool = False
     # core_dv/test_<name>.S, those that Sail can run
-    tests: tuple[str, ...] = ("zcb", "zbk", "minstret", "pmp", "smepmp")
+    tests: tuple[str,
+                 ...] = ("zcb", "zbk", "minstret", "pmp", "smepmp", "zcmp")
     # CSRs that random programs leave out for this core, with the reason
     csrs_left_out: dict[int, str] = field(default_factory=dict)
     # The same for instructions: mask, value, reason
@@ -72,7 +73,7 @@ CORES = {
             boot_alias=0x8000,
             # Not minstret: the core doesn't count the instruction that stops the counter. That is
             # allowed, but Sail counts it.
-            tests=("zcb", "zbk", "pmp", "smepmp"),
+            tests=("zcb", "zbk", "pmp", "smepmp", "zcmp"),
             insns_left_out=[
                 # Immediate shifts by 32 or more, reserved on RV32: the core shifts by the low five
                 # bits. All its other encodings agree with Sail's.

@@ -78,12 +78,12 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
   Its debug code needs a core that runs code in debug mode.
 - `../kudu_icache/dv/test_icache.S`: rewritten code, the uncached region, fetch errors.
 - `../core_dv/sail/run.py kudu`, after the unit test: random programs, 32 by default, on the core and on Sail, the official model of RISC-V, compared instruction by instruction.
-  All instructions of the core but Zcmp, in machine and user mode, with illegal ones, failing loads, stores and fetches, CSRs, changed code, and PMP rules with and without Smepmp.
+  All instructions of the core, in machine and user mode, with illegal ones, failing loads, stores and fetches, CSRs, changed code, and PMP rules with and without Smepmp.
   It makes the first program that fails shorter, down to the instructions that matter.
   `gen.py` and `cores.py` list what the programs leave out, and why.
-  With `--tests` it runs five of the programs above instead.
-  It needs [Sail's simulator](https://github.com/riscv/sail-riscv) with Smepmp, which no release has yet: `../core_dv/sail/build.sh` builds it, with a patch based on an open pull request there.
-  Left out are interrupts and Zcmp: Sail can't take an interrupt at the same moment as the core, and doesn't have Zcmp.
+  With `--tests` it runs six of the programs above instead.
+  It needs [Sail's simulator](https://github.com/riscv/sail-riscv) with Smepmp and Zcmp, which no release has yet: `../core_dv/sail/build.sh` builds it, with patches from two open pull requests there.
+  Left out are interrupts, which Sail can't take at the same moment as the core.
 - `dv/kudu_pmp_tb.sv`: `kudu_pmp` gives the same answers as Pavona's copy of `ibex_pmp`, for a million random sets of rules and accesses with each granularity of 4, 8 and 16 bytes.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).
 - The bench checks: no fetch before the enable, waiting requests don't change, and a loop in the cache doesn't read the bus.

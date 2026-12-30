@@ -37,7 +37,7 @@ IP = HERE.parent.parent
 SAIL_BUILT = IP.parent.parent / "build/sail/out/c_emulator/sail_riscv_sim"
 # The test programs switch on what they need besides this.
 TEST_MARCH = "rv32im_zicsr_zifencei"
-MARCH = "rv32imc_zicsr_zifencei_zba_zbb_zbc_zbs_zbkb_zbkx_zcb"
+MARCH = "rv32imc_zicsr_zifencei_zba_zbb_zbc_zbs_zbkb_zbkx_zcb_zcmp"
 TIME_LIMIT = 60  # seconds, for one run of a model
 
 
@@ -78,8 +78,9 @@ class Runner:
         config = subprocess.run([self.sail, "--print-default-config"],
                                 capture_output=True,
                                 text=True).stdout
-        if '"Smepmp"' not in config:
-            sys.exit(f"{self.sail} doesn't have Smepmp: use build.sh")
+        for name in ("Smepmp", "Zcmp"):
+            if f'"{name}"' not in config:
+                sys.exit(f"{self.sail} doesn't have {name}: use build.sh")
 
     def assemble(self, folder: Path, text: str, march: str) -> None:
         folder.mkdir(parents=True)

@@ -26,22 +26,23 @@ class Step(NamedTuple):
     pc: int
     insn: Optional[int]
     trap: bool
-    rd: Optional[Tuple[int, int]]  # register and value; None also for x0
-    load: Optional[int]  # address
-    store: Optional[Tuple[int, int, int]]  # address, bytes, data
+    # More than one only for Zcmp
+    writes: Tuple[Tuple[int, int], ...] = ()  # register (not x0) and value
+    loads: Tuple[int, ...] = ()  # address
+    stores: Tuple[Tuple[int, int, int], ...] = ()  # address, bytes, data
+
+    def is_zcmp(self) -> bool:
+        return self.insn is not None and self.insn & 0xFFFFE003 == 0xA002
 
     def __str__(self) -> str:
         text = f"{self.pc:08x} "
         text += "fetch fails" if self.insn is None else f"{self.insn:08x}"
         if self.trap:
             text += " trap"
-        if self.rd:
-            text += f" x{self.rd[0]}={self.rd[1]:08x}"
-        if self.load is not None:
-            text += f" load {self.load:08x}"
-        if self.store:
-            addr, size, data = self.store
-            text += f" store {addr:08x}={data:0{2 * size}x}"
+        text += "".join(f" x{rd}={data:08x}" for rd, data in self.writes)
+        text += "".join(f" load {addr:08x}" for addr in self.loads)
+        text += "".join(f" store {addr:08x}={data:0{2 * size}x}"
+                        for addr, size, data in self.stores)
         return text
 
 
@@ -64,22 +65,23 @@ def read_kudu(lines: Iterable[str]) -> Iterator[Step]:
             raise TraceError(f"line {n}: too short")
         pc, insn, text = int(fields[2], 16), int(fields[3], 16), fields[4]
         if "-->" in text:
-            yield Step(pc, insn, True, None, None, None)
+            yield Step(pc, insn, True)
             continue
-        rd = load = store = None
+        step = Step(pc, insn, False)
         # After a value there may be "+0x...", its capability half: 0 here.
         found = re.search(r"\bx(\d+)=0x([0-9a-f]{8})", text)
         if found and int(found[1]):
-            rd = int(found[1]), int(found[2], 16)
+            step = step._replace(writes=((int(found[1]), int(found[2], 16)), ))
         found = re.search(
             r"\bPA:0x([0-9a-f]{8}) (load|store):0x(\?*)([0-9a-f]+)", text)
         if found:
             addr = int(found[1], 16)
             if found[2] == "load":
-                load = addr
+                step = step._replace(loads=(addr, ))
             else:
-                store = addr, len(found[4]) // 2, int(found[4], 16)
-        yield Step(pc, insn, False, rd, load, store)
+                step = step._replace(stores=((addr, len(found[4]) // 2,
+                                              int(found[4], 16)), ))
+        yield step
 
 
 def read_wren(lines: Iterable[str]) -> Iterator[Step]:
@@ -93,19 +95,20 @@ def read_wren(lines: Iterable[str]) -> Iterator[Step]:
                 f"line {n}: an interrupt, which Sail can't follow")
         if kind not in ("I", "T") or len(fields) < 2:
             raise TraceError(f"line {n}: {line.strip()}")
-        step = Step(int(fields[0], 16), int(fields[1], 16), kind == "T", None,
-                    None, None)
+        step = Step(int(fields[0], 16), int(fields[1], 16), kind == "T")
         rest = iter(fields[2:] if kind == "I" else [])
         for field in rest:
+            if field == "...":  # not the last step of a Zcmp instruction
+                break
             if field == "load":
-                step = step._replace(load=int(next(rest), 16))
+                step = step._replace(loads=(int(next(rest), 16), ))
             elif field == "store":
                 addr, size, data = next(rest), next(rest), next(rest)
-                step = step._replace(store=(int(addr, 16), int(size),
-                                            int(data, 16)))
+                step = step._replace(stores=((int(addr, 16), int(size),
+                                              int(data, 16)), ))
             else:
                 number, data = field[1:].split("=")
-                step = step._replace(rd=(int(number), int(data, 16)))
+                step = step._replace(writes=((int(number), int(data, 16)), ))
         yield step
 
 
@@ -117,8 +120,7 @@ def read_sail(lines: Iterable[str]) -> Iterator[Step]:
         if found:
             if step:
                 yield step
-            step = Step(int(found[1], 16), int(found[2], 16), False, None,
-                        None, None)
+            step = Step(int(found[1], 16), int(found[2], 16), False)
             continue
         found = re.match(r"handling (exc|int)#(\S+) .*\| tval=0x(\w+)", line)
         if found:
@@ -127,15 +129,16 @@ def read_sail(lines: Iterable[str]) -> Iterator[Step]:
             if found[2].startswith("fetch-"):
                 if step:
                     yield step
-                step = Step(int(found[3], 16), None, True, None, None, None)
+                step = Step(int(found[3], 16), None, True)
             elif step:
-                step = Step(step.pc, step.insn, True, None, None, None)
+                step = Step(step.pc, step.insn, True)
             continue
         if not step:
             continue
         found = re.match(r"x(\d+) <- 0x(\w+)", line)
         if found:
-            step = step._replace(rd=(int(found[1]), int(found[2], 16)))
+            step = step._replace(writes=(*step.writes, (int(found[1]),
+                                                        int(found[2], 16))))
             continue
         found = re.match(r"mem\[([RW]),0x(\w+)\] (?:<-|->) 0x(\w+)", line)
         if found:
@@ -143,16 +146,16 @@ def read_sail(lines: Iterable[str]) -> Iterator[Step]:
             addr, size = int(found[2], 16), len(found[3]) // 2
             data = int(found[3], 16)
             if found[1] == "R":
-                if step.load is None:
-                    step = step._replace(load=addr)
-            elif step.store is None:
-                step = step._replace(store=(addr, size, data))
+                if not step.loads or step.is_zcmp():
+                    step = step._replace(loads=(*step.loads, addr))
+            elif not step.stores or step.is_zcmp():
+                step = step._replace(stores=(*step.stores, (addr, size, data)))
             else:
-                first, done, low = step.store
+                first, done, low = step.stores[0]
                 if addr != first + done:
                     raise TraceError(f"line {n}: parts of a store in disorder")
-                step = step._replace(store=(first, done + size,
-                                            low | data << 8 * done))
+                step = step._replace(stores=((first, done + size,
+                                              low | data << 8 * done), ))
     if step:
         yield step
 
@@ -168,17 +171,33 @@ def difference(core: Step, sail: Step) -> str:
         return "address"
     if core.trap != sail.trap:
         return "only the core traps" if core.trap else "only Sail traps"
-    if core.insn != sail.insn:
+    # Kudu shows the 32-bit instructions that a Zcmp instruction stands for.
+    if core.insn != sail.insn and not (sail.is_zcmp() and core.insn is not None
+                                       and core.insn & 3 == 3):
         return "instruction"
     if core.trap:
         return ""
-    if core.rd != sail.rd:
+    # The steps of a Zcmp instruction can come in any order.
+    if sorted(core.writes) != sorted(sail.writes):
         return "register write"
-    if core.load != sail.load:
+    if sorted(core.loads) != sorted(sail.loads):
         return "load address"
-    if core.store != sail.store:
+    if sorted(core.stores) != sorted(sail.stores):
         return "store"
     return ""
+
+
+def merged(steps: Iterator[Step], first: Step,
+           pc: int) -> Tuple[Step, Optional[Step]]:
+    """The steps of a Zcmp instruction as one, and the step after it."""
+    whole = first
+    while not whole.trap:
+        step = next(steps, None)
+        if step is None or step.pc != pc:
+            return whole, step
+        whole = Step(pc, whole.insn, step.trap, whole.writes + step.writes,
+                     whole.loads + step.loads, whole.stores + step.stores)
+    return whole, None
 
 
 class Mismatch(Exception):
@@ -195,7 +214,13 @@ def compare(core: Iterator[Step], sail: Iterator[Step], exit_addr: int,
     count: Counter = Counter()
     last: deque = deque(maxlen=context)
     registers: Dict[int, int] = {}
-    for core_step in core:
+    waiting: Optional[Step] = None
+    after_zcmp = False
+    while True:
+        core_step = waiting or next(core, None)
+        waiting = None
+        if core_step is None:
+            break
         sail_step = next(sail, None)
         n = count["instructions"]
         if sail_step is None:
@@ -204,29 +229,40 @@ def compare(core: Iterator[Step], sail: Iterator[Step], exit_addr: int,
         count["instructions"] += 1
         # Exit code 0x100 resets the core, which may be too early for its trace. The part up to
         # there is compared.
-        if sail_step.store == (exit_addr, 4, 0x100):
+        if (exit_addr, 4, 0x100) in sail_step.stores:
             return count
+        if sail_step.is_zcmp() and core_step.pc == sail_step.pc:
+            core_step, waiting = merged(core, core_step, core_step.pc)
+        # Allowed: mtval, which the trap handler reads first, is the address of another access of
+        # the same Zcmp instruction. They can be done in any order.
+        if after_zcmp and core_step.pc == sail_step.pc and len(
+                core_step.writes) == len(sail_step.writes) == 1:
+            (number, data), wrong = sail_step.writes[0], core_step.writes[0][1]
+            if data != wrong and data % 4 == wrong % 4 and abs(data -
+                                                               wrong) <= 48:
+                sail_step = sail_step._replace(writes=((number, wrong), ))
+                count["allowed: other access of a push or pop"] += 1
+        after_zcmp = sail_step.trap and sail_step.is_zcmp()
         # Allowed: only one of them shows a write that changes nothing. Kudu
         # doesn't do the write of a compressed hint, such as c.addi with 0.
-        if core_step.rd is None and sail_step.rd is not None:
-            number, data = sail_step.rd
+        if not core_step.writes and len(sail_step.writes) == 1:
+            number, data = sail_step.writes[0]
             if registers.get(number) == data:
-                sail_step = sail_step._replace(rd=None)
+                sail_step = sail_step._replace(writes=())
                 count["allowed: write without effect"] += 1
         what = difference(core_step, sail_step)
-        if core_step.rd is not None:
-            registers[core_step.rd[0]] = core_step.rd[1]
+        registers.update(core_step.writes)
         if what:
             before = "\n".join(f"        {step}" for step in last)
             raise Mismatch(
                 what, f"instruction {n + 1}: {what}\n{before}\n"
                 f"  core: {core_step}\n  Sail: {sail_step}")
         last.append(core_step)
-        count["register writes"] += core_step.rd is not None
-        count["loads"] += core_step.load is not None
-        count["stores"] += core_step.store is not None
+        count["register writes"] += len(core_step.writes)
+        count["loads"] += len(core_step.loads)
+        count["stores"] += len(core_step.stores)
         count["traps"] += core_step.trap
-        if core_step.store and core_step.store[0] == exit_addr:
+        if any(addr == exit_addr for addr, _, _ in core_step.stores):
             return count
     raise Mismatch(
         "the core's trace ends",

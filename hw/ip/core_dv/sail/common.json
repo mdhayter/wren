@@ -28,6 +28,7 @@
   "extensions": {
     "Smepmp": {"supported": true},
     "Zkr": {"supported": false},
+    "Zcmp": {"supported": true},
     "M": {"mutable_misa": false},
     "C": {"mutable_misa": false},
     "B": {"mutable_misa": false},

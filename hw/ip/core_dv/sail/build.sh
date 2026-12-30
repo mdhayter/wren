@@ -3,9 +3,9 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 #
-# Build Sail's RISC-V simulator with Smepmp, which no release has: a revision of
-# https://github.com/riscv/sail-riscv with hw/vendor/patches/sail_riscv, which is based on a pull
-# request there. Takes about ten minutes.
+# Build Sail's RISC-V simulator with Smepmp and Zcmp, which no release has: a revision of
+# https://github.com/riscv/sail-riscv with hw/vendor/patches/sail_riscv, which are based on pull
+# requests there. Takes about ten minutes.
 #   [SAIL=<path>] hw/ip/core_dv/sail/build.sh [build-dir]
 # Needs git, CMake, a C++ compiler, GMP (libgmp-dev) and the network.
 # SAIL: the Sail compiler (default sail, on the PATH), 0.20.3 or later: the binaries in
