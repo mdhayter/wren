@@ -284,7 +284,7 @@ Committed (the sources):
   - `templates/`: the chip level (`chiplevel.sv.tpl`) and the top level;
   - `data/*.xdc`, `rtl/`, `util/`: the boards' pins and clocks, the clock generator, Vivado hooks and OpenOCD configurations, with the `.core` files that give them to FuseSoC;
   - `sw/`: device libraries, test pinout, the boards' FTDI pins, and the tests of Wren's own blocks;
-- `hw/ip/`: Wren's own blocks: the USB host, the core blocks of Kudu and VexiiRiscv, and Kudu's instruction cache; `core_dv/` has the test programs that both core blocks run, and `core_dv/sail/` compares Kudu with the official RISC-V model on them;
+- `hw/ip/`: Wren's own blocks: the USB host, the core blocks of Kudu and VexiiRiscv, and Kudu's instruction cache; `core_dv/` has the test programs that both core blocks run, and `core_dv/sail/` compares Kudu with the official RISC-V model on them and on random programs;
 - `hw/top_wren/`, `hw/top_cactuswren/` and `hw/top_giantwren/`: what only one top has: its seed or Kudu's ROM test, and links to shared files that its cores and topgen look for there;
 - `hw/vendor/`: other projects' hardware; `util/gen-vexiiriscv.sh` makes VexiiRiscv's netlist there;
 - `util/wren_boards.py`: the tops with their cores, and the boards with their clocks and USB connections.

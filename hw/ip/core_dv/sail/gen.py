@@ -1,0 +1,522 @@
+#!/usr/bin/env python3
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+"""Write a random test program in assembly, for a core and for Sail (random.sh).
+
+The same seed always gives the same program. It is a list of chunks of a few instructions, and each
+chunk depends only on the seed and its number, so that shrink.py can leave out any of them.
+
+A program never does what the architecture leaves open and the core and Sail do differently: see
+"What the programs leave out" below. Then every difference that compare.py finds needs a reason.
+"""
+
+import argparse
+import random
+import sys
+from collections.abc import Callable
+
+# Registers with a fixed use. Random instructions write only registers of the program's pool.
+#   x1 return address    x2 and x8 the data in fast memory    x9 the data in slow memory
+#   x3 loop counter      x4 where to go on after a fetch error
+#   x30, x31 the trap handler's, and addresses that are used at once
+POOL_LOW = [10, 11, 12, 13, 14, 15]  # which most compressed instructions need
+POOL_HIGH = [5, 6, 7, *range(16, 30)]
+DATA_BYTES = 0x1000  # x2 and x8 point into its middle
+SLOW_BYTES = 0x200
+
+REG3 = """add sub sll slt sltu xor srl sra or and mul mulh mulhsu mulhu div divu rem remu
+    sh1add sh2add sh3add andn orn xnor max maxu min minu rol ror clmul clmulh clmulr
+    bclr bext binv bset pack packh xperm4 xperm8""".split()
+REG2 = "clz ctz cpop sext.b sext.h zext.h orc.b rev8 brev8 zip unzip not neg mv".split(
+)
+IMM12 = "addi slti sltiu xori ori andi".split()
+IMM5 = "slli srli srai rori bclri bexti binvi bseti".split()
+BRANCHES = "beq bne blt bge bltu bgeu".split()
+ACCESSES = {
+    "lb": 1,
+    "lbu": 1,
+    "lh": 2,
+    "lhu": 2,
+    "lw": 4,
+    "sb": 1,
+    "sh": 2,
+    "sw": 4
+}
+
+VALUES = [
+    0, 1, 2, 3, 4, 31, 32, 33, 0x7F, 0x80, 0xFF, 0x7FFF, 0x8000, 0xFFFF,
+    0x10000, 0x7FFFFFFF, 0x80000000, 0x80000001, 0xFFFF8000, 0xFFFFFF80,
+    0xFFFFFFFE, 0xFFFFFFFF
+]
+
+# What the programs leave out. Each of these is allowed by the architecture, or is something that
+# Sail doesn't have, unless the comment says otherwise.
+CSRS_LEFT_OUT = {
+    0x015: "seed: Sail has Zkr only so that mseccfg exists",
+    0x305: "mtvec: the trap handler's address",
+    0x320: "mcountinhibit: bits of missing counters read 1 in Kudu, 0 in Sail",
+    0x344: "mip: also has the state of interrupt inputs",
+    0x747: "mseccfg: Sail has no Smepmp",
+    0xB00: "mcycle: counts time",
+    0xB80: "mcycleh: counts time",
+    # Kudu traps on these. The architecture wants them, if only as registers that read 0.
+    0x30A: "menvcfg",
+    0x31A: "menvcfgh",
+    0x310: "mstatush",
+    0xF15: "mconfigptr",
+    **{
+        n: "mhpmevent"
+        for n in range(0x323, 0x340)
+    },
+    **{
+        n: "mhpmcounter"
+        for n in [*range(0xB03, 0xB20), *range(0xB83, 0xBA0)]
+    },
+    **{
+        n: "pmpcfg and pmpaddr: not in these programs yet"
+        for n in range(0x3A0, 0x3F0)
+    },
+    **{
+        n: "the debugger's triggers, which Sail doesn't have"
+        for n in range(0x7A0, 0x7B0)
+    },
+    **{
+        n: "the core's own"
+        for n in range(0x7C0, 0x800)
+    },
+}
+# The bits that programs write in registers with fields; the others differ or have an effect.
+CSR_VALUES: dict[str, Callable[[random.Random], int]] = {
+    "mscratch": lambda r: value(r),
+    "mepc": lambda r: value(r),
+    "mtval": lambda r: value(r),
+    "minstret": lambda r: value(r),
+    "minstreth": lambda r: value(r),
+    "misa": lambda r: value(r),  # read only
+    # Causes that exist: Kudu keeps the low five bits of any value, Sail only a valid cause.
+    "mcause": lambda r: r.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 11]),
+    # Fast interrupts, from bit 16 on, are the core's own. No interrupt is ever pending.
+    "mie": lambda r: value(r) & 0xFFFF,
+    # MIE, MPIE and TW, with MPP 0 or 3: a value for MPP that the core doesn't have gives machine
+    # mode in Kudu and user mode in Sail. MPRV would let loads fail in the trap handler.
+    "mstatus": lambda r: (value(r) & 0x200088) | r.choice([0, 0x1800]),
+}
+
+
+def value(r: random.Random) -> int:
+    kind = r.randrange(4)
+    if kind == 0:
+        return r.choice(VALUES)
+    if kind == 1:
+        return 1 << r.randrange(32)
+    if kind == 2:
+        return r.randrange(-64, 64) & 0xFFFFFFFF
+    return r.getrandbits(32)
+
+
+class Chunk:
+    """Lines to put before and after the items, each of which can be left out."""
+
+    def __init__(self,
+                 items: list[str],
+                 before: str = "",
+                 after: str = "") -> None:
+        self.items, self.before, self.after = items, before, after
+
+
+class Generator:
+
+    def __init__(self, seed: int) -> None:
+        self.seed = seed
+        r = random.Random(f"{seed}")
+        # Few registers, so that instructions depend on each other
+        self.rvc = True
+        self.pool = r.sample(POOL_LOW, r.randint(2, 6)) + r.sample(
+            POOL_HIGH, r.randint(1, 6))
+        self.r = r
+
+    def reg(self) -> str:
+        """A register to read."""
+        if self.r.randrange(12) == 0:
+            return f"x{self.r.choice([0, 1, 2, 3, 8, 9])}"
+        return f"x{self.r.choice(self.pool)}"
+
+    def dest(self) -> str:
+        return "x0" if self.r.randrange(
+            40) == 0 else f"x{self.r.choice(self.pool)}"
+
+    def alu(self) -> str:
+        r = self.r
+        kind = r.randrange(10)
+        rd, rs1, rs2 = self.dest(), self.reg(), self.reg()
+        if r.randrange(3) == 0:
+            rs1 = rd  # what compressed instructions need
+        if kind < 5:
+            return f"{r.choice(REG3)} {rd}, {rs1}, {rs2}"
+        if kind == 5:
+            return f"{r.choice(REG2)} {rd}, {rs1}"
+        if kind == 6:
+            return f"{r.choice(IMM5)} {rd}, {rs1}, {r.randrange(32)}"
+        if kind == 7:
+            return f"li {rd}, {value(r):#x}"
+        if kind == 8:
+            return f"{r.choice(['lui', 'auipc'])} {rd}, {r.getrandbits(20):#x}"
+        imm = r.choice([r.randrange(-32, 32), r.randrange(-2048, 2048), 255])
+        return f"{r.choice(IMM12)} {rd}, {rs1}, {imm}"
+
+    def access(self) -> str:
+        r = self.r
+        op, size = r.choice(list(ACCESSES.items()))
+        base, limit = r.choice([("x8", DATA_BYTES // 2),
+                                ("x2", DATA_BYTES // 2),
+                                ("x9", SLOW_BYTES // 2)])
+        offset = r.choice([
+            r.randrange(4),
+            r.randrange(0, 128, 4),
+            r.randrange(-limit, limit),
+            r.randrange(-8, 24)
+        ])
+        offset = min(offset, limit - size)
+        if r.randrange(3):
+            offset -= offset % size  # misaligned less often
+        return f"{op} {self.dest() if op[0] == 'l' else self.reg()}, {offset}({base})"
+
+    def compressed(self) -> str:
+        """Those that the assembler rarely makes by itself: Zcb, and some that need offset 0."""
+        r = self.r
+        low = [n for n in self.pool if n in POOL_LOW]
+        rd, rs2, base = f"x{r.choice(low)}", f"x{r.choice(low)}", r.choice(
+            ["x8", "x9"])
+        kind = r.randrange(4)
+        if kind == 0:
+            return f"{r.choice(['c.lbu', 'c.sb'])} {rd}, {r.randrange(4)}({base})"
+        if kind == 1:
+            return f"{r.choice(['c.lhu', 'c.lh', 'c.sh'])} {rd}, {r.choice([0, 2])}({base})"
+        if kind == 2:
+            return f"c.{r.choice(['zext.b', 'sext.b', 'zext.h', 'sext.h', 'not'])} {rd}"
+        return f"c.{r.choice(['mul', 'sub', 'xor', 'or', 'and', 'mv', 'add'])} {rd}, {rs2}"
+
+    def simple(self) -> str:
+        kind = self.r.randrange(8)
+        if kind == 0 and self.rvc:
+            return self.compressed()
+        return self.access() if kind < 3 else self.alu()
+
+    def simples(self, most: int) -> list[str]:
+        return [self.simple() for _ in range(self.r.randint(1, most))]
+
+    def forward(self) -> Chunk:
+        r = self.r
+        jump = f"{r.choice(BRANCHES)} {self.reg()}, {self.reg()}, 1f"
+        if r.randrange(6) == 0:
+            jump = "j 1f"
+        elif r.randrange(4) == 0:
+            jump = f"{r.choice(['beqz', 'bnez'])} x{r.choice(self.pool)}, 1f"
+        return Chunk(self.simples(5), jump, "1:")
+
+    def loop(self) -> Chunk:
+        return Chunk(self.simples(6), f"li x3, {self.r.randint(2, 12)}\n1:",
+                     "addi x3, x3, -1\n  bnez x3, 1b")
+
+    def call(self) -> Chunk:
+        far = self.r.randrange(2)
+        call = "la x30, 1b\n  jalr x1, 0(x30)" if far else "jal x1, 1b"
+        return Chunk(self.simples(5), "j 2f\n1:", f"ret\n2:\n  {call}")
+
+    def csr(self) -> Chunk:
+        r = self.r
+        items = []
+        for _ in range(r.randint(1, 4)):
+            name = r.choice(list(CSR_VALUES))
+            op = r.choice(["csrrw", "csrrs", "csrrc"])
+            source = r.choice(self.pool)
+            if name in ("mcause", "mstatus"):
+                op = "csrrw"  # the other two could make a value that the programs leave out
+            immediate = r.randrange(32)
+            if op != "csrrw" and r.randrange(4) == 0:
+                items.append(f"{op} {self.dest()}, {name}, x0")
+            elif name not in ("mcause", "mstatus") and r.randrange(4) == 0:
+                items.append(f"{op}i {self.dest()}, {name}, {immediate}")
+            else:
+                items.append(f"li x{source}, {CSR_VALUES[name](r):#x}\n"
+                             f"  {op} {self.dest()}, {name}, x{source}")
+            items += self.simples(2) if r.randrange(2) else []
+        return Chunk(items)
+
+    def any_csr(self) -> Chunk:
+        """Reads: most of the 4096 numbers have no register and trap."""
+        numbers = [n for n in range(4096) if n not in CSRS_LEFT_OUT]
+        known = [
+            0x300, 0x301, 0x304, 0x306, 0x340, 0x341, 0x342, 0x343, 0xB02,
+            0xB82, 0xF11, 0xF12, 0xF13, 0xF14, 0xC00, 0xC02, 0x180, 0x7B0
+        ]
+        return Chunk([
+            f"csrr {self.dest()}, {self.r.choice(self.r.choice([numbers, known])):#x}"
+            for _ in range(self.r.randint(1, 3))
+        ])
+
+    def raw(self) -> str:
+        """An instruction word that may well be illegal, but never harmful."""
+        r = self.r
+        rd, word = r.choice(self.pool), r.getrandbits(32)
+        kind = r.randrange(6)
+        if kind < 2:  # any function of the ordinary groups
+            opcode = r.choice([0x13, 0x33])
+            word = word & ~0xFFF | rd << 7 | opcode
+            if r.randrange(2):  # close to those that exist
+                word = word & 0x01FFFFFF | r.choice(
+                    [0, 1, 4, 5, 7, 0x10, 0x14, 0x20, 0x24, 0x30, 0x34]) << 25
+            return f".insn 4, {word:#010x}"
+        if kind == 2:  # groups that the core doesn't have
+            opcode = r.choice([
+                0x07, 0x0B, 0x1B, 0x27, 0x2B, 0x2F, 0x3B, 0x43, 0x47, 0x4B,
+                0x4F, 0x53, 0x57, 0x5B, 0x6B, 0x77, 0x7B, 0x1F, 0x3F, 0x5F,
+                0x7F
+            ])
+            return f".insn 4, {word & ~0x7F | opcode:#010x}" if opcode & 0x1F != 0x1F else \
+                f".word {word & ~0x7F | opcode:#010x}"
+        if kind == 3:  # wrong widths of loads, stores and branches, jalr and fences
+            opcode, funct3 = r.choice([(0x03, 3), (0x03, 6), (0x03, 7),
+                                       (0x23, 3), (0x23, 4), (0x23, 5),
+                                       (0x23, 6), (0x23, 7), (0x63, 2),
+                                       (0x63, 3), (0x67, 1), (0x67, 5),
+                                       (0x67, 7), (0x0F, 3), (0x0F, 5)])
+            return f".insn 4, {word & ~0x707F | funct3 << 12 | opcode:#010x}"
+        if kind == 4:  # ecall, ebreak and what looks like them, or funct3 4
+            word = r.choice([
+                0x00000073, 0x00100073, word & ~0x707F | 0x73,
+                word & ~0x707F | 0x4073, (1 << r.randrange(7, 32)) & ~0x7000 |
+                r.choice([0x73, 0x100073])
+            ])
+            if word in (0x10500073, 0x30200073, 0x7B200073):  # wfi, mret, dret
+                word = 0x73
+            return f".insn 4, {word:#010x}"
+        half = r.getrandbits(16)  # compressed, with rd in the pool
+        group = r.randrange(5)
+        low = r.choice([n for n in self.pool if n in POOL_LOW]) - 8
+        if group == 0:  # c.addi4spn, with 0 reserved
+            half = half & 0x1FE0 & r.choice([0xFFFF, 0]) | low << 2
+        elif group == 1:  # c.addi, c.li, c.lui
+            half = half & 0x107C & r.choice(
+                [0xFFFF, 0]) | rd << 7 | 1 | r.choice([0, 2, 3]) << 13
+        elif group == 2:  # c.srli, c.and, c.mul and so on
+            half = half & 0x1C7C | low << 7 | 0x8001
+        elif group == 3:  # c.slli
+            half = half & 0x107C | rd << 7 | 2
+        else:  # c.mv, c.add, c.ebreak
+            half = r.choice([
+                half & 0x1000 | rd << 7 | r.randrange(1, 32) << 2 | 0x8002,
+                0x9002, 0
+            ])
+        return f".insn 2, {half:#06x}" if half else ".half 0"
+
+    def raws(self) -> Chunk:
+        return Chunk([self.raw() for _ in range(self.r.randint(1, 4))])
+
+    def bad_access(self) -> Chunk:
+        """Loads and stores where nothing is, or just outside the memory."""
+        r = self.r
+        address = r.choice([
+            r.randrange(0x90000000,
+                        0x9FFFF000), 0x80040000 + r.randrange(0, 256, 4),
+            0x7FFFFF00 + r.randrange(0, 252, 4), 0, 0xFFFFFFFC
+        ])
+        op, size = r.choice(list(ACCESSES.items()))
+        address -= address % size
+        rd = self.dest() if op[0] == "l" else self.reg()
+        return Chunk([f"li x30, {address:#x}\n  {op} {rd}, 0(x30)"] +
+                     self.simples(2))
+
+    def bad_jump(self) -> Chunk:
+        """Fetches where nothing is, sometimes only for an instruction's second half."""
+        address = self.r.choice([
+            self.r.randrange(0x90000000, 0x9FFFF000), 0x40000000, 0,
+            0x7FFFFF00, 0x80040000
+        ]) & ~1
+        half = ""
+        if self.r.randrange(
+                3
+        ) == 0:  # the memory's last half word, of a 32-bit instruction
+            address = 0x8003FFFE
+            half = f"li x30, {address:#x}\n  li x31, 0x13\n  sh x31, 0(x30)\n  fence.i\n  "
+        return Chunk([
+            f"{half}la x4, 1f\n  li x30, {address:#x}\n  jalr x1, 0(x30)\n1:"
+        ])
+
+    def user(self) -> Chunk:
+        r = self.r
+        items = self.simples(6) + [self.raw() for _ in range(r.randrange(2))]
+        items += [
+            f"csrr {self.dest()}, {r.choice(['mstatus', 'mscratch', 'cycle', 'instret'])}"
+            for _ in range(r.randrange(2))
+        ]
+        items += ["mret"] if r.randrange(4) == 0 else []
+        r.shuffle(items)
+        return Chunk(
+            items, "li x30, 0x1800\n  csrc mstatus, x30\n  la x30, 1f\n"
+            "  csrw mepc, x30\n  mret\n1:", "li x31, USER_DONE\n  ecall")
+
+    def changed_code(self) -> Chunk:
+        """Write an instruction over another, and fence.i. The other one often runs before."""
+        old, new = self.alu_word(), self.alu_word()
+        return Chunk([
+            f"li x3, 2\n1:\n  .option push\n  .option norvc\n  .balign 4\n"
+            f"2: {old}\n  .option pop\n  la x30, 3f\n  lw x31, 0(x30)\n  la x30, 2b\n"
+            f"  sw x31, 0(x30)\n  fence.i\n  addi x3, x3, -1\n  bnez x3, 1b\n  j 4f\n"
+            f"  .option push\n  .option norvc\n  .balign 4\n3: {new}\n"
+            f"  .option pop\n4:"
+        ])
+
+    def alu_word(self) -> str:
+        """An instruction that the assembler never makes two of."""
+        return f"{self.r.choice(REG3)} {self.dest()}, {self.reg()}, {self.reg()}"
+
+    KINDS = [(30, "straight"), (16, "forward"), (10, "loop"), (7, "call"),
+             (8, "csr"), (3, "any_csr"), (9, "raws"), (4, "bad_access"),
+             (2, "bad_jump"), (6, "user"), (3, "changed_code")]
+
+    def straight(self) -> Chunk:
+        return Chunk(
+            self.simples(8) + (["fence"] if self.r.randrange(20) == 0 else []))
+
+    def chunk(self, n: int) -> list[str]:
+        """The lines of chunk n, by item, with the frame's as the first and the last."""
+        self.r = random.Random(f"{self.seed} {n}")
+        self.rvc = self.r.randrange(3) != 0
+        kind = self.r.choices([k for _, k in self.KINDS],
+                              [w for w, _ in self.KINDS])[0]
+        made: Chunk = getattr(self, kind)()
+        head, end = f"// {n}: {kind}", made.after
+        if not self.rvc:
+            head += "\n  .option push\n  .option norvc"
+            end += "\n  .option pop" if end else ".option pop"
+        return [
+            f"{head}\n  {made.before}" if made.before else head, *made.items,
+            end
+        ]
+
+
+HEAD = """// Made by gen.py: seed {seed}, {chunks} chunks
+#include "bench.S"
+  .equ USER_DONE, 0x55
+  .equ DATA, MEM + 0x10000
+  .section .text
+  .global _start
+_start:
+  la   x30, trap
+  csrw mtvec, x30
+  csrwi mscratch, 0
+  csrwi mcause, 0
+  csrwi mepc, 0
+  csrwi mtval, 0
+  li   x9, OTHER_MEM
+  li   x30, OTHER_MEM + {slow}
+  li   x31, {fill:#x}
+1:
+  sw   x31, 0(x9)
+  slli x31, x31, 1
+  xori x31, x31, 0x35
+  addi x9, x9, 4
+  bne  x9, x30, 1b
+  li   x2, DATA + {middle}
+  li   x8, DATA + {middle}
+  li   x9, OTHER_MEM + {slow} / 2
+  li   x1, 0
+  li   x3, 0
+  li   x4, 0
+  li   x31, 0
+"""
+
+# The handler goes on after the instruction that trapped, or at x4 after a fetch error. It shows the
+# comparison all that the trap wrote. In user mode, ecall with x31 = USER_DONE ends it.
+TAIL = """
+finish:
+  li   x30, BENCH
+  sw   zero, 0x10(x30)
+1:
+  j    1b
+
+  .balign 4
+trap:
+  csrr x30, mtval
+  csrr x30, mstatus
+  csrr x30, mcause
+  addi x30, x30, -1
+  bnez x30, 1f
+  csrw mepc, x4
+  mret
+1:
+  addi x30, x30, -7
+  bnez x30, 2f
+  addi x31, x31, -USER_DONE
+  bnez x31, 2f
+  li   x30, 0x1800
+  csrs mstatus, x30
+2:
+  csrr x30, mepc
+  lhu  x31, 0(x30)
+  not  x31, x31
+  andi x31, x31, 3
+  addi x30, x30, 2
+  bnez x31, 3f
+  addi x30, x30, 2
+3:
+  csrw mepc, x30
+  li   x31, 0
+  mret
+#include "boot.S"
+  .org 0x10000
+"""
+
+
+def program(seed: int,
+            chunks: int,
+            keep: set[tuple[int, int]] | None = None) -> str:
+    """keep: which items, as (chunk, item), or None for all."""
+    gen = Generator(seed)
+    r = random.Random(f"{seed} data")
+    out = [
+        HEAD.format(seed=seed,
+                    chunks=chunks,
+                    slow=SLOW_BYTES,
+                    middle=DATA_BYTES // 2,
+                    fill=r.getrandbits(32))
+    ]
+    out += [
+        f"  li x{n}, {value(r):#x}\n" for n in sorted(POOL_LOW + POOL_HIGH)
+    ]
+    for n in range(chunks):
+        lines = gen.chunk(n)
+        items = [
+            x for i, x in enumerate(lines[1:-1])
+            if keep is None or (n, i) in keep
+        ]
+        if items:
+            out += [f"  {x}\n" for x in [lines[0], *items, lines[-1]] if x]
+    out.append(TAIL)
+    out += [
+        f"  .word {r.getrandbits(32):#010x}\n" for _ in range(DATA_BYTES // 4)
+    ]
+    return "".join(out)
+
+
+def item_list(seed: int, chunks: int) -> list[tuple[int, int]]:
+    gen = Generator(seed)
+    return [(n, i) for n in range(chunks)
+            for i in range(len(gen.chunk(n)) - 2)]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("seed", type=int)
+    parser.add_argument("--chunks", type=int, default=1000)
+    args = parser.parse_args()
+    sys.stdout.write(program(args.seed, args.chunks))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
