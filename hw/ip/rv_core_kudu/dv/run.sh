@@ -72,8 +72,9 @@ program "$here/test_block.S" block && program "$here/../../kudu_icache/dv/test_i
 { fsoc lint --target=lint lowrisc:ip:rv_core_kudu && ! grep -q '%Warning' lint.log &&
   (cd "$build"/lint/*/lint-verilator && verilator --lint-only -f ./*.vc -GPMPEnable=1) >> lint.log 2>&1 &&
   ! grep -q '%Warning' lint.log && touch lint.ok; } &
-# Verilator unrolls the tracer into one very large function: minutes to compile with optimisation.
-model 0 +define+RVFI OPT_FAST=-O0 1 1 t & model 0 "" "" 1 1 & model 1 "" "" 1 1 & model 1 "" "" 0 1 n & model 1 "" "" 1 0 g &
+# The tracer is one very large function: it compiles slowly, but without optimisation it runs 20 times
+# slower.
+model 0 "+define+RVFI --unroll-count 4" OPT_FAST=-O1 1 1 t & model 0 "" "" 1 1 & model 1 "" "" 1 1 & model 1 "" "" 0 1 n & model 1 "" "" 1 0 g &
 for g in 0 1 2; do checker $g & done
 wait
 bad=0
