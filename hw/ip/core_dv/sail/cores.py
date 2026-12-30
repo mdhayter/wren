@@ -37,6 +37,56 @@ CORES = {
     core.name: core
     for core in [
         Core(
+            name="ibex",
+            mem=0x80000000,
+            mem_bytes=0x40000,
+            slow=0xA0000000,
+            nowhere=(0x90000000, 0x9FFFF000),
+            exit_addr=0x83800210,
+            runs={
+                f"cache={cache} stall={stall}%":
+                [f"+icache={cache}", f"+stall={stall}"]
+                for cache in (0, 1)
+                for stall in (0, 40)
+            },
+            sources=["rv_core_ibex"],
+            half_stores=True,
+            insns_left_out=[
+                # RV32BOTEarlGrey has instructions that never came out of the draft. All others
+                # agree with Sail's.
+                (0x0400307F, 0x04001033, "fsl, fsr, cmix, cmov"),
+                (0xEE00307F, 0x08001033, "shfl, unshfl"),
+                (0xFE00307F, 0x20001033, "slo, sro"),
+                (0xFE00707F, 0x28005033, "gorc"),
+                (0xFE00707F, 0x68005033, "grev"),
+                (0xFE00707F, 0x28006033, "xperm.h"),
+                (0xFE00707F, 0x48004033, "packu"),
+                (0xFE00707F, 0x48007033, "bfp"),
+                (0x0000307F, 0x00001013,
+                 "the same with an immediate, and reserved shifts by 32 or more"
+                 ),
+            ],
+            csrs_left_out={
+                0x320: "mcountinhibit: has bits for the event counters",
+                0x301: "misa: bit X is set, for the draft instructions",
+                0x304: "mie: has bits for the fast interrupts",
+                0x342: "mcause: keeps the values that Sail turns into 0",
+                **{
+                    n: "the event counters"
+                    for n in [
+                        *range(0x323, 0x340), *range(0xB03, 0xB20), *range(
+                            0xB83, 0xBA0)
+                    ]
+                },
+                **{
+                    n: "debug triggers"
+                    for n in [0x5A8, *range(0x7A0, 0x7B0)]
+                },
+                0x7C0: "cpuctrlsts, the core's own",
+                0x7C1: "secureseed, the core's own",
+            },
+        ),
+        Core(
             name="kudu",
             mem=0x80000000,
             mem_bytes=0x40000,

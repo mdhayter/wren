@@ -1,0 +1,111 @@
+// Copyright Mark Hayter.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Ibex in rv_core_ibex_tb, for Sail, after common.json.
+//
+// This is JSON with comments: Sail's parser accepts them, and its own configuration has them.
+{
+  "base": {
+    // Ibex has only the vectored mode, whatever is written. Without interrupts that makes no
+    // difference, and the programs don't read mtvec.
+    "xtval_nonzero": {"software_breakpoint": false},
+    "mtvec": {"direct": {"supported": true, "base_alignment": 2}, "vectored": {"supported": false}}
+  },
+  "memory": {
+    // Ibex makes two accesses out of one that isn't within a word, and the PMP checks each: hence
+    // the granules of 2^2 bytes.
+    "regions": [
+      // the program's memory
+      {
+        "base": {"len": 64, "value": "0x80000000"},
+        "size": {"len": 64, "value": "0x40000"},
+        "attributes": {
+          "mem_type": "MainMemory",
+          "cacheable": true,
+          "coherent": true,
+          "executable": true,
+          "readable": true,
+          "writable": true,
+          "read_idempotent": true,
+          "write_idempotent": true,
+          "misaligned_exceptions": {
+            "load_store": {"None": null},
+            "vector": {"None": null},
+            "amo": "AccessFault",
+            "lrsc": "AccessFault"
+          },
+          "atomic_support": "AMONone",
+          "misaligned_atomicity_granule_size_exp": 2,
+          "vector_misaligned_atomicity_granule_size_exp": 4,
+          "reservability": "RsrvNone",
+          "supports_cbo_zero": false,
+          "supports_pte_read": false,
+          "supports_pte_write": false
+        },
+        "include_in_device_tree": false
+      },
+      // the bench's registers
+      {
+        "base": {"len": 64, "value": "0x83800000"},
+        "size": {"len": 64, "value": "0x1000"},
+        "attributes": {
+          "mem_type": "MainMemory",
+          "cacheable": true,
+          "coherent": true,
+          "executable": false,
+          "readable": true,
+          "writable": true,
+          "read_idempotent": true,
+          "write_idempotent": true,
+          "misaligned_exceptions": {
+            "load_store": {"None": null},
+            "vector": {"None": null},
+            "amo": "AccessFault",
+            "lrsc": "AccessFault"
+          },
+          "atomic_support": "AMONone",
+          "misaligned_atomicity_granule_size_exp": 2,
+          "vector_misaligned_atomicity_granule_size_exp": 4,
+          "reservability": "RsrvNone",
+          "supports_cbo_zero": false,
+          "supports_pte_read": false,
+          "supports_pte_write": false
+        },
+        "include_in_device_tree": false
+      },
+      // the slow memory
+      {
+        "base": {"len": 64, "value": "0xa0000000"},
+        "size": {"len": 64, "value": "0x10000"},
+        "attributes": {
+          "mem_type": "MainMemory",
+          "cacheable": true,
+          "coherent": true,
+          "executable": true,
+          "readable": true,
+          "writable": true,
+          "read_idempotent": true,
+          "write_idempotent": true,
+          "misaligned_exceptions": {
+            "load_store": {"None": null},
+            "vector": {"None": null},
+            "amo": "AccessFault",
+            "lrsc": "AccessFault"
+          },
+          "atomic_support": "AMONone",
+          "misaligned_atomicity_granule_size_exp": 2,
+          "vector_misaligned_atomicity_granule_size_exp": 4,
+          "reservability": "RsrvNone",
+          "supports_cbo_zero": false,
+          "supports_pte_read": false,
+          "supports_pte_write": false
+        },
+        "include_in_device_tree": false
+      }
+    ]
+  },
+  "platform": {
+    "archid": 22
+  }
+}

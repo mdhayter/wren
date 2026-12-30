@@ -116,6 +116,7 @@ _start:
   li   t0, ROUNDS
   bltu s0, t0, .L_round
 
+#ifndef DRAFT_BITMANIP            // where some of them are instructions of the draft
   li   a7, 5                     // each reserved encoding is an illegal instruction
   la   s2, reserved
   la   s3, reserved_end
@@ -129,6 +130,7 @@ _start:
   bne  a4, s2, .L_fail
   addi s2, s2, 4
   bltu s2, s3, 3b
+#endif
 
   li   a7, 0
 .L_fail:
@@ -188,7 +190,7 @@ permute:
    * Trap handler: go on at s10.
    * @param[out] a3 mcause, a4 mepc
    */
-  .balign 4
+  .balign MTVEC_ALIGN
   .type trap, @function
 trap:
   csrr a3, mcause

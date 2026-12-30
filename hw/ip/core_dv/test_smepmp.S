@@ -320,7 +320,7 @@ do_execute:
   /**
    * Trap handler: go on at s10, in machine mode.
    */
-  .balign 4
+  .balign MTVEC_ALIGN
   .type trap, @function
 trap:
   csrr a3, mcause
@@ -485,7 +485,7 @@ boot:
   sw   a7, 0x10(s8)
 1:
   j    1b
-  .balign 256
+  .balign MTVEC_ALIGN
 boot_trap:
   csrr a3, mcause
   csrr a5, mtval

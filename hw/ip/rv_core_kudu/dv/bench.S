@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Where things are in rv_core_kudu_tb, for the programs in core_dv.
+  .equ MTVEC_ALIGN, 4            // what mtvec needs in direct mode
   .equ BENCH, 0x83800200         // +0x10 exit code
   .equ BENCH_RUN, 0x68           // offset: 1 after the reset that exit code 0x100 asks for
   .equ MEM, 0x80000000           // the program's memory

@@ -11,7 +11,7 @@
   .equ LEVELS, 0x20              // interrupt levels {external, timer, software}
   .equ LEVELS_LATER, 0x24        // the same, after bits 31:4 cycles
   .equ NO_DEVICE, BENCH + 0x100000 // an access gets a bus error
-  .equ TRAP_COUNT, 6             // instructions in the trap handler, for each kind of trap
+  .equ TRAP_COUNT, 7             // instructions in the trap handler, for each kind of trap
 
   // s0: minstret at the start of the instructions to count, s11: BENCH, t3 and t4: trap handler
 
@@ -75,6 +75,34 @@ _start:
   bne  t0, t2, .L_fail
   li   t2, 6
   bne  t1, t2, .L_fail
+
+  // a write of one half, right after an instruction that counts
+  csrwi minstret, 0
+  nop
+  csrwi minstreth, 5
+  csrr t0, minstret
+  li   t1, 1
+  bne  t0, t1, .L_fail
+  li   t0, -1
+  csrwi minstreth, 5
+  csrw minstret, t0
+  nop                            // carries into the upper half
+  csrwi minstret, 0
+  csrr t1, minstreth
+  li   t2, 6
+  bne  t1, t2, .L_fail
+
+  // a write to mcountinhibit takes effect after its instruction, which still counts or doesn't
+#ifndef INSTRET_STOPS_AT_ONCE
+  csrwi minstret, 0
+  csrwi mcountinhibit, 4         // counts
+  csrr t0, minstret
+  li   t1, 1
+  bne  t0, t1, .L_fail
+  csrwi mcountinhibit, 0         // doesn't
+  csrr t0, minstret
+  bne  t0, t1, .L_fail
+#endif
 
   // the carry comes from instructions that wait for a slow one
   csrwi minstreth, 5
@@ -372,9 +400,16 @@ callee:
    * Trap handler, TRAP_COUNT instructions: turns off an interrupt, and sets t4; goes on after the
    * instruction of an exception. Clobbers t3.
    */
-  .balign 4
+  .balign MTVEC_ALIGN
   .type trap, @function
 trap:
+  .option push
+  .option norvc
+  .rept 12                       // if mtvec is always vectored: 4 bytes for each cause
+  j    1f
+  .endr
+  .option pop
+1:
   csrr t3, mcause
   bltz t3, 1f
   csrr t3, mepc

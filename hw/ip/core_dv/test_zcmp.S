@@ -440,13 +440,20 @@ fault_addr:
    * minstret is afterwards as if the handler hadn't run.
    * @param[out] a3 mcause, a4 mepc, only for the others
    */
-  .balign 4
+  .balign MTVEC_ALIGN
   .type trap, @function
 trap:
+  .option push
+  .option norvc
+  .rept 12                       // if mtvec is always vectored: 4 bytes for each cause
+  j    1f
+  .endr
+  .option pop
+1:
   csrrw t0, mscratch, t0         // t0: vars
   sw   t1, V_SAVE + 4(t0)
   csrr t1, minstret
-  addi t1, t1, -2 - 7            // two instructions before, and seven to come after csrw
+  addi t1, t1, -3 - 7            // three instructions before, and seven to come after csrw
   sw   t1, V_INSTRET(t0)
   sw   t2, V_SAVE + 8(t0)
   sw   t3, V_SAVE + 12(t0)

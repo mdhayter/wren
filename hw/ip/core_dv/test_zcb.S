@@ -109,7 +109,7 @@ _start:
    * Trap handler: go on at s10.
    * @param[out] a3 mcause, a4 mepc, a5 mtval
    */
-  .balign 4
+  .balign MTVEC_ALIGN
   .type trap, @function
 trap:
   csrr a3, mcause

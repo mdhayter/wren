@@ -270,7 +270,7 @@ def compare(core: Iterator[Step], sail: Iterator[Step], exit_addr: int,
         "before the program's end")
 
 
-READERS = {"kudu": read_kudu, "vexii": read_wren}
+READERS = {"ibex": read_wren, "kudu": read_kudu, "vexii": read_wren}
 
 
 def main() -> None:

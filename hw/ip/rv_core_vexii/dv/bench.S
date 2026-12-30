@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Where things are in rv_core_vexii_tb, for the programs in core_dv.
+#define INSTRET_STOPS_AT_ONCE     // the instruction that stops minstret isn't counted
+  .equ MTVEC_ALIGN, 4            // what mtvec needs in direct mode
   .equ BENCH, 0x43800200         // +0x10 exit code
   .equ BENCH_RUN, 0x40           // offset: 1 after the reset that exit code 0x100 asks for
   .equ MEM, 0x10000000           // the program's memory

@@ -436,7 +436,7 @@ run_change:
   /**
    * Trap handler: go on at s10 in machine mode.
    */
-  .balign 4
+  .balign MTVEC_ALIGN
   .type trap, @function
 trap:
   csrr a3, mcause
