@@ -56,7 +56,7 @@ Only the core and, on the Nexys Video, the main clock differ.
 |---|---|---|---|
 | **Build** | | | |
 | Genesys 2: clock; CoreMark | 50 MHz; not measured | 50 MHz; not measured | 50 MHz; not measured |
-| Nexys Video: clock; CoreMark | 38.7 MHz; 99.2 | 46.2 MHz; 144.5 | 50 MHz; 162.0 |
+| Nexys Video: clock; CoreMark | 38.7 MHz; 99.2 | 46.2 MHz; 144.5 | 50 MHz; 161.3 |
 | **Instruction set** | | | |
 | base | RV32IMC | RV32IMC | RV32IMC |
 | bit manipulation, ratified | Zba, Zbb, Zbc, Zbs, Zbkb, Zbkx | Zba, Zbb, Zbc, Zbs, Zbkb, Zbkx | Zba, Zbb, Zbc, Zbs, Zbkb, Zbkx |
@@ -123,17 +123,17 @@ CoreMark validated every run.
 | | `wren` | `cactuswren` | `giantwren` |
 |---|---|---|---|
 | main clock | 38.7 MHz | 46.2 MHz | 50 MHz |
-| CoreMark | 99.2 | 144.5 | 162.0 |
-| CoreMark/MHz | 2.56 | 3.13 | 3.24 |
-| LUTs, whole chip | 65,572 (49%) | 74,743 (56%) | 68,123 (51%) |
+| CoreMark | 99.2 | 144.5 | 161.3 |
+| CoreMark/MHz | 2.56 | 3.13 | 3.23 |
+| LUTs, whole chip | 65,616 (49%) | 74,720 (56%) | 67,953 (51%) |
 | block RAM tiles, whole chip | 125.5 (34%) | 125.5 (34%) | 132.5 (36%) |
 | DSP blocks, whole chip | 6 (1%) | 0 | 4 (1%) |
-| LUTs, core, cache and wrapper | 11,871 | 20,859 | 14,258 |
-| registers, core, cache and wrapper | 2,817 | 7,392 | 6,599 |
+| LUTs, core, cache and wrapper | 11,915 | 20,817 | 14,063 |
+| registers, core, cache and wrapper | 2,811 | 7,386 | 6,587 |
 | block RAM tiles, core, cache and wrapper | 3 | 3 | 10 |
 | DSP blocks, core, cache and wrapper | 6 | 0 | 4 |
 
-- The sizes are from one Vivado 2026.2 build of each top, on 2026-12-28 and 29.
+- The sizes are from one Vivado 2026.2 build of each top, on 2026-12-30.
   They change with every build and with the design, so read them as a direction.
   The wrapper (`rv_core_*`) connects the core to the crossbar and to `rv_dm`, so these rows have all that differs between the tops.
 - The Genesys 2 hasn't been measured.
@@ -141,11 +141,11 @@ CoreMark validated every run.
 - The LUTs include the PMP.
   Kudu's multiplier is built from LUTs.
   VexiiRiscv's block RAM is also for the branch prediction and the registers.
-- The clocks have little to spare: 0.23 ns on `wren`, 0.55 ns on `cactuswren` and 0.29 ns on `giantwren`.
+- The clocks have little to spare: 0.58 ns on `wren`, 0.33 ns on `cactuswren` and 0.36 ns on `giantwren`.
   A change to the design can still make a build miss its clock.
   The next lower ones are 37.5, 44.4 and 48 MHz.
 - About 80% of the longest path's delay is routing.
-  On `wren` it runs from the SRAM and its scrambling to the core's registers, on `cactuswren` from the instructions that wait to be issued to the crossbar, and on `giantwren` from the crossbar to the SRAM's controller.
+  On `wren` it runs from the SRAM and its scrambling to the core's registers, and on `cactuswren` and `giantwren` from the crossbar to the SRAM's controller.
 - So the Nexys Video builds use more of Vivado's effort (`hw/wren/util/vivado_effort.tcl`), with a step after routing that repairs paths that are too long.
   `giantwren` has needed it: in an earlier build its router missed the clock by 0.7 ns.
   `cactuswren` has a placement setting of its own: with the other tops' setting it has missed its clock by 0.5 ns.
@@ -153,15 +153,16 @@ CoreMark validated every run.
   The last repair and the timing check use the real clock.
   Without this margin `giantwren` had only 0.03 ns to spare.
 
-Core cycles for some of `perf_test`'s kernels, from the same runs:
+Core cycles for some of `perf_test`'s kernels.
+`giantwren`'s are from the same run, the other two from their builds of 2026-12-29:
 
 | kernel | `wren` | `cactuswren` | `giantwren` |
 |---|---|---|---|
-| independent ALU instructions, 32768 | 33,510 | 17,030 or 20,669 | 17,007 |
-| multiplications that depend on each other, 8192 | 8,970 | 16,393 | 24,668 |
-| SRAM loads that don't depend on each other, 4096 | 9,742 | 8,204 | 9,272 |
-| SRAM loads that depend on each other, 4096 | 12,812 | 16,393 | 16,436 |
-| flash loads in sequence, 4096 | 43,013 | 49,162 | 29,170 |
+| independent ALU instructions, 32768 | 33,510 | 17,030 or 20,669 | 17,012 |
+| multiplications that depend on each other, 8192 | 8,970 | 16,393 | 24,663 |
+| SRAM loads that don't depend on each other, 4096 | 9,742 | 8,204 | 9,273 |
+| SRAM loads that depend on each other, 4096 | 12,812 | 16,393 | 16,432 |
+| flash loads in sequence, 4096 | 43,013 | 49,162 | 29,117 |
 | code that is never in the cache, 8192 instructions | 19,295 | 21,335 | 24,977 |
 
 On `cactuswren` the first row changes between those two figures from run to run, with the same bitstream.
