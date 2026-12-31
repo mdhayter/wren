@@ -122,7 +122,8 @@ On the Genesys 2 the main clocks are expected to go up, once they can be tested 
 
 ### Measurements
 
-Whole chips on the Nexys Video, compiled with `-O3` (`util/test-nexysvideo.sh -m`).
+Whole chips on the Nexys Video (`util/test-nexysvideo.sh -m`).
+CoreMark and `perf_test` are compiled with `-O3`, and `usbdev`'s streaming test for size, as Pavona's tests are.
 CoreMark validated every run.
 
 | | `wren` | `cactuswren` | `giantwren` |
@@ -130,6 +131,7 @@ CoreMark validated every run.
 | main clock | 38.7 MHz | 46.2 MHz | 50 MHz |
 | CoreMark | 99.2 | 144.5 | 161.3 |
 | CoreMark/MHz | 2.56 | 3.13 | 3.23 |
+| `usbdev` streaming, both directions together | 528 kB/s | 654 kB/s | 722 kB/s |
 | LUTs, whole chip | 65,616 (49%) | 74,720 (56%) | 67,953 (51%) |
 | block RAM tiles, whole chip | 125.5 (34%) | 125.5 (34%) | 132.5 (36%) |
 | DSP blocks, whole chip | 6 (1%) | 0 | 4 (1%) |
@@ -143,6 +145,13 @@ CoreMark validated every run.
   The wrapper (`rv_core_*`) connects the core to the crossbar and to `rv_dm`, so these rows have all that differs between the tops.
 - The Genesys 2 hasn't been measured.
   CoreMark follows the main clock, so it should score higher there on `wren` and `cactuswren`, whose clocks are higher.
+- `usbdev`'s streaming is `usbdev_stream_test`: 1 MiB each way over 11 bulk streams, with packets of random size, and the core makes and checks every byte.
+  The figures are the mean of three runs.
+  The software is the limit, not the USB: the host asks 79,000 (`giantwren`) to 126,000 (`wren`) times per run for a packet that isn't ready yet.
+- Where the linker puts the code changes the streaming speed too.
+  A version of the test that also reads `usbdev`'s error counters, moved by 0 to 16 bytes, gave 519 to 531 kB/s on `wren` (Ibex), 622 to 636 kB/s on `cactuswren` and 650 to 705 kB/s on `giantwren`.
+  That is a range of 2.3%, 2.3% and 8.4%, while repeats of one program agree within 0.3%.
+  So a smaller difference between two builds says nothing by itself.
 - The LUTs include the PMP.
   Kudu's multiplier is built from LUTs.
   VexiiRiscv's block RAM is also for the branch prediction and the registers.
@@ -159,18 +168,19 @@ CoreMark validated every run.
   Without this margin `giantwren` had only 0.03 ns to spare.
 
 Core cycles for some of `perf_test`'s kernels.
-`giantwren`'s are from the same run, the other two from their builds of 2026-12-29:
+They are from the same builds:
 
 | kernel | `wren` | `cactuswren` | `giantwren` |
 |---|---|---|---|
-| independent ALU instructions, 32768 | 33,510 | 17,030 or 20,669 | 17,012 |
-| multiplications that depend on each other, 8192 | 8,970 | 16,393 | 24,663 |
+| independent ALU instructions, 32768 | 33,531 or 34,732 | 16,994 | 17,012 |
+| multiplications that depend on each other, 8192 | 8,972 | 16,393 | 24,663 |
 | SRAM loads that don't depend on each other, 4096 | 9,742 | 8,204 | 9,273 |
 | SRAM loads that depend on each other, 4096 | 12,812 | 16,393 | 16,432 |
-| flash loads in sequence, 4096 | 43,013 | 49,162 | 29,117 |
-| code that is never in the cache, 8192 instructions | 19,295 | 21,335 | 24,977 |
+| flash loads in sequence, 4096 | 43,005 | 49,164 | 29,117 |
+| code that is never in the cache, 8192 instructions | 19,388 | 21,333 | 24,977 |
 
-On `cactuswren` the first row changes between those two figures from run to run, with the same bitstream.
+On `wren` the first row changes between those two figures from run to run, with the same bitstream.
+On `cactuswren` it was the same in four runs, but earlier builds also gave about 20,650.
 Kudu and VexiiRiscv gain from issuing two instructions at a time but suffer from the 2 and 3 cycle multiplier.
 Ibex needs fewer cycles where each step waits for a multiplication or an SRAM load.
 Flash runs on the IO clock, so the last two rows also depend on the ratio of the clocks.
