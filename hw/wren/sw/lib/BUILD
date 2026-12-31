@@ -24,6 +24,23 @@ cc_library(
     ],
 )
 
+# The temperature from a PmodHYGRO, if there is one.
+cc_library(
+    name = "hdc1080",
+    srcs = ["hdc1080.c"],
+    hdrs = ["hdc1080.h"],
+    target_compatible_with = [PAVONA_CPU],
+    deps = [
+        "@pavona_pavona//hw/top/dt",
+        "@pavona_pavona//sw/device/lib/dif:i2c",
+        "@pavona_pavona//sw/device/lib/dif:pinmux",
+        "@pavona_pavona//sw/device/lib/runtime:hart",
+        "@pavona_pavona//sw/device/lib/testing:i2c_testutils",
+        "@pavona_pavona//sw/device/lib/testing:test_pinout_intf",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+    ],
+)
+
 # The board's OLED on spi_host1, and what is drawn on it: a wren, the top, its core and its clock.
 cc_library(
     name = "oled",

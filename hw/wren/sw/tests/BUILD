@@ -312,7 +312,7 @@ pavona_test(
 )
 
 # Manual: runs until the next reset, after it has said PASS. The wren hops to and fro on the OLED, with
-# the time since the start.
+# the time since the start, and the temperature if there is a PmodHYGRO.
 pavona_test(
     name = "oled_demo",
     srcs = ["oled_demo.c"],
@@ -320,6 +320,7 @@ pavona_test(
         ["fpga_test_rom"],
         required_ips = [
             "gpio",
+            "i2c",
             "pinmux",
             "rv_timer",
             "spi_host",
@@ -328,6 +329,7 @@ pavona_test(
     fpga = fpga_params(tags = ["manual"]),
     deps = [
         "//hw/wren/sw/lib:core_clock",
+        "//hw/wren/sw/lib:hdc1080",
         "//hw/wren/sw/lib:oled",
         "@pavona_pavona//hw/top/dt",
         "@pavona_pavona//sw/device/lib/base:macros",

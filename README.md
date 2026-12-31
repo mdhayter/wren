@@ -296,6 +296,8 @@ It also builds for the Genesys 2, which has the same display, but hasn't been ru
 
 `//hw/wren/sw/tests:oled_demo_fpga_nexysvideo_test_rom` is a demo that keeps running after its PASS, until the next reset.
 It shows the same picture with the time since the start, and every minute the wren hops to the other side.
+With a PmodHYGRO on the board it also shows the temperature.
+That is the temperature at the Pmod, which can be a few degrees above the room's, probably from the board's heat.
 After 10 minutes the display goes off; any of the five push buttons turns it on again.
 While the display is on, a button makes the wren hop across.
 

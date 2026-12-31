@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Runs until the next reset: a wren on the board's OLED, with the top's name,
-// its core, the core's clock and the time since the start.
+// its core, the core's clock and the time since the start. With a PmodHYGRO,
+// the time and the temperature take turns.
 // It flicks its tail, blinks, and every minute hops to the other side of the
 // display, where the text makes room for it. So most pixels get a rest.
 //
@@ -21,6 +22,7 @@
 #include "hw/top/dt/gpio.h"    // Generated.
 #include "hw/top/dt/pinmux.h"  // Generated.
 #include "hw/wren/sw/lib/core_clock.h"
+#include "hw/wren/sw/lib/hdc1080.h"
 #include "hw/wren/sw/lib/oled.h"
 #include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/dif/dif_gpio.h"
@@ -36,6 +38,7 @@ OTTF_DEFINE_TEST_CONFIG();
 enum {
   kCrossSeconds = 60,
   kOffSeconds = 10 * 60,
+  kLineSeconds = 5,
   kHops = 10,
   kHopColumns = 10,
   // The push buttons are GPIO 16 to 20, 1 while pressed.
@@ -49,6 +52,8 @@ static const dt_pad_t kButtonPads[kButtons] = {
 static dif_gpio_t gpio;
 static uint32_t core_khz;
 static bool wren_right;
+static bool have_temperature;
+static int32_t temperature_tenths_c;
 
 static void init_buttons(void) {
   dif_pinmux_t pinmux;
@@ -68,11 +73,22 @@ static bool button_pressed(void) {
   return (state >> kFirstButton & ((1u << kButtons) - 1)) != 0;
 }
 
+static void read_temperature(void) {
+  // The font has no minus sign.
+  have_temperature = hdc1080_read_temperature(&temperature_tenths_c) &&
+                     temperature_tenths_c >= 0;
+}
+
 static void draw_labels(bool right) {
   uint32_t seconds = core_clock_uptime_seconds();
   char line[16] = {0};  // base_snprintf() doesn't end the text with a 0.
-  base_snprintf(line, sizeof(line) - 1, "up %u:%02u:%02u", seconds / 3600,
-                seconds / 60 % 60, seconds % 60);
+  if (have_temperature && seconds / kLineSeconds % 2 == 1) {
+    base_snprintf(line, sizeof(line) - 1, "%d.%d C", temperature_tenths_c / 10,
+                  temperature_tenths_c % 10);
+  } else {
+    base_snprintf(line, sizeof(line) - 1, "up %u:%02u:%02u", seconds / 3600,
+                  seconds / 60 % 60, seconds % 60);
+  }
   oled_draw_labels(right, core_khz, line);
 }
 
@@ -137,9 +153,17 @@ bool test_main(void) {
   core_clock_init();
   oled_init();
   init_buttons();
+  hdc1080_init();
   oled_on();
   LOG_INFO("%s, %s", kOledTop, kOledCore);
   core_khz = core_clock_measure_khz();
+  read_temperature();
+  if (have_temperature) {
+    LOG_INFO("PmodHYGRO: %d.%d C", temperature_tenths_c / 10,
+             temperature_tenths_c % 10);
+  } else {
+    LOG_INFO("No PmodHYGRO");
+  }
 
   show_wren(kOledPoseStand, 1000);
   oled_print();
@@ -163,6 +187,7 @@ bool test_main(void) {
         busy_spin_micros(10 * 1000);
       }
       oled_on();
+      read_temperature();
       show_wren(kOledPoseStand, 0);
       wait_for_release();
       on_since = crossed = shown = core_clock_uptime_seconds();
@@ -175,6 +200,9 @@ bool test_main(void) {
       crossed = shown = core_clock_uptime_seconds();
     } else if (now != shown) {
       shown = now;
+      if (now % kLineSeconds == 0) {
+        read_temperature();
+      }
       show_wren(kOledPoseStand, 0);
       if (now % 15 == 0) {
         flick_tail();
