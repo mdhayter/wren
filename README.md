@@ -294,6 +294,11 @@ The display can't be read back, so look at it, or compare with the picture that 
 The picture stays until the next reset, so in the suite only until the next test; run the test by itself to keep it.
 It also builds for the Genesys 2, which has the same display, but hasn't been run there.
 
+`//hw/wren/sw/tests:oled_demo_fpga_nexysvideo_test_rom` is a demo that keeps running after its PASS, until the next reset.
+It shows the same picture with the time since the start, and every minute the wren hops to the other side.
+After 10 minutes the display goes off; any of the five push buttons turns it on again.
+While the display is on, a button makes the wren hop across.
+
 The USB host's tests need a flash drive directly on port 0, and on port 1 a hub with a flash drive and a low-speed keyboard.
 `util/coremark-sim.sh` runs CoreMark in Verilator.
 

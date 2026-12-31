@@ -311,6 +311,36 @@ pavona_test(
     ],
 )
 
+# Manual: runs until the next reset, after it has said PASS. The wren hops to and fro on the OLED, with
+# the time since the start.
+pavona_test(
+    name = "oled_demo",
+    srcs = ["oled_demo.c"],
+    exec_env = pavona_test_envs(
+        ["fpga_test_rom"],
+        required_ips = [
+            "gpio",
+            "pinmux",
+            "rv_timer",
+            "spi_host",
+        ],
+    ),
+    fpga = fpga_params(tags = ["manual"]),
+    deps = [
+        "//hw/wren/sw/lib:core_clock",
+        "//hw/wren/sw/lib:oled",
+        "@pavona_pavona//hw/top/dt",
+        "@pavona_pavona//sw/device/lib/base:macros",
+        "@pavona_pavona//sw/device/lib/dif:gpio",
+        "@pavona_pavona//sw/device/lib/dif:pinmux",
+        "@pavona_pavona//sw/device/lib/runtime:hart",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/runtime:print",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
 # What limits the core: small kernels for the core alone, SRAM, flash and peripherals. It prints
 # cycles, and checks only the kernels' results. util/test-nexysvideo.sh -m runs it at -O3.
 pavona_test(
