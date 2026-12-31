@@ -41,6 +41,8 @@ case $top in
   giantwren) config=(--config=vexii) ;;
   *) usage >&2; exit 2 ;;
 esac
+# By itself and first: the OLED then shows which top is being tested, until the next test starts.
+first=//hw/wren/sw/tests:oled_test$S
 tests=("$D/examples/hello_world:hello_world$S" "$D/lib/base:crc32_functest$S")
 for t in "${smoke[@]}"; do tests+=("$D/tests:${t}_smoketest$S"); done
 for t in napot tor; do tests+=("$D/tests:pmp_smoketest_$t$S"); done
@@ -64,7 +66,7 @@ bazel=../pavona/.bin/bazelisk
 results() { grep -ahE '(PASSED|FAILED|TIMEOUT) in|NO STATUS|FAILED TO BUILD' "$@" | tr -s ' '; }
 
 echo "$top at $(git describe --always --dirty): building"
-"$bazel" build "${config[@]}" "${tests[@]}" "$last" > "$logs/build.log" 2>&1 || {
+"$bazel" build "${config[@]}" "$first" "${tests[@]}" "$last" > "$logs/build.log" 2>&1 || {
   echo "Build failed: $logs/build.log"
   grep -aE '^ERROR|Timing failed' "$logs/build.log" | head -5
   exit 1
@@ -80,14 +82,15 @@ run() {  # log, Bazel options and tests
   shift
   "$bazel" test "${config[@]}" --keep_going --nocache_test_results "$@" > "$log" 2>&1
 }
+run "$logs/first.log" --test_timeout=60 "$first"
 run "$logs/tests.log" --test_timeout=120 "${tests[@]}"
 run "$logs/last.log" --test_timeout=60 "$last"
-bad=$(results "$logs"/{tests,last}.log | grep -v PASSED)
-echo "$(results "$logs"/{tests,last}.log | grep -c PASSED) of $((${#tests[@]} + 1)) tests pass"
+bad=$(results "$logs"/{first,tests,last}.log | grep -v PASSED)
+echo "$(results "$logs"/{first,tests,last}.log | grep -c PASSED) of $((${#tests[@]} + 2)) tests pass"
 if [ -n "$bad" ]; then
   echo "$bad"
   # A repeat of the test overwrites Bazel's copy.
-  grep -ahoE '\(see [^)]*test\.log\)' "$logs"/{tests,last}.log | sort -u | tr -d '()' |
+  grep -ahoE '\(see [^)]*test\.log\)' "$logs"/{first,tests,last}.log | sort -u | tr -d '()' |
     while read -r _ log; do cp "$log" "$logs/failed-$(basename "$(dirname "$log")").log"; done
   echo "Logs: $logs/failed-*.log"
 fi

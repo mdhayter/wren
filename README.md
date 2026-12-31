@@ -289,6 +289,11 @@ With the board set up, `util/test-nexysvideo.sh` runs all of a top's board tests
 util/test-nexysvideo.sh wren             # build the bitstream (15 minutes or more) and test (2 minutes)
 util/test-nexysvideo.sh -m cactuswren    # and measure: CoreMark, perf_test and USB streaming
 ```
+First comes `//hw/wren/sw/tests:oled_test`, which draws on the board's OLED through `spi_host1`: a wren, the top's name, its core, the test's name, and the core's clock in MHz as measured.
+The display can't be read back, so look at it, or compare with the picture that the test prints on the console (`#` for a lit pixel).
+The picture stays until the next reset, so in the suite only until the next test; run the test by itself to keep it.
+It also builds for the Genesys 2, which has the same display, but hasn't been run there.
+
 The USB host's tests need a flash drive directly on port 0, and on port 1 a hub with a flash drive and a low-speed keyboard.
 `util/coremark-sim.sh` runs CoreMark in Verilator.
 
