@@ -66,7 +66,8 @@ The debug module's memory is never cached: a debugger changes that code without 
   Without the parameter `PMPEnable`, access to its CSRs is an illegal instruction.
 - **CRC32:** Ibex's `crc32.b` and `crc32.w` don't exist.
   The branch below computes it with Zbc on every core, as OpenTitan does.
-- **Performance counters:** Kudu's documentation says only the cycle counter works.
+- **Performance counters:** `mcycle` and `minstret` work, and there are no others.
+  Kudu's documentation says that only the cycle counter works.
 
 Pavona's branch `for-wren` handles these in the test ROM and the test framework.
 Other start-up code (ROM, ROM_EXT, FreeRTOS) hasn't been checked.

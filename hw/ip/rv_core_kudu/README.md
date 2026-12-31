@@ -1,6 +1,6 @@
 # rv_core_kudu
 
-Microsoft's CHERIoT-Kudu core as plain RV32IMC (CHERIoT off), with `kudu_icache`, on TL-UL.
+Microsoft's CHERIoT-Kudu core as an RV32IMC core (CHERIoT off), with `kudu_icache`, on TL-UL.
 It takes the place of `rv_core_ibex` in a top; it is a block of its own, with its own registers.
 
 ```sh

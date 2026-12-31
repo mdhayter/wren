@@ -9,7 +9,10 @@ The core is in the block [`rv_core_vexii`](../ip/rv_core_vexii/README.md), which
 
 Differences that software sees:
 - It has PMP with Smepmp and vectored interrupts, as Ibex.
-  Pavona's test framework uses vectored interrupts only on Ibex, so on this top it takes all of them at one address (to change that is on the TODO list).
+  Pavona's test framework uses the vectors on both.
+- A misaligned load or store is an exception.
+  Ibex and Kudu do it, in two accesses if needed.
+- User mode can read the counters, if `mcounteren` allows it.
 
 The core's memory map is fixed in its netlist: after a change of the top's memory map, run `util/gen-vexiiriscv.sh`.
 

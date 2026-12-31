@@ -1,6 +1,6 @@
 # Top Cactuswren
 
-Wren with Microsoft's [CHERIoT-Kudu](https://github.com/microsoft/cheriot-kudu) core in place of Ibex, as plain RV32IMC (CHERIoT off) with an instruction cache.
+Wren with Microsoft's [CHERIoT-Kudu](https://github.com/microsoft/cheriot-kudu) core in place of Ibex, as an RV32IMC core (CHERIoT off) with an instruction cache.
 Everything else is the same as in [Wren](../top_wren/README.md): all the tops are written from the templates in `hw/wren`.
 
 The core is in the block [`rv_core_kudu`](../ip/rv_core_kudu/README.md), and its cache is [`kudu_icache`](../ip/kudu_icache/README.md).

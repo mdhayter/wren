@@ -70,6 +70,8 @@ It is a netlist, `hw/vendor/vexiiriscv/VexiiRiscv.v`, made by `util/gen-vexiiris
 - **PMP in debug mode.**
   Ibex keeps a halted core to the PMP's locked entries, except in the debug module's memory.
   This core ignores the PMP then.
+- **Misaligned loads and stores.**
+  They are exceptions here, and Ibex does them, in two accesses if needed.
 - Ibex's bit manipulation instructions that were never ratified, such as `crc32.w`.
 
 ## Registers

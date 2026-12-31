@@ -46,7 +46,7 @@ For host options, see `.bazelrc`.
 | top | core | select it with |
 |---|---|---|
 | `wren` | Ibex | nothing, it is the default |
-| `cactuswren` | [CHERIoT-Kudu](hw/top_cactuswren/README.md), as plain RV32IMC | `--config=kudu` |
+| `cactuswren` | [CHERIoT-Kudu](hw/top_cactuswren/README.md), without CHERIoT | `--config=kudu` |
 | `giantwren` | [VexiiRiscv](hw/top_giantwren/README.md), 32-bit | `--config=vexii` |
 
 All are written from the same templates, for the same boards.
@@ -79,6 +79,7 @@ Only the core and, on the Nexys Video, the main clock differ.
 | its lines | 8 bytes, 256 sets | 8 bytes, 256 sets | 32 bytes, 64 sets; reads the next line ahead |
 | its replacement | invalid way, then round robin | invalid way, then round robin | pseudo-LRU |
 | data cache | none, not an option | none: Kudu's own is switched off | none: left out of the netlist (`--with-lsu-l1` adds one) |
+| misaligned loads and stores | done, in two accesses if needed | done, in two accesses if needed | an exception |
 | start of a load | | early loads don't apply to our addresses | one stage after the address |
 | **Protection, interrupts, debug** | | | |
 | PMP | 16 entries, 4 bytes and up, Smepmp | as Ibex: its registers and rules | 16 entries, 4 bytes and up, Smepmp |
@@ -88,7 +89,11 @@ Only the core and, on the Nexys Video, the main clock differ.
 | debug through `rv_dm` | 4 hardware breakpoints | 2 hardware breakpoints | 4 hardware breakpoints |
 | crash dump for `rstmgr` | yes | yes | yes |
 | performance counters, besides cycles and instructions | 2 | none | 2 |
+| counters in user mode | no | no | if `mcounteren` allows it |
 | lockstep, cache ECC and scrambling | off | don't exist | don't exist |
+
+Software is compiled for RV32IMC with Zba, Zbb, Zbc and Zbs, as Pavona's toolchain sets it, and so is CoreMark.
+Zcb, Zcmp, Zbkb and Zbkx are used only by code that asks for them, such as the cores' own tests.
 
 All three are in order, and reach memory over 32-bit TL-UL buses, one for instructions and one for data.
 The late ALUs of VexiiRiscv are two stages after the early ones: an instruction that needs a load's result can use them instead of waiting.
