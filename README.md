@@ -6,6 +6,11 @@ This repository holds only these tops.
 It is a Bazel module (`pavona_wren`) that uses a Pavona checkout as a dependency, so Pavona needs no line naming Wren.
 It is also meant as the model for keeping any top out of tree: see "Making your own out-of-tree top" below.
 
+![Block diagram of Wren: the core, one of three, and the other blocks on the main and peripheral crossbars, coloured by clock](doc/wren-chip.svg)
+
+An arrow points from the block that starts an access; a line without an arrow goes to pins.
+The board sections below have the same diagram with what is attached to the pins.
+
 Only sources are committed.
 Everything Pavona's generators make from them is listed in `.gitignore` and is made by `util/regen.sh`.
 
@@ -196,6 +201,13 @@ What this file says about Wren holds for all three, with `top_cactuswren` or `to
 
 ## Genesys 2 setup
 
+![Block diagram of Wren on the Genesys 2, with the board's parts and the Pmods](doc/wren-genesys2.svg)
+
+Lines that meet at a dot are a choice: a solid line is the default build, a dashed one needs another build.
+- **Works with a change to `util/wren_boards.py`:** usbdev on the TUSB1210 (see "USB: two PHYs").
+- **Only planned, not in this repository:** the USB host on a PMOD-USBHOST in JA, the PmodHYGRO in JD, and usbdev on the USB PHY PMOD.
+- **Not tried on this board yet:** the USB-C PMOD, which uses the same pins as the Dual USB PMOD, and the JTAG adapter on JD.
+
 Board tests use the FT2232H on the board's USB PROG port (JTAG for the bitstream; SPI, reset and straps for bootstrap) and two FT232R UARTs: the board's USB UART port (the console, uart0) and a [PmodUSBUART](https://digilent.com/reference/pmod/pmodusbuart/start) on Pmod JC (uart1, the `dut` UART of the UART tests).
 The two FT232Rs report the same USB strings and their `/dev/ttyUSBn` numbers follow enumeration order, so `hw/wren/sw/ftdi_genesys2.json5` opens them as `/dev/genesys2-console` and `/dev/genesys2-dut`.
 Once per board and host, give them those names with a udev rule keyed by their serial numbers:
@@ -245,6 +257,10 @@ Switch SW6 on at reset shows the TUSB1210 bridge on LED0-7 instead of GPIO 0-7: 
 Leave it off for tests: some drive the LEDs.
 
 ## Nexys Video setup
+
+![Block diagram of Wren on the Nexys Video, with the board's parts and the Pmods](doc/wren-nexysvideo.svg)
+
+The dashed line is usbdev on the USB PHY PMOD, which works but needs a patch and a bitstream of its own (see JB below).
 
 Wren also builds for the Digilent Nexys Video (Artix-7 XC7A200T; `nexysvideo` target, `hw/wren/data/pins_nexysvideo.xdc`), with the same pads and GPIOs as on the Genesys 2, but slower clocks, because the Artix-7 is slower: IO (with flash) at 25 MHz, and main at 38.7 MHz (`wren`), 46.2 MHz (`cactuswren`) or 50 MHz (`giantwren`):
 ```sh
@@ -315,9 +331,11 @@ Committed (the sources):
 - `util/regen.sh`, `util/render-top.py` and `util/fix-labels.py`;
 - `util/verilator-assert/`: turns Pavona's assertions on in the block tests (`hw/ip/*/dv/run.sh`);
 - `sw/device/lib/dif/`: the DIFs of Wren's own blocks, with unit tests that run on the host: `bazelisk test //sw/device/lib/dif:all`, with `--config=kudu` for `rv_core_kudu`'s;
-- `util/test-nexysvideo.sh` and `util/coremark-sim.sh`: board tests and measurements.
+- `util/test-nexysvideo.sh` and `util/coremark-sim.sh`: board tests and measurements;
+- `util/draw-diagrams.py`: draws the diagrams of this README, `doc/*.svg`.
+  Run it after a change to a block, a clock or a pin that they show; it doesn't read them from the tops.
 
-After a change to any of these except software, run `util/regen.sh`: Bazel builds from its output.
+After a change to any of these except software and the diagrams, run `util/regen.sh`: Bazel builds from its output.
 
 Not committed (listed in `.gitignore`), because `util/regen.sh` generates them from the sources:
 - in each `hw/top_<name>/`:
