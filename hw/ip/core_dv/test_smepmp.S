@@ -64,10 +64,20 @@ _start:
   la   s1, perms_no_mml
   jal  try_rules
 
-  // 11: without RLB, a locked entry stays, and its address. The others can change.
-  li   a7, 11
+  // 17: with RLB, a locked entry's address can be changed, and for TOR the one below it.
+  li   a7, 17
   li   t0, 0x8b001f00            // entry 3: TOR, locked, so pmpaddr2 is too
   csrw pmpcfg0, t0
+  li   t0, 0x2aaa                // the same for both: the entry matches nothing
+  csrw pmpaddr2, t0
+  csrw pmpaddr3, t0
+  csrr t1, pmpaddr2
+  bne  t1, t0, .L_fail
+  csrr t1, pmpaddr3
+  bne  t1, t0, .L_fail
+
+  // 11: without RLB, a locked entry stays, and its address. The others can change.
+  li   a7, 11
   csrw mseccfg, zero
   csrr t0, mseccfg
   li   t1, MMWP                  // sticky
