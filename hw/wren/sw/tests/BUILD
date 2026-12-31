@@ -4,7 +4,7 @@
 
 # Tests of Wren's own blocks, which Pavona's tests don't cover.
 
-load("@pavona_pavona//hw/top:defs.bzl", "pavona_select_top", "pavona_test_envs")
+load("@pavona_pavona//hw/top:defs.bzl", "pavona_test_envs")
 load("@pavona_pavona//rules/pavona:defs.bzl", "fpga_params", "pavona_test", "verilator_params")
 
 package(default_visibility = ["//visibility:public"])
@@ -303,38 +303,10 @@ pavona_test(
             "spi_host",
         ],
     ),
-    # No default: a new top must say what to show.
-    local_defines = pavona_select_top(
-        {
-            "wren": [
-                "WREN_TOP=wren",
-                "WREN_CORE=Ibex",
-            ],
-            "cactuswren": [
-                "WREN_TOP=cactuswren",
-                "WREN_CORE=Kudu",
-            ],
-            "giantwren": [
-                "WREN_TOP=giantwren",
-                "WREN_CORE=VexiiRiscv",
-            ],
-        },
-        [],
-    ),
     deps = [
-        "@pavona_pavona//hw/top/dt",
-        "@pavona_pavona//sw/device/lib/arch:device",
-        "@pavona_pavona//sw/device/lib/base:csr",
-        "@pavona_pavona//sw/device/lib/base:macros",
-        "@pavona_pavona//sw/device/lib/base:memory",
-        "@pavona_pavona//sw/device/lib/dif:gpio",
-        "@pavona_pavona//sw/device/lib/dif:pinmux",
-        "@pavona_pavona//sw/device/lib/dif:rv_timer",
-        "@pavona_pavona//sw/device/lib/dif:spi_host",
-        "@pavona_pavona//sw/device/lib/runtime:hart",
+        "//hw/wren/sw/lib:core_clock",
+        "//hw/wren/sw/lib:oled",
         "@pavona_pavona//sw/device/lib/runtime:log",
-        "@pavona_pavona//sw/device/lib/runtime:print",
-        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
         "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
     ],
 )
