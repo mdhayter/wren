@@ -201,6 +201,29 @@ pavona_test(
     ],
 )
 
+# How fast a flash drive on usb_ohci is read, in commands of 512 bytes to 8 KiB: it prints the speeds,
+# and checks only the data (board setup as for usb_ohci_smoketest). util/test-nexysvideo.sh -m runs
+# it.
+pavona_test(
+    name = "usb_ohci_tinyusb_msc_speed_test",
+    srcs = ["usb_ohci_tinyusb_msc_speed_test.c"],
+    exec_env = pavona_test_envs(
+        ["fpga_test_rom"],
+        required_ips = ["usb_ohci"],
+    ),
+    deps = [
+        "//sw/device/lib/tinyusb:tinyusb_hub_msc",
+        "@pavona_pavona//sw/device/lib/arch:device",
+        "@pavona_pavona//sw/device/lib/base:crc32",
+        "@pavona_pavona//sw/device/lib/base:macros",
+        "@pavona_pavona//sw/device/lib/base:math",
+        "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
 # TinyUSB's HID class driver on usb_ohci: a boot keyboard directly on a root port or behind a hub
 # there, its LEDs flashed by SET_REPORT (board setup as for usb_ohci_smoketest).
 pavona_test(

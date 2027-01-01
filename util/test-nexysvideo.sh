@@ -11,7 +11,8 @@ set -uo pipefail
 usage() {
   cat <<'EOF'
 Usage: util/test-nexysvideo.sh [-m] [-l dir] wren|cactuswren|giantwren
-  -m      afterwards, measure: CoreMark, perf_test, and usbdev_stream_test three times
+  -m      afterwards, measure: CoreMark, perf_test, usbdev_stream_test three times,
+          and how fast the USB host reads a flash drive
   -l dir  where the logs go (default build/nexysvideo-<top>)
 Vivado must be on the PATH, and the top regenerated (util/regen.sh).
 Exit status: 0 if every test passes.
@@ -115,6 +116,9 @@ if [ $measure = 1 ]; then
     run "$logs/stream$i.log" --test_timeout=60 "${usbdev}_stream_test$S" || bad+=" stream"
     results "$logs/stream$i.log" | sed 's/.*:/USB streaming: /'
   done
+  run "$logs/msc-speed.log" --test_timeout=120 --test_output=all \
+    "//hw/wren/sw/tests:usb_ohci_tinyusb_msc_speed_test$S" || bad+=" msc-speed"
+  tr -d '\r' < "$logs/msc-speed.log" | grep -aoE '(DRIVE|SPEED) .*'
 fi
 run "$logs/demo.log" --test_timeout=60 "$demo" || {
   bad+=" demo"
