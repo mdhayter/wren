@@ -300,6 +300,8 @@ From then on the display shows the name of each test that runs.
   The program itself doesn't change, and loading takes a few hundredths of a second more.
 - The test ROM sends that picture to the display if the display is on (`hw/wren/sw/rom_display.c`).
 
+After the tests the script leaves the demo below running, which turns the display off after 10 minutes.
+
 `//hw/wren/sw/tests:oled_demo_fpga_nexysvideo_test_rom` is a demo that keeps running after its PASS, until the next reset.
 It shows the same picture with the time since the start, and every minute the wren hops to the other side.
 With a PmodHYGRO on the board it also shows the temperature.

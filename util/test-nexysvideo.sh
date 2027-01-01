@@ -5,6 +5,7 @@
 #
 # Build a top's Nexys Video bitstream and run its board tests; see usage below.
 # The board's setup is in README.md. The bitstream takes 15 minutes or more, the tests 2.
+# Afterwards the board runs oled_demo.
 set -uo pipefail
 
 usage() {
@@ -58,6 +59,8 @@ tests+=("//hw/wren/sw/tests:crash_dump_test$S" "//hw/wren/sw/tests:normal_sleep_
   "//hw/wren/sw/tests:rv_dm_debug_test$S")
 # By itself and last: the host's USB port has stopped answering after it.
 last=${usbdev}_test$S
+# Left running at the end, not counted as a test: it turns the OLED off after 10 minutes.
+demo=//hw/wren/sw/tests:oled_demo$S
 
 cd "$(dirname "$0")/.." || exit 1
 logs=${logs:-build/nexysvideo-$top}
@@ -66,7 +69,7 @@ bazel=../pavona/.bin/bazelisk
 results() { grep -ahE '(PASSED|FAILED|TIMEOUT) in|NO STATUS|FAILED TO BUILD' "$@" | tr -s ' '; }
 
 echo "$top at $(git describe --always --dirty): building"
-"$bazel" build "${config[@]}" "$first" "${tests[@]}" "$last" > "$logs/build.log" 2>&1 || {
+"$bazel" build "${config[@]}" "$first" "${tests[@]}" "$last" "$demo" > "$logs/build.log" 2>&1 || {
   echo "Build failed: $logs/build.log"
   grep -aE '^ERROR|Timing failed' "$logs/build.log" | head -5
   exit 1
@@ -113,4 +116,8 @@ if [ $measure = 1 ]; then
     results "$logs/stream$i.log" | sed 's/.*:/USB streaming: /'
   done
 fi
+run "$logs/demo.log" --test_timeout=60 "$demo" || {
+  bad+=" demo"
+  echo "oled_demo failed: $logs/demo.log"
+}
 [ -z "$bad" ]
