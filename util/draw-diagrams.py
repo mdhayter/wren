@@ -490,7 +490,10 @@ def _draw_right_parts(d, board):
     for name, text in ON_BOARD.items():
         h = ROW_H + (ROW if name == "spi_device" else 0)
         d.box(OUTER_X, rows[name], OUTER_W, h, text, BOARD_FILL, BOARD)
-    for name, text in (("uart1", "PmodUSBUART"), ("i2c0", "PmodHYGRO")):
+    hygro = ["PmodHYGRO"]
+    if board["i2c0_option"]:
+        hygro.append(f"~unless {board['i2c0']} used for USB")
+    for name, text in (("uart1", "PmodUSBUART"), ("i2c0", hygro)):
         d.box(on_pmod_x, rows[name], on_pmod_w, ROW_H, text, PMOD_FILL, PMOD)
         d.connector(OUTER_X, rows[name], ROW_H, board[name])
 
