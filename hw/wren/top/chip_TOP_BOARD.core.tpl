@@ -19,6 +19,7 @@ filesets:
       - lowrisc:ip:usb_ulpi_fs_serial
 % endif
       - lowrisc:systems:clkgen_xil7series
+      - lowrisc:systems:pin_keeper
       - lowrisc:systems:top_egret_padring
       - lowrisc:ip:flash_macro_wrapper_reg_top
       - lowrisc:egret_systems:scan_role_pkg

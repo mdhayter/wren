@@ -291,7 +291,8 @@ util/test-nexysvideo.sh -m cactuswren    # and measure: CoreMark, perf_test and 
 ```
 First comes `//hw/wren/sw/tests:oled_test`, which draws on the board's OLED through `spi_host1`: a wren, the top's name, its core, the test's name, and the core's clock in MHz as measured.
 The display can't be read back, so look at it, or compare with the picture that the test prints on the console (`#` for a lit pixel).
-The picture stays until the next reset, so in the suite only until the next test; run the test by itself to keep it.
+The display's supplies stay on over a reset of the chip, until a program turns them off or the bitstream is loaded again: `hw/wren/rtl/pin_keeper.sv`, on both boards, keeps those pins.
+`hw/wren/dv/run.sh` tests it.
 It also builds for the Genesys 2, which has the same display, but hasn't been run there.
 
 `//hw/wren/sw/tests:oled_demo_fpga_nexysvideo_test_rom` is a demo that keeps running after its PASS, until the next reset.

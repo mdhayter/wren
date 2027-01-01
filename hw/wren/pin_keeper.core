@@ -1,0 +1,16 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "lowrisc:systems:pin_keeper"
+description: "Keeps driving slow output pins while the chip is in reset"
+filesets:
+  files_rtl:
+    files:
+      - rtl/pin_keeper.sv
+    file_type: systemVerilogSource
+
+targets:
+  default:
+    filesets:
+      - files_rtl

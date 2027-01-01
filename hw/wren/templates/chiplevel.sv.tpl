@@ -265,7 +265,7 @@ ${host_pmod_ports(cfg)}\
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_oe;
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_in;
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_in_raw;
-  // mio_out and mio_oe as the padring gets them (the LED debug view)
+  // mio_out and mio_oe as the padring gets them (the OLED's pins, the LED debug view)
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_out_board;
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_oe_board;
 % if cfg.phy_sel:
@@ -477,6 +477,20 @@ ${usbdev_pmod_or_tusb1210(cfg)}\
 % else:
 ${usbdev_pmod(cfg)}\
 % endif
+  // The OLED stays on over a chip reset: its supplies and its reset keep their
+  // levels (RES#, VDD#, VBAT#).
+  localparam int unsigned OledKeptPads[3] = '{MioPadIoa1, MioPadIoa2, MioPadIoa4};
+  logic [2:0] oled_kept_out, oled_kept_oe;
+  pin_keeper #(
+    .Width(3)
+  ) u_oled_keeper (
+    .clk_i(clk_aon),
+    .out_i({mio_out[MioPadIoa4], mio_out[MioPadIoa2], mio_out[MioPadIoa1]}),
+    .oe_i ({mio_oe[MioPadIoa4], mio_oe[MioPadIoa2], mio_oe[MioPadIoa1]}),
+    .out_o(oled_kept_out),
+    .oe_o (oled_kept_oe)
+  );
+
 % if cfg.tusb:
   // LED debug view (SW6 on at reset): LED0-7 show the bridge's debug_o instead
   // of GPIO 0-7. Off for automated tests, since they drive the LEDs.
@@ -484,23 +498,29 @@ ${usbdev_pmod(cfg)}\
     MioPadIob0, MioPadIob1, MioPadIob2, MioPadIob3,
     MioPadIob6, MioPadIob7, MioPadIob8, MioPadIoc9
   };
+% else:
+  // No LED debug view without the TUSB1210 bridge.
+% endif
   always_comb begin
     mio_out_board = mio_out;
     mio_oe_board  = mio_oe;
+    for (int i = 0; i < 3; i++) begin
+      mio_out_board[OledKeptPads[i]] = oled_kept_out[i];
+      mio_oe_board[OledKeptPads[i]]  = oled_kept_oe[i];
+    end
+    // The OLED is always selected, so its SCLK must not float.
+    mio_out_board[MioPadIoa3] = mio_out[MioPadIoa3] & mio_oe[MioPadIoa3];
+    mio_oe_board[MioPadIoa3]  = 1'b1;
+% if cfg.tusb:
     if (led_dbg) begin
       for (int i = 0; i < 8; i++) begin
         mio_out_board[LedPads[i]] = usb_phy_debug[i];
         mio_oe_board[LedPads[i]]  = 1'b1;
       end
     end
+% endif
   end
 
-% else:
-  // No LED debug view without the TUSB1210 bridge.
-  assign mio_out_board = mio_out;
-  assign mio_oe_board  = mio_oe;
-
-% endif
   ////////////////////////////
   // Other board connections //
   ////////////////////////////
