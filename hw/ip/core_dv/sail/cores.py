@@ -29,6 +29,8 @@ class Core:
     # core_dv/test_<name>.S, those that Sail can run
     tests: tuple[str,
                  ...] = ("zcb", "zbk", "minstret", "pmp", "smepmp", "zcmp")
+    # Programs with interrupts (run.py --interrupts) can run on it
+    interrupts: bool = False
     # CSRs that random programs leave out for this core, with the reason
     csrs_left_out: dict[int, str] = field(default_factory=dict)
     # The same for instructions: mask, value, reason
@@ -53,6 +55,7 @@ CORES = {
             },
             sources=["rv_core_ibex"],
             half_stores=True,
+            interrupts=True,
             insns_left_out=[
                 # RV32BOTEarlGrey has instructions that never came out of the draft. All others
                 # agree with Sail's.

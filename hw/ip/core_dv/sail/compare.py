@@ -7,7 +7,9 @@
 Both ran the same program. Every instruction must have the same address and instruction word, trap
 in both or in neither, write the same value to the same register, and access memory at the same
 address, a store also with the same size and data. Stops at the first difference and shows what led
-to it. CSR writes and the cause of a trap show only when the program reads them.
+to it. CSR writes and the cause of an exception show only when the program reads them.
+
+With Spike the core can also take interrupts: in both the same one, at the same place.
 
 A pass needs the store that ends the program (--exit) in both traces, so a trace that is cut off or
 empty fails.
@@ -22,19 +24,24 @@ from cores import CORES
 
 
 class Step(NamedTuple):
-    """One instruction, or a fetch that failed (insn is None)."""
-    pc: int
+    """One instruction, a fetch that failed (insn is None), or an interrupt (cause isn't None)."""
+    pc: int  # for an interrupt 0
     insn: Optional[int]
     trap: bool
     # More than one only for Zcmp
     writes: Tuple[Tuple[int, int], ...] = ()  # register (not x0) and value
     loads: Tuple[int, ...] = ()  # address
     stores: Tuple[Tuple[int, int, int], ...] = ()  # address, bytes, data
+    partial: bool = False  # not yet the last part of a Zcmp instruction
+    cause: Optional[int] = None
+    pending: int = 0  # the interrupts that the core chose from, as in mip
 
     def is_zcmp(self) -> bool:
         return self.insn is not None and self.insn & 0xFFFFE003 == 0xA002
 
     def __str__(self) -> str:
+        if self.cause is not None:
+            return f"interrupt {self.cause}, pending {self.pending:03x}"
         text = f"{self.pc:08x} "
         text += "fetch fails" if self.insn is None else f"{self.insn:08x}"
         if self.trap:
@@ -91,9 +98,13 @@ def read_wren(lines: Iterable[str]) -> Iterator[Step]:
         if not line.endswith("\n"):
             raise TraceError(f"line {n}: cut off")
         kind, *fields = line.split()
-        if kind == "N":
-            raise TraceError(
-                f"line {n}: an interrupt, which Sail can't follow")
+        if kind == "N" and len(fields) == 2:
+            yield Step(0,
+                       None,
+                       True,
+                       cause=int(fields[1]),
+                       pending=int(fields[0], 16))
+            continue
         if kind == "F" and len(fields) == 1:
             yield Step(int(fields[0], 16), None, True)
             continue
@@ -102,7 +113,8 @@ def read_wren(lines: Iterable[str]) -> Iterator[Step]:
         step = Step(int(fields[0], 16), int(fields[1], 16), kind == "T")
         rest = iter(fields[2:] if kind == "I" else [])
         for field in rest:
-            if field == "...":  # not the last step of a Zcmp instruction
+            if field == "...":
+                step = step._replace(partial=True)
                 break
             if field == "load":
                 step = step._replace(loads=(*step.loads, int(next(rest), 16)))
@@ -168,6 +180,12 @@ def read_sail(lines: Iterable[str]) -> Iterator[Step]:
 
 def difference(core: Step, sail: Step, model: str = "Sail") -> str:
     """What differs between the two steps, or an empty string."""
+    if core.cause is not None or sail.cause is not None:
+        if sail.cause is None:
+            return f"only the core takes an interrupt, {model} doesn't"
+        if core.cause is None:
+            return f"only {model} takes an interrupt"
+        return "" if core.cause == sail.cause else "which interrupt is taken"
     if sail.insn is None:
         # Sail gives the address that failed: the instruction's, or its second half's.
         if not core.trap:
@@ -191,6 +209,56 @@ def difference(core: Step, sail: Step, model: str = "Sail") -> str:
     if sorted(core.stores) != sorted(sail.stores):
         return "store"
     return ""
+
+
+def whole(steps: Iterable[Step]) -> Iterator[Step]:
+    """Put the parts of a Zcmp instruction together, where the trace says what is a part.
+
+    If an interrupt comes before the last part, the instruction starts again later. What it did
+    until then is returned with partial set."""
+    parts: Optional[Step] = None
+    for step in steps:
+        if parts and (step.cause is not None or step.pc != parts.pc):
+            yield parts
+            parts = None
+        if parts:
+            step = step._replace(writes=parts.writes + step.writes,
+                                 loads=parts.loads + step.loads,
+                                 stores=parts.stores + step.stores)
+        if step.partial:
+            parts = step
+        else:
+            yield step
+            parts = None
+    if parts:
+        yield parts
+
+
+def interrupts(core: Iterable[Step]) -> Iterator[Tuple[int, int]]:
+    """How many instructions the core finished before each interrupt, and what was pending."""
+    count = 0
+    for step in whole(core):
+        if step.cause is not None:
+            yield count, step.pending
+        elif not step.partial:
+            count += 1
+
+
+def bad_part(part: Step, full: Step) -> str:
+    """What the part of a Zcmp instruction before an interrupt did that it may not do.
+
+    It may do some of the accesses of the whole one, and load registers, as it does all of that
+    again. Nothing else may have changed: not the stack pointer, and not one register of a double
+    move."""
+    if part.insn != full.insn:
+        return "instruction"
+    if not set(part.writes) <= set(full.writes) or any(
+            number == 2
+            for number, _ in part.writes) or (part.writes and not full.loads):
+        return "register write"
+    if not set(part.loads) <= set(full.loads):
+        return "load address"
+    return "" if set(part.stores) <= set(full.stores) else "store"
 
 
 def merged(steps: Iterator[Step], first: Step,
@@ -226,18 +294,28 @@ def compare(core: Iterator[Step],
     last: deque = deque(maxlen=context)
     registers: Dict[int, int] = {}
     waiting: Optional[Step] = None
+    core = whole(core)
+    parts: list[Step] = []  # of Zcmp instructions that an interrupt stopped
     after_zcmp = False
     while True:
         core_step = waiting or next(core, None)
         waiting = None
         if core_step is None:
             break
+        if core_step.partial:
+            parts.append(core_step)
+            last.append(core_step)
+            count["interrupted Zcmp instructions"] += 1
+            continue
         sail_step = next(sail, None)
         n = count["instructions"]
         if sail_step is None:
             raise Mismatch(f"{model}'s trace ends",
                            f"{model}'s trace ends after {n} instructions")
-        count["instructions"] += 1
+        if core_step.cause is None:
+            count["instructions"] += 1
+        else:
+            count["interrupts"] += 1
         # Exit code 0x100 resets the core, which may be too early for its trace. The part up to
         # there is compared.
         if (exit_addr, 4, 0x100) in sail_step.stores:
@@ -262,6 +340,14 @@ def compare(core: Iterator[Step],
                 sail_step = sail_step._replace(writes=())
                 count["allowed: write without effect"] += 1
         what = difference(core_step, sail_step, model)
+        # An interrupted one starts again after the handler, unless that is interrupted too.
+        if not what and core_step.cause is None:
+            for part in parts:
+                # If it traps now, it isn't complete here either.
+                if part.pc == core_step.pc and not core_step.trap:
+                    bad = bad_part(part, core_step)
+                    what = what or (bad and f"{bad}, before an interrupt")
+            parts = [x for x in parts if x.pc != core_step.pc]
         registers.update(core_step.writes)
         if what:
             before = "\n".join(f"        {step}" for step in last)
@@ -272,7 +358,7 @@ def compare(core: Iterator[Step],
         count["register writes"] += len(core_step.writes)
         count["loads"] += len(core_step.loads)
         count["stores"] += len(core_step.stores)
-        count["traps"] += core_step.trap
+        count["traps"] += core_step.trap and core_step.cause is None
         if any(addr == exit_addr for addr, _, _ in core_step.stores):
             return count
     raise Mismatch(

@@ -11,7 +11,7 @@
 //                levels {external, timer, software}, 224 the same levels, but after bits 31:4
 //                cycles, 268: 1 after that reset
 // Options: +icache=0/1, +stall=<percent>. Writes trace_ibex_core.log, in the format that
-// rv_core_vexii/dv/vexii_tracer.sv describes.
+// core_dv/spike/spike_trace.cc describes, with the cause of an exception always 0.
 
 `timescale 1ns / 1ps
 
@@ -63,7 +63,7 @@ module rv_core_ibex_tb;
   logic [2:0]  levels = '0;
   logic        alert_minor, alert_major_internal, alert_major_bus;
 
-  logic        rvfi_valid, rvfi_trap, rvfi_irq, rvfi_expanded, rvfi_expanded_last;
+  logic        rvfi_valid, rvfi_trap, rvfi_intr, rvfi_expanded, rvfi_expanded_last;
   logic [31:0] rvfi_insn, rvfi_rd_wdata, rvfi_pc, rvfi_mem_addr, rvfi_mem_wdata;
   logic [15:0] rvfi_expanded_insn;
   logic [4:0]  rvfi_rd;
@@ -132,7 +132,7 @@ module rv_core_ibex_tb;
     .rvfi_insn                   (rvfi_insn),
     .rvfi_trap                   (rvfi_trap),
     .rvfi_halt                   (),
-    .rvfi_intr                   (),
+    .rvfi_intr                   (rvfi_intr),
     .rvfi_mode                   (),
     .rvfi_ixl                    (),
     .rvfi_rs1_addr               (),
@@ -161,7 +161,7 @@ module rv_core_ibex_tb;
     .rvfi_ext_mhpmcounters       (),
     .rvfi_ext_mhpmcountersh      (),
     .rvfi_ext_ic_scr_key_valid   (),
-    .rvfi_ext_irq_valid          (rvfi_irq),
+    .rvfi_ext_irq_valid          (),
     .rvfi_ext_expanded_insn_valid(rvfi_expanded),
     .rvfi_ext_expanded_insn      (rvfi_expanded_insn),
     .rvfi_ext_expanded_insn_last (rvfi_expanded_last),
@@ -270,8 +270,24 @@ module rv_core_ibex_tb;
     endcase
   end
 
+  // An interrupt goes into the trace before its handler's first instruction, so after all that the
+  // core finished before it. What was pending is noted when the core chooses one of them:
+  // rvfi_ext_pre_mip can be a cycle older.
+  logic        irq_taken, irq_noted = 1'b0;
+  logic [31:0] irq_mip = '0;
+  logic [4:0]  irq_cause = '0;
+  assign irq_taken = dut.u_ibex_core.csr_save_cause && dut.u_ibex_core.exc_cause.irq_ext;
+
   always @(posedge clk) begin
-    if (rst_n && rvfi_irq) $fwrite(file, "N 0\n");
+    if (rst_n && irq_taken) begin
+      irq_noted <= 1'b1;
+      irq_mip   <= {20'b0, levels[2], 3'b0, levels[1], 3'b0, levels[0], 3'b0};
+      irq_cause <= dut.u_ibex_core.exc_cause.lower_cause;
+    end
+    if (rst_n && rvfi_valid && rvfi_intr && irq_noted) begin
+      $fwrite(file, "N %h %0d\n", irq_mip, irq_cause);
+      irq_noted <= 1'b0;
+    end
     if (rst_n && rvfi_valid) begin
       // The steps of a Zcmp instruction all have its address. Each but the last ends in "...".
       $fwrite(file, "%s %h %h", rvfi_trap ? "T" : "I", rvfi_pc,
@@ -288,6 +304,20 @@ module rv_core_ibex_tb;
         if (rvfi_expanded && !rvfi_expanded_last) $fwrite(file, " ...");
       end
       $fwrite(file, "\n");
+    end
+  end
+
+  // An interrupt that is enabled is taken soon. Not compared with a model, which can't know when.
+  localparam int unsigned IrqLimit = 4;  // instructions that finish before it
+  int unsigned irq_waits = 0, irq_waited = 0;
+  always @(posedge clk) begin
+    if (!rst_n || irq_taken || !dut.u_ibex_core.irq_pending_o ||
+        !(dut.u_ibex_core.csr_mstatus_mie || dut.u_ibex_core.priv_mode_id == PRIV_LVL_U)) begin
+      irq_waits <= 0;
+    end else if (rvfi_valid && !(rvfi_expanded && !rvfi_expanded_last)) begin
+      irq_waits <= irq_waits + 1;
+      if (irq_waits + 1 > irq_waited) irq_waited <= irq_waits + 1;
+      if (irq_waits == IrqLimit) fail($sformatf("an interrupt isn't taken at %0t", $time));
     end
   end
 
@@ -330,6 +360,7 @@ module rv_core_ibex_tb;
     repeat (20) @(posedge clk);
     if (!done || code != '0) fail("the program fails");
     $display("program exit code %0d after %0d cycles", $signed(code), cycles);
+    $display("interrupts waited for up to %0d instructions", irq_waited);
     if (errors == 0) $display("PASS");
     else $display("FAIL: %0d errors", errors);
     $finish;

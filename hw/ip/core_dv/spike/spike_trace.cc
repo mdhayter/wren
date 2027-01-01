@@ -9,11 +9,16 @@
 //       [store <address> <bytes> <data>]...
 //   T <pc> <instruction> <cause>    an exception
 //   F <address>                     a fetch that failed
+//   N <pending> <cause>             an interrupt; pending is mip then
 // All addresses and data are in hex. Spike's own program can't be told to do
 // something at a chosen instruction, and this one can. It has no devices, only
 // memory, and the PMP is off after a reset, as in the comparison with Sail.
 //
-// build.sh builds it. Options, all but the last three needed:
+// A model can't know when a core takes an interrupt, so the core's trace says
+// when and what was pending, and Spike does what has to happen then. If it
+// takes none, because they aren't enabled, it goes on with the program.
+//
+// build.sh builds it. Options, all but the last four needed:
 //   --isa=<string>        as for Spike
 //   --pc=<address>        of the first instruction
 //   --hartid=<n> --marchid=<n>
@@ -24,6 +29,8 @@
 //   --exit=<address>      a store there ends the program
 //   --limit=<n>           the most instructions to run
 //   --data=<base>:<size>  memory that can't be executed
+//   --interrupts=<file>   lines with the number of instructions before an
+//                         interrupt, and what is pending then (mip, in hex)
 //   --ebreak-tval=0       mtval is 0 after an ebreak, not its address
 //   --fiom=1              bit FIOM of menvcfg can be written
 
@@ -33,6 +40,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -129,7 +137,22 @@ struct Options {
   uint32_t pc = 0, hartid = 0, marchid = 0, exit_addr = 0, limit = 0;
   uint32_t misaligned_granule = 0;
   bool ebreak_tval = true, fiom = false;
+  std::vector<std::pair<uint32_t, uint32_t>> interrupts;
 };
+
+std::vector<std::pair<uint32_t, uint32_t>> ReadInterrupts(
+    const std::string &name) {
+  std::ifstream file(name);
+  std::vector<std::pair<uint32_t, uint32_t>> interrupts;
+  uint32_t count, pending;
+  while (file >> std::dec >> count >> std::hex >> pending) {
+    interrupts.emplace_back(count, pending);
+  }
+  if (!file.eof()) {
+    Fail("can't read " + name);
+  }
+  return interrupts;
+}
 
 void LoadFile(Memory &memory, uint32_t base, const std::string &name) {
   std::unique_ptr<FILE, int (*)(FILE *)> file(std::fopen(name.c_str(), "rb"),
@@ -185,6 +208,8 @@ Options Parse(int argc, char **argv, Memory &memory) {
       options.ebreak_tval = false;
     } else if (arg == "--fiom=1") {
       options.fiom = true;
+    } else if (name == "--interrupts") {
+      options.interrupts = ReadInterrupts(text);
     } else if (name == "--mem" || name == "--data" || name == "--load") {
       size_t colon = text.find(':');
       if (colon == std::string::npos) {
@@ -212,6 +237,22 @@ Options Parse(int argc, char **argv, Memory &memory) {
     LoadFile(memory, base, name);
   }
   return options;
+}
+
+// Takes one of the interrupts in pending, if it is enabled.
+void Interrupt(processor_t &core, uint32_t pending) {
+  state_t &state = *core.get_state();
+  const reg_t kAll = MIP_MSIP | MIP_MTIP | MIP_MEIP;
+  state.mip->backdoor_write_with_mask(kAll, pending);
+  bool enabled = (state.mip->read() & state.mie->read()) != 0 &&
+                 (state.prv != PRV_M || (state.mstatus->read() & MSTATUS_MIE));
+  if (enabled) {
+    core.step(1);  // only enters the handler
+    std::printf("N %08" PRIx32 " %" PRIu32 "\n", pending,
+                static_cast<uint32_t>(state.mcause->read()) & 0x7fffffff);
+  }
+  // Until the next one in the list
+  state.mip->backdoor_write_with_mask(kAll, 0);
 }
 
 // Runs one instruction and writes its line. Returns false after the store that
@@ -315,7 +356,12 @@ int main(int argc, char **argv) {
   // Spike extends addresses by their sign.
   state.pc = static_cast<reg_t>(static_cast<int32_t>(options.pc));
 
+  auto interrupt = options.interrupts.begin();
   for (uint32_t n = 0; n < options.limit; n++) {
+    for (; interrupt != options.interrupts.end() && interrupt->first == n;
+         interrupt++) {
+      Interrupt(core, interrupt->second);
+    }
     if (!Step(core, memory, options)) {
       return 0;
     }

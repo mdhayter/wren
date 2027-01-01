@@ -17,6 +17,9 @@ same memory map.
 With --spike the other model is Spike, which ../spike/build.sh builds. Its memories and other
 settings are read from Sail's.
 
+With --interrupts there are also random interrupts, compared with Spike: the core's trace says when
+it took one, and Spike has to take the same one there.
+
 With --testrig the random programs are from TestRIG's generator (testrig.py) instead.
 
 The same seeds always give the same programs. For new ones use --minutes, which starts from a seed
@@ -77,10 +80,11 @@ def dir_name(config: str) -> str:
 
 class Runner:
 
-    def __init__(self, core: Core, unit: Path, build: Path,
-                 spike: bool) -> None:
+    def __init__(self, core: Core, unit: Path, build: Path, spike: bool,
+                 interrupts: bool) -> None:
         self.core, self.build = core, build
         self.model_name = "Spike" if spike else "Sail"
+        self.interrupts = interrupts
         self.model = (unit / f"obj0t/Vrv_core_{core.name}_tb").resolve()
         self.riscv = os.environ.get("RISCV", "riscv64-unknown-elf")
         self.sail = os.environ.get("SAIL_RISCV", str(SAIL_BUILT))
@@ -243,14 +247,26 @@ class Runner:
             with open(folder / "sail.log") as log:
                 raise RuntimeError(f"Sail fails: {log.read(300)}")
 
-    def run_spike(self, folder: Path, limit: int) -> None:
+    def run_spike(self, folder: Path, limit: int, log_name: str,
+                  core_log: Path | None) -> None:
+        """core_log: the core's trace, for a program with interrupts."""
         command = [
             *self.spike_command, f"--load={self.core.mem:#x}:p.bin",
             f"--limit={limit}"
         ]
         if self.core.boot_alias is not None:
             command.append(f"--load={self.core.boot_alias:#x}:alias.bin")
-        with open(folder / "spike.log", "w") as log:
+        if core_log:
+            reader = compare.READERS[self.core.name]
+            with open(core_log) as core:
+                events = [
+                    f"{count} {pending:x}\n"
+                    for count, pending in compare.interrupts(reader(core))
+                ]
+            events_file = core_log.with_name("interrupts")
+            events_file.write_text("".join(events))
+            command.append(f"--interrupts={events_file}")
+        with open(folder / log_name, "w") as log:
             spike = subprocess.run(command,
                                    cwd=folder,
                                    stdout=log,
@@ -273,16 +289,24 @@ class Runner:
         name = f"trace_{self.core.name}_core.log"
         logs = {c: folder / dir_name(c) / name for c in configs}
         spike = self.model_name == "Spike"
-        run_model = self.run_spike if spike else self.run_sail
-        run_model(
-            folder, 1000 + max(
-                sum(1 for _ in open(x)) if x.exists() else 0
-                for x in logs.values()))
+        model_logs = {c: f"{self.model_name.lower()}.log" for c in configs}
+        limit = 1000 + max(
+            sum(1 for _ in open(x)) if x.exists() else 0
+            for x in logs.values())
+        if spike and not self.interrupts:
+            self.run_spike(folder, limit, "spike.log", None)
+        elif not spike:
+            self.run_sail(folder, limit)
         read_model = compare.read_wren if spike else compare.read_sail
         for config in configs:
             try:
+                if self.interrupts:
+                    # Each run has its interrupts elsewhere.
+                    model_logs[config] = f"spike-{dir_name(config)}.log"
+                    self.run_spike(folder, limit, model_logs[config],
+                                   logs[config])
                 with open(logs[config]) as core, open(
-                        folder / f"{self.model_name.lower()}.log") as model:
+                        folder / model_logs[config]) as model:
                     count = compare.compare(
                         compare.READERS[self.core.name](core),
                         read_model(model), self.core.exit_addr, 8,
@@ -303,15 +327,17 @@ class RandomSource:
 
     def __init__(self, runner: Runner, chunks: int) -> None:
         self.core, self.chunks = runner.core, chunks
+        self.interrupts = runner.interrupts
 
     def items(self, seed: int) -> list[tuple[int, int]]:
-        return gen.item_list(self.core, seed, self.chunks)
+        return gen.item_list(self.core, seed, self.chunks, self.interrupts)
 
     def program(self,
                 seed: int,
                 keep: set[tuple[int, int]] | None = None,
                 random_data: bool = True) -> str:
-        return gen.program(self.core, seed, self.chunks, keep, random_data)
+        return gen.program(self.core, seed, self.chunks, keep, random_data,
+                           self.interrupts)
 
 
 class TestrigSource:
@@ -424,6 +450,9 @@ def main() -> int:
     parser.add_argument("--spike",
                         action="store_true",
                         help="compare with Spike instead of Sail")
+    parser.add_argument("--interrupts",
+                        action="store_true",
+                        help="random programs with interrupts, with Spike")
     parser.add_argument("--jobs",
                         type=int,
                         default=max(1, (os.cpu_count() or 2) // 2))
@@ -439,6 +468,10 @@ def main() -> int:
         parser.error("--testrig doesn't go with --tests")
     if args.minutes is not None and args.minutes <= 0:
         parser.error("--minutes is more than 0")
+    if args.interrupts and (args.testrig or args.tests):
+        parser.error("--interrupts doesn't go with --testrig or --tests")
+    if args.interrupts and not CORES[args.core].interrupts:
+        parser.error(f"--interrupts doesn't work for {args.core} yet")
     count = 32 if args.count is None else args.count
     if count < 1 or args.chunks < 1 or args.jobs < 1:
         parser.error("--count, --chunks and --jobs start at 1")
@@ -456,7 +489,8 @@ def main() -> int:
         shutil.rmtree(build)
     build.mkdir(parents=True)
     (build / "made-by-random-run").touch()
-    runner = Runner(CORES[args.core], unit, build, args.spike)
+    runner = Runner(CORES[args.core], unit, build, args.spike or
+                    args.interrupts, args.interrupts)
 
     source: RandomSource | TestrigSource
     if args.testrig:

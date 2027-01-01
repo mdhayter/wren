@@ -107,6 +107,18 @@ def value(r: random.Random) -> int:
     return r.getrandbits(32)
 
 
+def irq_enables(r: random.Random) -> int:
+    """For mie: software, timer and external"""
+    return r.choice(
+        [0x888, 0x888, 0x888, 0x880, 0x808, 0x088, 0x800, 0x80, 8, 0])
+
+
+def irq_later(r: random.Random) -> int:
+    """For the bench's register: levels in bits 2:0, and in how many cycles from bit 4 on"""
+    return r.randrange(8) | r.randrange(1, r.choice([4, 30, 30, 100, 400
+                                                     ])) << 4
+
+
 class Chunk:
     """Lines to put before and after the items, each of which can be left out."""
 
@@ -119,8 +131,11 @@ class Chunk:
 
 class Generator:
 
-    def __init__(self, seed: int, core: Core) -> None:
-        self.seed, self.core = seed, core
+    def __init__(self,
+                 seed: int,
+                 core: Core,
+                 interrupts: bool = False) -> None:
+        self.seed, self.core, self.interrupts = seed, core, interrupts
         r = random.Random(f"{seed}")
         # Few registers, so that instructions depend on each other
         self.rvc = True
@@ -235,7 +250,8 @@ class Generator:
         for _ in range(r.randint(1, 4)):
             name = r.choice([
                 name for name, (number, _) in CSR_VALUES.items()
-                if number not in self.core.csrs_left_out
+                if number not in self.core.csrs_left_out and
+                not (self.interrupts and name == "mscratch")
             ])
             op = r.choice(["csrrw", "csrrs", "csrrc"])
             source = r.choice(self.pool)
@@ -366,6 +382,15 @@ class Generator:
             f"{half}la x4, 1f\n  li x30, {address:#x}\n  jalr x1, 0(x30)\n1:"
         ])
 
+    def enter_user(self) -> str:
+        """Go on at 1 in user mode.
+
+        Between mepc and mret there may be no interrupt: MIE is off. mret sets it again if MPIE is
+        set."""
+        off = 0x1808 if self.interrupts else 0x1800
+        return f"li x30, {off:#x}\n  csrc mstatus, x30\n  la x30, 1f\n" \
+            "  csrw mepc, x30\n  mret"
+
     def user(self) -> Chunk:
         r = self.r
         items = self.simples(6) + [self.raw() for _ in range(r.randrange(2))]
@@ -378,9 +403,8 @@ class Generator:
         ]
         items += ["mret"] if r.randrange(4) == 0 else []
         r.shuffle(items)
-        return Chunk(
-            items, "li x30, 0x1800\n  csrc mstatus, x30\n  la x30, 1f\n"
-            "  csrw mepc, x30\n  mret\n1:", "li x31, USER_DONE\n  ecall")
+        return Chunk(items, f"{self.enter_user()}\n1:",
+                     "li x31, USER_DONE\n  ecall")
 
     def changed_code(self) -> Chunk:
         """Write an instruction over another, and fence.i. The other one often runs before."""
@@ -478,8 +502,7 @@ class Generator:
             # address, could be for any part of the memory, with 2 and the trap handler.
             rule += f"csrr x31, pmpaddr{n}\n  bne x31, x30, 2f\n  "
         rule += self.set_config(n, self.config() | mode << 3)
-        enter = "li x30, 0x1800\n  csrc mstatus, x30\n  la x30, 1f\n" \
-            "  csrw mepc, x30\n  mret\n  " if r.randrange(2) else ""
+        enter = f"{self.enter_user()}\n  " if r.randrange(2) else ""
         items = self.simples(8)
         items += [self.raw() for _ in range(r.randrange(2))]
         items += [
@@ -535,11 +558,32 @@ class Generator:
         self.r.shuffle(items)
         return Chunk(items)
 
+    def irq(self) -> Chunk:
+        """Set interrupts at the bench, now or after some cycles, and turn them on and off."""
+        r = self.r
+        items = []
+        for _ in range(r.randint(2, 5)):
+            items.append(
+                r.choice([
+                    "csrsi mstatus, 8", "csrsi mstatus, 8", "csrci mstatus, 8",
+                    f"li x30, {irq_enables(r):#x}\n"
+                    f"  {r.choice(['csrw', 'csrs', 'csrc'])} mie, x30",
+                    f"li x30, BENCH\n  li x31, {r.randrange(8)}\n"
+                    "  sw x31, 0x20(x30)",
+                    f"li x30, BENCH\n  li x31, {irq_later(r):#x}\n"
+                    "  sw x31, 0x24(x30)"
+                ]))
+            items += self.simples(3)
+        # Most often they stay on.
+        return Chunk(items, after="csrsi mstatus, 8" if r.randrange(4) else "")
+
     KINDS = [(30, "straight"), (16, "forward"), (10, "loop"), (7, "call"),
              (8, "csr"), (3, "any_csr"), (9, "raws"), (4, "bad_access"),
              (2, "bad_jump"), (6, "user"), (3, "changed_code"), (2, "mprv"),
              (8, "zcmp")]
     PMP_KINDS = [(16, "pmp_data"), (16, "pmp_code"), (6, "mprv"), (6, "user")]
+
+    IRQ_KINDS = [(12, "irq"), (12, "zcmp")]
 
     def first_rules(self) -> str:
         """The rules that all programs need: code, data, the bench's exit register."""
@@ -591,6 +635,7 @@ class Generator:
         self.rvc = self.r.randrange(3) != 0
         self.trap_leaves = False
         kinds = self.KINDS + (self.PMP_KINDS if self.pmp else [])
+        kinds = kinds + (self.IRQ_KINDS if self.interrupts else [])
         kind = self.r.choices([k for _, k in kinds], [w for w, _ in kinds])[0]
         made: Chunk = getattr(self, kind)()
         head, end = f"// {n}: {kind}", made.after
@@ -701,14 +746,73 @@ trap:
   .org {data:#x}
 """
 
+# For programs with interrupts. mscratch has the address of IRQ_DATA, which is in the data's memory
+# but out of reach of the random PMP rules:
+#   +0 x31, +4 x29, +8 x30, +12 number of interrupts, +16 a table
+IRQ_DATA = DATA_START + 0x4000
+IRQ_TABLE = 256
+IRQ_START = f"""  la   x30, trap + 1
+  csrw mtvec, x30
+  la   x30, _start + {IRQ_DATA:#x}
+  csrw mscratch, x30
+  li   x30, 0x888
+  csrw mie, x30
+  li   x30, BENCH
+  li   x31, 0x641
+  sw   x31, 0x24(x30)
+  csrsi mstatus, 8
+"""
+
+# With vectored interrupts. The handler shows the comparison what the interrupt wrote, and leaves
+# all registers as they were. From the table it takes what the bench does next: the levels now,
+# which are mostly 0, and those after some cycles.
+IRQ_HANDLER = f"""trap:
+  .option push
+  .option norvc
+  j    exception
+  .rept 31
+  j    irq
+  .endr
+  .option pop
+
+irq:
+  csrrw x30, mscratch, x30
+  sw   x31, 0(x30)
+  sw   x29, 4(x30)
+  csrrw x31, mscratch, x30
+  sw   x31, 8(x30)
+  csrr x31, mcause
+  csrr x31, mepc
+  csrr x31, mtval
+  csrr x31, mstatus
+  lw   x31, 12(x30)
+  addi x31, x31, 1
+  sw   x31, 12(x30)
+  andi x31, x31, {IRQ_TABLE - 1}
+  sh3add x31, x31, x30
+  li   x29, BENCH
+  lw   x30, 16(x31)
+  sw   x30, 0x20(x29)
+  lw   x30, 20(x31)
+  sw   x30, 0x24(x29)
+  csrr x30, mscratch
+  lw   x29, 4(x30)
+  lw   x31, 0(x30)
+  lw   x30, 8(x30)
+  mret
+
+exception:
+"""
+
 
 def program(core: Core,
             seed: int,
             chunks: int,
             keep: set[tuple[int, int]] | None = None,
-            random_data: bool = True) -> str:
+            random_data: bool = True,
+            interrupts: bool = False) -> str:
     """keep: which items, as (chunk, item), or None for all."""
-    gen = Generator(seed, core)
+    gen = Generator(seed, core, interrupts)
     r = random.Random(f"{seed} data")
     out = [
         HEAD.format(seed=seed,
@@ -724,6 +828,8 @@ def program(core: Core,
         f"  li x{n}, {value(r):#x}\n" for n in sorted(POOL_LOW + POOL_HIGH)
     ]
     out.append(gen.first_rules())
+    if interrupts:
+        out.append(IRQ_START)
     for n in range(chunks):
         lines = gen.chunk(n)
         items = [
@@ -732,7 +838,10 @@ def program(core: Core,
         ]
         if items:
             out += [f"  {x}\n" for x in [lines[0], *items, lines[-1]] if x]
-    out.append(TAIL.format(data=DATA_START))
+    tail = TAIL.format(data=DATA_START)
+    if interrupts:
+        tail = tail.replace("trap:\n", IRQ_HANDLER)
+    out.append(tail)
     if random_data:
         out += [
             f"  .word {r.getrandbits(32):#010x}\n"
@@ -740,11 +849,21 @@ def program(core: Core,
         ]
     else:
         out.append(f"  .fill {DATA_BYTES // 4}, 4, 0x01020304\n")
+    if interrupts:
+        r = random.Random(f"{seed} interrupts")
+        out.append(f"  .org {IRQ_DATA:#x}\n  .word 0, 0, 0, 0\n")
+        out += [
+            f"  .word {r.choice([0, 0, 0, 0, 0, r.randrange(8)])}, "
+            f"{irq_later(r):#x}\n" for _ in range(IRQ_TABLE)
+        ]
     return "".join(out)
 
 
-def item_list(core: Core, seed: int, chunks: int) -> list[tuple[int, int]]:
-    gen = Generator(seed, core)
+def item_list(core: Core,
+              seed: int,
+              chunks: int,
+              interrupts: bool = False) -> list[tuple[int, int]]:
+    gen = Generator(seed, core, interrupts)
     return [(n, i) for n in range(chunks)
             for i in range(len(gen.chunk(n)) - 2)]
 
@@ -756,8 +875,13 @@ def main() -> int:
     parser.add_argument("core", choices=sorted(CORES))
     parser.add_argument("seed", type=int)
     parser.add_argument("--chunks", type=int, default=1000)
+    parser.add_argument("--interrupts", action="store_true")
     args = parser.parse_args()
-    sys.stdout.write(program(CORES[args.core], args.seed, args.chunks))
+    sys.stdout.write(
+        program(CORES[args.core],
+                args.seed,
+                args.chunks,
+                interrupts=args.interrupts))
     return 0
 
 
