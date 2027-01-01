@@ -1,0 +1,175 @@
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Fri, 1 Jan 2027 17:41:25 -0800
+Subject: [PATCH] Make it a setting where misaligned accesses are split
+
+A misaligned load or store that crosses a page is done in two parts. Cores
+may split them at smaller boundaries too, and it shows when the PMP allows
+only one of the parts: that one is done, and mtval has the address of the
+other.
+
+cfg_t::misaligned_granule says where. The default is a page, as before.
+---
+ riscv/cfg.cc       |  1 +
+ riscv/cfg.h        |  3 +++
+ riscv/mmu.cc       | 34 ++++++++++++++++++----------------
+ riscv/mmu.h        |  3 ++-
+ riscv/processor.cc |  2 +-
+ riscv/sim.cc       |  2 +-
+ 6 files changed, 26 insertions(+), 19 deletions(-)
+
+diff --git a/riscv/cfg.cc b/riscv/cfg.cc
+index e7db809..91f17a4 100644
+--- a/riscv/cfg.cc
++++ b/riscv/cfg.cc
+@@ -50,6 +50,7 @@ cfg_t::cfg_t()
+   trigger_hit_bits = true;
+   mcontrol6_napot_maskmax = 0;
+   cache_blocksz    = 64;
++  misaligned_granule = PGSIZE;
+ }
+ 
+ void start_pc_t::set_global(reg_t pc)
+diff --git a/riscv/cfg.h b/riscv/cfg.h
+index 7959cbc..14c9d52 100644
+--- a/riscv/cfg.h
++++ b/riscv/cfg.h
+@@ -96,6 +96,9 @@ public:
+   bool                    trigger_hit_bits;
+   reg_t                   mcontrol6_napot_maskmax;
+   reg_t                   cache_blocksz;
++  // A misaligned load or store that crosses a multiple of this is done in two parts, each with its
++  // own PMP check. A power of two, from the width of the widest access to PGSIZE.
++  reg_t                   misaligned_granule;
+   std::optional<abstract_sim_if_t*> external_simulator;
+ 
+   size_t nprocs() const { return hartids.size(); }
+diff --git a/riscv/mmu.cc b/riscv/mmu.cc
+index d4cff25..77b34e2 100644
+--- a/riscv/mmu.cc
++++ b/riscv/mmu.cc
+@@ -30,8 +30,8 @@ static reg_t compute_reservation_set_mask(const processor_t *proc) {
+   return ~(reservation_size - (reg_t)1);
+ }
+ 
+-mmu_t::mmu_t(simif_t* sim, endianness_t endianness, processor_t* proc, reg_t cache_blocksz)
+- : sim(sim), proc(proc), blocksz(cache_blocksz),
++mmu_t::mmu_t(simif_t* sim, endianness_t endianness, processor_t* proc, reg_t cache_blocksz, reg_t misaligned_granule)
++ : sim(sim), proc(proc), blocksz(cache_blocksz), misaligned_granule(misaligned_granule),
+ #ifdef RISCV_ENABLE_DUAL_ENDIAN
+   target_big_endian(endianness == endianness_big),
+ #endif
+@@ -42,6 +42,8 @@ mmu_t::mmu_t(simif_t* sim, endianness_t endianness, processor_t* proc, reg_t cac
+ #ifndef RISCV_ENABLE_DUAL_ENDIAN
+   assert(endianness == endianness_little);
+ #endif
++  assert(misaligned_granule >= 4 && misaligned_granule <= PGSIZE);
++  assert((misaligned_granule & (misaligned_granule - 1)) == 0);
+   flush_tlb();
+   yield_load_reservation();
+ 
+@@ -283,10 +285,10 @@ void mmu_t::load_slow_path(reg_t original_addr, std::size_t len,
+   if (likely(!xlate_flags.is_special_access())) {
+     // Fast path for simple cases
+     auto [tlb_hit, host_addr, paddr] = access_tlb(tlb_load, original_addr, TLB_FLAGS & ~TLB_CHECK_TRIGGERS);
+-    bool intrapage = (original_addr % PGSIZE) + len <= PGSIZE;
++    bool in_granule = (original_addr % misaligned_granule) + len <= misaligned_granule;
+     bool aligned = (original_addr & (len - 1)) == 0;
+ 
+-    if (likely(tlb_hit && (aligned || (intrapage && is_misaligned_enabled())))) {
++    if (likely(tlb_hit && (aligned || (in_granule && is_misaligned_enabled())))) {
+       return perform_intrapage_load(original_addr, host_addr, paddr, len, bytes, xlate_flags);
+     }
+   }
+@@ -306,11 +308,11 @@ void mmu_t::load_slow_path(reg_t original_addr, std::size_t len,
+     if (!is_misaligned_enabled())
+       throw trap_load_address_misaligned(access_info.effective_virt, transformed_addr, 0, 0);
+ 
+-    reg_t len_page0 = std::min<reg_t>(len, PGSIZE - transformed_addr % PGSIZE);
+-    load_slow_path_intrapage(len_page0, bytes, access_info, !access_info.flags.require_alignment);
+-    if (len_page0 != len) {
+-      auto tail_access_info = generate_access_info(original_addr + len_page0, LOAD, access_info.flags);
+-      load_slow_path_intrapage(len - len_page0, bytes + len_page0, tail_access_info, !access_info.flags.require_alignment);
++    reg_t len_first = std::min<reg_t>(len, misaligned_granule - transformed_addr % misaligned_granule);
++    load_slow_path_intrapage(len_first, bytes, access_info, !access_info.flags.require_alignment);
++    if (len_first != len) {
++      auto tail_access_info = generate_access_info(original_addr + len_first, LOAD, access_info.flags);
++      load_slow_path_intrapage(len - len_first, bytes + len_first, tail_access_info, !access_info.flags.require_alignment);
+     }
+ 
+     if (access_info.flags.require_alignment)
+@@ -372,9 +374,9 @@ void mmu_t::store_slow_path(reg_t original_addr, std::size_t len,
+   if (likely(!xlate_flags.is_special_access())) {
+     // Fast path for simple cases
+     auto [tlb_hit, host_addr, paddr] = access_tlb(tlb_store, original_addr, TLB_FLAGS & ~TLB_CHECK_TRIGGERS);
+-    bool intrapage = (original_addr % PGSIZE) + len <= PGSIZE;
++    bool in_granule = (original_addr % misaligned_granule) + len <= misaligned_granule;
+     bool aligned = (original_addr & (len - 1)) == 0;
+-    bool misaligned_ok = intrapage && is_misaligned_enabled();
++    bool misaligned_ok = in_granule && is_misaligned_enabled();
+ 
+     if (likely(tlb_hit && (aligned || misaligned_ok))) {
+       if (actually_store)
+@@ -406,11 +408,11 @@ void mmu_t::store_slow_path(reg_t original_addr, std::size_t len,
+     if (access_info.flags.require_alignment)
+       actually_store = false;
+ 
+-    reg_t len_page0 = std::min<reg_t>(len, PGSIZE - transformed_addr % PGSIZE);
+-    store_slow_path_intrapage(len_page0, bytes, access_info, actually_store);
+-    if (len_page0 != len) {
+-      auto tail_access_info = generate_access_info(original_addr + len_page0, STORE, access_info.flags);
+-      store_slow_path_intrapage(len - len_page0, bytes + len_page0, tail_access_info, actually_store);
++    reg_t len_first = std::min<reg_t>(len, misaligned_granule - transformed_addr % misaligned_granule);
++    store_slow_path_intrapage(len_first, bytes, access_info, actually_store);
++    if (len_first != len) {
++      auto tail_access_info = generate_access_info(original_addr + len_first, STORE, access_info.flags);
++      store_slow_path_intrapage(len - len_first, bytes + len_first, tail_access_info, actually_store);
+     }
+ 
+     if (access_info.flags.require_alignment)
+diff --git a/riscv/mmu.h b/riscv/mmu.h
+index d472fe5..1afc7c9 100644
+--- a/riscv/mmu.h
++++ b/riscv/mmu.h
+@@ -100,7 +100,7 @@ private:
+   mem_access_info_t generate_access_info(reg_t addr, access_type type, xlate_flags_t xlate_flags);
+ 
+ public:
+-  mmu_t(simif_t* sim, endianness_t endianness, processor_t* proc, reg_t cache_blocksz);
++  mmu_t(simif_t* sim, endianness_t endianness, processor_t* proc, reg_t cache_blocksz, reg_t misaligned_granule);
+   ~mmu_t();
+ 
+   template<typename T>
+@@ -413,6 +413,7 @@ private:
+   reg_t load_reservation_address;
+   reg_t load_reservation_set_mask;
+   reg_t blocksz;
++  reg_t misaligned_granule;
+ 
+   // implement an instruction cache for simulator performance
+   icache_entry_t icache[ICACHE_ENTRIES];
+diff --git a/riscv/processor.cc b/riscv/processor.cc
+index 1357425..795df2f 100644
+--- a/riscv/processor.cc
++++ b/riscv/processor.cc
+@@ -63,7 +63,7 @@ processor_t::processor_t(const char* isa_str, const char* priv_str,
+   VU.vlenb = isa.get_vlen() / 8;
+   VU.vstart_alu = 0;
+ 
+-  mmu = new mmu_t(sim, cfg->endianness, this, cfg->cache_blocksz);
++  mmu = new mmu_t(sim, cfg->endianness, this, cfg->cache_blocksz, cfg->misaligned_granule);
+ 
+   set_pmp_granularity(cfg->pmpgranularity);
+   set_pmp_num(cfg->pmpregions);
+diff --git a/riscv/sim.cc b/riscv/sim.cc
+index 64d5add..e4a9679 100644
+--- a/riscv/sim.cc
++++ b/riscv/sim.cc
+@@ -103,7 +103,7 @@ sim_t::sim_t(const cfg_t *cfg, bool halted,
+   }
+ #endif
+ 
+-  debug_mmu = new mmu_t(this, cfg->endianness, NULL, cfg->cache_blocksz);
++  debug_mmu = new mmu_t(this, cfg->endianness, NULL, cfg->cache_blocksz, cfg->misaligned_granule);
+ 
+   // When running without using a dtb, skip the fdt-based configuration steps
+   if (!dtb_enabled) {

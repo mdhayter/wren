@@ -14,6 +14,9 @@ and copied there by hand, to see that the bug doesn't come back. Each says in a 
 found. Its line "// Cores:" names the cores that it is for: others can be added if they have the
 same memory map.
 
+With --spike the other model is Spike, which ../spike/build.sh builds. Its memories and other
+settings are read from Sail's.
+
 With --testrig the random programs are from TestRIG's generator (testrig.py) instead.
 
 The same seeds always give the same programs. For new ones use --minutes, which starts from a seed
@@ -23,6 +26,7 @@ Needs the model that the core's unit test (rv_core_<core>/dv/run.sh) builds with
 the environment, unless they are on the PATH:
   RISCV       prefix of the unit test's compiler
   SAIL_RISCV  Sail's simulator, if not the one that build.sh puts in build/sail
+  SPIKE_TRACE the program around Spike, if not the one that build.sh puts in build/spike
   QCVENGINE   TestRIG's generator, if not the one that build-testrig.sh puts in build/testrig
 The programs are built with SAIL defined, which leaves out what Sail can't follow.
 """
@@ -30,6 +34,7 @@ The programs are built with SAIL defined, which leaves out what Sail can't follo
 import argparse
 import collections
 import concurrent.futures
+import json
 import os
 import re
 import shutil
@@ -38,6 +43,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import compare
 import gen
@@ -48,9 +54,11 @@ HERE = Path(__file__).resolve().parent
 REGRESSIONS = HERE / "regressions"
 IP = HERE.parent.parent
 SAIL_BUILT = IP.parent.parent / "build/sail/out/c_emulator/sail_riscv_sim"
+SPIKE_BUILT = IP.parent.parent / "build/spike/spike_trace"
 # The test programs switch on what they need besides this.
 TEST_MARCH = "rv32im_zicsr_zifencei"
 MARCH = "rv32imc_zicsr_zifencei_zba_zbb_zbc_zbs_zbkb_zbkx_zcb_zcmp"
+SPIKE_ISA = f"{MARCH}_smepmp"
 TIME_LIMIT = 60  # seconds, for one run of a model
 TRACE_LIMIT = 200_000_000  # bytes, many times what a program needs
 MOST_FAILURES = 10  # after which --minutes gives up
@@ -69,8 +77,10 @@ def dir_name(config: str) -> str:
 
 class Runner:
 
-    def __init__(self, core: Core, unit: Path, build: Path) -> None:
+    def __init__(self, core: Core, unit: Path, build: Path,
+                 spike: bool) -> None:
         self.core, self.build = core, build
+        self.model_name = "Spike" if spike else "Sail"
         self.model = (unit / f"obj0t/Vrv_core_{core.name}_tb").resolve()
         self.riscv = os.environ.get("RISCV", "riscv64-unknown-elf")
         self.sail = os.environ.get("SAIL_RISCV", str(SAIL_BUILT))
@@ -95,12 +105,54 @@ class Runner:
             if not shutil.which(tool):
                 sys.exit(f"No {tool}: set {name}" +
                          (", or run build.sh" if tool == self.sail else ""))
+        if spike:
+            self.spike_command = self.spike_options()
         config = subprocess.run([self.sail, "--print-default-config"],
                                 capture_output=True,
                                 text=True).stdout
         for name in ("Smepmp", "Zcmp"):
             if f'"{name}"' not in config:
                 sys.exit(f"{self.sail} doesn't have {name}: use build.sh")
+
+    def spike_options(self) -> list[str]:
+        """The command for spike_trace, except for the program and the limit."""
+        program = os.environ.get("SPIKE_TRACE", str(SPIKE_BUILT))
+        if not shutil.which(program):
+            sys.exit(f"No {program}: set SPIKE_TRACE, or run spike/build.sh")
+
+        def settings(name: str) -> Any:
+            text = (HERE / f"{name}.json").read_text()
+            return json.loads(re.sub(r"^\s*//.*$", "", text, flags=re.M))
+
+        common, own = settings("common"), settings(self.core.name)
+        misaligned = own["memory"].get("misaligned", {}).get("exceptions")
+        granules = {
+            region["attributes"]["misaligned_atomicity_granule_size_exp"]
+            for region in own["memory"]["regions"]
+        }
+        if len(granules) != 1:
+            sys.exit(f"{self.core.name}.json: Spike has one granule for all "
+                     "memories")
+        start = self.core.mem if self.core.boot_alias is None else self.core.boot_alias - 0x8000
+        command = [
+            program, f"--isa={SPIKE_ISA}{'' if misaligned else '_zicclsm'}",
+            f"--pc={start + 0x8080:#x}",
+            f"--hartid={common['platform']['hartid']}",
+            f"--marchid={own['platform']['archid']}",
+            f"--misaligned-granule={1 << granules.pop()}",
+            f"--exit={self.core.exit_addr:#x}"
+        ]
+        for region in own["memory"]["regions"]:
+            kind = "mem" if region["attributes"]["executable"] else "data"
+            command.append(
+                f"--{kind}={region['base']['value']}:{region['size']['value']}"
+            )
+        tval = own["base"].get("xtval_nonzero", {})
+        if not tval.get("software_breakpoint", True):
+            command.append("--ebreak-tval=0")
+        if own["base"].get("writable_fiom", common["base"]["writable_fiom"]):
+            command.append("--fiom=1")
+        return command
 
     def assemble(self, folder: Path, text: str, march: str) -> None:
         folder.mkdir(parents=True)
@@ -191,6 +243,23 @@ class Runner:
             with open(folder / "sail.log") as log:
                 raise RuntimeError(f"Sail fails: {log.read(300)}")
 
+    def run_spike(self, folder: Path, limit: int) -> None:
+        command = [
+            *self.spike_command, f"--load={self.core.mem:#x}:p.bin",
+            f"--limit={limit}"
+        ]
+        if self.core.boot_alias is not None:
+            command.append(f"--load={self.core.boot_alias:#x}:alias.bin")
+        with open(folder / "spike.log", "w") as log:
+            spike = subprocess.run(command,
+                                   cwd=folder,
+                                   stdout=log,
+                                   stderr=subprocess.PIPE,
+                                   text=True,
+                                   timeout=TIME_LIMIT)
+        if spike.returncode:
+            raise RuntimeError(f"{folder}: Spike fails: {spike.stderr[:300]}")
+
     def check(self,
               folder: Path,
               text: str,
@@ -198,22 +267,26 @@ class Runner:
               configs: list[str],
               counts: collections.Counter[str] | None = None,
               march: str = MARCH) -> Failure | None:
-        """Run a program and return its first difference from Sail."""
+        """Run a program and return its first difference from the model."""
         self.assemble(folder, text, march)
         complaints = {c: self.run_core(folder, c, seed) for c in configs}
         name = f"trace_{self.core.name}_core.log"
         logs = {c: folder / dir_name(c) / name for c in configs}
-        self.run_sail(
+        spike = self.model_name == "Spike"
+        run_model = self.run_spike if spike else self.run_sail
+        run_model(
             folder, 1000 + max(
                 sum(1 for _ in open(x)) if x.exists() else 0
                 for x in logs.values()))
+        read_model = compare.read_wren if spike else compare.read_sail
         for config in configs:
             try:
-                with open(logs[config]) as core, open(folder /
-                                                      "sail.log") as sail:
+                with open(logs[config]) as core, open(
+                        folder / f"{self.model_name.lower()}.log") as model:
                     count = compare.compare(
                         compare.READERS[self.core.name](core),
-                        compare.read_sail(sail), self.core.exit_addr, 8)
+                        read_model(model), self.core.exit_addr, 8,
+                        self.model_name)
             except compare.Mismatch as found:
                 return Failure(found.what, str(found), config)
             except (compare.TraceError, OSError) as error:
@@ -348,6 +421,9 @@ def main() -> int:
                         choices=["each", *testrig.TEMPLATES],
                         help="programs from TestRIG's generator (testrig.py): "
                         "one of its templates, or each in turn")
+    parser.add_argument("--spike",
+                        action="store_true",
+                        help="compare with Spike instead of Sail")
     parser.add_argument("--jobs",
                         type=int,
                         default=max(1, (os.cpu_count() or 2) // 2))
@@ -380,7 +456,7 @@ def main() -> int:
         shutil.rmtree(build)
     build.mkdir(parents=True)
     (build / "made-by-random-run").touch()
-    runner = Runner(CORES[args.core], unit, build)
+    runner = Runner(CORES[args.core], unit, build, args.spike)
 
     source: RandomSource | TestrigSource
     if args.testrig:

@@ -1,0 +1,36 @@
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Fri, 1 Jan 2027 17:41:25 -0800
+Subject: [PATCH] Show traps to the caller of step()
+
+state_t::trapped says if a trap was taken, for a program that calls step()
+for one instruction at a time. step() itself doesn't tell.
+---
+ riscv/processor.cc | 1 +
+ riscv/processor.h  | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/riscv/processor.cc b/riscv/processor.cc
+index 795df2f..aca4ee9 100644
+--- a/riscv/processor.cc
++++ b/riscv/processor.cc
+@@ -433,6 +433,7 @@ void processor_t::debug_output_log(std::stringstream *s)
+ 
+ void processor_t::take_trap(trap_t& t, reg_t epc)
+ {
++  state.trapped = true;
+   unsigned max_xlen = isa.get_max_xlen();
+ 
+   if (debug) {
+diff --git a/riscv/processor.h b/riscv/processor.h
+index e96e8f0..f8a06c6 100644
+--- a/riscv/processor.h
++++ b/riscv/processor.h
+@@ -231,6 +231,8 @@ struct state_t
+ 
+   bool critical_error;
+ 
++  bool trapped = false; // set by each trap, for a caller that clears it before step()
++
+  private:
+   void csr_init(processor_t* const proc, reg_t max_isa);
+ };

@@ -2,7 +2,7 @@
 # Copyright Mark Hayter.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
-"""Compare a core's instruction trace with that of Sail, the official model of RISC-V.
+"""Compare a core's instruction trace with that of Sail, the official model of RISC-V, or of Spike.
 
 Both ran the same program. Every instruction must have the same address and instruction word, trap
 in both or in neither, write the same value to the same register, and access memory at the same
@@ -85,7 +85,8 @@ def read_kudu(lines: Iterable[str]) -> Iterator[Step]:
 
 
 def read_wren(lines: Iterable[str]) -> Iterator[Step]:
-    """Read the traces of our own tracers, described in rv_core_vexii/dv/vexii_tracer.sv."""
+    """Read the traces of our own tracers, described in rv_core_vexii/dv/vexii_tracer.sv, and of
+    ../spike/spike_trace.cc."""
     for n, line in enumerate(lines, 1):
         if not line.endswith("\n"):
             raise TraceError(f"line {n}: cut off")
@@ -93,6 +94,9 @@ def read_wren(lines: Iterable[str]) -> Iterator[Step]:
         if kind == "N":
             raise TraceError(
                 f"line {n}: an interrupt, which Sail can't follow")
+        if kind == "F" and len(fields) == 1:
+            yield Step(int(fields[0], 16), None, True)
+            continue
         if kind not in ("I", "T") or len(fields) < 2:
             raise TraceError(f"line {n}: {line.strip()}")
         step = Step(int(fields[0], 16), int(fields[1], 16), kind == "T")
@@ -101,14 +105,16 @@ def read_wren(lines: Iterable[str]) -> Iterator[Step]:
             if field == "...":  # not the last step of a Zcmp instruction
                 break
             if field == "load":
-                step = step._replace(loads=(int(next(rest), 16), ))
+                step = step._replace(loads=(*step.loads, int(next(rest), 16)))
             elif field == "store":
                 addr, size, data = next(rest), next(rest), next(rest)
-                step = step._replace(stores=((int(addr, 16), int(size),
-                                              int(data, 16)), ))
+                step = step._replace(stores=(*step.stores, (int(addr, 16),
+                                                            int(size),
+                                                            int(data, 16))))
             else:
                 number, data = field[1:].split("=")
-                step = step._replace(writes=((int(number), int(data, 16)), ))
+                step = step._replace(writes=(*step.writes, (int(number),
+                                                            int(data, 16))))
         yield step
 
 
@@ -160,17 +166,17 @@ def read_sail(lines: Iterable[str]) -> Iterator[Step]:
         yield step
 
 
-def difference(core: Step, sail: Step) -> str:
+def difference(core: Step, sail: Step, model: str = "Sail") -> str:
     """What differs between the two steps, or an empty string."""
     if sail.insn is None:
         # Sail gives the address that failed: the instruction's, or its second half's.
         if not core.trap:
-            return "only Sail's fetch fails"
+            return f"only {model}'s fetch fails"
         return "" if sail.pc in (core.pc, core.pc + 2) else "address"
     if core.pc != sail.pc:
         return "address"
     if core.trap != sail.trap:
-        return "only the core traps" if core.trap else "only Sail traps"
+        return "only the core traps" if core.trap else f"only {model} traps"
     # Kudu shows the 32-bit instructions that a Zcmp instruction stands for.
     if core.insn != sail.insn and not (sail.is_zcmp() and core.insn is not None
                                        and core.insn & 3 == 3):
@@ -208,9 +214,14 @@ class Mismatch(Exception):
         self.what = what
 
 
-def compare(core: Iterator[Step], sail: Iterator[Step], exit_addr: int,
-            context: int) -> Counter:
-    """Compare up to the store to exit_addr. Returns how much of each kind there was."""
+def compare(core: Iterator[Step],
+            sail: Iterator[Step],
+            exit_addr: int,
+            context: int,
+            model: str = "Sail") -> Counter:
+    """Compare up to the store to exit_addr. Returns how much of each kind there was.
+
+    model is the name of the one that wrote the trace sail."""
     count: Counter = Counter()
     last: deque = deque(maxlen=context)
     registers: Dict[int, int] = {}
@@ -224,8 +235,8 @@ def compare(core: Iterator[Step], sail: Iterator[Step], exit_addr: int,
         sail_step = next(sail, None)
         n = count["instructions"]
         if sail_step is None:
-            raise Mismatch("Sail's trace ends",
-                           f"Sail's trace ends after {n} instructions")
+            raise Mismatch(f"{model}'s trace ends",
+                           f"{model}'s trace ends after {n} instructions")
         count["instructions"] += 1
         # Exit code 0x100 resets the core, which may be too early for its trace. The part up to
         # there is compared.
@@ -250,13 +261,13 @@ def compare(core: Iterator[Step], sail: Iterator[Step], exit_addr: int,
             if registers.get(number) == data:
                 sail_step = sail_step._replace(writes=())
                 count["allowed: write without effect"] += 1
-        what = difference(core_step, sail_step)
+        what = difference(core_step, sail_step, model)
         registers.update(core_step.writes)
         if what:
             before = "\n".join(f"        {step}" for step in last)
             raise Mismatch(
                 what, f"instruction {n + 1}: {what}\n{before}\n"
-                f"  core: {core_step}\n  Sail: {sail_step}")
+                f"  core: {core_step}\n  {model}: {sail_step}")
         last.append(core_step)
         count["register writes"] += len(core_step.writes)
         count["loads"] += len(core_step.loads)
@@ -278,6 +289,9 @@ def main() -> None:
     parser.add_argument("core", choices=sorted(READERS))
     parser.add_argument("core_trace", type=argparse.FileType("r"))
     parser.add_argument("sail_trace", type=argparse.FileType("r"))
+    parser.add_argument("--spike",
+                        action="store_true",
+                        help="the second trace is spike_trace's, not Sail's")
     parser.add_argument("--exit",
                         type=lambda text: int(text, 16),
                         metavar="ADDRESS",
@@ -289,10 +303,12 @@ def main() -> None:
                         help="instructions to show before a difference "
                         "(default 8)")
     args = parser.parse_args()
+    read_model = read_wren if args.spike else read_sail
     try:
         count = compare(READERS[args.core](args.core_trace),
-                        read_sail(args.sail_trace), args.exit or
-                        CORES[args.core].exit_addr, args.context)
+                        read_model(args.sail_trace), args.exit or
+                        CORES[args.core].exit_addr, args.context,
+                        "Spike" if args.spike else "Sail")
         print(", ".join(f"{n} {name}" for name, n in count.items()))
     except Mismatch as mismatch:
         sys.exit(str(mismatch))

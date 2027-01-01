@@ -89,6 +89,8 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
   `../core_dv/sail/build-testrig.sh` builds the generator.
   The comparison needs [Sail's simulator](https://github.com/riscv/sail-riscv) with Smepmp and Zcmp, which no release has yet: `../core_dv/sail/build.sh` builds it in about ten minutes, with patches from two open pull requests there.
   Left out are interrupts, which Sail can't take at the same moment as the core.
+  With `--spike` the other model is [Spike](https://github.com/riscv-software-src/riscv-isa-sim), inside a small program of ours, `../core_dv/spike/spike_trace.cc`, which `../core_dv/spike/build.sh` builds.
+  It is meant for comparing interrupts and debug requests later; today it runs the same programs as Sail.
 - `../core_dv/check.sh` runs the unit test and all comparisons, for all three cores or for those named: `check.sh kudu`.
   `--minutes 60` takes new random programs for an hour for each core and generator.
 - `dv/kudu_pmp_tb.sv`: `kudu_pmp` gives the same answers as Pavona's copy of `ibex_pmp`, for a million random sets of rules and accesses with each granularity of 4, 8 and 16 bytes.
