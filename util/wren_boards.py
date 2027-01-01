@@ -14,6 +14,13 @@ TOPS = {
     "giantwren": "rv_core_vexii",
 }
 
+# The cores' names, for people.
+CORE_NAMES = {
+    "rv_core_ibex": "Ibex",
+    "rv_core_kudu": "Kudu",
+    "rv_core_vexii": "VexiiRiscv",
+}
+
 # clkgen_xil7series's dividers assume this VCO frequency.
 VCO_MHZ = 1200
 

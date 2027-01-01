@@ -291,9 +291,14 @@ util/test-nexysvideo.sh -m cactuswren    # and measure: CoreMark, perf_test and 
 ```
 First comes `//hw/wren/sw/tests:oled_test`, which draws on the board's OLED through `spi_host1`: a wren, the top's name, its core, the test's name, and the core's clock in MHz as measured.
 The display can't be read back, so look at it, or compare with the picture that the test prints on the console (`#` for a lit pixel).
-The display's supplies stay on over a reset of the chip, until a program turns them off or the bitstream is loaded again: `hw/wren/rtl/pin_keeper.sv`, on both boards, keeps those pins.
-`hw/wren/dv/run.sh` tests it.
 It also builds for the Genesys 2, which has the same display, but hasn't been run there.
+
+From then on the display shows the name of each test that runs.
+- `hw/wren/rtl/pin_keeper.sv`, on both boards, keeps the display's supplies on over a reset of the chip, until a program turns them off or the bitstream is loaded again.
+  `hw/wren/dv/run.sh` tests it.
+- `hw/wren/fpga_env.bzl` adds a picture to each program's file, after the 64 KiB of the flash: the top, its core and clock, and the program's name.
+  The program itself doesn't change, and loading takes a few hundredths of a second more.
+- The test ROM sends that picture to the display if the display is on (`hw/wren/sw/rom_display.c`).
 
 `//hw/wren/sw/tests:oled_demo_fpga_nexysvideo_test_rom` is a demo that keeps running after its PASS, until the next reset.
 It shows the same picture with the time since the start, and every minute the wren hops to the other side.
@@ -334,7 +339,8 @@ Committed (the sources):
     The core's block is in `data/<core>.hjson.inc`;
   - `templates/`: the chip level (`chiplevel.sv.tpl`) and the top level;
   - `data/*.xdc`, `rtl/`, `util/`: the boards' pins and clocks, the clock generator, Vivado hooks and OpenOCD configurations, with the `.core` files that give them to FuseSoC;
-  - `sw/`: device libraries, test pinout, the boards' FTDI pins, and the tests of Wren's own blocks;
+  - `sw/`: device libraries, test pinout, the boards' FTDI pins, the test ROM's part for the OLED, and the tests of Wren's own blocks;
+  - `fpga_env.bzl`: the boards' test environments, from Pavona's;
 - `hw/ip/`: Wren's own blocks: the USB host, the core blocks of Kudu and VexiiRiscv, tests of Ibex, and Kudu's instruction cache; `core_dv/` has the test programs that all three cores run, and `core_dv/sail/` compares the cores with the official RISC-V model on them and on random programs.
   After a change to a core, `core_dv/check.sh` runs all of these tests;
 - `hw/top_wren/`, `hw/top_cactuswren/` and `hw/top_giantwren/`: what only one top has: its seed or Kudu's ROM test, and links to shared files that its cores and topgen look for there;

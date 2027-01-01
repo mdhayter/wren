@@ -12,6 +12,8 @@ load(
     "sim_verilator",
 )
 
+load("//hw/wren:fpga_env.bzl", "wren_fpga_genesys2", "wren_fpga_nexysvideo")
+
 package(default_visibility = ["//visibility:public"])
 
 # The Egret files that Wren's cores use, not the whole of Egret: an edit
@@ -184,12 +186,13 @@ fpga_genesys2(
         "@pavona_pavona//sw/device/lib/arch:boot_stage_rom_ext",
         "//hw/top_${top}/sw:arch_fpga_genesys2",
         "//hw/top_${top}/sw:dt_fpga_genesys2",
+        "//hw/wren/sw:rom_display",
     ],
     linker_script = "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_ld_silicon_creator_slot_a",
     test_cmd = "testing-not-supported",
 )
 
-fpga_genesys2(
+wren_fpga_genesys2(
     name = "fpga_genesys2_test_rom",
     testonly = True,
     args = [
@@ -214,6 +217,9 @@ fpga_genesys2(
     # rv_dm's JTAG pads through an FT232H (wiring in util/openocd/ft232h.cfg).
     # The label names this repository: Pavona's tests expand it in their own packages.
     openocd_adapter_config = "@@//hw/wren/util/openocd:ft232h.cfg",
+    picture_core = "${boards.CORE_NAMES[core]}",
+    picture_mhz = "${'%.1f' % (boards.main_hz("genesys2", core) / 1e6)}",
+    picture_top = "${top}",
     param = {
         "interface": "ftdi_genesys2",
         "exit_success": DEFAULT_TEST_SUCCESS_MSG,
@@ -248,12 +254,13 @@ fpga_nexysvideo(
         "@pavona_pavona//sw/device/lib/arch:boot_stage_rom_ext",
         "//hw/top_${top}/sw:arch_fpga_nexysvideo",
         "//hw/top_${top}/sw:dt_fpga_nexysvideo",
+        "//hw/wren/sw:rom_display",
     ],
     linker_script = "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_ld_silicon_creator_slot_a",
     test_cmd = "testing-not-supported",
 )
 
-fpga_nexysvideo(
+wren_fpga_nexysvideo(
     name = "fpga_nexysvideo_test_rom",
     testonly = True,
     args = [
@@ -272,6 +279,9 @@ fpga_nexysvideo(
     # rv_dm's JTAG pads through an FT232H (wiring in util/openocd/ft232h.cfg).
     # The label names this repository: Pavona's tests expand it in their own packages.
     openocd_adapter_config = "@@//hw/wren/util/openocd:ft232h.cfg",
+    picture_core = "${boards.CORE_NAMES[core]}",
+    picture_mhz = "${'%.1f' % (boards.main_hz("nexysvideo", core) / 1e6)}",
+    picture_top = "${top}",
     param = {
         "interface": "ftdi_nexysvideo",
         "exit_success": DEFAULT_TEST_SUCCESS_MSG,

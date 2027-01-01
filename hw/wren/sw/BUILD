@@ -55,3 +55,30 @@ cc_library(
         "@pavona_pavona//sw/device/lib/testing/test_framework:check",
     ],
 )
+
+# Only for spi_device.h: the library itself needs an lc_ctrl.
+cc_library(
+    name = "rom_driver_headers",
+    textual_hdrs = ["@pavona_pavona//sw/device/silicon_creator/lib/drivers:no_otp_test_rom_driver_srcs"],
+)
+
+# For the test ROM: puts the picture that is loaded with a program on the OLED.
+cc_library(
+    name = "rom_display",
+    srcs = ["rom_display.c"],
+    linkopts = ["-Wl,--wrap=spi_device_cmd_get"],
+    local_defines = ["HAS_FLASH_CTRL"],  # for spi_device.h
+    target_compatible_with = [PAVONA_CPU],
+    deps = [
+        ":rom_driver_headers",
+        "@pavona_pavona//hw/top:flash_ctrl_c_regs",
+        "@pavona_pavona//hw/top/dt",
+        "@pavona_pavona//sw/device/lib/base:macros",
+        "@pavona_pavona//sw/device/lib/dif:gpio",
+        "@pavona_pavona//sw/device/lib/dif:pinmux",
+        "@pavona_pavona//sw/device/lib/dif:spi_host",
+        "@pavona_pavona//sw/device/lib/runtime:hart",
+        "@pavona_pavona//sw/device/silicon_creator/lib:error",
+    ],
+    alwayslink = True,
+)
