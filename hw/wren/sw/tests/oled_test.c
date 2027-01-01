@@ -23,10 +23,10 @@ OTTF_DEFINE_TEST_CONFIG();
 bool test_main(void) {
   core_clock_init();
   oled_init();
-  oled_on();
 
   LOG_INFO("%s, %s", kOledTop, kOledCore);
   uint32_t core_khz = core_clock_measure_khz();
+  oled_on();
   oled_draw_labels(/*wren_right=*/false, core_khz, "oled_test");
   oled_draw_wren(/*column=*/0, /*row=*/0, kOledPoseStand,
                  /*faces_left=*/false);

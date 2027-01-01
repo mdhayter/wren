@@ -137,6 +137,8 @@ static const uint16_t kFont[128][kLetterWidth] = {
 
 static dif_gpio_t gpio;
 static dif_spi_host_t spi;
+// Whether the panel has its supply, which outlasts a chip reset.
+static bool supplied;
 static uint8_t frame[kPages * kOledWidth];
 static int32_t clip_first;
 static int32_t clip_end = kOledWidth;
@@ -182,9 +184,18 @@ void oled_init(void) {
                                     .peripheral_clock_freq_hz = clock}));
   CHECK_DIF_OK(dif_spi_host_output_set_enabled(&spi, true));
 
-  // Everything off before the pads are driven.
+  // Before the pads are driven: everything off, or as it is if a program before
+  // this one has left the display on.
+  CHECK_DIF_OK(dif_pinmux_mio_select_input(
+      &pinmux, dt_gpio_periph_io(kDtGpio, kDtGpioPeriphIoGpio28), kDtPadIoa4));
+  busy_spin_micros(1);
+  bool vbat_off;
+  CHECK_DIF_OK(dif_gpio_read(&gpio, kGpioVbat, &vbat_off));
+  supplied = !vbat_off;
   for (size_t i = 0; i < ARRAYSIZE(kGpios); ++i) {
-    CHECK_DIF_OK(dif_gpio_write(&gpio, kGpios[i].pin, true));
+    bool is_supply = kGpios[i].pin == kGpioVdd || kGpios[i].pin == kGpioVbat;
+    CHECK_DIF_OK(
+        dif_gpio_write(&gpio, kGpios[i].pin, !(supplied && is_supply)));
     CHECK_DIF_OK(
         dif_gpio_output_set_enabled(&gpio, kGpios[i].pin, kDifToggleEnabled));
     CHECK_DIF_OK(dif_pinmux_mio_select_output(
@@ -229,7 +240,10 @@ void oled_on(void) {
   oled_clear();
   send(true, frame, sizeof(frame));
   CHECK_DIF_OK(dif_gpio_write(&gpio, kGpioVbat, false));
-  busy_spin_micros(100 * 1000);
+  if (!supplied) {
+    busy_spin_micros(100 * 1000);
+    supplied = true;
+  }
   send(false, kDisplayOn, sizeof(kDisplayOn));
 }
 
@@ -238,6 +252,7 @@ void oled_off(void) {
   send(false, kDisplayOff, sizeof(kDisplayOff));
   // The panel needs time to discharge before the controller's supply goes.
   CHECK_DIF_OK(dif_gpio_write(&gpio, kGpioVbat, true));
+  supplied = false;
   busy_spin_micros(100 * 1000);
   // Not driven high without a supply.
   CHECK_DIF_OK(dif_gpio_write(&gpio, kGpioData, false));

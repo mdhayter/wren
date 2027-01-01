@@ -154,7 +154,6 @@ bool test_main(void) {
   oled_init();
   init_buttons();
   hdc1080_init();
-  oled_on();
   LOG_INFO("%s, %s", kOledTop, kOledCore);
   core_khz = core_clock_measure_khz();
   read_temperature();
@@ -164,6 +163,7 @@ bool test_main(void) {
   } else {
     LOG_INFO("No PmodHYGRO");
   }
+  oled_on();
 
   show_wren(kOledPoseStand, 1000);
   oled_print();

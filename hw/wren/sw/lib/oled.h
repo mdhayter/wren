@@ -40,7 +40,8 @@ typedef enum oled_pose {
 } oled_pose_t;
 
 /**
- * Sets up `spi_host1`, the GPIOs and the pads, with the display off.
+ * Sets up `spi_host1`, the GPIOs and the pads. The display stays off, or on if
+ * an earlier program has left it on.
  */
 void oled_init(void);
 
