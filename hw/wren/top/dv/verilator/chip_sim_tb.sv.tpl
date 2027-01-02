@@ -204,6 +204,7 @@ module chip_sim_tb (
     .usbdev_usb_tx_use_d_se0_o      (usb_tx_use_d_se0),
     .usbdev_usb_rx_enable_o       (usb_rx_enable),
 
+% if boards.USB_HOST == "usb_ohci":
     // USB host: no PHY here, so its PHY side stays in reset with no clock and
     // the port sees nothing attached.
     .usb_ohci_usb_tx_dp_o         ( ),
@@ -217,6 +218,19 @@ module chip_sim_tb (
     .cg_en_ohci_phy_i             (prim_mubi_pkg::MuBi4False),
     .rst_ohci_phy_i               (1'b0),
     .rst_en_ohci_phy_i            (prim_mubi_pkg::MuBi4True),
+% else:
+    // USB host: its PHY side has a clock, but there is no PHY and nothing attached (SE0).
+    .usb_ehci_utmi_req_o          ( ),
+    .usb_ehci_utmi_rsp_i          ('0),
+    .usb_ehci_utmi_rst_n_o        ( ),
+    .usb_ehci_phy_reg_req_o       ( ),
+    .usb_ehci_phy_reg_rsp_i       ('0),
+    .usb_ehci_usb_overcurrent_i   ('0),
+    .clk_ehci_phy_i               (clk_i),
+    .cg_en_ehci_phy_i             (prim_mubi_pkg::MuBi4False),
+    .rst_ehci_phy_i               (rst_ni),
+    .rst_en_ehci_phy_i            (prim_mubi_pkg::MuBi4False),
+% endif
 
     // Multiplexed I/O
     .mio_in_i                     (mio_in),

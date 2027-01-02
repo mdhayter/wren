@@ -42,7 +42,7 @@
       req_fifo_pass: false,
       rsp_fifo_pass: false,
     },
-    { name:      "usb_ohci.dma",
+    { name:      "${boards.USB_HOST}.dma",
       type:      "host",
       addr_space: "hart",
       clock:     "clk_main_i",
@@ -58,7 +58,7 @@
       pipeline:  false,
     },
     // The ports that carry little traffic (this one, rv_plic, the cfg and regs ports below and
-    // usb_ohci) have registers both ways, for timing. The registers need both pass options false:
+    // the USB host) have registers both ways, for timing. The registers need both pass options false:
     // with true, an empty FIFO passes a transfer straight through in the same cycle, and the long
     // path stays.
     { name:      "rom_ctrl.regs",
@@ -150,7 +150,7 @@
       reset:     "rst_usb_ni",
       pipeline:  false
     },
-    { name:      "usb_ohci",
+    { name:      "${boards.USB_HOST}",
       type:      "device",
       clock:     "clk_main_i",
       reset:     "rst_main_ni",
@@ -165,16 +165,16 @@
       "rom_ctrl.rom", "rom_ctrl.regs", "rv_dm.mem", "rv_dm.regs",
       "sram_ctrl_main.ram", "flash_ctrl.mem", "peri", "flash_ctrl.core", "flash_macro_wrapper",
       "rv_plic", "sram_ctrl_main.regs",
-      "${core}.cfg", "usb_ohci", "usbdev"
+      "${core}.cfg", "${boards.USB_HOST}", "usbdev"
     ],
     rv_dm.sba: [
       "rom_ctrl.rom", "rom_ctrl.regs", "rv_dm.mem", "rv_dm.regs",
       "sram_ctrl_main.ram", "flash_ctrl.mem", "peri", "flash_ctrl.core", "flash_macro_wrapper",
       "rv_plic", "sram_ctrl_main.regs",
-      "${core}.cfg", "usb_ohci", "usbdev"
+      "${core}.cfg", "${boards.USB_HOST}", "usbdev"
     ],
     // The USB host's DMA: the main SRAM only (not flash, ROM or registers), where software puts
     // the controller's descriptors and buffers.
-    usb_ohci.dma: ["sram_ctrl_main.ram"],
+    ${boards.USB_HOST}.dma: ["sram_ctrl_main.ram"],
   },
 }

@@ -35,7 +35,7 @@ filesets:
       - lowrisc:ip:keymgr
       - lowrisc:ip:lc_ctrl
       - lowrisc:ip:usbdev
-      - lowrisc:ip:usb_ohci
+      - lowrisc:ip:${boards.USB_HOST}
       - lowrisc:top_${top}:xbar_main
       - lowrisc:top_${top}:xbar_peri
       - lowrisc:${top}_ip:clkmgr

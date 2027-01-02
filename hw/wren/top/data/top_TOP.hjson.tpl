@@ -31,10 +31,16 @@
   // List of unmanaged external clocks
   unmanaged_clocks: [
     // { name: "my_ext" }
+% if boards.USB_HOST == "usb_ohci":
     // The USB host's PHY side (usb_ohci clk_phy_i), from the chip level (clk_ohci_phy_i): the
     // TUSB1210's 60 MHz ULPI_CLK, which stops while the PHY is in reset, or on a board without a
     // PHY the 48 MHz usb clock (the chip level sets PhyClkMhz to match).
     { name: "ohci_phy" }
+% else:
+    // The USB host's PHY side (usb_ehci clk_usb_i), from the chip level (clk_ehci_phy_i): 60 MHz
+    // from its clkgen, as no board has the host on a PHY.
+    { name: "ehci_phy" }
+% endif
   ]
 
   // This is the clock data structure of the design.
@@ -113,9 +119,14 @@
   // List of unmanaged external resets
   unmanaged_resets: [
     // { name: "my_ext" }
+% if boards.USB_HOST == "usb_ohci":
     // Its reset (rst_ohci_phy_i), from the chip level: released once the TUSB1210 bridge has set
     // the PHY up, so the clock above runs.
     { name: "ohci_phy" }
+% else:
+    // Its reset (rst_ehci_phy_i), from the chip level.
+    { name: "ehci_phy" }
+% endif
   ]
 
   // This is the reset data structure of the design.
@@ -366,6 +377,7 @@
       },
       outgoing_alert: "wren",
     },
+% if boards.USB_HOST == "usb_ohci":
     // USB 1.1 OHCI host (Wren's own IP, ip/usb_ohci) with two root-hub ports: on the Genesys 2,
     // port 0 on the TUSB1210 through the bridge's host role and port 1 tied off; on the Nexys
     // Video, both on the PMOD-USBHOST's USB-A ports. Its bus side runs on the main clock, on
@@ -387,6 +399,31 @@
       attr: "reggen_top",
       outgoing_alert: "wren",
     },
+% else:
+    // USB 2.0 EHCI host (hw/vendor/usb_ehci) with one root-hub port. On the Nexys Video the port is
+    // on the PMOD-USBHOST's upper USB-A, through usb_ehci_fsls_phy at the chip level: full and low
+    // speed only. Its bus side runs on the main clock, on xbar_main; its DMA reaches only the main
+    // SRAM.
+    { name: "usb_ehci",
+      type: "usb_ehci",
+      // clk_usb1_i is the second port's, and not used.
+      clock_srcs: {clk_i: "main", clk_usb_i: "ehci_phy", clk_usb1_i: "ehci_phy"},
+      clock_group: "infra",
+      reset_connections: {rst_ni: "lc", rst_usb_ni: "ehci_phy", rst_usb1_ni: "ehci_phy"},
+      param_decl: {
+        NumPorts: "1",
+        // EHCI's 10 us rest of an idle asynchronous schedule, in cycles of this top's main clock
+        // on the Nexys Video, the only board that uses the port.
+        AsyncSleepCycles: "${-(-boards.main_hz("nexysvideo", core) // 100000)}"
+      },
+      base_addr: {
+        hart: "0x41300000",
+      },
+      // Its description is in this top (ip/usb_ehci), not in Pavona's hw/ip.
+      attr: "reggen_top",
+      outgoing_alert: "wren",
+    },
+% endif
     { name: "pwrmgr_aon",
       type: "pwrmgr",
       template_type: "pwrmgr",
@@ -883,6 +920,7 @@
         'rstmgr_aon.por_n'               : 'por_n'
         '${core}.fpga_info'         : 'fpga_info'
         'usbdev.usb_rx_d'                : '',
+% if boards.USB_HOST == "usb_ohci":
         'usb_ohci.usb_tx_dp'             : '',
         'usb_ohci.usb_tx_dn'             : '',
         'usb_ohci.usb_tx_oe'             : '',
@@ -890,6 +928,14 @@
         'usb_ohci.usb_rx_dn'             : '',
         'usb_ohci.usb_power'             : '',
         'usb_ohci.usb_overcurrent'       : '',
+% else:
+        'usb_ehci.utmi_req'               : '',
+        'usb_ehci.utmi_rsp'               : '',
+        'usb_ehci.utmi_rst_n'             : '',
+        'usb_ehci.phy_reg_req'            : '',
+        'usb_ehci.phy_reg_rsp'            : '',
+        'usb_ehci.usb_overcurrent'        : '',
+% endif
         'usbdev.usb_tx_d'                : '',
         'usbdev.usb_tx_se0'              : '',
         'usbdev.usb_tx_use_d_se0'        : '',
@@ -937,7 +983,7 @@
     "pwrmgr_aon",
     "aon_timer_aon",
     "flash_ctrl",
-    "usb_ohci",
+    "${boards.USB_HOST}",
   ]
 
   // ===== PINMUX & PINOUT ======================================================

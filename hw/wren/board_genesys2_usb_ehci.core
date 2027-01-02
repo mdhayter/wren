@@ -1,0 +1,20 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "lowrisc:systems:wren_board_genesys2_usb_ehci"
+description: "Constraints for the clock of usb_ehci on the Genesys 2"
+
+filesets:
+  files_constraints:
+    depend:
+      # First: its pins file defines the board's clock, and its clocks.xdc the others.
+      - lowrisc:systems:wren_board_genesys2
+    files:
+      - data/clocks_usb_ehci.xdc
+    file_type: xdc
+
+targets:
+  default:
+    filesets:
+      - files_constraints

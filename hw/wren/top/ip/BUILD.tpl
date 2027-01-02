@@ -36,6 +36,6 @@ filegroup(
         "//hw/top_${top}/ip/${core}/data:${core}.hjson",
 % endif
         "//hw/top_${top}/ip/sensor_ctrl/data:sensor_ctrl.hjson",
-        "//hw/top_${top}/ip/usb_ohci/data:usb_ohci.hjson",
+        "//hw/top_${top}/ip/${boards.USB_HOST}/data:${boards.USB_HOST}.hjson",
     ],
 )

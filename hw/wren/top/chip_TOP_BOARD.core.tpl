@@ -15,7 +15,7 @@ filesets:
       - lowrisc:systems:top_${top}:0.1
       - lowrisc:systems:top_${top}_pkg
       - lowrisc:systems:top_${top}_ast
-% if boards.BOARDS[board]["tusb1210"]:
+% if boards.uses_tusb1210(board):
       - lowrisc:ip:usb_ulpi_fs_serial
 % endif
       - lowrisc:systems:clkgen_xil7series
@@ -31,6 +31,15 @@ filesets:
   files_board:
     depend:
       - lowrisc:systems:wren_board_${board}
+% if boards.uses_tusb1210(board):
+      - lowrisc:systems:wren_board_${board}_tusb1210
+% endif
+% if boards.USB_HOST == "usb_ehci":
+      - lowrisc:systems:wren_board_${board}_usb_ehci
+% endif
+% if boards.BOARDS[board]["usb_host"][boards.USB_HOST][1:] == ["pmod"]:
+      - lowrisc:systems:wren_board_${board}_usb_host1
+% endif
 
 parameters:
   # XXX: This parameter needs to be absolute, or relative to the *.runs/synth_1

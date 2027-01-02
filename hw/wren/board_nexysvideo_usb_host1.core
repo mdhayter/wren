@@ -1,0 +1,19 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "lowrisc:systems:wren_board_nexysvideo_usb_host1"
+description: "Constraints for the USB host's second port on the Nexys Video"
+
+filesets:
+  files_constraints:
+    depend:
+      - lowrisc:systems:wren_board_nexysvideo
+    files:
+      - data/usb_host1_nexysvideo.xdc
+    file_type: xdc
+
+targets:
+  default:
+    filesets:
+      - files_constraints

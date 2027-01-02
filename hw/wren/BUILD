@@ -18,7 +18,7 @@ filegroup(
         "util/*.tcl",
     ]) + [
         "//hw/ip/usb_ohci:rtl_files",
-        # Vendored code the tops use (usb_ohci's netlists, the TUSB1210 bridge).
+        # Vendored code the tops use (usb_ohci's netlists, usb_ehci, the TUSB1210 bridge).
         "//hw/vendor:rtl_files",
     ],
 )

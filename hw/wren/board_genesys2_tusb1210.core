@@ -1,0 +1,21 @@
+CAPI=2:
+# Copyright Mark Hayter.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "lowrisc:systems:wren_board_genesys2_tusb1210"
+description: "Constraints for the Genesys 2's TUSB1210 USB PHY, for a top that uses it"
+
+filesets:
+  files_constraints:
+    depend:
+      # First: its clocks.xdc has to be read before these.
+      - lowrisc:systems:wren_board_genesys2
+    files:
+      - data/tusb1210_genesys2.xdc
+      - data/clocks_genesys2.xdc
+    file_type: xdc
+
+targets:
+  default:
+    filesets:
+      - files_constraints

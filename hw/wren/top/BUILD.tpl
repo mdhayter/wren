@@ -207,7 +207,7 @@ wren_fpga_genesys2(
     base_bitstream = "//hw/top_${top}/bitstream:genesys2_bitstream",
     # The second file selects the TUSB1210 USB PHY for usbdev when a test adds it
     # (--test_arg=--conf=hw/wren/sw/ftdi_genesys2_tusb1210.json5), in a build
-    # without usb_ohci: with it, the TUSB1210 is the host's and the strap is unused.
+    # where usbdev has the choice: if the TUSB1210 is the USB host's, the strap is unused.
     data = [
         "//hw/wren/sw:ftdi_genesys2.json5",
         "//hw/wren/sw:ftdi_genesys2_tusb1210.json5",

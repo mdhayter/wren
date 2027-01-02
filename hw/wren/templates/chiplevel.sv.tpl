@@ -44,25 +44,29 @@ if cfg.vadj_mv is not None:
   cfg.vadj_enable_cycles = round(1000 * cfg.main_mhz)
   cfg.vadj_ready_cycles = round(31000 * cfg.main_mhz)
 
-# USB: usb_ohci's ports (the top's NumPorts) and who uses the TUSB1210.
-ohci = next(m for m in top["module"] if m["type"] == "usb_ohci")
-cfg.host_ports = int(ohci["param_decl"]["NumPorts"])
+# USB: the USB host's controller (usb_ohci or usb_ehci), its ports (the top's
+# NumPorts) and who uses the TUSB1210.
+cfg.ohci = wren_boards.USB_HOST == "usb_ohci"
+host = next(m for m in top["module"] if m["type"] == wren_boards.USB_HOST)
+host_phys = board["usb_host"][wren_boards.USB_HOST]
+cfg.host_ports = int(host["param_decl"]["NumPorts"])
 assert board["usbdev"] in (["pmod"], ["pmod", "tusb1210"]), "no such choice of PHYs for usbdev"
-assert len(board["usb_host"]) == cfg.host_ports, \
-  "usb_host needs an entry for each of usb_ohci's ports"
-assert set(board["usb_host"]) <= {"tusb1210", "pmod", None}, "no such PHY for a USB host port"
-assert "tusb1210" not in board["usb_host"][1:], "only the USB host's port 0 can be on the TUSB1210"
-cfg.host_tusb = board["usb_host"][0] == "tusb1210"
+assert len(host_phys) == cfg.host_ports, \
+  "usb_host needs an entry for each of the controller's ports"
+assert set(host_phys) <= {"tusb1210", "pmod", None}, "no such PHY for a USB host port"
+assert "tusb1210" not in host_phys[1:], "only the USB host's port 0 can be on the TUSB1210"
+cfg.host_tusb = host_phys[0] == "tusb1210"
+assert cfg.ohci or not cfg.host_tusb, "usb_ehci can't use the TUSB1210 yet"
 # usbdev has a choice of PHY (the USB_PHY_SEL strap).
 cfg.phy_sel = "tusb1210" in board["usbdev"]
 assert not (cfg.host_tusb and cfg.phy_sel), "the TUSB1210 is the USB host's or usbdev's, not both"
 cfg.tusb = cfg.host_tusb or cfg.phy_sel
-assert cfg.tusb == board["tusb1210"], \
-  "a USB role on the TUSB1210 needs one on the board, and one there needs a user"
+assert cfg.tusb == wren_boards.uses_tusb1210(target["name"])
+assert board["tusb1210"] or not cfg.tusb, "a USB role on the TUSB1210 needs one on the board"
 
 # The USB host's ports of a kind, as a range of its port vectors.
 def host_range(kind):
-  ports = [i for i, k in enumerate(board["usb_host"]) if k == kind]
+  ports = [i for i, k in enumerate(host_phys) if k == kind]
   if not ports:
     return None
   lo, hi = ports[0], ports[-1]
@@ -74,7 +78,7 @@ def host_range(kind):
 cfg.host_pmod = host_range("pmod")
 cfg.host_none = host_range(None)
 
-# The USB host's PHY clock, one for all its ports, and its frequency (usb_ohci
+# usb_ohci's PHY clock, one for all its ports, and its frequency (the block
 # picks a netlist by it): the TUSB1210's 60 MHz ULPI_CLK if a port is on it,
 # otherwise the 48 MHz usb clock from clkgen.
 ohci_phy_clk = "clk_ulpi" if cfg.host_tusb else "clk_ohci_48mhz"
@@ -454,16 +458,26 @@ ${tusb1210_straps(cfg)}\
 % if cfg.phy_sel:
 ${tusb1210_usbdev(cfg)}\
 % endif
+% if cfg.ohci:
 % if cfg.host_tusb:
 ${tusb1210_host(cfg)}\
 % else:
-${host_clk_48mhz(cfg)}\
+${ohci_clk(cfg)}\
 % endif
 % if cfg.host_pmod:
-${host_pmod(cfg)}\
+${ohci_pmod(cfg)}\
 % endif
 % if cfg.host_none:
-${host_none(cfg)}\
+${ohci_none(cfg)}\
+% endif
+% else:
+${ehci_clk(cfg)}\
+% if cfg.host_pmod:
+${ehci_pmod(cfg)}\
+% endif
+% if cfg.host_none:
+${ehci_none(cfg)}\
+% endif
 % endif
 % if cfg.tusb:
   // ULPI DATA: each bit driven by the bridge or the PHY, as the bridge says.
@@ -682,6 +696,9 @@ ${usbdev_pmod(cfg)}\
 % if cfg.vadj_mv is not None:
   // The reset also waits for VADJ (below).
 % endif
+% if not cfg.ohci:
+  logic clk_usb_60mhz_unbuf;
+% endif
   logic clk_main, clk_io, clk_usb_48mhz, clk_aon, rst_n;
 % if cfg.vadj_mv is not None:
   logic rst_clkgen_n, mmcm_locked;
@@ -699,6 +716,7 @@ ${usbdev_pmod(cfg)}\
     .clk_main_o(clk_main),
     .clk_io_o(clk_io),
     .clk_48MHz_o(clk_usb_48mhz),
+    .clk_60MHz_unbuf_o(${"" if cfg.ohci else "clk_usb_60mhz_unbuf"}),
     .clk_aon_o(clk_aon),
     .rst_no(${"rst_clkgen_n" if cfg.vadj_mv else "rst_n"}),
     .locked_o(${"mmcm_locked" if cfg.vadj_mv else ""})
@@ -856,7 +874,9 @@ ${vadj(cfg)}\
     .RvCoreIbexRegFile(ibex_pkg::RegFileFPGA),
 % endif
     .SramCtrlMainInstrExec(1),
+% if cfg.ohci:
     .UsbOhciPhyClkMhz(${ohci_phy_mhz}),
+% endif
     .PinmuxAonTargetCfg(PinmuxTargetCfg)
   ) top_${top["name"]} (
     .por_n_i                      ( por_n                 ),
@@ -896,6 +916,7 @@ ${vadj(cfg)}\
     .hi_speed_sel_o               ( hi_speed_sel          ),
     .div_step_down_req_i          ( div_step_down_req     ),
     .fpga_info_i                  ( fpga_info             ),
+% if cfg.ohci:
 % if cfg.host_tusb:
     // USB host: port 0 on the TUSB1210 bridge; its PHY side on ULPI_CLK.
 % else:
@@ -915,6 +936,22 @@ ${vadj(cfg)}\
     .cg_en_ohci_phy_i             ( prim_mubi_pkg::MuBi4False ),
     .rst_ohci_phy_i               ( rst_ohci_phy_n        ),
     .rst_en_ohci_phy_i            ( prim_mubi_pkg::mubi4_bool_to_mubi(!rst_ohci_phy_n) ),
+% else:
+    // USB host: its PHY side on clkgen's 60 MHz.
+    .usb_ehci_utmi_req_o          ( ehci_utmi_req         ),
+    .usb_ehci_utmi_rsp_i          ( ehci_utmi_rsp         ),
+    .usb_ehci_utmi_rst_n_o        ( ehci_utmi_rst_n       ),
+    .usb_ehci_phy_reg_req_o       ( ehci_phy_reg_req      ),
+    .usb_ehci_phy_reg_rsp_i       ( ehci_phy_reg_rsp      ),
+    .usb_ehci_usb_overcurrent_i   ( ehci_overcurrent      ),
+    .clk_ehci_phy_i               ( clk_ehci_60mhz        ),
+    // Active low, though topgen names an unmanaged reset rst_<name>_i. The
+    // enables are for an alert handler's low-power groups (Wren has none): the
+    // clock is never gated; the reset is on while the PHY side is held.
+    .cg_en_ehci_phy_i             ( prim_mubi_pkg::MuBi4False ),
+    .rst_ehci_phy_i               ( rst_ehci_phy_n        ),
+    .rst_en_ehci_phy_i            ( prim_mubi_pkg::mubi4_bool_to_mubi(!rst_ehci_phy_n) ),
+% endif
     .dft_strap_test_o             ( dft_strap_test        ),
 
     // Outgoing alerts
@@ -982,11 +1019,11 @@ endmodule : chip_${top["name"]}_${target["name"]}
   // Unused unless the TUSB1210 is the USB host's.
   input        USB_VBUSOC_N,
 </%def>\
-## The ports for the USB host on a USB-A Pmod, numbered as the OHCI's.
+## The ports for the USB host on a USB-A Pmod, numbered as the controller's.
 <%def name="host_pmod_ports(cfg)">\
 
   // The USB host's ports on a USB-A Pmod (the PMOD-USBHOST: port 0 its upper
-  // USB-A, port 1 its lower): D+ and D- on the FPGA's own pins, no PHY. Not
+  // USB-A, port 1, if there is one, its lower): D+ and D- on the FPGA's own pins, no PHY. Not
   // pads: the chip level owns them.
   inout  [${cfg.host_pmod.hi}:${cfg.host_pmod.lo}] USB_HOST_DP,
   inout  [${cfg.host_pmod.hi}:${cfg.host_pmod.lo}] USB_HOST_DN,
@@ -1167,7 +1204,7 @@ ${tusb1210_clk(cfg)}\
 </%def>\
 ## The USB host's PHY clock and reset when no port is on the TUSB1210, with the
 ## OHCI's signals.
-<%def name="host_clk_48mhz(cfg)">\
+<%def name="ohci_clk(cfg)">\
 % if cfg.host_pmod:
   // The USB host's ports are on a USB-A Pmod on the FPGA's own pins, with no
   // PHY, at full or low speed. Its PHY side runs on clkgen's 48 MHz usb clock,
@@ -1198,8 +1235,8 @@ ${tusb1210_clk(cfg)}\
   logic [${cfg.host_ports - 1}:0] ohci_tx_dp, ohci_tx_dn, ohci_tx_oe, ohci_power;
   logic [${cfg.host_ports - 1}:0] ohci_rx_dp, ohci_rx_dn, ohci_overcurrent;
 </%def>\
-## The USB host's ports on a USB-A Pmod.
-<%def name="host_pmod(cfg)">\
+## usb_ohci's ports on a USB-A Pmod.
+<%def name="ohci_pmod(cfg)">\
   // Each port's D+ and D-, driven while the OHCI transmits on it (its outputs
   // come from flops on clk_ohci_48mhz; the XDC's pull-downs stand in for the
   // host's 15 kohm).
@@ -1222,8 +1259,8 @@ ${tusb1210_clk(cfg)}\
   assign unused_ohci_power = ^ohci_power${cfg.host_pmod.sel};
 
 </%def>\
-## The USB host's ports without pins.
-<%def name="host_none(cfg)">\
+## usb_ohci's ports without pins.
+<%def name="ohci_none(cfg)">\
   // Ports without pins on this board: each sees an empty port (both lines low,
   // SE0) and no overcurrent.
   assign ohci_rx_dp${cfg.host_none.sel} = '0;
@@ -1233,6 +1270,76 @@ ${tusb1210_clk(cfg)}\
   logic unused_ohci_sigs;
   assign unused_ohci_sigs = ^{ohci_tx_dp${cfg.host_none.sel}, ohci_tx_dn${cfg.host_none.sel},
                               ohci_tx_oe${cfg.host_none.sel}, ohci_power${cfg.host_none.sel}};
+
+</%def>\
+## usb_ehci's PHY clock and reset, with its UTMI+ signals.
+<%def name="ehci_clk(cfg)">\
+  // The USB host's PHY side runs on clkgen's 60 MHz, and comes out of reset with
+  // the chip.
+  logic clk_ehci_60mhz, rst_ehci_phy_n;
+  BUFG u_ehci_clk_bufg (
+    .I (clk_usb_60mhz_unbuf),
+    .O (clk_ehci_60mhz)
+  );
+
+  prim_rst_sync #(
+    .ActiveHigh (1'b0),
+    .SkipScan   (1'b1)
+  ) u_rst_ehci_phy_sync (
+    .clk_i       (clk_ehci_60mhz),
+    .d_i         (rst_n),
+    .q_o         (rst_ehci_phy_n),
+    .scan_rst_ni (1'b1),
+    .scanmode_i  (prim_mubi_pkg::MuBi4False)
+  );
+
+  usb_ehci_pkg::utmi_req_t    [${cfg.host_ports - 1}:0] ehci_utmi_req;
+  usb_ehci_pkg::utmi_rsp_t    [${cfg.host_ports - 1}:0] ehci_utmi_rsp;
+  usb_ehci_pkg::phy_reg_req_t [${cfg.host_ports - 1}:0] ehci_phy_reg_req;
+  usb_ehci_pkg::phy_reg_rsp_t [${cfg.host_ports - 1}:0] ehci_phy_reg_rsp;
+  logic [${cfg.host_ports - 1}:0] ehci_utmi_rst_n, ehci_overcurrent;
+
+</%def>\
+## usb_ehci's ports on a USB-A Pmod.
+<%def name="ehci_pmod(cfg)">\
+  // The USB host's ports on a USB-A Pmod, on the FPGA's own pins: the PHY for
+  // full and low speed is here. The XDC's pull-downs stand in for the host's
+  // 15 kohm.
+  for (genvar i = ${cfg.host_pmod.lo}; i < ${cfg.host_pmod.hi + 1}; i++) begin : gen_usb_host_port
+    logic tx_oe, tx_dp, tx_dn;
+    usb_ehci_fsls_phy u_phy (
+      .clk_i         (clk_ehci_60mhz),
+      .rst_ni        (ehci_utmi_rst_n[i]),
+      .utmi_req_i    (ehci_utmi_req[i]),
+      .utmi_rsp_o    (ehci_utmi_rsp[i]),
+      .phy_reg_req_i (ehci_phy_reg_req[i]),
+      .phy_reg_rsp_o (ehci_phy_reg_rsp[i]),
+      .usb_tx_oe_o   (tx_oe),
+      .usb_tx_dp_o   (tx_dp),
+      .usb_tx_dn_o   (tx_dn),
+      .usb_rx_dp_i   (USB_HOST_DP[i]),
+      .usb_rx_dn_i   (USB_HOST_DN[i])
+    );
+    assign USB_HOST_DP[i] = tx_oe ? tx_dp : 1'bz;
+    assign USB_HOST_DN[i] = tx_oe ? tx_dn : 1'bz;
+  end
+
+  // The module switches VBUS on by itself, and has no overcurrent flag.
+  assign ehci_overcurrent${cfg.host_pmod.sel} = '0;
+
+</%def>\
+## usb_ehci's ports without pins.
+<%def name="ehci_none(cfg)">\
+  // Ports without pins on this board: each sees an empty port (SE0) and no
+  // overcurrent.
+  assign ehci_utmi_rsp${cfg.host_none.sel} = '0;
+  assign ehci_phy_reg_rsp${cfg.host_none.sel} = '0;
+  assign ehci_overcurrent${cfg.host_none.sel} = '0;
+
+  logic unused_ehci_sigs;
+  assign unused_ehci_sigs = ^{ehci_utmi_req${cfg.host_none.sel},
+                              ehci_utmi_rst_n${cfg.host_none.sel},
+                              ehci_phy_reg_req${cfg.host_none.sel}};
 
 </%def>\
 ## usbdev on a Pmod alone.

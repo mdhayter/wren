@@ -7,6 +7,8 @@ hw/wren/templates/chiplevel.sv.tpl makes the clocks from this table, and hw/wren
 tells the software about them, so the two can't differ.
 """
 
+import os
+
 # The core of each top: its block's type and name in the top's description.
 TOPS = {
     "wren": "rv_core_ibex",
@@ -20,6 +22,13 @@ CORE_NAMES = {
     "rv_core_kudu": "Kudu",
     "rv_core_vexii": "VexiiRiscv",
 }
+
+# The USB host's controller, in every top:
+#   usb_ehci  hw/vendor/usb_ehci, with one port
+#   usb_ohci  hw/ip/usb_ohci, with two ports, and about a third of usb_ehci's size
+# util/regen.sh has to run after a change. WREN_USB_HOST in its environment goes before this.
+USB_HOST = os.environ.get("WREN_USB_HOST", "usb_ohci")
+assert USB_HOST in ("usb_ehci", "usb_ohci"), f"no such USB host: {USB_HOST}"
 
 # clkgen_xil7series's dividers assume this VCO frequency.
 VCO_MHZ = 1200
@@ -47,9 +56,9 @@ VCO_MHZ = 1200
 #                                      pins (any of the USB device Pmods: the
 #                                      connector is a matter for the XDC)
 #                ["pmod", "tusb1210"]  both, chosen at reset by USB_PHY_SEL
-#   usb_host     what each of usb_ohci's root-hub ports is on, from port 0:
-#                "tusb1210" (port 0 only), "pmod" (a USB-A Pmod on the FPGA's own
-#                pins, USB_HOST_DP/USB_HOST_DN) or None (tied off)
+#   usb_host     for each controller, what its root-hub ports are on, from port 0:
+#                "tusb1210" (port 0 of usb_ohci only), "pmod" (a USB-A Pmod on
+#                the FPGA's own pins, USB_HOST_DP/USB_HOST_DN) or None (tied off)
 BOARDS = {
     "genesys2": {
         "title": "Genesys 2",
@@ -67,7 +76,11 @@ BOARDS = {
         "vadj_mv": None,
         "tusb1210": True,
         "usbdev": ["pmod"],
-        "usb_host": ["tusb1210", None],
+        # usb_ehci isn't on the TUSB1210 yet.
+        "usb_host": {
+            "usb_ehci": [None],
+            "usb_ohci": ["tusb1210", None],
+        },
     },
     "nexysvideo": {
         "title": "Nexys Video",
@@ -85,9 +98,18 @@ BOARDS = {
         "vadj_mv": 3300,
         "tusb1210": False,
         "usbdev": ["pmod"],
-        "usb_host": ["pmod", "pmod"],
+        "usb_host": {
+            "usb_ehci": ["pmod"],
+            "usb_ohci": ["pmod", "pmod"],
+        },
     },
 }
+
+
+def uses_tusb1210(board: str) -> bool:
+    """Whether the USB host or usbdev uses the board's TUSB1210."""
+    phys = BOARDS[board]["usb_host"][USB_HOST] + BOARDS[board]["usbdev"]
+    return "tusb1210" in phys
 
 
 def main_hz(board: str, core: str) -> int:

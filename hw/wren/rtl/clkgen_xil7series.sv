@@ -24,6 +24,8 @@ module clkgen_xil7series # (
   output clk_main_o,
   output clk_io_o,
   output clk_48MHz_o,
+  // For the USB host's PHY side. Always without a BUFG: the chip level has it.
+  output clk_60MHz_unbuf_o,
   output clk_aon_o,
   output rst_no,
   // The MMCM's lock, without the reset inputs: low from configuration until
@@ -61,6 +63,9 @@ module clkgen_xil7series # (
     .CLKOUT2_DIVIDE       (IoDivide),  // f_io = 1200 MHz / IoDivide
     .CLKOUT2_PHASE        (0.000),
     .CLKOUT2_DUTY_CYCLE   (0.500),
+    .CLKOUT3_DIVIDE       (20),
+    .CLKOUT3_PHASE        (0.000),
+    .CLKOUT3_DUTY_CYCLE   (0.500),
     // With CLKOUT4_CASCADE, CLKOUT6's divider is an input to CLKOUT4's
     // divider. The effective ratio is a multiplication of the two.
     .CLKOUT4_DIVIDE       (40),
@@ -77,7 +82,7 @@ module clkgen_xil7series # (
     .CLKOUT1B            (),
     .CLKOUT2             (clk_io_unbuf),
     .CLKOUT2B            (),
-    .CLKOUT3             (),
+    .CLKOUT3             (clk_60MHz_unbuf_o),
     .CLKOUT3B            (),
     .CLKOUT4             (clk_aon_unbuf),
     .CLKOUT5             (),
