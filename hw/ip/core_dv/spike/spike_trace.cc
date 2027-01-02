@@ -10,15 +10,17 @@
 //   T <pc> <instruction> <cause>    an exception
 //   F <address>                     a fetch that failed
 //   N <pending> <cause>             an interrupt; pending is mip then
+//   D <cause>                       debug mode starts; the cause is dcsr's
 // All addresses and data are in hex. Spike's own program can't be told to do
 // something at a chosen instruction, and this one can. It has no devices, only
 // memory, and the PMP is off after a reset, as in the comparison with Sail.
 //
 // A model can't know when a core takes an interrupt, so the core's trace says
 // when and what was pending, and Spike does what has to happen then. If it
-// takes none, because they aren't enabled, it goes on with the program.
+// takes none, because they aren't enabled, it goes on with the program. Debug
+// requests are the same. Debug mode runs code, as the cores do.
 //
-// build.sh builds it. Options, all but the last four needed:
+// build.sh builds it. Options, all but the last five needed:
 //   --isa=<string>        as for Spike
 //   --pc=<address>        of the first instruction
 //   --hartid=<n> --marchid=<n>
@@ -30,7 +32,12 @@
 //   --limit=<n>           the most instructions to run
 //   --data=<base>:<size>  memory that can't be executed
 //   --interrupts=<file>   lines with the number of instructions before an
-//                         interrupt, and what is pending then (mip, in hex)
+//                         interrupt, and what is pending then (mip, in hex),
+//                         or "debug" for a debug request
+//   --debug-memory=<address>
+//                         4 KiB that only debug mode can use, and always. It
+//                         starts at 0x800 there, and after an exception goes on
+//                         at 0x808
 //   --ebreak-tval=0       mtval is 0 after an ebreak, not its address
 //   --fiom=1              bit FIOM of menvcfg can be written
 
@@ -48,6 +55,7 @@
 #include <vector>
 
 #include "cfg.h"
+#include "debug_rom_defines.h"
 #include "mmu.h"
 #include "processor.h"
 #include "simif.h"
@@ -118,6 +126,12 @@ class Memory : public simif_t {
     return to != nullptr;
   }
 
+  // The PMP doesn't apply there.
+  bool is_debug_module_access(reg_t addr, size_t) override {
+    return debug_memory &&
+           static_cast<uint32_t>(addr) >> 12 == debug_memory >> 12;
+  }
+
   void proc_reset(unsigned) override {}
   const cfg_t &get_cfg() const override { return cfg; }
   const std::map<size_t, processor_t *> &get_harts() const override {
@@ -127,9 +141,17 @@ class Memory : public simif_t {
 
   cfg_t cfg;
   std::map<size_t, processor_t *> harts;
+  uint32_t debug_memory = 0;  // 0 if there is none
 
  private:
   std::vector<Region> regions_;
+};
+
+// What the core took after so many instructions
+struct Event {
+  uint32_t count;
+  bool debug;
+  uint32_t pending;  // mip, for an interrupt
 };
 
 struct Options {
@@ -137,16 +159,17 @@ struct Options {
   uint32_t pc = 0, hartid = 0, marchid = 0, exit_addr = 0, limit = 0;
   uint32_t misaligned_granule = 0;
   bool ebreak_tval = true, fiom = false;
-  std::vector<std::pair<uint32_t, uint32_t>> interrupts;
+  std::vector<Event> interrupts;
 };
 
-std::vector<std::pair<uint32_t, uint32_t>> ReadInterrupts(
-    const std::string &name) {
+std::vector<Event> ReadInterrupts(const std::string &name) {
   std::ifstream file(name);
-  std::vector<std::pair<uint32_t, uint32_t>> interrupts;
-  uint32_t count, pending;
-  while (file >> std::dec >> count >> std::hex >> pending) {
-    interrupts.emplace_back(count, pending);
+  std::vector<Event> interrupts;
+  uint32_t count;
+  std::string what;
+  while (file >> count >> what) {
+    bool debug = what == "debug";
+    interrupts.push_back({count, debug, debug ? 0 : Number("0x" + what)});
   }
   if (!file.eof()) {
     Fail("can't read " + name);
@@ -208,6 +231,11 @@ Options Parse(int argc, char **argv, Memory &memory) {
       options.ebreak_tval = false;
     } else if (arg == "--fiom=1") {
       options.fiom = true;
+    } else if (name == "--debug-memory") {
+      memory.debug_memory = Number(text);
+      if (memory.debug_memory == 0 || memory.debug_memory % 0x1000 != 0) {
+        Fail("not the address of 4 KiB: " + arg);
+      }
     } else if (name == "--interrupts") {
       options.interrupts = ReadInterrupts(text);
     } else if (name == "--mem" || name == "--data" || name == "--load") {
@@ -244,7 +272,8 @@ void Interrupt(processor_t &core, uint32_t pending) {
   state_t &state = *core.get_state();
   const reg_t kAll = MIP_MSIP | MIP_MTIP | MIP_MEIP;
   state.mip->backdoor_write_with_mask(kAll, pending);
-  bool enabled = (state.mip->read() & state.mie->read()) != 0 &&
+  bool enabled = !state.debug_mode &&
+                 (state.mip->read() & state.mie->read()) != 0 &&
                  (state.prv != PRV_M || (state.mstatus->read() & MSTATUS_MIE));
   if (enabled) {
     core.step(1);  // only enters the handler
@@ -253,6 +282,20 @@ void Interrupt(processor_t &core, uint32_t pending) {
   }
   // Until the next one in the list
   state.mip->backdoor_write_with_mask(kAll, 0);
+}
+
+// Starts debug mode, unless the core is already in it.
+void DebugRequest(processor_t &core, const Memory &memory) {
+  state_t &state = *core.get_state();
+  if (state.debug_mode) {
+    return;
+  }
+  core.halt_request = processor_t::HR_REGULAR;
+  core.step(0);
+  core.halt_request = processor_t::HR_NONE;
+  // Not where Spike has its own debug module
+  state.pc = static_cast<int32_t>(memory.debug_memory + 0x800);
+  std::printf("D %" PRIu32 "\n", static_cast<uint32_t>(state.dcsr->cause));
 }
 
 // Runs one instruction and writes its line. Returns false after the store that
@@ -276,6 +319,14 @@ bool Step(processor_t &core, Memory &memory, const Options &options) {
 
   state.trapped = false;
   core.step(1);
+  if (state.trapped && state.debug_mode) {
+    // No register changes, so the cause isn't known.
+    std::printf("T %08" PRIx32 " %08" PRIx32 " 0\n", pc, insn);
+    bool again = state.pc == DEBUG_ROM_ENTRY;  // an ebreak
+    state.pc =
+        static_cast<int32_t>(memory.debug_memory + (again ? 0x800 : 0x808));
+    return true;
+  }
   if (state.trapped) {
     uint32_t cause = static_cast<uint32_t>(state.mcause->read());
     if (cause == CAUSE_FETCH_ACCESS) {
@@ -356,12 +407,21 @@ int main(int argc, char **argv) {
   }
   // Spike extends addresses by their sign.
   state.pc = static_cast<reg_t>(static_cast<int32_t>(options.pc));
+  for (const Event &event : options.interrupts) {
+    if (event.debug && memory.debug_memory == 0) {
+      Fail("a debug request needs --debug-memory");
+    }
+  }
 
   auto interrupt = options.interrupts.begin();
   for (uint32_t n = 0; n < options.limit; n++) {
-    for (; interrupt != options.interrupts.end() && interrupt->first == n;
+    for (; interrupt != options.interrupts.end() && interrupt->count == n;
          interrupt++) {
-      Interrupt(core, interrupt->second);
+      if (interrupt->debug) {
+        DebugRequest(core, memory);
+      } else {
+        Interrupt(core, interrupt->pending);
+      }
     }
     if (!Step(core, memory, options)) {
       return 0;

@@ -9,7 +9,8 @@ in both or in neither, write the same value to the same register, and access mem
 address, a store also with the same size and data. Stops at the first difference and shows what led
 to it. CSR writes and the cause of an exception show only when the program reads them.
 
-With Spike the core can also take interrupts: in both the same one, at the same place.
+With Spike the core can also take interrupts, in both the same one at the same place, and debug
+requests.
 
 A pass needs the store that ends the program (--exit) in both traces, so a trace that is cut off or
 empty fails.
@@ -24,7 +25,8 @@ from cores import CORES
 
 
 class Step(NamedTuple):
-    """One instruction, a fetch that failed (insn is None), or an interrupt (cause isn't None)."""
+    """One instruction, a fetch that failed (insn is None), or an interrupt or the start of debug
+    mode (cause isn't None)."""
     pc: int  # for an interrupt the address to return to, or 0 if the trace doesn't say
     insn: Optional[int]
     trap: bool
@@ -35,11 +37,14 @@ class Step(NamedTuple):
     partial: bool = False  # not yet the last part of a Zcmp instruction
     cause: Optional[int] = None
     pending: int = 0  # the interrupts that the core chose from, as in mip
+    debug: bool = False  # debug mode starts, with dcsr's cause
 
     def is_zcmp(self) -> bool:
         return self.insn is not None and self.insn & 0xFFFFE003 == 0xA002
 
     def __str__(self) -> str:
+        if self.debug:
+            return f"debug mode, cause {self.cause}"
         if self.cause is not None:
             return f"interrupt {self.cause}, pending {self.pending:03x}"
         text = f"{self.pc:08x} "
@@ -61,7 +66,10 @@ def read_kudu(lines: Iterable[str]) -> Iterator[Step]:
     """Read trace_kudu_core.log, which Kudu's tracer writes as instructions commit.
 
     Its line for an interrupt says nothing about it. The bench adds another line, as read_wren's,
-    which comes earlier: when the core chooses the interrupt."""
+    which comes earlier: when the core chooses the interrupt. For the start of debug mode there is
+    only the bench's line, and its place is before the first instruction there."""
+    page = CORES["kudu"].debug_memory
+    assert page is not None
     chosen: deque = deque()
     for n, line in enumerate(lines, 1):
         if n == 1:
@@ -76,6 +84,11 @@ def read_kudu(lines: Iterable[str]) -> Iterator[Step]:
                      cause=int(cause),
                      pending=int(pending, 16)))
             continue
+        if line.startswith("D "):
+            _, cause, pc = line.split()
+            chosen.append(
+                Step(int(pc, 16), None, True, cause=int(cause), debug=True))
+            continue
         if not line.endswith("\n"):
             raise TraceError(f"line {n}: cut off")
         if "==>" in line:
@@ -86,6 +99,8 @@ def read_kudu(lines: Iterable[str]) -> Iterator[Step]:
         if len(fields) < 5:
             raise TraceError(f"line {n}: too short")
         pc, insn, text = int(fields[2], 16), int(fields[3], 16), fields[4]
+        if pc == page + 0x800 and chosen and chosen[0].debug:
+            yield chosen.popleft()
         if "-->" in text:
             yield Step(pc, insn, True)
             continue
@@ -119,6 +134,9 @@ def read_wren(lines: Iterable[str]) -> Iterator[Step]:
                        True,
                        cause=int(fields[1]),
                        pending=int(fields[0], 16))
+            continue
+        if kind == "D" and len(fields) == 1:
+            yield Step(0, None, True, cause=int(fields[0]), debug=True)
             continue
         if kind == "F" and len(fields) == 1:
             yield Step(int(fields[0], 16), None, True)
@@ -216,6 +234,10 @@ def read_sail(lines: Iterable[str]) -> Iterator[Step]:
 
 def difference(core: Step, sail: Step, model: str = "Sail") -> str:
     """What differs between the two steps, or an empty string."""
+    if core.debug or sail.debug:
+        if core.debug != sail.debug:
+            return f"only {'the core' if core.debug else model} starts debug mode"
+        return "" if core.cause == sail.cause else "why debug mode starts"
     if core.cause is not None or sail.cause is not None:
         if sail.cause is None:
             return f"only the core takes an interrupt, {model} doesn't"
@@ -271,14 +293,14 @@ def whole(steps: Iterable[Step]) -> Iterator[Step]:
 
 
 def interrupts(core: Iterable[Step],
-               exit_addr: int) -> Iterator[Tuple[int, int]]:
-    """How many instructions the core finished before each interrupt, and what was pending.
+               exit_addr: int) -> Iterator[Tuple[int, Step]]:
+    """Each interrupt and debug request, and how many instructions the core finished before it.
 
     Up to the store to exit_addr: later the bench breaks things."""
     count = 0
     for step in whole(core):
         if step.cause is not None:
-            yield count, step.pending
+            yield count, step
         elif any(addr == exit_addr for addr, _, _ in step.stores):
             return
         elif not step.partial:
@@ -338,7 +360,9 @@ def compare(core: Iterator[Step],
     waiting: Optional[Step] = None
     core = whole(core)
     parts: list[Step] = []  # of Zcmp instructions that an interrupt stopped
-    after_zcmp = False
+    after_zcmp = in_debug = False
+    # Register and value in the model and in the core, after an allowed difference in mtval
+    other_mtval: Optional[Tuple[Tuple[int, int], Tuple[int, int]]] = None
     while True:
         core_step = waiting or next(core, None)
         waiting = None
@@ -357,7 +381,7 @@ def compare(core: Iterator[Step],
         if core_step.cause is None:
             count["instructions"] += 1
         else:
-            count["interrupts"] += 1
+            count["debug requests" if core_step.debug else "interrupts"] += 1
         # Exit code 0x100 resets the core, which may be too early for its trace. The part up to
         # there is compared.
         if (exit_addr, 4, 0x100) in sail_step.stores:
@@ -375,7 +399,18 @@ def compare(core: Iterator[Step],
                                                                wrong) <= 48:
                 sail_step = sail_step._replace(writes=((number, wrong), ))
                 count["allowed: other access of a push or pop"] += 1
-        if sail_step.trap:
+                other_mtval = (number, data), (number, wrong)
+        # The debug code saves that register and gets it back.
+        if (in_debug and other_mtval and
+                sail_step.writes == (other_mtval[0], ) and
+                core_step.writes == (other_mtval[1], )):
+            sail_step = sail_step._replace(writes=core_step.writes)
+        # An exception in debug mode changes no CSR.
+        if sail_step.debug:
+            in_debug = True
+        elif sail_step.insn == 0x7B200073 and not sail_step.trap:  # dret
+            in_debug = False
+        elif sail_step.trap and not in_debug:
             after_zcmp = sail_step.is_zcmp()
         # Allowed: only one of them shows a write that changes nothing. Kudu
         # doesn't do the write of a compressed hint, such as c.addi with 0.

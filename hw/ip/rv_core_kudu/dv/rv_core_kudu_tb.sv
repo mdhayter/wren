@@ -415,6 +415,11 @@ module rv_core_kudu_tb;
               dut.u_core.issuer_i.csr_exc_info_o.mcause[4:0],
               dut.u_core.issuer_i.csr_exc_info_o.pc);
     end
+    // The start of debug mode, for which the tracer has no line
+    if (rst_n && dut.u_core.issuer_i.debug_csr_save_o) begin
+      $fwrite(dut.u_core.tracer_i.trace_file_handle, "D %0d %h\n",
+              dut.u_core.issuer_i.debug_cause_o, dut.u_core.issuer_i.csr_exc_info_o.pc);
+    end
   end
 `endif
 
@@ -434,6 +439,28 @@ module rv_core_kudu_tb;
       if (irq_waits + irq_issued > irq_waited) irq_waited <= irq_waits + irq_issued;
       if (irq_waits <= IrqLimit && irq_waits + irq_issued > IrqLimit) begin
         fail($sformatf("an interrupt isn't taken at %0t", $time));
+      end
+    end
+  end
+
+  // The same for debug requests, which also go before interrupts.
+  localparam int unsigned DebugLimit = 3;
+  int unsigned debug_waits = 0, debug_waited = 0;
+  logic [1:0]  debug_req_q = '0;  // the core decides one cycle before it takes an interrupt
+  always @(posedge clk) begin
+    debug_req_q <= {debug_req_q[0],
+                    dut.u_core.debug_req_i && !dut.u_core.issuer_i.debug_mode_q};
+    if (rst_n && debug_req_q == 2'b11 && dut.u_core.issuer_i.csr_save_cause_o &&
+        dut.u_core.issuer_i.special_case_q == dut.u_core.issuer_i.IRQ) begin
+      fail($sformatf("an interrupt goes before a debug request at %0t", $time));
+    end
+    if (!rst_n || !dut.u_core.debug_req_i || dut.u_core.issuer_i.debug_mode_q) begin
+      debug_waits <= 0;
+    end else begin
+      debug_waits <= debug_waits + irq_issued;
+      if (debug_waits + irq_issued > debug_waited) debug_waited <= debug_waits + irq_issued;
+      if (debug_waits <= DebugLimit && debug_waits + irq_issued > DebugLimit) begin
+        fail($sformatf("a debug request isn't taken at %0t", $time));
       end
     end
   end
@@ -621,6 +648,7 @@ module rv_core_kudu_tb;
 
     $display("requests that waited: %0d fetch, %0d data cycles", waits[0], waits[1]);
     $display("interrupts waited for up to %0d instructions", irq_waited);
+    $display("debug requests waited for up to %0d instructions", debug_waited);
     if (errors == 0) $display("PASS");
     else $display("FAIL: %0d errors", errors);
     $finish;

@@ -79,7 +79,7 @@ def main():
         sys.exit(f"line {n}: {msg}: {line.strip()}")
 
     for n, line in enumerate(args.trace, 1):
-        if n == 1 or line.startswith("N "):  # the headings, and the bench's
+        if n == 1 or line[:2] in ("N ", "D "):  # the headings, and the bench's
             continue
         f = line.split("\t")
         if int(f[1]) < cycle:  # the cycle counter only starts over at a reset

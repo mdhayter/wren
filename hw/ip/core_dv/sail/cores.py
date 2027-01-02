@@ -22,8 +22,13 @@ class Core:
     sources: list[str]
     # Where the second 32 KiB of the program are too: the core starts there after a reset
     boot_alias: int | None = None
-    # The debug module's memory (4 KiB), if TestRIG's programs reach it. Sail doesn't have it.
+    # The debug module's memory (4 KiB). Sail doesn't have it, so programs must not reach it.
     debug_memory: int | None = None
+    # Does the core run code there in debug mode, for programs with debug requests?
+    debug_code: bool = False
+    # mstatus.MPRV counts in debug mode too, although dcsr.mprven is 0: a fault,
+    # lowRISC/ibex issue 2474
+    debug_mprv: bool = False
     # A store that isn't within a word is two, and one can be done when the PMP denies the other
     half_stores: bool = False
     # core_dv/test_<name>.S, those that Sail can run
@@ -54,6 +59,9 @@ CORES = {
                 for stall in (0, 40)
             },
             sources=["rv_core_ibex"],
+            debug_memory=0x80030000,
+            debug_code=True,
+            debug_mprv=True,
             half_stores=True,
             mtvec_modes=("vectored", ),
             insns_left_out=[
@@ -98,6 +106,8 @@ CORES = {
             slow=0xA0000000,
             nowhere=(0x90000000, 0x9FFFF000),
             exit_addr=0x83800210,
+            debug_memory=0x80030000,
+            debug_code=True,
             half_stores=True,
             mtvec_modes=("direct", ),
             runs={

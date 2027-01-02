@@ -5,11 +5,12 @@
 // Runs programs (+prog=<hex>) on Ibex with the parameters that Wren gives it, without the block
 // around it (rv_core_ibex), which Pavona tests. For core_dv's programs and its comparison with
 // Sail. The memory map is rv_core_kudu_tb's:
-//   0x8000_0000  256 KiB memory, 1 cycle; fetches from 0x8003_8000 (4 KiB) fail
+//   0x8000_0000  256 KiB memory, 1 cycle; 0x8003_0000 is the debug module's page; fetches from
+//                0x8003_8000 (4 KiB) fail
 //   0xa000_0000  64 KiB memory, 5 cycles
 //   0x8380_0200  bench registers: 210 exit code (0x100: reset, and start again), 220 interrupt
-//                levels {external, timer, software}, 224 the same levels, but after bits 31:4
-//                cycles, 268: 1 after that reset
+//                and debug request levels {debug, external, timer, software}, 224 the same
+//                levels, but after bits 31:4 cycles, 268: 1 after that reset
 // Options: +icache=0/1, +stall=<percent>. Writes trace_ibex_core.log, in the format that
 // core_dv/spike/spike_trace.cc describes, with the cause of an exception always 0.
 
@@ -22,6 +23,7 @@ module rv_core_ibex_tb;
   localparam logic [31:0] SlowBase = 32'ha000_0000;
   localparam logic [31:0] RegBase  = 32'h8380_0000;
   localparam logic [31:0] BootBase = MemBase + 32'h8000;
+  localparam logic [31:0] DmBase   = MemBase + 32'h3_0000;
 
   // The clock inside is off during a reset, so only an edge of rst_n resets the core.
   logic clk = 1'b0, rst_n = 1'b1;
@@ -60,7 +62,7 @@ module rv_core_ibex_tb;
   logic        data_req, data_gnt, data_rvalid, data_rerr, data_we;
   logic [3:0]  data_be;
   logic [31:0] data_addr, data_wdata, data_rdata;
-  logic [2:0]  levels = '0;
+  logic [3:0]  levels = '0;
   logic        alert_minor, alert_major_internal, alert_major_bus;
 
   logic        rvfi_valid, rvfi_trap, rvfi_intr, rvfi_expanded, rvfi_expanded_last;
@@ -70,6 +72,10 @@ module rv_core_ibex_tb;
   logic [3:0]  rvfi_wmask;
 
   ibex_top #(
+    .DmBaseAddr      (DmBase),
+    .DmAddrMask      (32'h0000_0fff),
+    .DmHaltAddr      (DmBase + 32'h800),
+    .DmExceptionAddr (DmBase + 32'h808),
     .PMPEnable       (1'b1),
     .PMPGranularity  (0),
     .PMPNumRegions   (16),
@@ -124,7 +130,7 @@ module rv_core_ibex_tb;
     .scramble_key_i              ('0),
     .scramble_nonce_i            ('0),
     .scramble_req_o              (),
-    .debug_req_i                 (1'b0),
+    .debug_req_i                 (levels[3]),
     .crash_dump_o                (),
     .double_fault_seen_o         (),
     .rvfi_valid                  (rvfi_valid),
@@ -190,9 +196,21 @@ module rv_core_ibex_tb;
   logic [31:0] i_data, d_data;
   logic        i_err, d_err, i_slow, d_slow, d_reg;
   logic [31:0] code = '1, again = '0;
-  logic [2:0]  later_levels = '0;
+  logic [3:0]  later_levels = '0;
+  logic [3:0]  levels_now, levels_later;
   logic [27:0] later = '0;
   logic        done = 1'b0;
+
+  // A debug request stays until debug mode starts. If it went away earlier, dcsr's cause could be
+  // 0: a known fault, which a comment in ibex_controller.sv describes.
+  always_comb begin
+    levels_now   = data_wdata[3:0];
+    levels_later = later_levels;
+    if (levels[3] && !dut.u_ibex_core.debug_mode) begin
+      levels_now[3]   = 1'b1;
+      levels_later[3] = 1'b1;
+    end
+  end
 
   always_comb begin
     i_slow = instr_addr[31:16] == SlowBase[31:16];
@@ -225,7 +243,7 @@ module rv_core_ibex_tb;
 
   always_ff @(posedge clk) begin
     if (later != '0) later <= later - 1'b1;
-    if (later == 28'd1) levels <= later_levels;
+    if (later == 28'd1) levels <= levels_later;
     if (rst_n && data_req && data_gnt && data_we && !d_err) begin
       for (int i = 0; i < 4; i++) begin
         if (data_be[i] && d_slow) slow[data_addr[15:2]][8*i+:8] <= data_wdata[8*i+:8];
@@ -239,8 +257,8 @@ module rv_core_ibex_tb;
             code <= data_wdata;
             done <= 1'b1;
           end
-          12'h220: levels <= data_wdata[2:0];
-          12'h224: {later, later_levels} <= {data_wdata[31:4], data_wdata[2:0]};
+          12'h220: levels <= levels_now;
+          12'h224: {later, later_levels} <= data_wdata;
           default: ;
         endcase
       end
@@ -278,15 +296,29 @@ module rv_core_ibex_tb;
   logic [4:0]  irq_cause = '0;
   assign irq_taken = dut.u_ibex_core.csr_save_cause && dut.u_ibex_core.exc_cause.irq_ext;
 
+  // The same for the start of debug mode. An interrupt noted before is also earlier.
+  logic        debug_taken, debug_noted = 1'b0, debug_first;
+  logic [2:0]  debug_cause = '0;
+  assign debug_taken = dut.u_ibex_core.debug_csr_save;
+  assign debug_first = debug_noted && rvfi_valid && rvfi_pc == DmBase + 32'h800;
+
   always @(posedge clk) begin
+    if (rst_n && debug_taken) begin
+      debug_noted <= 1'b1;
+      debug_cause <= dut.u_ibex_core.debug_cause;
+    end
     if (rst_n && irq_taken) begin
       irq_noted <= 1'b1;
       irq_mip   <= {20'b0, levels[2], 3'b0, levels[1], 3'b0, levels[0], 3'b0};
       irq_cause <= dut.u_ibex_core.exc_cause.lower_cause;
     end
-    if (rst_n && rvfi_valid && rvfi_intr && irq_noted) begin
+    if (rst_n && rvfi_valid && (rvfi_intr || debug_first) && irq_noted) begin
       $fwrite(file, "N %h %0d\n", irq_mip, irq_cause);
       irq_noted <= 1'b0;
+    end
+    if (rst_n && debug_first) begin
+      $fwrite(file, "D %0d\n", debug_cause);
+      debug_noted <= 1'b0;
     end
     if (rst_n && rvfi_valid) begin
       // The steps of a Zcmp instruction all have its address. Each but the last ends in "...".
@@ -311,13 +343,34 @@ module rv_core_ibex_tb;
   localparam int unsigned IrqLimit = 4;  // instructions that finish before it
   int unsigned irq_waits = 0, irq_waited = 0;
   always @(posedge clk) begin
-    if (!rst_n || irq_taken || !dut.u_ibex_core.irq_pending_o ||
+    if (!rst_n || irq_taken || !dut.u_ibex_core.irq_pending_o || dut.u_ibex_core.debug_mode ||
         !(dut.u_ibex_core.csr_mstatus_mie || dut.u_ibex_core.priv_mode_id == PRIV_LVL_U)) begin
       irq_waits <= 0;
     end else if (rvfi_valid && !(rvfi_expanded && !rvfi_expanded_last)) begin
       irq_waits <= irq_waits + 1;
       if (irq_waits + 1 > irq_waited) irq_waited <= irq_waits + 1;
       if (irq_waits == IrqLimit) fail($sformatf("an interrupt isn't taken at %0t", $time));
+    end
+  end
+
+  // The same for debug requests, which also go before interrupts.
+  localparam int unsigned DebugLimit = 4;
+  int unsigned debug_waits = 0, debug_waited = 0;
+  logic [1:0]  debug_req_q = '0;  // the core decides one cycle before it takes an interrupt
+  always @(posedge clk) begin
+    // In the middle of a Zcmp instruction Ibex takes only interrupts.
+    debug_req_q <= {debug_req_q[0], levels[3] && !dut.u_ibex_core.debug_mode &&
+                    !(dut.u_ibex_core.instr_gets_expanded_id inside
+                      {INSTR_EXPANDED, INSTR_EXPANDED_COMMIT})};
+    if (rst_n && irq_taken && debug_req_q == 2'b11) begin
+      fail($sformatf("an interrupt goes before a debug request at %0t", $time));
+    end
+    if (!rst_n || debug_taken || !levels[3] || dut.u_ibex_core.debug_mode) begin
+      debug_waits <= 0;
+    end else if (rvfi_valid && !(rvfi_expanded && !rvfi_expanded_last)) begin
+      debug_waits <= debug_waits + 1;
+      if (debug_waits + 1 > debug_waited) debug_waited <= debug_waits + 1;
+      if (debug_waits == DebugLimit) fail($sformatf("a debug request isn't taken at %0t", $time));
     end
   end
 
@@ -361,6 +414,7 @@ module rv_core_ibex_tb;
     if (!done || code != '0) fail("the program fails");
     $display("program exit code %0d after %0d cycles", $signed(code), cycles);
     $display("interrupts waited for up to %0d instructions", irq_waited);
+    $display("debug requests waited for up to %0d instructions", debug_waited);
     if (errors == 0) $display("PASS");
     else $display("FAIL: %0d errors", errors);
     $finish;

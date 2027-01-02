@@ -97,7 +97,10 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
   The part of a Zcmp instruction that ran before an interrupt may only have done what the whole one does again.
   The bench checks that an enabled interrupt is taken within three instructions.
   Not checked: what `mip` reads.
-- `../core_dv/check.sh` runs the unit test and all comparisons but the one with interrupts, for all three cores or for those named: `check.sh kudu`.
+- `../core_dv/sail/run.py kudu --debug`: the same with random debug requests too.
+  The debug code reads `dpc`, `dcsr` and `mstatus`, has exceptions, and goes back with `dret`.
+  The bench checks that a request is taken within three instructions, and before an interrupt.
+- `../core_dv/check.sh` runs the unit test and all comparisons but those with interrupts and debug requests, for all three cores or for those named: `check.sh kudu`.
   `--minutes 60` takes new random programs for an hour for each core and generator.
 - `dv/kudu_pmp_tb.sv`: `kudu_pmp` gives the same answers as Pavona's copy of `ibex_pmp`, for a million random sets of rules and accesses with each granularity of 4, 8 and 16 bytes.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).

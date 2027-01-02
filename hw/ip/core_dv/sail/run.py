@@ -18,7 +18,8 @@ With --spike the other model is Spike, which ../spike/build.sh builds. Its memor
 settings are read from Sail's.
 
 With --interrupts there are also random interrupts, compared with Spike: the core's trace says when
-it took one, and Spike has to take the same one there.
+it took one, and Spike has to take the same one there. With --debug there are debug requests too, on
+the cores that run code in debug mode.
 
 With --testrig the random programs are from TestRIG's generator (testrig.py) instead.
 
@@ -81,10 +82,10 @@ def dir_name(config: str) -> str:
 class Runner:
 
     def __init__(self, core: Core, unit: Path, build: Path, spike: bool,
-                 interrupts: bool) -> None:
+                 interrupts: bool, debug: bool) -> None:
         self.core, self.build = core, build
         self.model_name = "Spike" if spike else "Sail"
-        self.interrupts = interrupts
+        self.interrupts, self.debug = interrupts, debug
         self.model = (unit / f"obj0t/Vrv_core_{core.name}_tb").resolve()
         self.riscv = os.environ.get("RISCV", "riscv64-unknown-elf")
         self.sail = os.environ.get("SAIL_RISCV", str(SAIL_BUILT))
@@ -156,6 +157,8 @@ class Runner:
             command.append("--ebreak-tval=0")
         if own["base"].get("writable_fiom", common["base"]["writable_fiom"]):
             command.append("--fiom=1")
+        if self.debug:
+            command.append(f"--debug-memory={self.core.debug_memory:#x}")
         return command
 
     def assemble(self, folder: Path, text: str, march: str) -> None:
@@ -260,8 +263,8 @@ class Runner:
             reader = compare.READERS[self.core.name]
             with open(core_log) as core:
                 events = [
-                    f"{count} {pending:x}\n"
-                    for count, pending in compare.interrupts(
+                    f"{count} {'debug' if step.debug else f'{step.pending:x}'}\n"
+                    for count, step in compare.interrupts(
                         reader(core), self.core.exit_addr)
                 ]
             events_file = core_log.with_name("interrupts")
@@ -328,17 +331,18 @@ class RandomSource:
 
     def __init__(self, runner: Runner, chunks: int) -> None:
         self.core, self.chunks = runner.core, chunks
-        self.interrupts = runner.interrupts
+        self.interrupts, self.debug = runner.interrupts, runner.debug
 
     def items(self, seed: int) -> list[tuple[int, int]]:
-        return gen.item_list(self.core, seed, self.chunks, self.interrupts)
+        return gen.item_list(self.core, seed, self.chunks, self.interrupts,
+                             self.debug)
 
     def program(self,
                 seed: int,
                 keep: set[tuple[int, int]] | None = None,
                 random_data: bool = True) -> str:
         return gen.program(self.core, seed, self.chunks, keep, random_data,
-                           self.interrupts)
+                           self.interrupts, self.debug)
 
 
 class TestrigSource:
@@ -454,6 +458,9 @@ def main() -> int:
     parser.add_argument("--interrupts",
                         action="store_true",
                         help="random programs with interrupts, with Spike")
+    parser.add_argument("--debug",
+                        action="store_true",
+                        help="the same with debug requests too")
     parser.add_argument("--jobs",
                         type=int,
                         default=max(1, (os.cpu_count() or 2) // 2))
@@ -469,8 +476,12 @@ def main() -> int:
         parser.error("--testrig doesn't go with --tests")
     if args.minutes is not None and args.minutes <= 0:
         parser.error("--minutes is more than 0")
-    if args.interrupts and (args.testrig or args.tests):
-        parser.error("--interrupts doesn't go with --testrig or --tests")
+    interrupts = args.interrupts or args.debug
+    if interrupts and (args.testrig or args.tests):
+        parser.error("--interrupts and --debug don't go with --testrig or "
+                     "--tests")
+    if args.debug and not CORES[args.core].debug_code:
+        parser.error(f"{args.core} doesn't run code in debug mode")
     count = 32 if args.count is None else args.count
     if count < 1 or args.chunks < 1 or args.jobs < 1:
         parser.error("--count, --chunks and --jobs start at 1")
@@ -488,8 +499,8 @@ def main() -> int:
         shutil.rmtree(build)
     build.mkdir(parents=True)
     (build / "made-by-random-run").touch()
-    runner = Runner(CORES[args.core], unit, build, args.spike or
-                    args.interrupts, args.interrupts)
+    runner = Runner(CORES[args.core], unit, build, args.spike or interrupts,
+                    interrupts, args.debug)
 
     source: RandomSource | TestrigSource
     if args.testrig:

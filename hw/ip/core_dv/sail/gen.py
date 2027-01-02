@@ -113,10 +113,11 @@ def irq_enables(r: random.Random) -> int:
         [0x888, 0x888, 0x888, 0x880, 0x808, 0x088, 0x800, 0x80, 8, 0])
 
 
-def irq_later(r: random.Random) -> int:
-    """For the bench's register: levels in bits 2:0, and in how many cycles from bit 4 on"""
-    return r.randrange(8) | r.randrange(1, r.choice([4, 30, 30, 100, 400
-                                                     ])) << 4
+def irq_later(r: random.Random, debug: bool = False) -> int:
+    """For the bench's register: levels in bits 3:0, and in how many cycles from bit 4 on. Bit 3
+    is a debug request."""
+    levels = r.randrange(8) | (8 * (r.randrange(3) == 0) if debug else 0)
+    return levels | r.randrange(1, r.choice([4, 30, 30, 100, 400])) << 4
 
 
 class Chunk:
@@ -134,8 +135,10 @@ class Generator:
     def __init__(self,
                  seed: int,
                  core: Core,
-                 interrupts: bool = False) -> None:
+                 interrupts: bool = False,
+                 debug: bool = False) -> None:
         self.seed, self.core, self.interrupts = seed, core, interrupts
+        self.debug = debug
         r = random.Random(f"{seed}")
         # Few registers, so that instructions depend on each other
         self.rvc = True
@@ -562,11 +565,22 @@ class Generator:
         self.r.shuffle(items)
         return Chunk(items)
 
+    def later(self) -> int:
+        return irq_later(self.r, self.debug)
+
+    def levels(self) -> int:
+        """What the bench raises at once"""
+        return self.r.randrange(16 if self.debug else 8)
+
     def wait(self) -> str:
-        """WFI, with an interrupt sure to come. MIE is off, so that none is taken before."""
+        """WFI, with an interrupt or only a debug request sure to come. MIE is off, so that no
+        interrupt is taken before."""
         r = self.r
+        wake = self.later() | 1 << r.randrange(3)
+        if self.debug and r.randrange(3) == 0:
+            wake = wake & ~7 | 8
         return "csrci mstatus, 8\n  li x30, 0x888\n  csrs mie, x30\n" \
-            f"  li x30, BENCH\n  li x31, {irq_later(r) | 1 << r.randrange(3):#x}\n" \
+            f"  li x30, BENCH\n  li x31, {wake:#x}\n" \
             "  sw x31, 0x24(x30)\n  wfi" + r.choice(["", "\n  csrsi mstatus, 8"])
 
     def irq(self) -> Chunk:
@@ -579,9 +593,9 @@ class Generator:
                     "csrsi mstatus, 8", "csrsi mstatus, 8", "csrci mstatus, 8",
                     f"li x30, {irq_enables(r):#x}\n"
                     f"  {r.choice(['csrw', 'csrs', 'csrc'])} mie, x30",
-                    f"li x30, BENCH\n  li x31, {r.randrange(8)}\n"
+                    f"li x30, BENCH\n  li x31, {self.levels()}\n"
                     "  sw x31, 0x20(x30)",
-                    f"li x30, BENCH\n  li x31, {irq_later(r):#x}\n"
+                    f"li x30, BENCH\n  li x31, {self.later():#x}\n"
                     "  sw x31, 0x24(x30)",
                     self.wait()
                 ]))
@@ -834,15 +848,118 @@ IRQ_FINISH = """finish:
   sw   zero, 0x20(x30)
 """
 
+# For programs with debug requests. This one stops the debug code from asking for more.
+DEBUG_STOP = IRQ_DATA + 16 + 8 * IRQ_TABLE
+DEBUG_FINISH = f"""  la   x31, _start + {DEBUG_STOP:#x}
+  sw   x31, 0(x31)
+  sw   zero, 0x24(x30)
+"""
+# In the debug module's memory, where the core starts at 0x800 and after an exception goes on at
+# 0x808. Like the interrupt handler it shows the comparison the CSRs, leaves all registers as they
+# were, and takes from a table what the bench does next, and one of a few things to do.
+DEBUG_TABLE = 64
+DEBUG_ACTIONS = 8
+DEBUG_CODE = f"""  .org {{page:#x}} + 0x400
+debug_data:
+  .word 0, 0, 0
+  .org {{page:#x}} + 0x800
+  .option push
+  .option norvc
+  j    debug
+  nop
+  j    debug_exception
+  .option pop
+debug:
+  csrw dscratch0, x30
+  csrw dscratch1, x31
+  la   x30, debug_data
+  sw   x29, 0(x30)
+  csrr x31, dcsr
+  csrr x31, dpc
+  csrr x31, mstatus
+  lw   x31, 4(x30)
+  addi x31, x31, 1
+  sw   x31, 4(x30)
+  andi x31, x31, {DEBUG_TABLE - 1}
+  sh1add x31, x31, x31
+  la   x29, debug_table
+  sh2add x31, x31, x29
+  la   x30, _start + {DEBUG_STOP:#x}
+  lw   x30, 0(x30)
+  beqz x30, 1f
+  la   x31, debug_nothing
+1:
+  li   x29, BENCH
+  lw   x30, 0(x31)
+  sw   x30, 0x20(x29)
+  lw   x30, 4(x31)
+  sw   x30, 0x24(x29)
+  lw   x31, 8(x31)
+  beqz x31, debug_load
+  addi x31, x31, -1
+  beqz x31, debug_ecall
+  addi x31, x31, -1
+  beqz x31, debug_illegal
+  addi x31, x31, -1
+  beqz x31, debug_dcsr
+debug_end:
+  la   x30, debug_data
+  lw   x29, 0(x30)
+  csrr x31, dscratch1
+  csrr x30, dscratch0
+  dret
+
+  // Each of these three goes on at debug_exception. Nothing else may change.
+debug_load:
+  li   x30, 0x40000000
+  lw   x30, 0(x30)
+debug_ecall:
+  ecall
+debug_illegal:
+  csrw mvendorid, x30
+debug_exception:
+  csrr x31, mcause
+  csrr x31, mepc
+  csrr x31, mtval
+  csrr x31, mstatus
+  csrr x31, dpc
+  csrr x31, dcsr
+  j    debug_end
+debug_dcsr:
+  csrr x31, dcsr
+  csrw dcsr, x31
+  csrr x31, dpc
+  csrw dpc, x31
+  j    debug_end
+
+  .balign 4
+debug_nothing:
+  .word 0, 0, {DEBUG_ACTIONS}
+debug_table:
+"""
+
+# For a core with debug_mprv: no MPRV in the debug code. x30 is debug_data.
+DEBUG_MPRV_OFF = """  sw   x31, 8(x30)
+  li   x29, 0x20000
+  csrc mstatus, x29
+  lw   x31, 4(x30)
+"""
+DEBUG_MPRV_BACK = """debug_end:
+  la   x30, debug_data
+  lw   x31, 8(x30)
+  csrw mstatus, x31
+"""
+
 
 def program(core: Core,
             seed: int,
             chunks: int,
             keep: set[tuple[int, int]] | None = None,
             random_data: bool = True,
-            interrupts: bool = False) -> str:
-    """keep: which items, as (chunk, item), or None for all."""
-    gen = Generator(seed, core, interrupts)
+            interrupts: bool = False,
+            debug: bool = False) -> str:
+    """keep: which items, as (chunk, item), or None for all. debug: only with interrupts."""
+    gen = Generator(seed, core, interrupts, debug)
     r = random.Random(f"{seed} data")
     out = [
         HEAD.format(seed=seed,
@@ -874,6 +991,8 @@ def program(core: Core,
         handler = IRQ_VECTORED if mode == "vectored" else IRQ_DIRECT
         tail = tail.replace("trap:\n", handler + IRQ_HANDLER)
         tail = tail.replace("finish:\n", IRQ_FINISH)
+    if debug:
+        tail = tail.replace("  sw   zero, 0x24(x30)\n", DEBUG_FINISH)
     out.append(tail)
     if random_data:
         out += [
@@ -887,7 +1006,21 @@ def program(core: Core,
         out.append(f"  .org {IRQ_DATA:#x}\n  .word 0, 0, 0, 0\n")
         out += [
             f"  .word {r.choice([0, 0, 0, 0, 0, r.randrange(8)])}, "
-            f"{irq_later(r):#x}\n" for _ in range(IRQ_TABLE)
+            f"{irq_later(r, debug):#x}\n" for _ in range(IRQ_TABLE)
+        ]
+    if debug:
+        assert core.debug_memory is not None
+        code = DEBUG_CODE.format(page=core.debug_memory - core.mem)
+        if core.debug_mprv:
+            code = code.replace("  lw   x31, 4(x30)\n", DEBUG_MPRV_OFF, 1)
+            code = code.replace("debug_end:\n", DEBUG_MPRV_BACK)
+        out.append(code)
+        # Something always comes later: the program may have been about to wait for what this
+        # replaces.
+        out += [
+            f"  .word {r.choice([0, 0, 0, 0, r.randrange(8)])}, "
+            f"{irq_later(r, True) | 1 << r.randrange(3):#x}, "
+            f"{r.randrange(DEBUG_ACTIONS)}\n" for _ in range(DEBUG_TABLE)
         ]
     return "".join(out)
 
@@ -895,8 +1028,9 @@ def program(core: Core,
 def item_list(core: Core,
               seed: int,
               chunks: int,
-              interrupts: bool = False) -> list[tuple[int, int]]:
-    gen = Generator(seed, core, interrupts)
+              interrupts: bool = False,
+              debug: bool = False) -> list[tuple[int, int]]:
+    gen = Generator(seed, core, interrupts, debug)
     return [(n, i) for n in range(chunks)
             for i in range(len(gen.chunk(n)) - 2)]
 
@@ -909,12 +1043,14 @@ def main() -> int:
     parser.add_argument("seed", type=int)
     parser.add_argument("--chunks", type=int, default=1000)
     parser.add_argument("--interrupts", action="store_true")
+    parser.add_argument("--debug", action="store_true")
     args = parser.parse_args()
     sys.stdout.write(
         program(CORES[args.core],
                 args.seed,
                 args.chunks,
-                interrupts=args.interrupts))
+                interrupts=args.interrupts or args.debug,
+                debug=args.debug))
     return 0
 
 

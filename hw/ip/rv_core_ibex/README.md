@@ -12,8 +12,11 @@ The programs run with the cache off and on, without and with random stalls.
 - `../core_dv/sail/run.py ibex`, as for `rv_core_kudu`: random programs on the core and on Sail, compared instruction by instruction.
 - `../core_dv/sail/run.py ibex --interrupts`, as for `rv_core_kudu`: with random interrupts, on the core and on Spike.
   The bench checks that an enabled interrupt is taken within four instructions.
-- `../core_dv/check.sh ibex` runs all of these except the one with interrupts.
-- Not tested: debug mode, alerts, lockstep, dummy instructions and the rest of the block around the core.
+- `../core_dv/sail/run.py ibex --debug`, as for `rv_core_kudu`: with debug requests too, taken within four instructions.
+  `mstatus.MPRV` is off in the debug code, because Ibex follows it there although `dcsr.mprven` is 0: a known fault, [lowRISC/ibex#2474](https://github.com/lowRISC/ibex/issues/2474).
+  A request stays until debug mode starts, because Ibex can give a wrong cause in `dcsr` if it goes away earlier.
+- `../core_dv/check.sh ibex` runs all of these except those with interrupts and debug requests.
+- Not tested: single steps, breakpoints, alerts, lockstep, dummy instructions and the rest of the block around the core.
 
 **They need an Ibex with fixes** for interrupts in the middle of Zcmp instructions and for `minstret`.
 The Pavona branch that Wren builds from has them, upstream Pavona doesn't yet; `PAVONA=<checkout> dv/run.sh` takes Ibex from another checkout.
