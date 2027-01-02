@@ -134,8 +134,8 @@ set_property -dict { PACKAGE_PIN Y7    IOSTANDARD LVCMOS33 } [get_ports { IOC7 }
 ## check: the module's schematic numbers its connector the other way round). No
 ## series resistors on the module or on JC; the FPGA's pull-downs stand in for
 ## the host's 15 kohm. Drive and slew as the Dual USB PMOD's.
-set_property -dict { PACKAGE_PIN AA6   IOSTANDARD LVCMOS33 PULLTYPE PULLDOWN } [get_ports { USB_HOST_DP[0] }]; # JC2
-set_property -dict { PACKAGE_PIN T6    IOSTANDARD LVCMOS33 PULLTYPE PULLDOWN } [get_ports { USB_HOST_DN[0] }]; # JC8
+set_property -dict { PACKAGE_PIN Y6    IOSTANDARD LVCMOS33 PULLTYPE PULLDOWN } [get_ports { USB_HOST_DP[0] }]; # JC1
+set_property -dict { PACKAGE_PIN R6    IOSTANDARD LVCMOS33 PULLTYPE PULLDOWN } [get_ports { USB_HOST_DN[0] }]; # JC7
 
 ## rv_dm JTAG on Pmod JA, the same pin positions as the Genesys 2's JD (wires
 ## from the adapter: top row and JA7, which sits under the PmodHYGRO's NC pin 1)
