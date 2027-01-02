@@ -110,7 +110,7 @@ Which clock each block is on:
 | block | clock of its registers | Genesys 2 | Nexys Video |
 |---|---|---|---|
 | core, main crossbar, SRAM, ROM, `rv_plic`, `rv_dm` | main | 50 MHz | 38.7, 46.2 or 50 MHz, as above |
-| `usb_ohci` (USB host), registers and memory access | main | 50 MHz | as the core |
+| `usb_ehci` or `usb_ohci` (USB host), registers and memory access | main | 50 MHz | as the core |
 | flash | IO | 50 MHz | 25 MHz |
 | `usbdev` (USB device), with its packet buffer | USB | 48 MHz | 48 MHz |
 | peripheral crossbar | IO / 4 | 12.5 MHz | 6.25 MHz |
@@ -120,7 +120,9 @@ Which clock each block is on:
 
 The main crossbar reaches flash, `usbdev` and the peripheral crossbar through asynchronous FIFOs.
 `spi_host0` and `spi_host1` cross again from the peripheral crossbar to their own clocks, so the core still reaches them through IO / 4.
-The USB side of `usb_ohci` is on the 60 MHz clock of the TUSB1210 on the Genesys 2, and on 48 MHz on the Nexys Video.
+The USB side of `usb_ehci` is on a 60 MHz clock from the chip level's clock generator.
+That of `usb_ohci` is on the 60 MHz clock of the TUSB1210 on the Genesys 2, and on 48 MHz on the Nexys Video.
+The diagrams here show `usb_ohci`, with its two ports.
 
 The clocks are set in `util/wren_boards.py`.
 On the Genesys 2 the main clocks are expected to go up, once they can be tested on a board: its FPGA is faster than the Nexys Video's.
@@ -222,19 +224,40 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=tt
 The rule is needed even without the PmodUSBUART (the console is always opened by name).
 The user running the tests needs access to the FTDI devices (on Ubuntu, the `plugdev` group).
 
+### USB host: EHCI or OHCI
+
+`USB_HOST` in `util/wren_boards.py` selects the USB host's controller for all the tops.
+After a change, run `util/regen.sh` and build a new bitstream.
+For one build, `WREN_USB_HOST=usb_ohci util/regen.sh` does the same without a change to the file.
+
+| | `usb_ehci` (the default) | `usb_ohci` |
+|---|---|---|
+| ports | 1 | 2 |
+| Nexys Video | port 0 on the PMOD-USBHOST's upper USB-A | both on the PMOD-USBHOST |
+| Genesys 2 | no pins yet | port 0 on the TUSB1210 |
+| LUTs on the Nexys Video, with its PHY logic | about 5,600 | about 2,100 |
+
+Both run at full and low speed here: no board has a high-speed PHY connected to `usb_ehci`.
+Only the tests of the selected controller are built.
+
 ### USB: two PHYs
 
 The board has one USB PHY for the FPGA, a TI TUSB1210, which Wren uses in its 6-pin serial mode (`hw/vendor/usb_ulpi_fs_serial/rtl/usb_ulpi_fs_serial.sv`).
-Either the USB host (`usb_ohci`) or usbdev can have it.
+Either the USB host or usbdev can have it, but the host only as `usb_ohci`: `usb_ehci` isn't connected to it yet.
 The Dual USB PMOD on Pmod JB 7-10 is a second PHY for usbdev.
 `BOARDS` in `util/wren_boards.py` says who uses what.
 
-**Today the USB host has the TUSB1210** (`"usb_host": ["tusb1210", None]`), and usbdev is on the Pmod (`"usbdev": ["pmod"]`).
+In both cases usbdev is on the Pmod (`"usbdev": ["pmod"]`).
+
+**With `usb_ehci`**, nothing uses the TUSB1210, and the USB host has no connector.
+`USB_PHY_SEL` has no effect.
+
+**With `usb_ohci`, the USB host has the TUSB1210** (`["tusb1210", None]` in `usb_host`).
 The host's port 0 is the USB-A connector J7A; J6 stays empty.
 Jumpers JP1 and JP2 are closed (host role, VBUS drive).
 `USB_PHY_SEL` has no effect.
 
-**With the USB host off the TUSB1210** (`"usb_host": [None, None]` and `"usbdev": ["pmod", "tusb1210"]`, then `util/regen.sh` and a new bitstream), usbdev can use either PHY.
+**With usbdev on the TUSB1210** (`"usbdev": ["pmod", "tusb1210"]`, and with `usb_ohci` also `[None, None]` in `usb_host`, then `util/regen.sh` and a new bitstream), usbdev can use either PHY.
 `USB_PHY_SEL` (the FT2232H's ADBUS6) chooses at reset:
 - **low** (the default; the FPGA pulls it down): the Pmod;
 - **high**: the TUSB1210, on the USB OTG connector J6.
@@ -268,13 +291,13 @@ Wren also builds for the Digilent Nexys Video (Artix-7 XC7A200T; `nexysvideo` ta
 ../pavona/.bin/bazelisk test @pavona_pavona//sw/device/examples/hello_world:hello_world_fpga_nexysvideo_test_rom
 ```
 Its FT2232H is wired as the Genesys 2's (interface `ftdi_nexysvideo`, Wren's pins in `hw/wren/sw/ftdi_nexysvideo.json5`); the board's USB UART is the console.
-The board has no USB PHY for the FPGA, so usbdev is on a Pmod only (no `USB_PHY_SEL`, no LED debug view) and the USB host (usb_ohci) drives its two ports from the FPGA's own pins, on a USB-A Pmod.
+The board has no USB PHY for the FPGA, so usbdev is on a Pmod only (no `USB_PHY_SEL`, no LED debug view) and the USB host drives its ports from the FPGA's own pins, on a USB-A Pmod.
 The Pmods:
 - JA: JTAG adapter wires on 1-4 (TCK, TMS, TDI, TRST_N) and 7 (TDO), and the [PmodHYGRO](https://digilent.com/reference/pmod/pmodhygro/start) in the bottom row (i2c0 on 9-10);
 - JB: usbdev's Pmod, on 7-10.
   The usbdev tests pass with the Dual USB PMOD and with a USB-C PMOD, connected through a SuzyQable.
   With the patch on the branch [`wren-nexys-usb-phy-pmod`](https://github.com/mdhayter/wren/tree/wren-nexys-usb-phy-pmod) they also pass with the USB PHY PMOD (TUSB1106), which uses all eight signals and needs a bitstream of its own;
-- JC: a [PMOD-USBHOST](https://github.com/wuxx/icesugar/blob/master/schematic/pmod-usbhost-v1.0.pdf) (two USB-A ports, VBUS from a boost on the module), the USB host's port 0 on its upper USB-A (D+ on JC2, D- on JC8) and port 1 on its lower (D+ on JC1, D- on JC7).
+- JC: a [PMOD-USBHOST](https://github.com/wuxx/icesugar/blob/master/schematic/pmod-usbhost-v1.0.pdf) (two USB-A ports, VBUS from a boost on the module), the USB host's port 0 on its upper USB-A (D+ on JC2, D- on JC8) and port 1, which only `usb_ohci` has, on its lower (D+ on JC1, D- on JC7).
   Its boost gives about 300 mA for both ports together: no hub that draws its power from VBUS, no 500 mA device;
 - JXADC: the PmodUSBUART in the top row, its JP1 on LCL (uart1, the `dut` UART); GPIO 21 on 7.
 
@@ -309,10 +332,13 @@ That is the temperature at the Pmod, which can be a few degrees above the room's
 After 10 minutes the display goes off; any of the five push buttons turns it on again.
 While the display is on, a button makes the wren hop across.
 
-The USB host's tests need a flash drive directly on port 0, and on port 1 a hub with a flash drive and a low-speed keyboard.
+The USB host's tests need:
+- with `usb_ohci`, a flash drive directly on port 0, and on port 1 a hub with a flash drive and a low-speed keyboard;
+- with `usb_ehci`, that hub on its port, or with `-d` a flash drive directly on it, for `usb_ehci_tinyusb_enum_test`.
+
 `util/coremark-sim.sh` runs CoreMark in Verilator.
 
-`util/test-nexysvideo.sh` leaves out `//hw/wren/sw/tests:usb_ohci_tinyusb_keyboard_emu_test_fpga_nexysvideo_test_rom`, which needs a [digikbd](https://github.com/mdhayter/digikbd) on either port or behind the hub.
+`util/test-nexysvideo.sh` leaves out `usb_ehci_tinyusb_keyboard_emu_test` and `usb_ohci_tinyusb_keyboard_emu_test` (in `//hw/wren/sw/tests`), which need a [digikbd](https://github.com/mdhayter/digikbd) on a port or behind the hub.
 That is a small device that types when the host asks it to with the keyboard LEDs.
 The test checks the text.
 

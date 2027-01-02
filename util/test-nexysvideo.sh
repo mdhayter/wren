@@ -10,7 +10,9 @@ set -uo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: util/test-nexysvideo.sh [-m] [-l dir] wren|cactuswren|giantwren
+Usage: util/test-nexysvideo.sh [-d] [-m] [-l dir] wren|cactuswren|giantwren
+  -d      with usb_ehci, which has one port: a flash drive is directly on it, and not a hub with a
+          drive and a keyboard, so run the enumeration test in place of the hub and keyboard ones
   -m      afterwards, measure: CoreMark, perf_test, usbdev_stream_test three times,
           and how fast the USB host reads a flash drive
   -l dir  where the logs go (default build/nexysvideo-<top>)
@@ -20,9 +22,11 @@ EOF
 }
 
 measure=0
+direct=0
 logs=
-while getopts "ml:h" opt; do
+while getopts "dml:h" opt; do
   case $opt in
+    d) direct=1 ;;
     m) measure=1 ;;
     l) logs=$OPTARG ;;
     h) usage; exit 0 ;;
@@ -43,14 +47,25 @@ case $top in
   giantwren) config=(--config=vexii) ;;
   *) usage >&2; exit 2 ;;
 esac
+# The top's USB host, from what util/regen.sh wrote (USB_HOST in util/wren_boards.py).
+usb_host=$(grep -oEm1 'usb_(ehci|ohci)$' "hw/top_$top/top_$top.core") || {
+  echo "hw/top_$top has no USB host: run util/regen.sh first" >&2
+  exit 2
+}
+case $usb_host,$direct in
+  usb_ohci,0) host_tests=(tinyusb_{enum,hid,hub,msc,two_port}_test) ;;
+  usb_ehci,0) host_tests=(tinyusb_{hid,hub,init,msc}_test) ;;
+  usb_ehci,1) host_tests=(tinyusb_{enum,init,msc}_test) ;;
+  *) echo "-d is for usb_ehci, and hw/top_$top has $usb_host" >&2; exit 2 ;;
+esac
 # By itself and first: the OLED then shows which top is being tested, until the next test starts.
 first=//hw/wren/sw/tests:oled_test$S
 tests=("$D/examples/hello_world:hello_world$S" "$D/lib/base:crc32_functest$S")
 for t in "${smoke[@]}"; do tests+=("$D/tests:${t}_smoketest$S"); done
 for t in napot tor; do tests+=("$D/tests:pmp_smoketest_$t$S"); done
 for t in baud_rate loopback parity_break tx_rx; do tests+=("$D/tests:uart_${t}_test$S"); done
-for t in csr_test smoketest tinyusb_{enum,hid,hub,msc,two_port}_test; do
-  tests+=("//hw/wren/sw/tests:usb_ohci_$t$S")
+for t in csr_test smoketest "${host_tests[@]}"; do
+  tests+=("//hw/wren/sw/tests:${usb_host}_$t$S")
 done
 for t in aon_pullup aon_wake_reset config_host iso mem mixed pincfg pullup setuprx stream \
   toggle_restore vbus; do
@@ -117,8 +132,8 @@ if [ $measure = 1 ]; then
     results "$logs/stream$i.log" | sed 's/.*:/USB streaming: /'
   done
   run "$logs/msc-speed.log" --test_timeout=120 --test_output=all \
-    "//hw/wren/sw/tests:usb_ohci_tinyusb_msc_speed_test$S" || bad+=" msc-speed"
-  tr -d '\r' < "$logs/msc-speed.log" | grep -aoE '(DRIVE|SPEED) .*'
+    "//hw/wren/sw/tests:${usb_host}_tinyusb_msc_speed_test$S" || bad+=" msc-speed"
+  tr -d '\r' < "$logs/msc-speed.log" | grep -aoE '(THRESHOLD|DRIVE|SPEED) .*'
 fi
 run "$logs/demo.log" --test_timeout=60 "$demo" || {
   bad+=" demo"

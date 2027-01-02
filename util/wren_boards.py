@@ -27,7 +27,7 @@ CORE_NAMES = {
 #   usb_ehci  hw/vendor/usb_ehci, with one port
 #   usb_ohci  hw/ip/usb_ohci, with two ports, and about a third of usb_ehci's size
 # util/regen.sh has to run after a change. WREN_USB_HOST in its environment goes before this.
-USB_HOST = os.environ.get("WREN_USB_HOST", "usb_ohci")
+USB_HOST = os.environ.get("WREN_USB_HOST", "usb_ehci")
 assert USB_HOST in ("usb_ehci", "usb_ohci"), f"no such USB host: {USB_HOST}"
 
 # clkgen_xil7series's dividers assume this VCO frequency.

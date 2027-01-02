@@ -6,6 +6,7 @@
 
 load("@pavona_pavona//hw/top:defs.bzl", "pavona_test_envs")
 load("@pavona_pavona//rules/pavona:defs.bzl", "fpga_params", "pavona_test", "verilator_params")
+load(":defs.bzl", "usb_host_test_envs")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -14,9 +15,9 @@ package(default_visibility = ["//visibility:public"])
 pavona_test(
     name = "usb_ohci_smoketest",
     srcs = ["usb_ohci_smoketest.c"],
-    exec_env = pavona_test_envs(
+    exec_env = usb_host_test_envs(
         ["fpga_test_rom"],
-        required_ips = ["usb_ohci"],
+        host = "usb_ohci",
     ),
     deps = [
         "//hw/ip/usb_ohci/data:ohci_c_regs",
@@ -36,12 +37,12 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_csr_test",
     srcs = ["usb_ohci_csr_test.c"],
-    exec_env = pavona_test_envs(
+    exec_env = usb_host_test_envs(
         [
             "fpga_test_rom",
             "sim_verilator",
         ],
-        required_ips = ["usb_ohci"],
+        host = "usb_ohci",
     ),
     deps = [
         "//hw/ip/usb_ohci/data:ohci_c_regs",
@@ -130,12 +131,12 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_tinyusb_enum_test",
     srcs = ["usb_ohci_tinyusb_enum_test.c"],
-    exec_env = pavona_test_envs(
+    exec_env = usb_host_test_envs(
         ["fpga_test_rom"],
-        required_ips = ["usb_ohci"],
+        host = "usb_ohci",
     ),
     deps = [
-        "//sw/device/lib/tinyusb",
+        "//sw/device/lib/tinyusb:tinyusb_ohci",
         "@pavona_pavona//sw/device/lib/runtime:ibex",
         "@pavona_pavona//sw/device/lib/runtime:log",
         "@pavona_pavona//sw/device/lib/testing/test_framework:check",
@@ -149,13 +150,13 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_tinyusb_two_port_test",
     srcs = ["usb_ohci_tinyusb_two_port_test.c"],
-    exec_env = pavona_test_envs(
+    exec_env = usb_host_test_envs(
         ["fpga_nexysvideo_test_rom"],
-        required_ips = ["usb_ohci"],
+        host = "usb_ohci",
     ),
     deps = [
         "//sw/device/lib/dif:usb_ohci",
-        "//sw/device/lib/tinyusb:tinyusb_hub",
+        "//sw/device/lib/tinyusb:tinyusb_ohci_hub",
         "@pavona_pavona//hw/top/dt:usb_ohci",
         "@pavona_pavona//sw/device/lib/runtime:ibex",
         "@pavona_pavona//sw/device/lib/runtime:log",
@@ -169,12 +170,12 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_tinyusb_hub_test",
     srcs = ["usb_ohci_tinyusb_hub_test.c"],
-    exec_env = pavona_test_envs(
+    exec_env = usb_host_test_envs(
         ["fpga_test_rom"],
-        required_ips = ["usb_ohci"],
+        host = "usb_ohci",
     ),
     deps = [
-        "//sw/device/lib/tinyusb:tinyusb_hub",
+        "//sw/device/lib/tinyusb:tinyusb_ohci_hub",
         "@pavona_pavona//sw/device/lib/runtime:ibex",
         "@pavona_pavona//sw/device/lib/runtime:log",
         "@pavona_pavona//sw/device/lib/testing/test_framework:check",
@@ -188,12 +189,12 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_tinyusb_msc_test",
     srcs = ["usb_ohci_tinyusb_msc_test.c"],
-    exec_env = pavona_test_envs(
+    exec_env = usb_host_test_envs(
         ["fpga_test_rom"],
-        required_ips = ["usb_ohci"],
+        host = "usb_ohci",
     ),
     deps = [
-        "//sw/device/lib/tinyusb:tinyusb_hub_msc",
+        "//sw/device/lib/tinyusb:tinyusb_ohci_hub_msc",
         "@pavona_pavona//sw/device/lib/runtime:ibex",
         "@pavona_pavona//sw/device/lib/runtime:log",
         "@pavona_pavona//sw/device/lib/testing/test_framework:check",
@@ -207,12 +208,12 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_tinyusb_msc_speed_test",
     srcs = ["usb_ohci_tinyusb_msc_speed_test.c"],
-    exec_env = pavona_test_envs(
+    exec_env = usb_host_test_envs(
         ["fpga_test_rom"],
-        required_ips = ["usb_ohci"],
+        host = "usb_ohci",
     ),
     deps = [
-        "//sw/device/lib/tinyusb:tinyusb_hub_msc",
+        "//sw/device/lib/tinyusb:tinyusb_ohci_hub_msc",
         "@pavona_pavona//sw/device/lib/arch:device",
         "@pavona_pavona//sw/device/lib/base:crc32",
         "@pavona_pavona//sw/device/lib/base:macros",
@@ -229,12 +230,12 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_tinyusb_hid_test",
     srcs = ["usb_ohci_tinyusb_hid_test.c"],
-    exec_env = pavona_test_envs(
+    exec_env = usb_host_test_envs(
         ["fpga_test_rom"],
-        required_ips = ["usb_ohci"],
+        host = "usb_ohci",
     ),
     deps = [
-        "//sw/device/lib/tinyusb:tinyusb_hub_hid",
+        "//sw/device/lib/tinyusb:tinyusb_ohci_hub_hid",
         "@pavona_pavona//sw/device/lib/runtime:ibex",
         "@pavona_pavona//sw/device/lib/runtime:log",
         "@pavona_pavona//sw/device/lib/testing/test_framework:check",
@@ -248,16 +249,16 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_tinyusb_keyboard_echo_test",
     srcs = ["usb_ohci_tinyusb_keyboard_echo_test.c"],
-    exec_env = pavona_test_envs(
+    exec_env = usb_host_test_envs(
         ["fpga_test_rom"],
-        required_ips = ["usb_ohci"],
+        host = "usb_ohci",
     ),
     fpga = fpga_params(
         timeout = "long",
         tags = ["manual"],
     ),
     deps = [
-        "//sw/device/lib/tinyusb:tinyusb_hub_hid",
+        "//sw/device/lib/tinyusb:tinyusb_ohci_hub_hid",
         "@pavona_pavona//sw/device/lib/runtime:ibex",
         "@pavona_pavona//sw/device/lib/runtime:log",
         "@pavona_pavona//sw/device/lib/testing/test_framework:check",
@@ -271,16 +272,204 @@ pavona_test(
 pavona_test(
     name = "usb_ohci_tinyusb_keyboard_emu_test",
     srcs = ["usb_ohci_tinyusb_keyboard_emu_test.c"],
-    exec_env = pavona_test_envs(
+    exec_env = usb_host_test_envs(
         ["fpga_test_rom"],
-        required_ips = ["usb_ohci"],
+        host = "usb_ohci",
     ),
     fpga = fpga_params(
         timeout = "moderate",
         tags = ["manual"],
     ),
     deps = [
-        "//sw/device/lib/tinyusb:tinyusb_hub_hid",
+        "//sw/device/lib/tinyusb:tinyusb_ohci_hub_hid",
+        "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+# usb_ehci with its PHY, and a device directly on any root port for the port reset (board setup in
+# the test). Nexys Video only: Verilator has no PHY, and the Genesys 2's port has no pins yet.
+pavona_test(
+    name = "usb_ehci_smoketest",
+    srcs = ["usb_ehci_smoketest.c"],
+    exec_env = usb_host_test_envs(
+        ["fpga_nexysvideo_test_rom"],
+        host = "usb_ehci",
+    ),
+    deps = [
+        "//sw/device/lib/dif:usb_ehci",
+        "@pavona_pavona//hw/top:usb_ehci_c_regs",
+        "@pavona_pavona//hw/top/dt:usb_ehci",
+        "@pavona_pavona//sw/device/lib/base:mmio",
+        "@pavona_pavona//sw/device/lib/runtime:hart",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+# usb_ehci's registers (reset values, read/write and read-only bits, software reset), its schedules
+# from SRAM and a DMA error. Needs no device, so it runs in Verilator too.
+pavona_test(
+    name = "usb_ehci_csr_test",
+    srcs = ["usb_ehci_csr_test.c"],
+    exec_env = usb_host_test_envs(
+        [
+            "fpga_test_rom",
+            "sim_verilator",
+        ],
+        host = "usb_ehci",
+    ),
+    deps = [
+        "//sw/device/lib/dif:usb_ehci",
+        "@pavona_pavona//hw/top:usb_ehci_c_regs",
+        "@pavona_pavona//hw/top/dt:usb_ehci",
+        "@pavona_pavona//sw/device/lib/base:bitfield",
+        "@pavona_pavona//sw/device/lib/base:macros",
+        "@pavona_pavona//sw/device/lib/base:mmio",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+# TinyUSB's host stack started on usb_ehci, without a device: in Verilator too.
+pavona_test(
+    name = "usb_ehci_tinyusb_init_test",
+    srcs = ["usb_ehci_tinyusb_init_test.c"],
+    exec_env = usb_host_test_envs(
+        [
+            "fpga_nexysvideo_test_rom",
+            "sim_verilator",
+        ],
+        host = "usb_ehci",
+    ),
+    deps = [
+        "//sw/device/lib/dif:usb_ehci",
+        "//sw/device/lib/tinyusb:tinyusb_ehci",
+        "@pavona_pavona//hw/top:usb_ehci_c_regs",
+        "@pavona_pavona//hw/top/dt:usb_ehci",
+        "@pavona_pavona//sw/device/lib/base:mmio",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+# TinyUSB's host stack on usb_ehci: enumerate a full-speed flash drive (any make) directly on a
+# root port (board setup as for usb_ehci_smoketest).
+pavona_test(
+    name = "usb_ehci_tinyusb_enum_test",
+    srcs = ["usb_ehci_tinyusb_enum_test.c"],
+    exec_env = usb_host_test_envs(
+        ["fpga_nexysvideo_test_rom"],
+        host = "usb_ehci",
+    ),
+    deps = [
+        "//sw/device/lib/tinyusb:tinyusb_ehci",
+        "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+# TinyUSB's host stack and hub driver on usb_ehci: a hub on a root port with a full-speed flash
+# drive and a low-speed HID device (a keyboard) behind it (board setup as for usb_ehci_smoketest).
+pavona_test(
+    name = "usb_ehci_tinyusb_hub_test",
+    srcs = ["usb_ehci_tinyusb_hub_test.c"],
+    exec_env = usb_host_test_envs(
+        ["fpga_nexysvideo_test_rom"],
+        host = "usb_ehci",
+    ),
+    deps = [
+        "//sw/device/lib/tinyusb:tinyusb_ehci_hub",
+        "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+# TinyUSB's mass storage class driver on usb_ehci: read a flash drive's first block and check its
+# partition table, the drive directly on a root port or behind a hub there (board setup as for
+# usb_ehci_smoketest).
+pavona_test(
+    name = "usb_ehci_tinyusb_msc_test",
+    srcs = ["usb_ehci_tinyusb_msc_test.c"],
+    exec_env = usb_host_test_envs(
+        ["fpga_nexysvideo_test_rom"],
+        host = "usb_ehci",
+    ),
+    deps = [
+        "//sw/device/lib/tinyusb:tinyusb_ehci_hub_msc",
+        "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+# TinyUSB's HID class driver on usb_ehci: a boot keyboard directly on a root port or behind a hub
+# there, its LEDs flashed by SET_REPORT (board setup as for usb_ehci_smoketest).
+pavona_test(
+    name = "usb_ehci_tinyusb_hid_test",
+    srcs = ["usb_ehci_tinyusb_hid_test.c"],
+    exec_env = usb_host_test_envs(
+        ["fpga_nexysvideo_test_rom"],
+        host = "usb_ehci",
+    ),
+    deps = [
+        "//sw/device/lib/tinyusb:tinyusb_ehci_hub_hid",
+        "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+# Manual: echo what is typed on a keyboard on usb_ehci (directly on a root port or behind a hub
+# there) to the UART until Enter (board setup as for usb_ehci_smoketest). Someone has to type
+# within two minutes.
+pavona_test(
+    name = "usb_ehci_tinyusb_keyboard_echo_test",
+    srcs = ["usb_ehci_tinyusb_keyboard_echo_test.c"],
+    exec_env = usb_host_test_envs(
+        ["fpga_nexysvideo_test_rom"],
+        host = "usb_ehci",
+    ),
+    fpga = fpga_params(
+        timeout = "long",
+        tags = ["manual"],
+    ),
+    deps = [
+        "//sw/device/lib/tinyusb:tinyusb_ehci_hub_hid",
+        "@pavona_pavona//sw/device/lib/runtime:ibex",
+        "@pavona_pavona//sw/device/lib/runtime:log",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:check",
+        "@pavona_pavona//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+# Manual: a digikbd (a small device that types known text when asked with the keyboard LEDs,
+# https://github.com/mdhayter/digikbd) on usb_ehci, directly on a root port or behind a hub there:
+# ask for each of its responses and check the text (board setup as for usb_ehci_smoketest).
+pavona_test(
+    name = "usb_ehci_tinyusb_keyboard_emu_test",
+    srcs = ["usb_ehci_tinyusb_keyboard_emu_test.c"],
+    exec_env = usb_host_test_envs(
+        ["fpga_nexysvideo_test_rom"],
+        host = "usb_ehci",
+    ),
+    fpga = fpga_params(
+        timeout = "moderate",
+        tags = ["manual"],
+    ),
+    deps = [
+        "//sw/device/lib/tinyusb:tinyusb_ehci_hub_hid",
         "@pavona_pavona//sw/device/lib/runtime:ibex",
         "@pavona_pavona//sw/device/lib/runtime:log",
         "@pavona_pavona//sw/device/lib/testing/test_framework:check",
