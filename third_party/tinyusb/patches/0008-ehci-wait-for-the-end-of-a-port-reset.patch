@@ -1,0 +1,26 @@
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Fri, 25 Dec 2026 12:00:00 +0000
+Subject: [PATCH] ehci: wait for the end of a port reset
+
+A controller has 2 ms to end a port reset after software clears the bit
+(EHCI 1.0 section 2.3.9), and the bit reads 1 until then. usbh reads the
+port's speed 2 ms after hcd_port_reset_end(), which can be too early.
+---
+ src/portable/ehci/ehci.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/portable/ehci/ehci.c b/src/portable/ehci/ehci.c
+--- a/src/portable/ehci/ehci.c
++++ b/src/portable/ehci/ehci.c
+@@ -271,6 +271,11 @@ void hcd_port_reset_end(uint8_t rhport) {
+     portsc &= ~EHCI_PORTSC_MASK_PORT_RESET;
+ 
+     regs->portsc = portsc;
++
++    // The bit reads 1 until the controller has ended the reset, within 2 ms (EHCI 2.3.9). The port's speed is only
++    // valid after that.
++    uint32_t const start = tusb_time_millis_api();
++    while (regs->portsc_bm.port_reset && (tusb_time_millis_api() - start) < 5u) {}
+   }
+ 
+ #if ((defined FSL_FEATURE_SOC_USBPHY_COUNT) && (FSL_FEATURE_SOC_USBPHY_COUNT > 0U))

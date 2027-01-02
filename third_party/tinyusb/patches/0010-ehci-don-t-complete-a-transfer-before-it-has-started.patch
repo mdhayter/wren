@@ -1,0 +1,35 @@
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Fri, 01 Jan 2027 12:00:00 +0000
+Subject: [PATCH] ehci: don't complete a transfer before it has started
+
+The handler took every queue head with an inactive overlay and an attached
+TD for completed. It is also in that state from the attachment until the
+controller fetches the TD. If another endpoint's transfer completed then, the
+new one was reported as successful with 0 bytes, while still to be done. The
+mass storage driver asserts on that: a flash drive behind a hub failed in
+about half of the tries while the hub's other devices were enumerated.
+---
+ src/portable/ehci/ehci.c | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/src/portable/ehci/ehci.c b/src/portable/ehci/ehci.c
+--- a/src/portable/ehci/ehci.c
++++ b/src/portable/ehci/ehci.c
+@@ -663,8 +663,16 @@ void qhd_xfer_complete_isr(ehci_qhd_t * qhd) {
+   hcd_dcache_invalidate(qhd, sizeof(ehci_qhd_t)); // HC may have updated the overlay
+   volatile ehci_qtd_t *qtd_overlay = &qhd->qtd_overlay;
+ 
++  // The overlay is also non-active after a TD was attached, until the controller has fetched the TD. So the TD itself has
++  // to be non-active too: the controller writes its status back when it retires it.
++  if (qhd->attached_qtd == NULL) {
++    return;
++  }
++  hcd_dcache_invalidate(qhd->attached_qtd, sizeof(ehci_qtd_t));
++  bool const td_active = ((volatile ehci_qtd_t *) qhd->attached_qtd)->active;
++
+   // process non-active (completed) QHD with attached (scheduled) TD
+-  if ( !qtd_overlay->active && qhd->attached_qtd != NULL ) {
++  if ( !qtd_overlay->active && !td_active ) {
+     xfer_result_t xfer_result;
+ 
+     if ( qtd_overlay->halted ) {

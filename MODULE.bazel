@@ -186,7 +186,8 @@ use_repo(rust, "rust_toolchains")
 
 register_toolchains("@rust_toolchains//:all")
 
-# TinyUSB (MIT), for usb_ohci's tests: an external repository with Mocha's generic-OHCI patch.
+# TinyUSB (MIT), for the USB host's tests: an external repository with patches for its EHCI and OHCI
+# drivers.
 tinyusb = use_extension("//third_party/tinyusb:extensions.bzl", "tinyusb")
 use_repo(tinyusb, "tinyusb")
 

@@ -1,0 +1,24 @@
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Fri, 01 Jan 2027 12:00:00 +0000
+Subject: [PATCH] ehci: reset the root port only after USBH debounce
+
+The EHCI driver's part of TinyUSB's 4766660 (after 0.21.0): the connect
+interrupt reset the port immediately, and usbh reset it again after its
+150 ms debounce. Left out is that commit's longer reset in usbh, which is
+for ChipIdea's controllers.
+---
+ src/portable/ehci/ehci.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/portable/ehci/ehci.c b/src/portable/ehci/ehci.c
+--- a/src/portable/ehci/ehci.c
++++ b/src/portable/ehci/ehci.c
+@@ -618,7 +618,7 @@ TU_ATTR_ALWAYS_INLINE static inline
+ void port_connect_status_change_isr(uint8_t rhport) {
+   // NOTE There is an sequence plug->unplug->…..-> plug if device is powering with pre-plugged device
+   if ( ehci_data.regs->portsc_bm.current_connect_status ) {
+-    hcd_port_reset(rhport);
++    // USBH resets the port after connection debounce.
+     hcd_event_device_attach(rhport, true);
+   } else // device unplugged
+   {

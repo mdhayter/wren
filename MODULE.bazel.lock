@@ -185,7 +185,7 @@
   "moduleExtensions": {
     "//third_party/tinyusb:extensions.bzl%tinyusb": {
       "general": {
-        "bzlTransitiveDigest": "SnYbhEEQNafnFPZU2L5hdR6y7YA8Y2iRycg5x+8TSgg=",
+        "bzlTransitiveDigest": "vOObXeu9HHPLH+S/K9GImewPMiI4XwmLr5tGLao67Q8=",
         "usagesDigest": "+HQesL1iu7ckzf80jxqt87QyvMjiszRkW411ZZbcbV0=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -205,7 +205,13 @@
                 "@@//third_party/tinyusb/patches:0002-ohci-fix-double-allocation-of-dummy-TDs-in-gtd_find_free.patch",
                 "@@//third_party/tinyusb/patches:0003-ohci-don-t-reset-a-root-port-as-soon-as-a-device-connects.patch",
                 "@@//third_party/tinyusb/patches:0004-hub-skip-class-descriptors-before-the-status-endpoint.patch",
-                "@@//third_party/tinyusb/patches:0005-ohci-resume-an-endpoint-after-a-transfer-error.patch"
+                "@@//third_party/tinyusb/patches:0005-ohci-resume-an-endpoint-after-a-transfer-error.patch",
+                "@@//third_party/tinyusb/patches:0006-ehci-only-ChipIdea-has-a-TT-control-register.patch",
+                "@@//third_party/tinyusb/patches:0007-ehci-fix-the-periodic-list-of-a-standard-controller.patch",
+                "@@//third_party/tinyusb/patches:0008-ehci-wait-for-the-end-of-a-port-reset.patch",
+                "@@//third_party/tinyusb/patches:0009-ehci-reset-the-root-port-only-after-USBH-debounce.patch",
+                "@@//third_party/tinyusb/patches:0010-ehci-don-t-complete-a-transfer-before-it-has-started.patch",
+                "@@//third_party/tinyusb/patches:0011-ehci-acknowledge-completions-before-looking-for-them.patch"
               ],
               "patch_args": [
                 "-p1"

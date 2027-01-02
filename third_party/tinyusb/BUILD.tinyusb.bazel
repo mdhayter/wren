@@ -16,18 +16,20 @@ cc_library(
         "src/host/*.h",
         "src/class/hid/*.h",
         "src/class/msc/*.h",
+        "src/portable/ehci/*.h",
         "src/portable/ohci/*.h",
     ]),
     includes = ["src"],
 )
 
-# The host stack and the OHCI driver.
+# The host stack, and the EHCI and OHCI drivers: tusb_config.h selects one, and the other is empty.
 filegroup(
     name = "host_srcs",
     srcs = [
         "src/common/tusb_fifo.c",
         "src/host/hub.c",
         "src/host/usbh.c",
+        "src/portable/ehci/ehci.c",
         "src/portable/ohci/ohci.c",
         "src/tusb.c",
     ],

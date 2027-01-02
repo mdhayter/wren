@@ -1,0 +1,25 @@
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Fri, 25 Dec 2026 12:00:00 +0000
+Subject: [PATCH] ehci: only ChipIdea has a TT control register
+
+ehci_init() cleared TTCTRL, which is reserved in the EHCI specification. A
+controller that is not ChipIdea's may answer the write with a bus error.
+---
+ src/portable/ehci/ehci.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/portable/ehci/ehci.c b/src/portable/ehci/ehci.c
+--- a/src/portable/ehci/ehci.c
++++ b/src/portable/ehci/ehci.c
+@@ -389,8 +389,11 @@ bool ehci_init(uint8_t rhport, uint32_t capability_reg, uint32_t operatial_reg)
+ 
+   hcd_dcache_clean(&ehci_data, sizeof(ehci_data_t));
+ 
++  #ifdef TUP_USBIP_CHIPIDEA_HS
+   //------------- TT Control (NXP only) -------------//
++  // reserved in the EHCI specification: other controllers may not have a register there
+   regs->nxp_tt_control = 0;
++  #endif
+ 
+   //------------- USB CMD Register -------------//
+   regs->command |= EHCI_USBCMD_RUN_STOP | EHCI_USBCMD_PERIOD_SCHEDULE_ENABLE | EHCI_USBCMD_ASYNC_SCHEDULE_ENABLE |

@@ -1,0 +1,31 @@
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Fri, 01 Jan 2027 12:00:00 +0000
+Subject: [PATCH] ehci: acknowledge completions before looking for them
+
+USBSTS was cleared after the schedules had been scanned, and with it the
+status of a transfer that completed after its queue head was looked at. Found
+by reading the code.
+---
+ src/portable/ehci/ehci.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/portable/ehci/ehci.c b/src/portable/ehci/ehci.c
+--- a/src/portable/ehci/ehci.c
++++ b/src/portable/ehci/ehci.c
+@@ -787,13 +787,14 @@ void hcd_int_handler(uint8_t rhport, bool in_isr) {
+   // A USB transfer is completed (OK or error)
+   uint32_t const usb_int = int_status & (EHCI_INT_MASK_USB | EHCI_INT_MASK_ERROR);
+   if (usb_int) {
++    // Acknowledge first: a transfer that completes during the scan then sets the status again
++    regs->status = usb_int;
++
+     proccess_async_xfer_isr(list_get_async_head(rhport));
+ 
+     for ( uint32_t i = 1; i <= PERIOD_MAX_MS; i *= 2 ) {
+       process_period_xfer_isr(rhport, i);
+     }
+-
+-    regs->status = usb_int; // Acknowledge
+   }
+ 
+   //------------- There is some removed async previously -------------//

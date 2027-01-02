@@ -1,0 +1,82 @@
+From: Mark Hayter <mark.hayter@gmail.com>
+Date: Fri, 25 Dec 2026 12:00:00 +0000
+Subject: [PATCH] ehci: fix the periodic list of a standard controller
+
+Without ChipIdea's 8-entry frame list:
+- The list had 256 entries, but a controller need not support other sizes
+  than 1024 (HCCPARAMS, programmable frame list flag): it then ran past the
+  end of the list. Use 1024.
+- The 8 ms head was in one frame of the whole list. Put it in every 8th.
+- An interval of 16 ms or more (a full-speed hub's is 255) indexed past the
+  four heads of the polling tree. Poll such endpoints every 8 ms, as with
+  the 8-entry list.
+---
+ src/portable/ehci/ehci.c | 22 +++++++++++++---------
+ 1 file changed, 13 insertions(+), 9 deletions(-)
+
+diff --git a/src/portable/ehci/ehci.c b/src/portable/ehci/ehci.c
+--- a/src/portable/ehci/ehci.c
++++ b/src/portable/ehci/ehci.c
+@@ -62,13 +62,16 @@
+   #define FRAMELIST_SIZE_USBCMD_VALUE   (((FRAMELIST_SIZE_BIT_VALUE &  3) << EHCI_USBCMD_FRAMELIST_SIZE_SHIFT) | \
+                                          ((FRAMELIST_SIZE_BIT_VALUE >> 2) << EHCI_USBCMD_CHIPIDEA_FRAMELIST_SIZE_MSB_SHIFT))
+ #else
+-  // STD EHCI: 256 elements
+-  #define FRAMELIST_SIZE_BIT_VALUE      2u
+-  #define FRAMELIST_SIZE_USBCMD_VALUE   ((FRAMELIST_SIZE_BIT_VALUE &  3) << EHCI_USBCMD_POS_FRAMELIST_SIZE)
++  // STD EHCI: 1024 elements, the one size that every controller has (a smaller list is an option, HCCPARAMS bit 1)
++  #define FRAMELIST_SIZE_BIT_VALUE      0u
++  #define FRAMELIST_SIZE_USBCMD_VALUE   ((FRAMELIST_SIZE_BIT_VALUE &  3) << EHCI_USBCMD_FRAMELIST_SIZE_SHIFT)
+ #endif
+ 
+ #define FRAMELIST_SIZE                  (1024 >> FRAMELIST_SIZE_BIT_VALUE)
+ 
++// Longest polling interval in the tree (period_head_arr): endpoints with a longer one are polled this often
++#define PERIOD_MAX_MS                   8u
++
+ // Total queue head pool. TODO should be user configurable and more optimize memory usage in the future
+ #define QHD_MAX      (CFG_TUH_DEVICE_MAX*CFG_TUH_ENDPOINT_MAX + CFG_TUH_HUB)
+ #define QTD_MAX      QHD_MAX
+@@ -316,11 +319,10 @@ static void init_periodic_list(uint8_t rhport) {
+     ehci_data.period_head_arr[i].qtd_overlay.halted = 1; // dummy node, always inactive
+   }
+ 
+-  // TODO EHCI_FRAMELIST_SIZE with other size than 8
+   // all links --> period_head_arr[0] (1ms)
+   // 0, 2, 4, 6 etc --> period_head_arr[1] (2ms)
+-  // 1, 5 --> period_head_arr[2] (4ms)
+-  // 3 --> period_head_arr[3] (8ms)
++  // 1, 5 etc --> period_head_arr[2] (4ms)
++  // 3, 11 etc --> period_head_arr[3] (8ms)
+ 
+   ehci_link_t * const framelist  = ehci_data.period_framelist;
+   ehci_link_t * const head_1ms = (ehci_link_t *) &ehci_data.period_head_arr[0];
+@@ -341,7 +343,9 @@ static void init_periodic_list(uint8_t rhport) {
+     list_insert(framelist + i, head_4ms, EHCI_QTYPE_QHD);
+   }
+ 
+-  list_insert(framelist + 3, head_8ms, EHCI_QTYPE_QHD);
++  for (uint32_t i = 3; i < FRAMELIST_SIZE; i += PERIOD_MAX_MS) {
++    list_insert(framelist + i, head_8ms, EHCI_QTYPE_QHD);
++  }
+ 
+   head_1ms->terminate = 1;
+ }
+@@ -772,7 +776,7 @@ void hcd_int_handler(uint8_t rhport, bool in_isr) {
+   if (usb_int) {
+     proccess_async_xfer_isr(list_get_async_head(rhport));
+ 
+-    for ( uint32_t i = 1; i <= FRAMELIST_SIZE; i *= 2 ) {
++    for ( uint32_t i = 1; i <= PERIOD_MAX_MS; i *= 2 ) {
+       process_period_xfer_isr(rhport, i);
+     }
+ 
+@@ -794,7 +798,7 @@ void hcd_int_handler(uint8_t rhport, bool in_isr) {
+ // Get head of periodic list
+ TU_ATTR_ALWAYS_INLINE static inline ehci_link_t* list_get_period_head(uint8_t rhport, uint32_t interval_ms) {
+   (void) rhport;
+-  return (ehci_link_t*) &ehci_data.period_head_arr[ tu_log2( tu_min32(FRAMELIST_SIZE, interval_ms) ) ];
++  return (ehci_link_t*) &ehci_data.period_head_arr[ tu_log2( tu_min32(PERIOD_MAX_MS, interval_ms) ) ];
+ }
+ 
+ // Get head of async list
