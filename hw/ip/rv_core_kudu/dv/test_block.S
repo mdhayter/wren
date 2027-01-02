@@ -263,6 +263,28 @@ _start:
   li   t1, 1
   bne  t0, t1, .L_fail
 
+  // 18: a debug request that goes away again, 1 to 40 cycles after the store. If the core takes it,
+  //     dcsr has the right cause all the same: the debug code checks that.
+  li   a7, 18
+  li   s0, 1
+  li   s1, 40
+2:
+  slli t0, s0, 4                 // no request any more, after so many cycles
+  li   t1, 8
+  sw   t0, 0x24(s8)
+  sw   t1, 0x20(s8)
+  .rept 20
+  nop
+  .endr
+  sw   zero, 0x20(s8)
+  lw   t0, 0x20(s8)
+  addi s0, s0, 1
+  bleu s0, s1, 2b
+  li   t0, 11
+  beq  s4, t0, .L_fail           // never taken: nothing was tested
+  bne  s2, s4, .L_fail           // one exception for each entry
+  bne  s3, s4, .L_fail
+
   // 12: misaligned accesses with a forbidden second or first half: the address of the forbidden
   //     part, and no part of the forbidden word is written. The allowed half is, as on Ibex.
   li   a7, 12
@@ -723,6 +745,12 @@ dbg_code:
   ecall
 .L_dbg_main:
   csrw dscratch0, t0
+  csrr t0, dcsr
+  andi t0, t0, 0x1c0
+  xori t0, t0, 0xc0
+  beqz t0, 1f
+  addi s2, s2, 100               // the cause isn't a debug request
+1:
   sw   zero, 0x20(s8)
   lw   t0, 0x20(s8)
   addi s4, s4, 1

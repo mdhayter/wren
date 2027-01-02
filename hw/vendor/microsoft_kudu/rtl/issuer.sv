@@ -535,6 +535,7 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
   logic [31:0]     special_pc_q, ir0_nxt_pc_q;
   special_case_e   special_case_comb, special_case_q;
   irqs_t           irqs_q;  // the interrupts when special_case_q was set
+  logic            debug_req_q;  // the same for the debug request
   logic            special_setpc_q;
 
   // Local instructions (no scoreboard entry) retire only once all older entries commit:
@@ -906,6 +907,7 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
       special_setpc_q     <= 1'b0;
       special_pc_q        <= RegW'(0);
       irqs_q              <= '0;
+      debug_req_q         <= 1'b0;
     end else begin
       if (ctrl_fsm_ns[CSM_BOOT_SET]) begin
          special_pc_q <= { boot_addr_i[31:8], 8'h80 };
@@ -915,6 +917,7 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
         special_pc_q    <= debug_mode_q ? DmExcAddr : {csr_mtvec_i[31:2], 2'b00};
       end else if (ctrl_fsm_cs[CSM_WAIT_CMT0] & ~ctrl_fsm_ns[CSM_WAIT_CMT0]) begin
         irqs_q <= irqs_i;
+        debug_req_q <= debug_req_i;
         case (special_case_comb) 
           DEBUG: begin
             special_case_q  <= DEBUG; // debug timing is "before" execution, so takes priority
@@ -1088,7 +1091,7 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
         debug_cause_o = DBG_CAUSE_TRIGGER;
       else if (~step_req_q & ebreak_enter_debug) 
         debug_cause_o = DBG_CAUSE_EBREAK;
-      else if (debug_req_i)
+      else if (debug_req_q)
         debug_cause_o = DBG_CAUSE_HALTREQ;
       else if (step_req_q)
         debug_cause_o = DBG_CAUSE_STEP;
