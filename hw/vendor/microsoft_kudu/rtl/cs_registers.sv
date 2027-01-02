@@ -834,7 +834,8 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
   // Send current priv level to the decoder
   assign priv_mode_o = priv_lvl_q;
   // Load/store instructions must factor in MPRV for PMP checking
-  assign priv_mode_lsu_o = mstatus_q.mprv ? mstatus_q.mpp : priv_lvl_q;
+  // In debug mode MPRV has no effect, as dcsr.mprven is 0
+  assign priv_mode_lsu_o = (mstatus_q.mprv & ~debug_mode_i) ? mstatus_q.mpp : priv_lvl_q;
 
   // CSR operation logic
   always_comb begin

@@ -264,7 +264,9 @@ _start:
   bne  t0, t1, .L_fail
 
   // 18: a debug request that goes away again, 1 to 40 cycles after the store. If the core takes it,
-  //     dcsr has the right cause all the same: the debug code checks that.
+  //     dcsr has the right cause all the same: the debug code checks that. Then one while MPRV is
+  //     set, with user mode in MPP. That doesn't count in debug mode, as dcsr.mprven is 0: a PMP
+  //     entry forbids user mode the register that the debug code writes.
   li   a7, 18
   li   s0, 1
   li   s1, 40
@@ -282,6 +284,21 @@ _start:
   bleu s0, s1, 2b
   li   t0, 11
   beq  s4, t0, .L_fail           // never taken: nothing was tested
+  mv   s0, s4
+  li   t0, (BENCH + 0x20) / 4
+  csrw pmpaddr3, t0
+  li   t2, 0x10000000            // NA4, not locked, no rights
+  csrs pmpcfg0, t2
+  li   t0, 0x1800
+  csrc mstatus, t0
+  li   t0, 0x408
+  li   t1, 0x20000
+  sw   t0, 0x24(s8)
+  csrs mstatus, t1
+1:
+  beq  s4, s0, 1b
+  csrc mstatus, t1
+  csrc pmpcfg0, t2
   bne  s2, s4, .L_fail           // one exception for each entry
   bne  s3, s4, .L_fail
 

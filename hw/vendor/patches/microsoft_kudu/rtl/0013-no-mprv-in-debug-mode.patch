@@ -1,0 +1,20 @@
+Ignore MPRV in debug mode
+
+dcsr.mprven is always 0, which means that mstatus.MPRV has no effect in debug
+mode. Loads and stores there used the privilege level in mstatus.MPP all the
+same, so the PMP could refuse a debugger's accesses.
+
+diff --git a/cs_registers.sv b/cs_registers.sv
+index 154f49f..f27d58d 100644
+--- a/cs_registers.sv
++++ b/cs_registers.sv
+@@ -834,7 +834,8 @@ module cs_registers import kudu_cfg_pkg::*; import super_pkg::*; import csr_pkg:
+   // Send current priv level to the decoder
+   assign priv_mode_o = priv_lvl_q;
+   // Load/store instructions must factor in MPRV for PMP checking
+-  assign priv_mode_lsu_o = mstatus_q.mprv ? mstatus_q.mpp : priv_lvl_q;
++  // In debug mode MPRV has no effect, as dcsr.mprven is 0
++  assign priv_mode_lsu_o = (mstatus_q.mprv & ~debug_mode_i) ? mstatus_q.mpp : priv_lvl_q;
+ 
+   // CSR operation logic
+   always_comb begin
