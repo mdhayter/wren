@@ -386,14 +386,18 @@ class Generator:
         """Go on at 1 in user mode.
 
         Between mepc and mret there may be no interrupt: MIE is off. mret sets it again if MPIE is
-        set."""
-        off = 0x1808 if self.interrupts else 0x1800
+        set. Interrupts come in user mode without it too."""
+        off = self.r.choice([0x1808, 0x1888]) if self.interrupts else 0x1800
         return f"li x30, {off:#x}\n  csrc mstatus, x30\n  la x30, 1f\n" \
             "  csrw mepc, x30\n  mret"
 
     def user(self) -> Chunk:
         r = self.r
-        items = self.simples(6) + [self.raw() for _ in range(r.randrange(2))]
+        # With interrupts also long enough for the benches to notice one that isn't taken
+        most = r.choice([6, 40]) if self.interrupts else 6
+        items = self.simples(most) + [
+            self.raw() for _ in range(r.randrange(2))
+        ]
         names = ["mstatus", "mscratch"]
         if 0xC00 not in self.core.csrs_left_out:
             names += ["cycle", "instret"]
@@ -558,6 +562,13 @@ class Generator:
         self.r.shuffle(items)
         return Chunk(items)
 
+    def wait(self) -> str:
+        """WFI, with an interrupt sure to come. MIE is off, so that none is taken before."""
+        r = self.r
+        return "csrci mstatus, 8\n  li x30, 0x888\n  csrs mie, x30\n" \
+            f"  li x30, BENCH\n  li x31, {irq_later(r) | 1 << r.randrange(3):#x}\n" \
+            "  sw x31, 0x24(x30)\n  wfi" + r.choice(["", "\n  csrsi mstatus, 8"])
+
     def irq(self) -> Chunk:
         """Set interrupts at the bench, now or after some cycles, and turn them on and off."""
         r = self.r
@@ -571,7 +582,8 @@ class Generator:
                     f"li x30, BENCH\n  li x31, {r.randrange(8)}\n"
                     "  sw x31, 0x20(x30)",
                     f"li x30, BENCH\n  li x31, {irq_later(r):#x}\n"
-                    "  sw x31, 0x24(x30)"
+                    "  sw x31, 0x24(x30)",
+                    self.wait()
                 ]))
             items += self.simples(3)
         # Most often they stay on.
@@ -751,7 +763,7 @@ trap:
 #   +0 x31, +4 x29, +8 x30, +12 number of interrupts, +16 a table
 IRQ_DATA = DATA_START + 0x4000
 IRQ_TABLE = 256
-IRQ_START = f"""  la   x30, trap + 1
+IRQ_START = f"""  la   x30, trap + {{mode}}
   csrw mtvec, x30
   la   x30, _start + {IRQ_DATA:#x}
   csrw mscratch, x30
@@ -763,10 +775,19 @@ IRQ_START = f"""  la   x30, trap + 1
   csrsi mstatus, 8
 """
 
-# With vectored interrupts. The handler shows the comparison what the interrupt wrote, and leaves
-# all registers as they were. From the table it takes what the bench does next: the levels now,
-# which are mostly 0, and those after some cycles.
-IRQ_HANDLER = f"""trap:
+# The handler shows the comparison what the interrupt wrote, and leaves all registers as they were.
+# From the table it takes what the bench does next: the levels now, which are mostly 0, and those
+# after some cycles.
+IRQ_DIRECT = """trap:
+  csrrw x30, mscratch, x30
+  sw   x31, 0(x30)
+  csrr x31, mcause
+  bltz x31, irq_saved
+  lw   x31, 0(x30)
+  csrrw x30, mscratch, x30
+  j    exception
+"""
+IRQ_VECTORED = """trap:
   .option push
   .option norvc
   j    exception
@@ -774,10 +795,12 @@ IRQ_HANDLER = f"""trap:
   j    irq
   .endr
   .option pop
-
+"""
+IRQ_HANDLER = f"""
 irq:
   csrrw x30, mscratch, x30
   sw   x31, 0(x30)
+irq_saved:
   sw   x29, 4(x30)
   csrrw x31, mscratch, x30
   sw   x31, 8(x30)
@@ -802,6 +825,13 @@ irq:
   mret
 
 exception:
+"""
+# The bench's checks after the program need it to stay in its loop.
+IRQ_FINISH = """finish:
+  csrci mstatus, 8
+  li   x30, BENCH
+  sw   zero, 0x24(x30)
+  sw   zero, 0x20(x30)
 """
 
 
@@ -829,7 +859,8 @@ def program(core: Core,
     ]
     out.append(gen.first_rules())
     if interrupts:
-        out.append(IRQ_START)
+        mode = random.Random(f"{seed} mtvec").choice(core.mtvec_modes)
+        out.append(IRQ_START.format(mode=int(mode == "vectored")))
     for n in range(chunks):
         lines = gen.chunk(n)
         items = [
@@ -840,7 +871,9 @@ def program(core: Core,
             out += [f"  {x}\n" for x in [lines[0], *items, lines[-1]] if x]
     tail = TAIL.format(data=DATA_START)
     if interrupts:
-        tail = tail.replace("trap:\n", IRQ_HANDLER)
+        handler = IRQ_VECTORED if mode == "vectored" else IRQ_DIRECT
+        tail = tail.replace("trap:\n", handler + IRQ_HANDLER)
+        tail = tail.replace("finish:\n", IRQ_FINISH)
     out.append(tail)
     if random_data:
         out += [

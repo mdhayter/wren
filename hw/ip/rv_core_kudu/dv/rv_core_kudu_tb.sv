@@ -363,10 +363,12 @@ module rv_core_kudu_tb;
 
   // Counted on the block's buses, whatever the block believes. core_sleeping is a register, so it
   // is about the cycle before. The programs enable all interrupts before they use WFI, and a
-  // wake-up has up to WakeCycles to get through the synchronizer.
+  // wake-up has up to WakeCycles to get through the synchronizer. That starts again when the levels
+  // change: for a moment there may be none, as only the timer's has a synchronizer.
   localparam int unsigned WakeCycles = 4;
   int          open_acc = 0;
   int unsigned wake_for = 0;
+  logic [3:0]  levels_q = '0;
   logic        idle_d, idle_q = 1'b0, sleeping_q = 1'b0;
   assign idle_d = open_acc == 0 && !corei_h2d.a_valid && !cored_h2d.a_valid;
   always_ff @(posedge clk) begin
@@ -392,7 +394,48 @@ module rv_core_kudu_tb;
         fail($sformatf("asleep with a wake-up pending at %0t", $time));
       end
     end
-    wake_for <= (levels != '0) ? wake_for + 1 : 0;
+    levels_q <= levels;
+    wake_for <= (levels == '0) ? 0 : (levels == levels_q) ? wake_for + 1 : 1;
+  end
+
+  ////////////////
+  // Interrupts //
+  ////////////////
+
+  // Into Kudu's trace, for core_dv/sail/compare.py: what is pending, which interrupt the core
+  // chooses, and the address to return to. The line comes before some of the instructions that
+  // finished earlier. The tracer's own line for the interrupt is in the right place, but is empty.
+`ifdef RVFI
+  logic [31:0] mip_q;  // the core decides in one cycle and takes the interrupt in the next
+  always @(posedge clk) begin
+    mip_q <= {20'b0, dut.u_core.irq_external_i, 3'b0, dut.u_core.irq_timer_i, 3'b0,
+              dut.u_core.irq_software_i, 3'b0};
+    if (rst_n && dut.u_core.issuer_i.intr_event) begin
+      $fwrite(dut.u_core.tracer_i.trace_file_handle, "N %h %0d %h\n", mip_q,
+              dut.u_core.issuer_i.csr_exc_info_o.mcause[4:0],
+              dut.u_core.issuer_i.csr_exc_info_o.pc);
+    end
+  end
+`endif
+
+  // An interrupt that is enabled is taken soon. Not compared with a model, which can't know when.
+  localparam int unsigned IrqLimit = 3;  // instructions that are issued before it
+  int unsigned irq_waits = 0, irq_waited = 0, irq_issued;
+  assign irq_issued =
+      int'(dut.u_core.issuer_i.ir0_issued && !dut.u_core.issuer_i.ir0_dec.cm.more) +
+      int'(dut.u_core.issuer_i.ir1_issued && !dut.u_core.issuer_i.ir1_dec.cm.more);
+  always @(posedge clk) begin
+    if (!rst_n || !dut.u_core.issuer_i.irq_pending_i || dut.u_core.issuer_i.debug_mode_q ||
+        dut.u_core.issuer_i.debug_step_i || !(dut.u_core.issuer_i.csr_mstatus_mie_i ||
+        dut.u_core.issuer_i.priv_mode_i == csr_pkg::PRIV_LVL_U)) begin
+      irq_waits <= 0;
+    end else begin
+      irq_waits <= irq_waits + irq_issued;
+      if (irq_waits + irq_issued > irq_waited) irq_waited <= irq_waits + irq_issued;
+      if (irq_waits <= IrqLimit && irq_waits + irq_issued > IrqLimit) begin
+        fail($sformatf("an interrupt isn't taken at %0t", $time));
+      end
+    end
   end
 
   // Without CrashDump there is nothing in it.
@@ -577,6 +620,7 @@ module rv_core_kudu_tb;
     check_stopped("register access", 32'h1);
 
     $display("requests that waited: %0d fetch, %0d data cycles", waits[0], waits[1]);
+    $display("interrupts waited for up to %0d instructions", irq_waited);
     if (errors == 0) $display("PASS");
     else $display("FAIL: %0d errors", errors);
     $finish;

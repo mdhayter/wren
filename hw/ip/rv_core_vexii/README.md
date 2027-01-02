@@ -108,7 +108,10 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
   Registers, memory, single steps over other instructions, four breakpoints, `EBREAK`, changed code, exceptions and bus errors in debug mode, and access with a locked PMP.
 - `../core_dv/sail/run.py vexii`, as for [`rv_core_kudu`](../rv_core_kudu/README.md#tests): random programs on the core and on Sail, compared instruction by instruction.
   `dv/vexii_tracer.sv` writes the core's side.
-- `../core_dv/check.sh vexii` runs all of these.
+- `../core_dv/sail/run.py vexii --interrupts`, as for `rv_core_kudu`: with random interrupts, on the core and on Spike.
+  Each program has `mtvec` in direct or in vectored mode.
+  An enabled interrupt has to be taken within 16 instructions: up to 14 were seen, as the core finishes what is already in its pipeline.
+- `../core_dv/check.sh vexii` runs all of these except the one with interrupts.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).
 - The bench checks: no fetch before the enable, waiting requests don't change, and a loop in the cache doesn't read the bus.
   The core is never reported asleep with an access on a bus, before another one that nothing woke it for, or with a wake-up that has been there for more than a few cycles.

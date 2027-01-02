@@ -6,7 +6,7 @@
 // comparison with Sail (hw/ip/core_dv/sail/compare.py):
 //   I <pc> <instruction> [x<register>=<data>] [load <address>] [store <address> <bytes> <data>]
 //   T <pc> <instruction> <cause>    an exception; the instruction is not valid if its fetch failed
-//   N <cause>                       an interrupt
+//   N <pending> <cause> <pc>        an interrupt: mip when the core chose it, where it returns to
 // It follows the signals of the netlist's WhiteboxerPlugin, which are there for VexiiRiscv's own
 // simulator, in the same way (VexiiRiscvProbe.scala): what happens to a micro-operation is noted
 // under its number, and written when all older ones are finished.
@@ -39,10 +39,20 @@ module vexii_tracer (
   logic        trap_pending = 1'b0, trap_interrupt = 1'b0;
   logic [4:0]  trap_cause = '0;
   id_t         trap_at = '0;
+  logic [31:0] trap_return = '0;
+  logic [31:0] mip = '0;  // when the core chose the interrupt
+  logic [31:0] last_mip = '0;
+  // An interrupt that is enabled is taken soon. Not compared with a model, which can't know when.
+  localparam int unsigned IrqLimit = 16;  // instructions that finish before it
+  int unsigned irq_waits = 0, irq_waited = 0;
+  logic [31:0] last_pc = '1;
   int          file;
 
   initial file = $fopen("trace_vexii_core.log", "w");
-  final $fclose(file);
+  final begin
+    $fclose(file);
+    $display("interrupts waited for up to %0d instructions", irq_waited);
+  end
 
 `define CORE rv_core_vexii_tb.dut.u_core
 
@@ -88,11 +98,14 @@ module vexii_tracer (
     if (u.load) $fwrite(file, " load %h", u.addr);
     if (u.store) $fwrite(file, " store %h %0d %h", u.addr, u.bytes, u.data);
     $fwrite(file, "\n");
+    // All parts of a Zcmp instruction have the same address.
+    if (u.pc != last_pc) irq_waits++;
+    last_pc = u.pc;
   endfunction
 
   function automatic void trap_line();
     if (trap_interrupt) begin
-      $fwrite(file, "N %0d\n", trap_cause);
+      $fwrite(file, "N %h %0d %h\n", mip, trap_cause, trap_return);
     end else if (trap_seen) begin
       $fwrite(file, "T %h %h %0d\n", trap_pc, trap_insn, trap_cause);
     end else begin
@@ -202,7 +215,23 @@ module vexii_tracer (
       trap_interrupt = `CORE.WhiteboxerPlugin_logic_trap_ports_0_interrupt;
       trap_cause     = `CORE.WhiteboxerPlugin_logic_trap_ports_0_cause;
       trap_at        = alloc;
+      trap_return    = `CORE.TrapPlugin_logic_harts_0_trap_pending_pc;
       if (retire == alloc) trap_line();
+    end
+    // The choice goes through a register, so it is from the cycle before.
+    if (`CORE.TrapPlugin_logic_harts_0_trap_fsm_buffer_sampleIt) mip = last_mip;
+    last_mip = {20'b0, `CORE.PrivilegedPlugin_logic_harts_0_m_ip_meip, 3'b0,
+                `CORE.PrivilegedPlugin_logic_harts_0_m_ip_mtip, 3'b0,
+                `CORE.PrivilegedPlugin_logic_harts_0_m_ip_msip, 3'b0};
+    if ((last_mip & {20'b0, `CORE.PrivilegedPlugin_logic_harts_0_m_ie_meie, 3'b0,
+                     `CORE.PrivilegedPlugin_logic_harts_0_m_ie_mtie, 3'b0,
+                     `CORE.PrivilegedPlugin_logic_harts_0_m_ie_msie, 3'b0}) == '0 ||
+        !(`CORE.PrivilegedPlugin_logic_harts_0_m_status_mie ||
+          `CORE.PrivilegedPlugin_logic_harts_0_privilege == 3'b000)) begin
+      irq_waits = 0;
+    end else begin
+      if (irq_waits > irq_waited) irq_waited = irq_waits;
+      if (irq_waits == IrqLimit + 1) $display("ERROR: an interrupt isn't taken at %0t", $time);
     end
   end
   // verilog_lint: waive-stop always-ff-non-blocking

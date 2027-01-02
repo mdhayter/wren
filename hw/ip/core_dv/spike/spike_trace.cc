@@ -324,6 +324,7 @@ int main(int argc, char **argv) {
   memory.cfg.pmpgranularity = 4;
   memory.cfg.misaligned_granule = options.misaligned_granule;
   memory.cfg.trigger_count = 0;
+  memory.cfg.wfi_as_nop = true;  // the core has waited for its interrupt
 
   // Spike notes what an instruction did only when it also logs it.
   FILE *nowhere = std::fopen("/dev/null", "w");

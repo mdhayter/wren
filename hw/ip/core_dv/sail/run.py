@@ -261,7 +261,8 @@ class Runner:
             with open(core_log) as core:
                 events = [
                     f"{count} {pending:x}\n"
-                    for count, pending in compare.interrupts(reader(core))
+                    for count, pending in compare.interrupts(
+                        reader(core), self.core.exit_addr)
                 ]
             events_file = core_log.with_name("interrupts")
             events_file.write_text("".join(events))
@@ -470,8 +471,6 @@ def main() -> int:
         parser.error("--minutes is more than 0")
     if args.interrupts and (args.testrig or args.tests):
         parser.error("--interrupts doesn't go with --testrig or --tests")
-    if args.interrupts and not CORES[args.core].interrupts:
-        parser.error(f"--interrupts doesn't work for {args.core} yet")
     count = 32 if args.count is None else args.count
     if count < 1 or args.chunks < 1 or args.jobs < 1:
         parser.error("--count, --chunks and --jobs start at 1")

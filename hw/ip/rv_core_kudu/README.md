@@ -54,6 +54,7 @@ The simulation window is at offset 0x80.
 ## Instruction trace
 In simulations that define `RVFI` (Wren's Verilator model does), Kudu's own tracer writes `trace_kudu_core.log` in the working directory: time, cycle, PC, instruction, registers and memory address.
 `-->` marks an instruction that trapped, `==>` an interrupt.
+Our bench adds a line `N <pending> <cause> <address>` for each interrupt: `mip` when the core chose it, and the address to return to.
 The core file is `microsoft:ip:kudu_tracer`; a test bench depends on it, the design does not.
 
 ## Tests
@@ -88,10 +89,15 @@ One model is without `CrashDump`, and one without `HaltDoubleFault`.
   It has no templates for Zba, Zbb, Zbc, Zbs, Zbkb, Zbkx, Zcb, Zcmp and PMP rules: only our own programs really test those.
   `../core_dv/sail/build-testrig.sh` builds the generator.
   The comparison needs [Sail's simulator](https://github.com/riscv/sail-riscv) with Smepmp and Zcmp, which no release has yet: `../core_dv/sail/build.sh` builds it in about ten minutes, with patches from two open pull requests there.
-  Left out are interrupts, which Sail can't take at the same moment as the core: see `--interrupts` in [Ibex's tests](../rv_core_ibex/README.md#tests).
+  Left out are interrupts, which Sail can't take at the same moment as the core: see `--interrupts` below.
   With `--spike` the other model is [Spike](https://github.com/riscv-software-src/riscv-isa-sim), inside a small program of ours, `../core_dv/spike/spike_trace.cc`, which `../core_dv/spike/build.sh` builds.
-  It can take interrupts where the core took them.
-- `../core_dv/check.sh` runs the unit test and all comparisons, for all three cores or for those named: `check.sh kudu`.
+- `../core_dv/sail/run.py kudu --interrupts`: random programs with random interrupts, on the core and on Spike.
+  The core's trace says when it took an interrupt and what was pending.
+  Spike then has to take the same one, and all instructions after it have to agree, with `mepc`, `mcause`, `mtval` and `mstatus`, which the handler reads.
+  The part of a Zcmp instruction that ran before an interrupt may only have done what the whole one does again.
+  The bench checks that an enabled interrupt is taken within three instructions.
+  Not checked: what `mip` reads.
+- `../core_dv/check.sh` runs the unit test and all comparisons but the one with interrupts, for all three cores or for those named: `check.sh kudu`.
   `--minutes 60` takes new random programs for an hour for each core and generator.
 - `dv/kudu_pmp_tb.sv`: `kudu_pmp` gives the same answers as Pavona's copy of `ibex_pmp`, for a million random sets of rules and accesses with each granularity of 4, 8 and 16 bytes.
 - Pavona's assertions are on, in the block and in the bus blocks around it (`util/verilator-assert`).

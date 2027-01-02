@@ -25,7 +25,7 @@ from cores import CORES
 
 class Step(NamedTuple):
     """One instruction, a fetch that failed (insn is None), or an interrupt (cause isn't None)."""
-    pc: int  # for an interrupt 0
+    pc: int  # for an interrupt the address to return to, or 0 if the trace doesn't say
     insn: Optional[int]
     trap: bool
     # More than one only for Zcmp
@@ -58,16 +58,31 @@ class TraceError(Exception):
 
 
 def read_kudu(lines: Iterable[str]) -> Iterator[Step]:
-    """Read trace_kudu_core.log, which Kudu's tracer writes as instructions commit."""
+    """Read trace_kudu_core.log, which Kudu's tracer writes as instructions commit.
+
+    Its line for an interrupt says nothing about it. The bench adds another line, as read_wren's,
+    which comes earlier: when the core chooses the interrupt."""
+    chosen: deque = deque()
     for n, line in enumerate(lines, 1):
         if n == 1:
             continue  # the headings
         fields = line.rstrip("\n").split("\t", 4)
+        if line.startswith("N "):
+            _, pending, cause, pc = line.split()
+            chosen.append(
+                Step(int(pc, 16),
+                     None,
+                     True,
+                     cause=int(cause),
+                     pending=int(pending, 16)))
+            continue
         if not line.endswith("\n"):
             raise TraceError(f"line {n}: cut off")
         if "==>" in line:
-            raise TraceError(
-                f"line {n}: an interrupt, which Sail can't follow")
+            if not chosen:
+                raise TraceError(f"line {n}: not known which interrupt")
+            yield chosen.popleft()
+            continue
         if len(fields) < 5:
             raise TraceError(f"line {n}: too short")
         pc, insn, text = int(fields[2], 16), int(fields[3], 16), fields[4]
@@ -98,8 +113,8 @@ def read_wren(lines: Iterable[str]) -> Iterator[Step]:
         if not line.endswith("\n"):
             raise TraceError(f"line {n}: cut off")
         kind, *fields = line.split()
-        if kind == "N" and len(fields) == 2:
-            yield Step(0,
+        if kind == "N" and len(fields) in (2, 3):
+            yield Step(int(fields[2], 16) if len(fields) == 3 else 0,
                        None,
                        True,
                        cause=int(fields[1]),
@@ -128,6 +143,27 @@ def read_wren(lines: Iterable[str]) -> Iterator[Step]:
                 step = step._replace(writes=(*step.writes, (int(number),
                                                             int(data, 16))))
         yield step
+
+
+def mark_parts(steps: Iterable[Step]) -> Iterator[Step]:
+    """Set partial in the steps of a Zcmp instruction, except for the last one.
+
+    For the traces that have a line for each access and register of it, all with its address, and
+    the instruction itself or the 32-bit ones that it stands for. What comes before an interrupt
+    that returns to the same address is a part too: only a jump can go to itself."""
+    jumps = (0x63, 0x67, 0x6F, 0x73)  # with mret
+    last: Optional[Step] = None
+    for step in steps:
+        if last:
+            if (step.pc == last.pc and last.insn is not None and
+                    not last.trap and
+                (last.is_zcmp() or
+                 last.insn & 3 == 3 and last.insn & 0x7F not in jumps)):
+                last = last._replace(partial=True)
+            yield last
+        last = step
+    if last:
+        yield last
 
 
 def read_sail(lines: Iterable[str]) -> Iterator[Step]:
@@ -234,12 +270,17 @@ def whole(steps: Iterable[Step]) -> Iterator[Step]:
         yield parts
 
 
-def interrupts(core: Iterable[Step]) -> Iterator[Tuple[int, int]]:
-    """How many instructions the core finished before each interrupt, and what was pending."""
+def interrupts(core: Iterable[Step],
+               exit_addr: int) -> Iterator[Tuple[int, int]]:
+    """How many instructions the core finished before each interrupt, and what was pending.
+
+    Up to the store to exit_addr: later the bench breaks things."""
     count = 0
     for step in whole(core):
         if step.cause is not None:
             yield count, step.pending
+        elif any(addr == exit_addr for addr, _, _ in step.stores):
+            return
         elif not step.partial:
             count += 1
 
@@ -250,7 +291,8 @@ def bad_part(part: Step, full: Step) -> str:
     It may do some of the accesses of the whole one, and load registers, as it does all of that
     again. Nothing else may have changed: not the stack pointer, and not one register of a double
     move."""
-    if part.insn != full.insn:
+    # Where the trace shows 32-bit instructions, they are different ones of one Zcmp instruction.
+    if part.insn != full.insn and (part.is_zcmp() or full.is_zcmp()):
         return "instruction"
     if not set(part.writes) <= set(full.writes) or any(
             number == 2
@@ -267,7 +309,7 @@ def merged(steps: Iterator[Step], first: Step,
     whole = first
     while not whole.trap:
         step = next(steps, None)
-        if step is None or step.pc != pc:
+        if step is None or step.pc != pc or step.cause is not None:
             return whole, step
         whole = Step(pc, whole.insn, step.trap, whole.writes + step.writes,
                      whole.loads + step.loads, whole.stores + step.stores)
@@ -322,16 +364,19 @@ def compare(core: Iterator[Step],
             return count
         if sail_step.is_zcmp() and core_step.pc == sail_step.pc:
             core_step, waiting = merged(core, core_step, core_step.pc)
-        # Allowed: mtval, which the trap handler reads first, is the address of another access of
-        # the same Zcmp instruction. They can be done in any order.
-        if after_zcmp and core_step.pc == sail_step.pc and len(
-                core_step.writes) == len(sail_step.writes) == 1:
+        # Allowed: mtval, when the trap handler reads it, is the address of another access of the
+        # same Zcmp instruction. They can be done in any order.
+        if (after_zcmp and core_step.pc == sail_step.pc and
+                sail_step.insn is not None and
+                sail_step.insn & 0xFFF0007F == 0x34300073 and
+                len(core_step.writes) == len(sail_step.writes) == 1):
             (number, data), wrong = sail_step.writes[0], core_step.writes[0][1]
             if data != wrong and data % 4 == wrong % 4 and abs(data -
                                                                wrong) <= 48:
                 sail_step = sail_step._replace(writes=((number, wrong), ))
                 count["allowed: other access of a push or pop"] += 1
-        after_zcmp = sail_step.trap and sail_step.is_zcmp()
+        if sail_step.trap:
+            after_zcmp = sail_step.is_zcmp()
         # Allowed: only one of them shows a write that changes nothing. Kudu
         # doesn't do the write of a compressed hint, such as c.addi with 0.
         if not core_step.writes and len(sail_step.writes) == 1:
@@ -345,7 +390,9 @@ def compare(core: Iterator[Step],
             for part in parts:
                 # If it traps now, it isn't complete here either.
                 if part.pc == core_step.pc and not core_step.trap:
-                    bad = bad_part(part, core_step)
+                    # Any other instruction that runs again had finished.
+                    bad = (bad_part(part, core_step)
+                           if sail_step.is_zcmp() else "done twice")
                     what = what or (bad and f"{bad}, before an interrupt")
             parts = [x for x in parts if x.pc != core_step.pc]
         registers.update(core_step.writes)
@@ -367,7 +414,11 @@ def compare(core: Iterator[Step],
         "before the program's end")
 
 
-READERS = {"ibex": read_wren, "kudu": read_kudu, "vexii": read_wren}
+READERS = {
+    "ibex": read_wren,
+    "kudu": lambda lines: mark_parts(read_kudu(lines)),
+    "vexii": lambda lines: mark_parts(read_wren(lines))
+}
 
 
 def main() -> None:

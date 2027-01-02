@@ -431,10 +431,13 @@ module rv_core_vexii_tb;
 
   // Counted on the block's buses, whatever the block believes. core_sleeping is a register, so it
   // is about the cycle before. The programs enable all interrupts before they use WFI, and a
-  // wake-up has up to WakeCycles to get through the synchronizer.
+  // wake-up has up to WakeCycles to get through the synchronizer. That starts again when the levels
+  // change: for a moment there may be none, as only the timer's has a synchronizer.
   localparam int unsigned WakeCycles = 4;
   int          open_acc = 0;
   int unsigned wake_for = 0;
+  logic [4:0]  wake, wake_q = '0;
+  assign wake = {debug_req, debug_irq, levels};
   logic        idle_d, idle_q = 1'b0, sleeping_q = 1'b0;
   assign idle_d = open_acc == 0 && !corei_h2d.a_valid && !cored_h2d.a_valid;
   always_ff @(posedge clk) begin
@@ -460,7 +463,8 @@ module rv_core_vexii_tb;
         fail($sformatf("asleep with a wake-up pending at %0t", $time));
       end
     end
-    wake_for <= (levels != '0 || debug_irq || debug_req) ? wake_for + 1 : 0;
+    wake_q   <= wake;
+    wake_for <= (wake == '0) ? 0 : (wake == wake_q) ? wake_for + 1 : 1;
   end
 
   // Without CrashDump there is nothing in it.

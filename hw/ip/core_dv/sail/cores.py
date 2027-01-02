@@ -29,8 +29,8 @@ class Core:
     # core_dv/test_<name>.S, those that Sail can run
     tests: tuple[str,
                  ...] = ("zcb", "zbk", "minstret", "pmp", "smepmp", "zcmp")
-    # Programs with interrupts (run.py --interrupts) can run on it
-    interrupts: bool = False
+    # The modes of mtvec that it has, for programs with interrupts (run.py --interrupts)
+    mtvec_modes: tuple[str, ...] = ("direct", "vectored")
     # CSRs that random programs leave out for this core, with the reason
     csrs_left_out: dict[int, str] = field(default_factory=dict)
     # The same for instructions: mask, value, reason
@@ -55,7 +55,7 @@ CORES = {
             },
             sources=["rv_core_ibex"],
             half_stores=True,
-            interrupts=True,
+            mtvec_modes=("vectored", ),
             insns_left_out=[
                 # RV32BOTEarlGrey has instructions that never came out of the draft. All others
                 # agree with Sail's.
@@ -99,6 +99,7 @@ CORES = {
             nowhere=(0x90000000, 0x9FFFF000),
             exit_addr=0x83800210,
             half_stores=True,
+            mtvec_modes=("direct", ),
             runs={
                 f"cache={cache} stall={stall}%":
                 [f"+icache={cache}", f"+stall={stall}"]
