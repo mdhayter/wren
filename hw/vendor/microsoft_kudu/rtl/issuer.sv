@@ -534,6 +534,7 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
   sysctl_t         sysctl_q;
   logic [31:0]     special_pc_q, ir0_nxt_pc_q;
   special_case_e   special_case_comb, special_case_q;
+  irqs_t           irqs_q;  // the interrupts when special_case_q was set
   logic            special_setpc_q;
 
   // Local instructions (no scoreboard entry) retire only once all older entries commit:
@@ -904,6 +905,7 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
       special_case_q      <= NULL;
       special_setpc_q     <= 1'b0;
       special_pc_q        <= RegW'(0);
+      irqs_q              <= '0;
     end else begin
       if (ctrl_fsm_ns[CSM_BOOT_SET]) begin
          special_pc_q <= { boot_addr_i[31:8], 8'h80 };
@@ -912,6 +914,7 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
         special_setpc_q <= 1'b1;  // really don't care in this case
         special_pc_q    <= debug_mode_q ? DmExcAddr : {csr_mtvec_i[31:2], 2'b00};
       end else if (ctrl_fsm_cs[CSM_WAIT_CMT0] & ~ctrl_fsm_ns[CSM_WAIT_CMT0]) begin
+        irqs_q <= irqs_i;
         case (special_case_comb) 
           DEBUG: begin
             special_case_q  <= DEBUG; // debug timing is "before" execution, so takes priority
@@ -1060,7 +1063,7 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
 
     mfip_id = 4'd0;
     for (int i = 14; i >= 0; i--) begin
-      if (irqs_i.irq_fast[i]) begin
+      if (irqs_q.irq_fast[i]) begin
         mfip_id = i[3:0];
       end
     end
@@ -1119,17 +1122,17 @@ module issuer import super_pkg::*; import cheri_pkg::*; import csr_pkg::*; # (
     end else if (ctrl_fsm_cs[CSM_ISSUE_SPECIAL] && (special_case_q == IRQ)) begin
       csr_save_cause_o      = 1'b1;
       csr_exc_info_o.pc     = ir_valid_i[0] ? ir0_dec.pc : ir0_nxt_pc_q;
-      if (irqs_i.irq_fast != 15'b0) 
+      if (irqs_q.irq_fast != 15'b0) 
         // generate exception cause ID from fast interrupt ID:
         // - first bit distinguishes interrupts from exceptions,
         // - second bit adds 16 to fast interrupt ID
         // for example EXC_CAUSE_IRQ_FAST_0 = {1'b1, 5'd16}
         csr_exc_info_o.mcause = exc_cause_e'({2'b11, mfip_id});
-      else if (irqs_i.irq_external) 
+      else if (irqs_q.irq_external) 
         csr_exc_info_o.mcause = EXC_CAUSE_IRQ_EXTERNAL_M;
-      else if (irqs_i.irq_software)
+      else if (irqs_q.irq_software)
         csr_exc_info_o.mcause = EXC_CAUSE_IRQ_SOFTWARE_M;
-      else  // irqs_i.irq_timer
+      else  // irqs_q.irq_timer
         csr_exc_info_o.mcause = EXC_CAUSE_IRQ_TIMER_M;      
     end else if (ctrl_fsm_cs[CSM_ISSUE_SPECIAL] && (special_case_q == SYSCTL) & (sysctl_q.ebrk | sysctl_q.ecall)) begin
       csr_save_cause_o      = 1'b1;

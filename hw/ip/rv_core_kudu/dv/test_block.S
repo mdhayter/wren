@@ -69,6 +69,30 @@ _start:
   li   t0, 60
   bne  s11, t0, .L_fail             // no trap
 
+  // 17: an interrupt that goes away again, 1 to 40 cycles after the store. If the core takes it, it
+  //     has the right cause all the same: one_irq's handler checks that.
+  li   a7, 17
+  li   s7, 0x80000003
+  li   s0, 1
+  li   s1, 40
+  mv   s2, s11
+2:
+  slli t0, s0, 4                 // no interrupt any more, after so many cycles
+  li   t1, 1
+  sw   t1, 0x20(s8)
+  sw   t0, 0x24(s8)
+  csrsi mstatus, 8
+  .rept 20
+  nop
+  .endr
+  csrci mstatus, 8
+  sw   zero, 0x20(s8)
+  lw   t0, 0x20(s8)
+  addi s0, s0, 1
+  bleu s0, s1, 2b
+  beq  s11, s2, .L_fail          // never taken: nothing was tested
+  li   s11, 60
+
   // 8: sleep. The wake-up comes 1 to 200 cycles after a store to the slow memory and a load from
   //    it, every other time also after a FENCE.I, so that the fetches after the WFI go to the bus.
   li   a7, 8
